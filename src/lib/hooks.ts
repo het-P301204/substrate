@@ -1,0 +1,87 @@
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
+import { create } from 'zustand'
+import type { StratumId } from '@/content'
+import { useStore, type Item } from './store'
+
+export function useMedia(query: string) {
+  return useSyncExternalStore(
+    (notify) => {
+      const media = matchMedia(query)
+      media.addEventListener('change', notify)
+      return () => media.removeEventListener('change', notify)
+    },
+    () => matchMedia(query).matches,
+  )
+}
+export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)')
+
+export function useTheme(): 'dark' | 'light' {
+  const choice = useStore((s) => s.theme)
+  const systemLight = useMedia('(prefers-color-scheme: light)')
+  return choice === 'system' ? (systemLight ? 'light' : 'dark') : choice
+}
+
+/** Reads design tokens for canvas, WebGL and chart code, which cannot use CSS variables. */
+export function useTokens<K extends string>(names: readonly K[]): Record<K, string> {
+  const theme = useTheme()
+  const read = () => {
+    const style = getComputedStyle(document.documentElement)
+    return Object.fromEntries(names.map((n) => [n, style.getPropertyValue(`--${n}`).trim()])) as Record<K, string>
+  }
+  const [tokens, setTokens] = useState(read)
+  useLayoutEffect(() => setTokens(read()), [theme])
+  return tokens
+}
+
+/** True while the element is on screen (or within `margin` of it). */
+export function useOnScreen(ref: RefObject<Element | null>, margin = '0px') {
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    if (!ref.current) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: margin })
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [ref, margin])
+  return visible
+}
+
+/** Runs `draw` every frame, only while `running`. Draws once when it stops being so. */
+export function useFrameLoop(draw: (seconds: number, delta: number) => void, running: boolean) {
+  const latest = useRef(draw)
+  useLayoutEffect(() => { latest.current = draw })
+  useEffect(() => {
+    if (!running) return
+    let id = 0
+    let last = performance.now()
+    const tick = (now: number) => {
+      latest.current(now / 1000, Math.min(0.05, (now - last) / 1000))
+      last = now
+      id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  }, [running])
+}
+
+export interface Crumb { label: string; to?: string }
+interface PageState { crumbs: Crumb[]; item?: Item; stratum?: StratumId }
+export const usePageState = create<PageState>(() => ({ crumbs: [] }))
+
+/** Tells the shell where we are. Pages that pass an `item` can be saved, noted, and are remembered. */
+export function usePage(title: string, crumbs: Crumb[], item?: Item, stratum?: StratumId) {
+  const visit = useStore((s) => s.visit)
+  const key = JSON.stringify([title, crumbs, item, stratum])
+  useEffect(() => {
+    document.title = title === 'Substrate' ? title : `${title} · Substrate`
+    usePageState.setState({ crumbs, item, stratum }, true)
+    if (item) visit(item)
+  }, [key])
+}
+
+export function timeAgo(then: number) {
+  const minutes = Math.round((Date.now() - then) / 60000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes} min ago`
+  if (minutes < 60 * 24) return `${Math.round(minutes / 60)} h ago`
+  return new Date(then).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+}

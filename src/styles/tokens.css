@@ -1,0 +1,128 @@
+/* Design tokens. Every colour, size and duration in the app comes from here.
+   Colour carries meaning and keeps it everywhere:
+     violet  you: selection, focus, primary action
+     cyan    signal: data in motion
+     amber   energy: power, clocks, attention
+     mint    settled: logic high, complete, healthy */
+
+:root {
+  /* type */
+  --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --font-ui: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  --t-hero: clamp(2.9rem, 1.5rem + 4.1vw, 5.4rem);
+  --t-page: clamp(2.4rem, 1.7rem + 2.6vw, 4rem);
+  --t-section: clamp(1.75rem, 1.35rem + 1.5vw, 2.625rem);
+  --t-title: clamp(1.3rem, 1.18rem + 0.5vw, 1.625rem);
+  --t-lead: clamp(1.075rem, 1.02rem + 0.28vw, 1.25rem);
+  --t-body: 1rem;
+  --t-small: 0.875rem;
+  --t-micro: 0.78rem;
+
+  /* space: 4px base */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  --s9: 112px;
+  --s10: 160px;
+
+  /* radii grow with the size of the thing they belong to */
+  --r-xs: 4px;
+  --r-sm: 7px;
+  --r-md: 11px;
+  --r-lg: 18px;
+  --r-full: 999px;
+
+  /* motion */
+  --d-instant: 120ms;
+  --d-quick: 220ms;
+  --d-steady: 420ms;
+  --d-slow: 800ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* layout */
+  --sidebar: 252px;
+  --sidebar-rail: 68px;
+  --header: 60px;
+  --page: 1280px;
+  --measure: 66ch;
+  --gutter: clamp(20px, 4.2vw, 64px);
+
+  --z-header: 20;
+  --z-sidebar: 30;
+  --z-float: 40;
+  --z-toast: 60;
+}
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --surface: #111827;
+  --raised: #171f35;
+  --sunken: #080c19;
+  --line: #9ca9bf26;
+  --line-strong: #9ca9bf52;
+  --hover: #9ca9bf14;
+
+  --text: #f1f5f9;
+  --text-2: #9ca9bf;
+  --text-3: #8291ab;
+
+  --violet: #a99cff;
+  --blue: #7aaeff;
+  --cyan: #58cdf2;
+  --mint: #7be3be;
+  --amber: #f0bc68;
+  --rose: #ff9a9a;
+  --on-accent: #0d1124;
+
+  --series-1: #9184f2;
+  --series-2: #c98a2b;
+  --series-3: #2aa3d8;
+
+  --shadow-float: 0 1px 0 #ffffff0a inset, 0 24px 60px -16px #02040dcc;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f5fa;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --sunken: #e9ebf4;
+  --line: #1c274826;
+  --line-strong: #1c27484d;
+  --hover: #1c27480d;
+
+  --text: #131a2c;
+  --text-2: #4c5870;
+  --text-3: #5f6b83;
+
+  --violet: #5b45cf;
+  --blue: #1f5fd0;
+  --cyan: #08708f;
+  --mint: #0b7454;
+  --amber: #8a5600;
+  --rose: #b3322f;
+  --on-accent: #ffffff;
+
+  --series-1: #6a55d9;
+  --series-2: #b06a00;
+  --series-3: #0a7fae;
+
+  --shadow-float: 0 24px 60px -20px #1c274859, 0 2px 8px #1c274814;
+}
+
+/* The five strata. Anything placed inside [data-tone] picks up its colour. */
+[data-tone='matter'] { --tone: var(--amber); }
+[data-tone='logic'] { --tone: var(--violet); }
+[data-tone='code'] { --tone: var(--blue); }
+[data-tone='connection'] { --tone: var(--cyan); }
+[data-tone='machines'] { --tone: var(--mint); }

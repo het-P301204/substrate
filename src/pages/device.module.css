@@ -1,0 +1,28 @@
+.head { display: grid; gap: var(--s3); padding-block: clamp(24px, 4vw, 56px) var(--s5); max-width: none; }
+.explorer { display: grid; grid-template-columns: minmax(0, 8fr) minmax(280px, 4fr); gap: var(--s7); align-items: start; }
+.viewer { display: grid; gap: var(--s4); min-width: 0; }
+.stage { position: relative; height: min(640px, 72vh); border-radius: var(--r-lg); background: var(--sunken); overflow: hidden; }
+.drawing { height: 100%; display: grid; place-items: center; padding: var(--s4); }
+.drawing svg { height: 100%; width: 100%; min-height: 0; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); min-height: 44px; }
+.explode { flex: 1; min-width: 200px; max-width: 340px; }
+.joints { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s3) var(--s5); align-items: end; }
+.poses { display: flex; gap: var(--s2); }
+.parts h2 { font-size: 1.6rem; margin-bottom: var(--s4); }
+.parts li { border-top: 1px solid var(--line); }
+.parts li button { width: 100%; padding: 13px 0; font-weight: 520; font-size: 1.05rem; transition: color var(--d-quick); }
+.parts li button:hover { color: var(--violet); }
+.parts li[data-open='true'] button { color: var(--violet); }
+.parts li > div { padding-bottom: var(--s4); display: grid; gap: var(--s2); justify-items: start; }
+.parts li p { color: var(--text-2); }
+.story { padding-top: var(--s9); }
+.storyHead { display: grid; gap: var(--s2); max-width: 720px; }
+.storyArt { max-height: min(580px, 100%); }
+.after { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s8); align-items: center; padding-top: var(--s7); }
+.subjects { margin-top: var(--s4); display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+.subjects a { font-size: 1.12rem; text-decoration: underline; text-decoration-color: var(--tone); text-underline-offset: 0.28em; }
+.subjects a:hover { color: var(--tone); }
+.next { display: grid; grid-template-columns: 1fr 190px; align-items: center; gap: var(--s5); padding: var(--s5); background: var(--surface); border-radius: var(--r-lg); }
+.next strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.85rem; line-height: 1.12; letter-spacing: -0.02em; }
+@media (max-width: 1000px) { .explorer, .after { grid-template-columns: minmax(0, 1fr); gap: var(--s6); } .stage { height: min(520px, 64vh); } .story { padding-top: var(--s8); } .storyArt { max-height: 40dvh; } }
+@media (max-width: 560px) { .next { grid-template-columns: 1fr 120px; } .next strong { font-size: 1.4rem; } }

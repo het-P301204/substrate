@@ -1,0 +1,18 @@
+.live { background: var(--sunken); }
+.liveInner { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--s7); align-items: center; padding-block: var(--s6); }
+.liveInner > div { display: grid; gap: var(--s4); }
+.sum { font-family: var(--font-mono); font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.sum small { display: block; font-size: 0.95rem; color: var(--text-2); }
+.instruments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7) var(--s6); }
+.instruments a { display: grid; gap: var(--s2); border-radius: var(--r-md); }
+.screen { background: var(--surface); border-radius: var(--r-md); padding: var(--s5); margin-bottom: var(--s2); border: 1px solid var(--line); transition: border-color var(--d-quick), background var(--d-quick); }
+.instruments a:hover .screen { border-color: var(--violet); background: var(--raised); }
+.instruments a:not(:hover, :focus-visible) .screen :global(:is(.flow, .breathe)) { animation-play-state: paused; }
+.instruments p { color: var(--text-2); }
+.planned { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s6); padding-block: var(--s6); }
+.planned > div { display: grid; gap: var(--s3); justify-items: start; align-content: start; }
+.planned dl > div { display: grid; grid-template-columns: 11rem 1fr; gap: var(--s4); padding: var(--s4) 0; border-top: 1px dashed var(--line-strong); }
+.planned dt { font-weight: 550; }
+.planned dd { margin: 0; color: var(--text-2); }
+@media (max-width: 1000px) { .liveInner, .planned { grid-template-columns: minmax(0, 1fr); } .instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s4); } }
+@media (max-width: 560px) { .instruments { grid-template-columns: minmax(0, 1fr); } .planned dl > div { grid-template-columns: 1fr; gap: 0; } }

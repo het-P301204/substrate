@@ -1,0 +1,204 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { Bookmark, BookOpen, Boxes, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass } from 'lucide-react'
+import { MotionConfig, motion } from 'motion/react'
+import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
+import { strata } from '@/content'
+import { usePageState, useTheme } from '@/lib/hooks'
+import { useStore, type ThemeChoice } from '@/lib/store'
+import { Dialog, Toasts, toast } from '../ui/blocks'
+import { Button, IconButton } from '../ui/controls'
+import { Go } from '../ui/Go'
+import { CommandPalette, usePalette } from './Search'
+import s from './shell.module.css'
+
+const nav = [
+  { to: '/', label: 'Home', icon: House },
+  { to: '/explore', label: 'Explore', icon: Compass },
+  { to: '/paths', label: 'Learning paths', icon: Route },
+  { to: '/lab', label: 'Interactive lab', icon: FlaskConical },
+  { to: '/how-things-work', label: 'How things work', icon: Boxes },
+  { to: '/atlas', label: 'Technology atlas', icon: Waypoints },
+  { to: '/library', label: 'Library', icon: BookOpen },
+]
+
+const themes: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
+  { value: 'dark', label: 'Dark theme', icon: Moon },
+  { value: 'light', label: 'Light theme', icon: Sun },
+  { value: 'system', label: 'Match my system', icon: Monitor },
+]
+
+export function Mark({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden>
+      <path d="M14 15.5 2.5 20.7 14 26l11.5-5.3z" fill="var(--amber)" />
+      <path d="M14 8.8 2.5 14 14 19.3 25.5 14z" fill="var(--cyan)" />
+      <path d="M14 2 2.5 7.3 14 12.5l11.5-5.2z" fill="var(--violet)" />
+    </svg>
+  )
+}
+
+function SidebarContent({ id, onToggle }: { id: string; onToggle?: () => void }) {
+  const { theme, setTheme, sidebarOpen } = useStore()
+  const here = usePageState((p) => p.stratum)
+  return (
+    <div className={s.sidebarInner}>
+      <Go to="/" className={s.brand} aria-label="Substrate, home"><Mark /><span className={s.label}>Substrate</span></Go>
+      <nav className={s.nav} aria-label="Main">
+        {nav.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end={to === '/'} viewTransition className={s.navItem} title={sidebarOpen ? undefined : label}>
+            {({ isActive }) => (
+              <>
+                {isActive && <motion.span layoutId={`nav-${id}`} className={s.navPill} transition={{ type: 'spring', bounce: 0.1, duration: 0.45 }} />}
+                <Icon size={19} strokeWidth={1.6} aria-hidden />
+                <span className={s.label}>{label}</span>
+              </>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+      {/* The whole platform as five layers, with the one you are in lit up. */}
+      <nav className={s.strata} aria-label="Layers of technology">
+        {[...strata].reverse().map((layer) => (
+          <Go key={layer.id} to={`/explore#${layer.id}`} className={s.stratum} data-tone={layer.id} data-here={here === layer.id} title={layer.name} aria-current={here === layer.id ? 'true' : undefined}>
+            <i /><span className={s.label}>{layer.name}</span>
+          </Go>
+        ))}
+      </nav>
+      <div className={s.sideFoot}>
+        <div className={s.themes} role="group" aria-label="Theme">
+          {themes.map(({ value, label, icon: Icon }) => (
+            <IconButton key={value} label={label} aria-pressed={theme === value} onClick={() => setTheme(value)}><Icon size={18} strokeWidth={1.6} /></IconButton>
+          ))}
+        </div>
+        {onToggle && <IconButton label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'} aria-expanded={sidebarOpen} onClick={onToggle}><PanelLeft size={18} strokeWidth={1.6} /></IconButton>}
+      </div>
+    </div>
+  )
+}
+
+function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (open) ref.current?.showModal()
+    else ref.current?.close()
+  }, [open])
+  useEffect(onClose, [pathname, hash])
+  return (
+    <dialog ref={ref} className={s.drawer} aria-label="Menu" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
+      <SidebarContent id="drawer" />
+    </dialog>
+  )
+}
+
+/** Lets a page put its own controls in the header. */
+export function HeaderTools({ children }: { children: ReactNode }) {
+  const [target, setTarget] = useState<HTMLElement | null>(null)
+  useEffect(() => setTarget(document.getElementById('header-tools')), [])
+  return target && createPortal(children, target)
+}
+
+function QuickNote({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const item = usePageState((p) => p.item)
+  const saveNote = useStore((state) => state.saveNote)
+  const navigate = useNavigate()
+  const [body, setBody] = useState('')
+  const save = () => {
+    const id = saveNote({ body: body.trim(), about: item })
+    setBody('')
+    onClose()
+    toast('Note saved', { label: 'Open it', run: () => navigate(`/library/notes?note=${id}`, { viewTransition: true }) })
+  }
+  return (
+    <Dialog title={item ? `Note on ${item.title}` : 'New note'} open={open} onClose={onClose}>
+      <textarea className={s.noteArea} autoFocus value={body} aria-label="Note" placeholder="What clicked? What is still unclear?"
+        onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && body.trim() && save()} />
+      <div className={s.noteFoot}>
+        <span className="small muted">Kept in this browser.</span>
+        <Button variant="primary" disabled={!body.trim()} onClick={save}>Save note</Button>
+      </div>
+    </Dialog>
+  )
+}
+
+function Header({ onMenu }: { onMenu: () => void }) {
+  const { crumbs, item } = usePageState()
+  const { bookmarks, toggleBookmark } = useStore()
+  const openPalette = usePalette((p) => p.show)
+  const [noting, setNoting] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const saved = !!item && bookmarks.some((b) => b.href === item.href)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(scrollY > 8)
+    onScroll()
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => removeEventListener('scroll', onScroll)
+  }, [])
+
+  return (
+    <header className={s.header} data-scrolled={scrolled}>
+      <IconButton label="Open menu" className={s.menu} onClick={onMenu}><Menu size={20} strokeWidth={1.75} /></IconButton>
+      <nav className={s.crumbs} aria-label="Breadcrumb">
+        <ol>
+          {crumbs.map((crumb, i) => (
+            <li key={crumb.label} aria-current={i === crumbs.length - 1 ? 'page' : undefined}>
+              {crumb.to ? <Go to={crumb.to}>{crumb.label}</Go> : crumb.label}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className={s.tools}>
+        <div id="header-tools" className={s.slot} />
+        <button type="button" className={s.searchButton} onClick={openPalette} aria-label="Search" aria-keyshortcuts="Control+K">
+          <Search size={17} strokeWidth={1.75} aria-hidden /><span>Search anything</span><kbd>Ctrl K</kbd>
+        </button>
+        <IconButton label="Write a note" onClick={() => setNoting(true)}><NotebookPen size={18} strokeWidth={1.6} /></IconButton>
+        {item && (
+          <IconButton label={saved ? 'Remove from library' : 'Save to library'} aria-pressed={saved} onClick={() => { toggleBookmark(item); toast(saved ? 'Removed from library' : 'Saved to library') }}>
+            <Bookmark size={18} strokeWidth={1.6} />
+          </IconButton>
+        )}
+      </div>
+      <QuickNote open={noting} onClose={() => setNoting(false)} />
+    </header>
+  )
+}
+
+export function Shell() {
+  const { sidebarOpen, toggleSidebar } = useStore()
+  const theme = useTheme()
+  const [menu, setMenu] = useState(false)
+  const main = useRef<HTMLElement>(null)
+  const { pathname, hash } = useLocation()
+  const first = useRef(true)
+
+  useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+  useEffect(() => {
+    // Move focus with the page, so keyboard and screen-reader users land in the new content.
+    if (first.current) first.current = false
+    else main.current?.focus({ preventScroll: true })
+  }, [pathname])
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' })
+  }, [hash, pathname])
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className={s.layout} data-open={sidebarOpen}>
+        <a href="#main" className={s.skip} onClick={(e) => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
+        <aside className={s.sidebar}><SidebarContent id="side" onToggle={toggleSidebar} /></aside>
+        <Drawer open={menu} onClose={() => setMenu(false)} />
+        <div className={s.body}>
+          <Header onMenu={() => setMenu(true)} />
+          <main ref={main} id="main" className={s.main} tabIndex={-1}><Outlet /></main>
+        </div>
+        <CommandPalette />
+        <Toasts />
+        {/* A fresh page load has the key 'default', which would otherwise restore the last page's position. */}
+        <ScrollRestoration getKey={(at) => (at.key === 'default' ? at.pathname + at.hash : at.key)} />
+      </div>
+    </MotionConfig>
+  )
+}

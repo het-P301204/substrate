@@ -1,0 +1,79 @@
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  background: var(--bg);
+  scroll-padding-top: calc(var(--header) + var(--s5));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 { font-weight: 500; line-height: 1.12; text-wrap: balance; }
+h1, h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.022em; font-optical-sizing: auto; }
+h1 { font-size: var(--t-page); line-height: 1.02; letter-spacing: -0.03em; }
+h2 { font-size: var(--t-section); }
+h3 { font-size: var(--t-title); letter-spacing: -0.012em; line-height: 1.22; }
+p { text-wrap: pretty; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+button:disabled { cursor: not-allowed; }
+svg { display: block; }
+code, kbd, .mono { font-family: var(--font-mono); font-size: 0.92em; font-feature-settings: 'zero'; }
+
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; border-radius: var(--r-xs); }
+main:focus { outline: none; }
+::selection { background: color-mix(in srgb, var(--violet) 38%, transparent); }
+
+.wrap { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.lead { font-size: var(--t-lead); color: var(--text-2); line-height: 1.55; max-width: 58ch; }
+.muted { color: var(--text-2); }
+.small { font-size: var(--t-small); }
+.link { color: var(--violet); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--violet) 40%, transparent); text-underline-offset: 0.2em; transition: text-decoration-color var(--d-instant); }
+.link:hover { text-decoration-color: currentColor; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Shared line-art language for every diagram and illustration */
+.art { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.art text { stroke: none; fill: var(--text-2); font-family: var(--font-mono); font-size: 11px; }
+.art .tone { stroke: var(--tone, var(--violet)); }
+.art .fill { fill: var(--tone, var(--violet)); stroke: none; }
+.art .wash { fill: color-mix(in srgb, var(--tone, var(--violet)) 14%, var(--bg)); }
+.art .solid { fill: var(--bg); }
+.art .faint { opacity: 0.4; }
+
+@keyframes flow { to { stroke-dashoffset: -24; } }
+@keyframes breathe { 50% { opacity: 0.25; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes ripple { from { transform: scale(0.35); opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+.flow { stroke-dasharray: 5 7; animation: flow 1.1s linear infinite; }
+.breathe { animation: breathe 2.4s var(--ease-in-out) infinite; }
+.spin { transform-box: fill-box; transform-origin: center; animation: spin 7s linear infinite; }
+.ripple { transform-box: fill-box; transform-origin: center; animation: ripple 3s var(--ease-out) infinite; }
+
+/* Room for descenders inside the line masks used by RisingText */
+.rise-mask { padding-bottom: 0.2em; margin-bottom: -0.2em; }
+
+/* Page changes cross-fade the content only; the shell stays put. */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(page) { animation: page-out 140ms ease both; }
+::view-transition-new(page) { animation: page-in 380ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .flow, .breathe, .spin, .ripple { animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

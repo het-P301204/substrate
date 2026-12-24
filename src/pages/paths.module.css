@@ -1,0 +1,46 @@
+.choices { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }
+.choices button { display: flex; align-items: center; gap: var(--s3); height: 46px; padding: 0 var(--s4); border-radius: var(--r-sm); border: 1px solid var(--line); color: var(--text-2); font-weight: 550; transition: color var(--d-quick), border-color var(--d-quick), background var(--d-quick); }
+.choices i { width: 22px; height: 5px; border-radius: 3px; background: var(--tone); }
+.choices small { font-family: var(--font-mono); font-weight: 400; color: var(--text-3); }
+.choices button:hover { color: var(--text); border-color: var(--line-strong); }
+.choices button[aria-pressed='true'] { color: var(--text); border-color: var(--tone); background: color-mix(in srgb, var(--tone) 10%, transparent); }
+.mapScroll { overflow-x: auto; max-width: 1500px; margin: auto; }
+.map { width: 100%; min-width: 980px; height: auto; }
+.band { fill: color-mix(in srgb, var(--tone) 5%, transparent); stroke: none; }
+.map .bandName { font-family: var(--font-display); font-size: 17px; fill: var(--tone); }
+.track { stroke: var(--tone); stroke-width: 4; opacity: 0.2; transition: opacity var(--d-steady); }
+.track[data-on='true'] { opacity: 1; }
+.pulse { stroke: var(--text); stroke-width: 4; stroke-dasharray: 3 97; animation: travel 5s linear infinite; }
+@keyframes travel { from { stroke-dashoffset: 3; } to { stroke-dashoffset: -97; } }
+@media (prefers-reduced-motion: reduce) { .pulse { display: none; } }
+.station { cursor: pointer; opacity: 0.55; transition: opacity var(--d-steady); outline: none; }
+.station[data-on='true'], .station:hover { opacity: 1; }
+.station rect { fill: var(--bg); stroke: var(--text-2); stroke-width: 2.5; transition: stroke var(--d-quick), fill var(--d-quick); }
+.station[data-on='true'] rect { stroke: var(--tone); }
+.station[data-status='done'] rect { fill: color-mix(in srgb, var(--mint) 24%, var(--bg)); stroke: var(--mint); }
+.station[data-status='done'] path { stroke: var(--mint); stroke-width: 2.4; }
+.station[aria-pressed='true'] rect { stroke-width: 5; stroke: var(--text); }
+.station:focus-visible rect { stroke: var(--violet); stroke-width: 6; }
+.stationHit { fill: transparent; stroke: none; }
+.station text { font-family: var(--font-ui); font-size: 13px; fill: var(--text-2); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
+.station[data-on='true'] text { fill: var(--text); }
+.detail { display: grid; grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr); gap: var(--s8); padding-block: var(--s7); align-items: start; }
+.summary { display: grid; gap: var(--s2); margin: var(--s5) 0; max-width: 420px; }
+.modules { position: relative; }
+.modules li { position: relative; }
+.modules li:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 38px; bottom: -18px; width: 3px; background: var(--tone); opacity: 0.45; }
+.modules button { display: flex; align-items: center; gap: var(--s4); width: 100%; min-height: 56px; padding: 0 var(--s3); border-radius: var(--r-sm); transition: background var(--d-quick); }
+.modules button:hover { background: var(--hover); }
+.modules button[aria-pressed='true'] { background: color-mix(in srgb, var(--tone) 12%, transparent); }
+.moduleName { flex: 1; font-size: 1.12rem; font-weight: 520; }
+.dot { position: relative; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--tone); background: var(--bg); flex: none; }
+li[data-status='done'] .dot { background: var(--mint); border-color: var(--mint); color: var(--on-accent); }
+li[data-status='started'] .dot { background: radial-gradient(var(--tone) 38%, var(--bg) 42%); }
+.module { position: sticky; top: calc(var(--header) + var(--s5)); display: grid; gap: var(--s4); justify-items: start; padding: var(--s6); border-radius: var(--r-lg); background: var(--surface); }
+.module h3 { font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1.08; }
+.module > p { color: var(--text-2); }
+.module dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s5); }
+.module dt { color: var(--text-2); }
+.module dd { margin: 0; }
+.planned { display: grid; gap: var(--s2); justify-items: start; }
+@media (max-width: 1000px) { .detail { grid-template-columns: minmax(0, 1fr); gap: var(--s6); } .module { position: static; padding: var(--s5); justify-self: stretch; } }

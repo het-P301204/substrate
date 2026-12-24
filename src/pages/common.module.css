@@ -1,0 +1,8 @@
+.head { display: grid; gap: var(--s4); padding-block: clamp(32px, 6vw, 84px) var(--s7); }
+.head > * { max-width: 860px; }
+.section { padding-block: var(--s7); }
+.split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s8); align-items: center; }
+.sectionTitle { margin-bottom: var(--s5); }
+.buttons { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.end { height: var(--s9); }
+@media (max-width: 1000px) { .split { grid-template-columns: minmax(0, 1fr); gap: var(--s6); } .section { padding-block: var(--s6); } }

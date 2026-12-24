@@ -1,0 +1,47 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { domain, glossary, kindLabel, type TermKind } from '@/content'
+import { usePage } from '@/lib/hooks'
+import { useStore } from '@/lib/store'
+import { Segmented } from '@/components/ui/controls'
+import { Go } from '@/components/ui/Go'
+import s from './library.module.css'
+
+const sorted = [...glossary].sort((a, b) => a.name.localeCompare(b.name))
+
+export function Component() {
+  usePage('Glossary', [{ label: 'Library', to: '/library' }, { label: 'Glossary' }])
+  const [params] = useSearchParams()
+  const target = params.get('term')
+  const visit = useStore((state) => state.visit)
+  const [kind, setKind] = useState<TermKind | 'all'>('all')
+  const [query, setQuery] = useState('')
+  useEffect(() => {
+    const term = glossary.find((t) => t.id === target)
+    if (!term) return
+    setKind('all'); setQuery('')
+    visit({ href: `/library/glossary?term=${term.id}`, title: term.name, type: 'term' })
+    // Wait for the unfiltered list, and for the router to finish restoring scroll.
+    const id = setTimeout(() => document.getElementById(`term-${term.id}`)?.scrollIntoView({ block: 'center' }), 60)
+    return () => clearTimeout(id)
+  }, [target, visit])
+  const groups = useMemo(() => {
+    const shown = sorted.filter((t) => (kind === 'all' || t.kind === kind) && `${t.name} ${t.definition}`.toLowerCase().includes(query.trim().toLowerCase()))
+    return Object.entries(Object.groupBy(shown, (t) => t.name[0].toUpperCase()))
+  }, [kind, query])
+  return (
+    <>
+      <div className={s.filters}>
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter words" aria-label="Filter words" />
+        <Segmented label="Kind" value={kind} onChange={setKind} options={[{ value: 'all', label: 'All' }, ...(Object.keys(kindLabel) as TermKind[]).map((k) => ({ value: k, label: `${kindLabel[k]}s` }))]} />
+      </div>
+      {groups.map(([letter, terms]) => (
+        <section key={letter} className={s.letter}>
+          <h2>{letter}</h2>
+          <dl>{terms!.map((t) => <div key={t.id} id={`term-${t.id}`} data-target={t.id === target}><dt>{t.name}</dt><dd>{t.definition} <Go to={`/explore/${t.domain}`} className="link">{domain(t.domain).name}</Go></dd></div>)}</dl>
+        </section>
+      ))}
+      {!groups.length && <p className={s.nothing}>No word matches “{query}”.</p>}
+    </>
+  )
+}

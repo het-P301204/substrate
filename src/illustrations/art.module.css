@@ -1,0 +1,21 @@
+.device { width: 100%; height: auto; overflow: visible; }
+.shell, .inside { transition: opacity var(--d-steady) var(--ease-out); }
+.device[data-xray-mode='off'] .inside { opacity: 0; }
+.device[data-xray-mode='hover'] .inside { opacity: 0.3; }
+.device[data-xray-mode='on'] .shell { opacity: 0.38; }
+:is([data-xray]:hover, [data-xray]:focus-visible) .device[data-xray-mode='hover'] .shell { opacity: 0.3; }
+:is([data-xray]:hover, [data-xray]:focus-visible) .device[data-xray-mode='hover'] .inside { opacity: 1; }
+@media (hover: none) {
+  .device[data-xray-mode='hover'] .inside { opacity: 0.9; }
+  .device[data-xray-mode='hover'] .shell { opacity: 0.45; }
+}
+.part { --tone: var(--cyan); stroke: color-mix(in srgb, var(--cyan) 65%, var(--text-2)); transition: opacity var(--d-quick), stroke var(--d-quick); }
+.part[role='button'] { cursor: pointer; }
+.part[role='button']:hover { stroke: var(--text); }
+.part[data-active='true'] { --tone: var(--violet); stroke: var(--violet); stroke-width: 2.2; }
+.part[data-dim='true'] { opacity: 0.4; }
+.part[data-dim='true']:hover { opacity: 0.85; }
+.part:focus-visible { outline: 2px solid var(--violet); outline-offset: 5px; border-radius: 4px; }
+.hit { fill: transparent; stroke: none; }
+
+.domain { width: 100%; height: auto; overflow: visible; }

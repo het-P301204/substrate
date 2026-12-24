@@ -1,0 +1,4 @@
+.name { font-family: var(--font-ui); font-size: 12px; white-space: nowrap; color: var(--text-2); transition: opacity var(--d-quick), color var(--d-quick); user-select: none; text-shadow: 0 0 6px var(--bg), 0 0 3px var(--bg); }
+.name[data-lit='true'] { color: var(--text); font-weight: 600; }
+.name[data-dim='true'] { opacity: 0.2; }
+@media (max-width: 700px) { .name:not([data-lit='true']) { opacity: 0; } }

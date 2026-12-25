@@ -23,7 +23,7 @@ export function checkConfig(sim: SimId, raw: unknown): string | undefined {
   const kinds = kindsOf[sim]
   if (kinds) { const wrong = checkBoard(raw.board as Board, kinds); if (wrong) return wrong }
   switch (sim) {
-    case 'micro': case 'cpu': return isText(raw.code) ? undefined : 'Its program is missing.'
+    case 'micro': case 'cpu': case 'riscv': return isText(raw.code) ? undefined : 'Its program is missing.'
     case 'circuit': {
       const s = raw.scope
       if (s !== undefined && !(isObject(s) && typeof s.time === 'number' && s.time > 0 && s.time <= 1 && Array.isArray(s.volts) && s.volts.length === 2 && s.volts.every((v) => typeof v === 'number' && v > 0))) return 'Its oscilloscope settings are not valid.'
@@ -52,7 +52,7 @@ export function readFile(text: string): { file: LabFile } | { wrong: string } {
   try { raw = JSON.parse(text) } catch { return { wrong: 'This is not a file from this lab.' } }
   if (!isObject(raw) || raw.format !== 'substrate-lab') return { wrong: 'This is not a file from this lab.' }
   if (raw.version !== 1) return { wrong: 'This file comes from a newer version of the lab.' }
-  if (!isText(raw.name, 200) || !isText(raw.lab, 40) || !isText(raw.experiment, 60) || !['circuit', 'micro', 'logic', 'cpu', 'network', 'wireless', 'iot', 'robot', 'security'].includes(String(raw.sim))) return { wrong: 'This file is incomplete.' }
+  if (!isText(raw.name, 200) || !isText(raw.lab, 40) || !isText(raw.experiment, 60) || !['circuit', 'micro', 'logic', 'cpu', 'riscv', 'network', 'wireless', 'iot', 'robot', 'security'].includes(String(raw.sim))) return { wrong: 'This file is incomplete.' }
   const wrong = checkConfig(raw.sim as SimId, raw.config)
   return wrong ? { wrong: `This file cannot be opened. ${wrong}` } : { file: raw as unknown as LabFile }
 }

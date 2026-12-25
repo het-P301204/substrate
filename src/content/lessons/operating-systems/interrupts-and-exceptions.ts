@@ -1,0 +1,156 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'interrupts-and-exceptions',
+  intro: {
+    what: 'An interrupt is a call from a device: “I have something for you.” An exception is a call from the processor itself: “I cannot finish this instruction.” In both cases the running program is stopped, and the kernel takes over.',
+    why: 'A kernel does not run all the time. It has to be called. Programs call it on purpose, with a system call. But a key press, an arriving packet or a missing page of memory come without warning, and need an answer too.',
+    problem: 'The program that happens to be running knows nothing about it, and must not suffer. It may be stopped between any two instructions, and must go on later as if nothing had happened. All of that has to take a few microseconds at most.',
+    where: 'Thousands of times a second in every PC, phone and server. While you read this sentence, your computer has probably handled some hundreds of them.',
+    engineer: 'Interrupts are where hardware and software touch. Drivers, real-time behaviour, energy use and many strange crashes can only be understood from here. And the same mechanism gives you virtual memory and debuggers.',
+  },
+  simple: [
+    { type: 'statement', text: 'You are reading a book. The doorbell rings. A minute later, you come to a word you do not know.' },
+    'Both make you stop, but they are different. The doorbell comes from outside. It has nothing to do with the book, and it could have rung at any other moment. You put in a bookmark, open the door, come back and read on.',
+    'The unknown word comes from the book itself. It will stop you at exactly this place, every time you read it. You put in a bookmark, look the word up, and then read **the same sentence again**, now with success.',
+    'The doorbell is an **[[interrupt]]**. The unknown word is an **[[exception]]**. The bookmark is the note of where you were. And the person who opens doors and looks up words is always the same one: the [[kernel]].',
+    'What if the word is not in any dictionary, because it is a misprint? Then you cannot go on with this book. That happens as well. A program that divides by zero, or reaches into memory that is not its own, is ended by the kernel.',
+    'One more thing about the doorbell. If ten parcels arrive, one after the other, you do not want to unpack each of them at the door. You take it, put it in the hall, and go back to your book. The unpacking comes later. Good kernels do the same.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Interrupt', body: 'A signal from a device or a clock. It can come between any two instructions.', term: 'interrupt' },
+      { name: 'Exception', body: 'Caused by the instruction that is running: a missing page, a forbidden instruction, a division by zero.', term: 'exception' },
+      { name: 'Trap', body: 'An exception on purpose. A [[system-call]] is one, and so is the breakpoint of a debugger.' },
+      { name: 'Handler', body: 'The piece of kernel code that is responsible for one kind of event.' },
+      { name: 'Vector', body: 'The number of the event. It leads to the right handler, through a table.' },
+      { name: 'Interrupt controller', body: 'A part of the hardware that collects the signals of all devices, puts them in order and passes them to a core.' },
+      { name: 'Masking', body: 'Telling the processor: no interrupts for a moment. They are not lost, they wait.' },
+    ] },
+    'So there are three ways into the kernel, and they differ in two questions. Who caused it? And will it happen again if the program is repeated? A system call is caused by the program, on purpose. An exception is caused by the program, not on purpose. An interrupt is caused by somebody else.',
+    'What they have in common is the way in. The processor notes where it was, raises its privilege level, and jumps to an address that the kernel has set. The program has no say in it, which is exactly the point.',
+  ],
+  inside: [
+    { type: 'walk', title: 'From a network packet to a waiting program', diagram: {
+      label: 'A network card signals the interrupt controller, which interrupts a core. The core saves its place, looks up the handler, which only confirms and plans the rest. The later part processes the packets and wakes a program.',
+      nodes: { card: ['Network card', 0, 0, 'matter'], pic: ['Interrupt controller', 1, 0, 'logic'], core: ['Core', 2, 0, 'logic'], running: ['Running program', 3, 0, 'machines'], table: ['Vector table', 2, 1, 'code'], quick: ['Quick half', 1, 1, 'code'], later: ['Later half', 1, 2, 'code'], ram: ['Packets in RAM', 0, 1, 'connection'], waiting: ['Waiting program', 2, 2, 'machines'] },
+      links: ['card>pic: signal', 'pic>core', 'core<>running', 'core>table', 'table>quick', 'quick>later: planned', 'card>ram', 'ram>later', 'later>waiting: wake up'],
+    }, steps: [
+      { title: 'Something has arrived', body: 'The network card has already put the packet into memory, by itself. Now it sends a signal.', technical: 'The card wrote the data by direct memory access. The signal is itself a small message on PCI Express, addressed to one core.', at: ['card', 'ram', 'pic'] },
+      { title: 'To one of the cores', body: 'The controller picks the most urgent signal and a core that should deal with it.', at: ['pic', 'core'] },
+      { title: 'Finish, then stop', body: 'The core completes the instruction it is working on. Then it notes where it was, and changes into kernel mode.', technical: 'A fast core has many instructions in progress. It completes those before the chosen point and throws away the rest, so that the interruption falls exactly between two instructions.', at: ['core', 'running'] },
+      { title: 'Which handler?', body: 'The number of the interrupt leads to a line in a table, and that to the handler of the network driver.', technical: 'On x86 the table is called IDT and has 256 entries. The first 32 are reserved for exceptions. RISC-V has a single entry point and a register that gives the reason.', at: ['core', 'table'] },
+      { title: 'The quick half', body: 'It does only what cannot wait: tell the card that it has been heard, and note that there is work. A few microseconds, no more.', technical: 'During this time the same interrupt is blocked on this core. Nothing here may sleep, because there is no thread that could be put to sleep.', at: ['quick'] },
+      { title: 'The later half', body: 'A little later, with interrupts switched on again, the real work is done: check the packets, sort them, and hand them to the right connection.', technical: 'Linux has several ways for this: softirqs, workqueues and handlers with a thread of their own. They differ in whether they may sleep.', at: ['later', 'ram'] },
+      { title: 'Somebody was waiting', body: 'A program had asked for data from this connection, and was asleep. Now it is ready, and will soon get a core.', at: ['later', 'waiting'] },
+      { title: 'Back to the bookmark', body: 'The program that was interrupted goes on with its next instruction. All its registers are as they were.', at: ['core', 'running'] },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      'Why not simply ask every device now and then whether it has something? That is called **polling**. For a keyboard it would mean asking a thousand times a second, and hearing “no” almost every time. An interrupt costs nothing as long as nothing happens. And the processor can sleep.',
+      'But sometimes asking is better. If a million packets a second arrive, there would be a million interruptions, and the kernel would do nothing else. So it says after the first one: do not ring any more, I will come and look myself until the box is empty. When it gets quiet, the bell is switched on again.',
+      { type: 'formula', tex: 'load = r \\cdot c', inputs: [
+        { symbol: 'r', name: 'interrupts each second', unit: '1/s', min: 100, max: 1e6, value: 20000, log: true },
+        { symbol: 'c', name: 'time for each, with everything', unit: 's', min: 5e-7, max: 2e-5, value: 3e-6, log: true },
+      ], result: { symbol: 'load', name: 'part of one core', unit: '', of: ({ r, c }) => r * c }, say: (_, x) => (x >= 1 ? 'More than one whole core. Nothing else would ever run. The kernel has to collect them or ask by itself.' : `${(x * 100).toFixed(x < 0.01 ? 2 : 0)}% of one core goes into interruptions. ${x > 0.3 ? 'That is a lot. It is time to handle several at once.' : 'Quite bearable.'}`) },
+      'One interrupt is special: the clock. The kernel sets a timer before it lets a program run. If the program does not come back by itself, the timer brings the kernel back. Without it, a single endless loop would own the machine.',
+      { type: 'expand', title: 'What is behind a “segmentation fault” or an “access violation”?', text: 'An exception that could not be repaired. The program used an address that does not belong to it, often because of a wrong pointer. The processor refused, the kernel looked at its tables, found nothing that fits, and ended the program. It is an unfriendly message, but good news for everyone else on the machine: the wall has held.' },
+    ),
+    ...technically(
+      '**What the hardware does by itself** is surprisingly little. On RISC-V, a trap into the kernel does this: it blocks interrupts, copies the program counter to `sepc`, notes the previous privilege level, writes the reason into `scause`, raises the level, and sets the program counter from `stvec`. It does not change the page table, does not switch the stack and saves no other register. All of that is left to a few lines of assembly at the entry. x86 does somewhat more: it finds a safe stack and pushes five values on it.',
+      '**Faults, traps and aborts.** For a *fault*, the saved address is that of the instruction itself, so it is repeated after the repair. A page fault is one. For a *trap*, it is the address of the next instruction, as with a system call or breakpoint. An *abort* means that nothing sensible can be saved, as with some hardware errors. This little difference in one saved address is what makes virtual memory possible.',
+      '**A page fault, seen from here.** The core stores the faulting address in a register and gives a reason: reading or writing, program or kernel, present or not. The handler looks whether the address belongs to the process. If so, it brings in the page and returns, and the instruction runs again. If not, the process gets a signal. Even the kernel uses this. When it copies data from a program, it does not check in advance whether every page is there. If one is bad, the exception handler finds the address of the copying instruction in a table, and jumps to code that returns an error.',
+      '**The split in a driver** looks like this in Linux. One function runs at once, the other in a thread, where it may sleep:',
+      { type: 'code', language: 'c', title: 'Quick half and later half of a sensor driver (Linux, shortened)', code: 'static irqreturn_t quick(int irq, void *data) {\n    struct sensor *s = data;\n    unsigned status = *s->status;\n    if (!(status & 1)) return IRQ_NONE;\n    *s->status = 1;\n    return IRQ_WAKE_THREAD;\n}\n\nstatic irqreturn_t later(int irq, void *data) {\n    struct sensor *s = data;\n    report(s, read_slowly(s));\n    return IRQ_HANDLED;\n}\n\n/* at the start of the driver */\nrequest_threaded_irq(irq, quick, later, IRQF_SHARED, "sensor", s);', notes: [
+        { line: 4, text: 'Lines can be shared. “Not mine” is an honest answer, and the kernel asks the next driver.' },
+        { line: 5, text: 'Tell the device that it has been heard. Otherwise it would ring again as soon as you leave.' },
+        { line: 6, text: 'The rest, please, as soon as the thread gets a core.' },
+        { line: 11, text: 'May take milliseconds over a slow bus. That would be unthinkable in the quick half.' },
+      ] },
+      '**Masking** protects data that a handler and ordinary kernel code share. If the code holds a spinlock and the handler on the same core wants it too, the handler would wait for ever for code that it has itself interrupted. So the kernel takes such locks with interrupts switched off on this core. Every microsecond of that adds to the worst reaction time of the system, which is why real-time kernels keep these stretches very short. A few events, the non-maskable interrupts, get through all the same: hardware errors, and watchdogs that notice a hung core.',
+      '**Too many interrupts** can bring a system to **livelock**: it spends all its time on interruptions, and never gets to the work they announce. Network cards therefore collect several packets before they ring, and Linux switches to polling under load. This scheme is called NAPI: the interrupt is switched off, a function fetches packets up to a limit, and only when the queue is empty is the interrupt switched on again.',
+      'On a computer with several cores, the kernel also decides who gets which interrupt. Cores send each other interrupts too, for example to say: “I have changed the page tables, forget your old translations.”',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A key press', body: 'The USB controller interrupts, the driver reads which key it was, and the editor is woken. From key to letter takes some milliseconds, and most of that is the screen.', to: '/visualizations/driver-communication' },
+      { title: 'A sleeping laptop', body: 'All cores are off. The lid switch or the network card can still send one signal, and that is enough to wake the rest.', to: '/how-things-work/laptop' },
+      { title: 'A microcontroller', body: 'The same idea in small: a table, short handlers, and no kernel in between.', to: '/learn/timers-and-interrupts' },
+      { title: 'A debugger', body: 'It replaces one instruction by a breakpoint. When the program gets there, an exception hands control to the debugger.', to: '/learn/debugging-hardware' },
+      { title: 'A network server', body: 'With ten million packets a second, interrupts alone would be hopeless. The card spreads the packets over many cores, and each asks for itself.', to: '/how-things-work/rack-server' },
+    ] },
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'Sources of events on the left and at the top, the table in the middle, and kinds of handlers on the right.',
+      nodes: { devices: ['Devices', 0, 0, 'matter'], clock: ['Clock', 0, 1, 'matter'], program: ['Program itself', 0, 2, 'machines'], cores: ['Other cores', 1, 0, 'logic'], table: ['Vector table', 1, 1, 'code'], driver: ['Driver’s handler', 2, 0, 'code'], sched: ['Scheduler', 2, 1, 'code'], fault: ['Fault handler', 2, 2, 'code'] },
+      links: ['devices>table: interrupt', 'clock>table: interrupt', 'program>table: exception', 'cores>table: interrupt', 'table>driver', 'table>sched', 'table>fault'],
+    }, components: [
+      { id: 'devices', name: 'Devices', purpose: 'Report that something is finished or has arrived.', how: 'They ring only when there is a reason. What it was, the driver has to ask.', inputs: 'The outside world', outputs: 'A signal', connects: 'The interrupt controller', common: 'Network, drive, USB, sound', topic: 'device-drivers' },
+      { id: 'clock', name: 'Clock', purpose: 'Gives the kernel back its control.', how: 'Set to ring after a certain time. It ends time slices and wakes sleeping programs.', inputs: 'A moment, set by the kernel', outputs: 'An interrupt', connects: 'The scheduler', common: 'One in each core', topic: 'timers-interrupts' },
+      { id: 'program', name: 'The program itself', purpose: 'Causes exceptions, without wanting to.', how: 'A missing page is normal and is repaired. A division by zero is a mistake and ends the program, unless it has prepared for it.', technical: 'On Linux the process gets a signal such as SIGSEGV or SIGFPE. On Windows it is structured exception handling.', inputs: 'An instruction that cannot be finished', outputs: 'A reason and an address', connects: 'The fault handler', topic: 'virtual-memory' },
+      { id: 'cores', name: 'Other cores', purpose: 'Ask each other for something.', how: 'A core can interrupt another: run this thread, stop, or forget your old address translations.', inputs: 'A request', outputs: 'An interrupt on another core', connects: 'All cores', topic: 'multicore-systems' },
+      { id: 'table', name: 'Vector table', purpose: 'Leads from a number to a handler.', how: 'Filled in by the kernel while starting. Only the kernel can change it.', technical: 'Its address is in a register that can be written only at a high privilege level.', inputs: 'A number', outputs: 'An address', connects: 'All sources and all handlers', common: '256 entries on x86', topic: 'interrupt-handling' },
+      { id: 'driver', name: 'Driver’s handler', purpose: 'Knows the device.', how: 'Quick half at once, later half when there is time.', inputs: 'An interrupt', outputs: 'Data, and woken programs', connects: 'Its device', topic: 'device-drivers' },
+      { id: 'sched', name: 'Scheduler', purpose: 'Decides anew.', how: 'After many interrupts, another thread is more urgent than the one that was running. Then the kernel returns to that one.', inputs: 'A tick, or a woken thread', outputs: 'A context switch, perhaps', connects: 'Clock and drivers', topic: 'cpu-scheduling' },
+      { id: 'fault', name: 'Fault handler', purpose: 'Repairs or ends.', how: 'Most of its work is bringing in pages. Only rarely does it have bad news for a program.', inputs: 'Address and reason', outputs: 'A repaired page table, or a signal', connects: 'The memory manager', topic: 'memory-management' },
+    ] },
+  ],
+  system: [
+    'If you followed the other lessons on operating systems, you have met this mechanism again and again. The clock interrupt makes **scheduling** possible. The page fault makes **virtual memory** possible. The system call is a trap. The driver depends on its handler. Take interrupts away, and none of it works.',
+    { type: 'mermaid', label: 'A flowchart that sorts events: from outside or from the running instruction, on purpose or not, repairable or not.', caption: 'Three questions are enough to sort every way into a kernel.', code: 'flowchart TB\n  E["The program stops"] --> Q{"Caused by the<br/>running instruction?"}\n  Q -->|no| I["Interrupt:<br/>device, clock, other core"]\n  Q -->|yes| P{"On purpose?"}\n  P -->|yes| S["System call<br/>or breakpoint"]\n  P -->|no| R{"Can it be repaired?"}\n  R -->|yes| F["Repair, then repeat<br/>the instruction"]\n  R -->|no| X["End the program"]' },
+    'And it explains a sentence from the first lesson on kernels: a kernel does not run beside your programs. It runs in between, whenever something calls it.',
+  ],
+  security: [
+    'A handler runs with full rights, in the middle of somebody else’s work, and has no time for long checks. That is a delicate combination.',
+    { type: 'concepts', items: [
+      { name: 'The table is the target', body: 'Whoever could change it would control the machine. So it is out of reach for programs, and modern kernels make it read-only even for themselves.' },
+      { name: 'Do not believe a device', body: 'A length or an index that comes from a device can be wrong, by a defect or on purpose. A good driver checks it like input from a stranger.' },
+      { name: 'Floods', body: 'A defective or hostile device can ring without a pause. Kernels notice that, and switch the line off. In your log you then find a message such as “nobody cared”.' },
+    ] },
+    ...technically('When entering from a program, the kernel must not rely on anything in the registers, not even on the stack pointer. Mistakes in these few lines of assembly have led to serious holes, which is why they are among the most carefully reviewed code in any kernel. Devices with direct memory access can also forge interrupt messages. An IOMMU with interrupt remapping checks which device may send which interrupt.'),
+  ],
+  takeaways: [
+    'There are three ways into a kernel: system calls on purpose, exceptions by accident, interrupts from outside.',
+    'The processor saves the place, raises its privilege and jumps through a table that only the kernel can change.',
+    'Handlers do the minimum at once and leave the rest for later.',
+    'After a repaired fault, the same instruction is repeated. That is the secret behind virtual memory.',
+    'If events come too often, asking is better than being called, and good kernels switch between the two.',
+  ],
+  check: { questions: [
+    ask('sort', 'choice', 'A program reads from a page that has been moved to the drive. What is that?',
+      wrong('An interrupt', 'It is caused by the running instruction, and would happen at the same place again.'),
+      right('An exception', 'The instruction could not be finished. The kernel fetches the page, and the instruction is repeated.'),
+      wrong('A system call', 'The program did not ask for anything. It does not even know that the page was missing.')),
+    ask('halves', 'concept', 'Why is the work of a handler divided in two?',
+      right('Because other interrupts have to wait while the first half runs', 'The shorter it is, the sooner the next event is noticed. Everything that can wait is done afterwards.'),
+      wrong('Because two cores are needed for it', 'Both halves can run on the same core, one after the other.'),
+      wrong('Because the device needs two answers', 'The device gets one confirmation, in the first half.')),
+    ask('flood', 'scenario', 'A server handles 500,000 interrupts a second from its network card, at 2 microseconds each. What do you expect?',
+      wrong('A slightly warmer processor', 'Work it out: 500,000 × 2 microseconds is a whole second of work in every second.'),
+      wrong('Lost data on the drive', 'The drive has nothing to do with it.'),
+      right('One core has no time left for anything else', 'The system should collect packets, ask by itself, and spread the work over several cores.')),
+    ponder('loop', 'concept', 'A program contains an endless loop without a single system call. Why does your computer still react?', 'Because the clock does not ask for permission. Before the kernel let the program run, it set a timer. The timer interrupts the loop, the kernel gets the core back, and the scheduler sees that others are waiting. The loop gets its next turn later, and so on. It uses a lot of processor time, but it cannot keep the core. In the cooperative systems of the past, the same loop would have frozen the whole screen.'),
+    ponder('count', 'practice', 'On Linux, look at the file /proc/interrupts twice, a few seconds apart. Which numbers have grown most? On Windows, add the counter “Interrupts/sec” in the performance monitor.', 'You will typically see a row for each source and a column for each core. The timer rows and those for calls between cores grow steadily. The row of your network card grows when you load a page, and that of the drive when you open a large program. If one device grows by many thousands a second without any reason, that is worth a closer look. Reading the file changes nothing, so you can do it as often as you like.'),
+  ] },
+  related: [
+    { label: 'From an app to a device', to: '/visualizations/driver-communication', why: 'Keyboard, drive and network card, with their interrupts.' },
+    { label: 'Interrupts', to: '/visualizations/interrupts', why: 'Asking all the time, or being called: the same button in two ways.' },
+    { label: 'Timers and interrupts', to: '/learn/timers-and-interrupts', why: 'The same mechanism on a microcontroller, with nothing in between.' },
+    { label: 'Paging and swapping', to: '/learn/paging-and-swapping', why: 'What the most important exception is used for.' },
+  ],
+  references: [
+    cite('xv6', 'What RISC-V hardware does at a trap, and what the kernel has to add.'),
+    cite('intelSdm', 'Vectors, faults, traps and aborts on x86.'),
+    cite('ostepDevices', 'Interrupts, polling, livelock and collecting interrupts.'),
+    cite('kernelIrq', 'How Linux handles interrupt lines.'),
+    cite('kernelWorkqueue', 'Doing the later half in a thread.'),
+    cite('kernelNapi', 'Interrupt first, then polling, for network cards.'),
+    cite('kernelExceptions', 'How the kernel survives a bad address from a program.'),
+    cite('kernelEntry', 'The ways into the Linux kernel on x86.'),
+  ],
+} satisfies Lesson

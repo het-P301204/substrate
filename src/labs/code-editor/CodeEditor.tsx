@@ -8,6 +8,7 @@ import { Decoration, EditorView, GutterMarker, gutter, keymap, type DecorationSe
 import { tags as t } from '@lezer/highlight'
 import { toast } from '@/components/ui/blocks'
 import { opNames } from '../cpu-simulator/cpu'
+import { abi, mnemonics } from '../riscv/riscv'
 import { LONGEST } from '../persistence/files'
 import s from './code.module.css'
 
@@ -52,6 +53,25 @@ const assembly = StreamLanguage.define<{ start: boolean }>({
   languageData: { commentTokens: { line: ';' } },
 })
 
+/** RISC-V assembly, as ordinary assemblers read it. */
+const riscv = StreamLanguage.define<{ start: boolean }>({
+  startState: () => ({ start: true }),
+  token(stream, state) {
+    if (stream.sol()) state.start = true
+    if (stream.eatSpace()) return null
+    if (stream.match(/^#.*/)) return 'comment'
+    if (stream.match(/^"(\\.|[^"\\])*"?/) || stream.match(/^'\\?.'/)) return 'string'
+    if (state.start && stream.match(/^[A-Za-z_.][\w.]*\s*:/)) return 'labelName'
+    if (stream.match(/^-?(0x[0-9a-f]+|0b[01]+|\d+)/i)) return 'number'
+    if (stream.match(/^\.\w+/)) { state.start = false; return 'meta' }
+    const word = stream.match(/^[A-Za-z_]\w*/) as RegExpMatchArray | null
+    if (word) { const first = state.start; state.start = false; return first ? (mnemonics.includes(word[0].toLowerCase()) ? 'keyword' : null) : abi.includes(word[0]) || /^(x\d+|fp)$/.test(word[0]) ? 'typeName' : 'labelName' }
+    stream.next()
+    return 'punctuation'
+  },
+  languageData: { commentTokens: { line: '#' } },
+})
+
 /** Marks text that the page put here. Reporting it back as typing would break the undo of the bench. */
 const outside = Annotation.define<boolean>()
 const setMarks = StateEffect.define<{ line?: number; fault?: number }>()
@@ -75,7 +95,7 @@ const dot = new Dot()
 export interface CodeEditorProps {
   value: string
   onChange: (value: string) => void
-  language: 'arduino' | 'assembly'
+  language: 'arduino' | 'assembly' | 'riscv'
   label: string
   /** Line that runs now, counted from 1. */
   line?: number
@@ -107,7 +127,7 @@ export default function CodeEditor({ value, onChange, language, label, line, fau
       state: EditorState.create({
         doc: value,
         extensions: [
-          gutters.current.of(stopGutter()), basicSetup, keymap.of([indentWithTab, { key: 'F9', run: (v) => { latest.current.onStop?.(v.state.doc.lineAt(v.state.selection.main.head).number); return !!latest.current.onStop } }]), language === 'arduino' ? cpp() : assembly, syntaxHighlighting(colours), look, lineMarks,
+          gutters.current.of(stopGutter()), basicSetup, keymap.of([indentWithTab, { key: 'F9', run: (v) => { latest.current.onStop?.(v.state.doc.lineAt(v.state.selection.main.head).number); return !!latest.current.onStop } }]), language === 'arduino' ? cpp() : language === 'riscv' ? riscv : assembly, syntaxHighlighting(colours), look, lineMarks,
           EditorState.tabSize.of(2), EditorView.contentAttributes.of({ 'aria-label': label, spellcheck: 'false', autocapitalize: 'off' }),
           EditorState.changeFilter.of((tr) => {
             const fits = tr.annotation(outside) || tr.newDoc.length <= LONGEST || tr.newDoc.length <= tr.startState.doc.length

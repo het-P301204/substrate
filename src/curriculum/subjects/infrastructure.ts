@@ -210,7 +210,7 @@ export default build('infrastructure', [
         keywords: ['type 1', 'type 2', 'KVM', 'live migration', 'VM escape'],
         lessons: [
           ['two-types', 1, 'On the metal, or on a system', 12, 'Compare the two types of hypervisor'],
-          ['trapping', 4, 'Catching forbidden instructions', 18, 'Explain what happens when a guest uses a privileged instruction'],
+          ['trapping', 4, 'Virtual machines and hypervisors', 22, 'Explain how a processor, memory and devices are shared between guests', 'virtual-machines'],
           ['moving', 6, 'Moving a running machine', 14, 'Describe live migration'],
           ['walls-between', 8, 'The wall between guests', 14, 'Explain why a guest escape is so serious'],
         ],
@@ -226,7 +226,7 @@ export default build('infrastructure', [
         lessons: [
           ['works-on-mine', 1, 'It works on my machine', 12, 'Explain the problem containers solve'],
           ['layers', 3, 'An image made of layers', 14, 'Describe how an image is built'],
-          ['made-of-limits', 4, 'A process with blinkers on', 16, 'Explain how the kernel isolates a container'],
+          ['made-of-limits', 4, 'Containers: a process with blinkers on', 22, 'Explain how the kernel isolates a container', 'containers'],
           ['container-or-vm', 7, 'Container or virtual machine?', 12, 'Choose between them for three cases'],
           ['thin-walls', 8, 'Thinner walls', 12, 'List four habits that make containers safer'],
         ],

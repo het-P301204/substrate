@@ -1,0 +1,2 @@
+import type { SystemAreaId } from '../types'
+export const systemAreaIds: SystemAreaId[] = ['computer-fundamentals', 'digital-architecture', 'processor-architecture', 'instruction-sets', 'assembly', 'memory-architecture', 'gpu-computing', 'motherboard-architecture', 'firmware-and-boot', 'operating-systems', 'kernel-internals', 'process-management', 'memory-management', 'filesystems', 'device-drivers', 'linux-internals', 'windows-internals', 'mobile-operating-systems', 'virtualization', 'performance', 'os-security', 'projects']

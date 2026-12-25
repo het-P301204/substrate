@@ -1,3 +1,4 @@
+import { numbers } from './numbers'
 import { gateRules, type GateType } from '@/lib/logic'
 import { define, type Values, type Visualization } from '../types'
 import { adder, addition, choose, clocked, gate, gates, type AdderState, type Addition, type ChooseState, type Clocked, type ClockedKind, type GateState } from './models'
@@ -138,4 +139,4 @@ const clockedCircuits = define<Clocked>({
   ],
 })
 
-export const visualizations: Visualization[] = [logicGates, binaryAddition, adders, multiplexer, clockedCircuits]
+export const visualizations: Visualization[] = [logicGates, binaryAddition, adders, multiplexer, ...numbers, clockedCircuits]

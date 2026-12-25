@@ -73,6 +73,14 @@ In scenarios, a mint square means the stage works without the internet, and a cy
 - In cross-sections of chips and boards, colours stand for materials and the names stand beside them. The legend repeats the important ones.
 - A safety note has a rose outline and stands before everything else on the page.
 
+## Computers and systems
+
+- The hub shows six layers, applications at the top and logic at the bottom, each with the colour of its layer as a bar on the left. Areas are links with a question, not cards.
+- A comparison table has the thing itself in the first column. Below 720 px each row becomes a block, with the name of the column above each value.
+- In drawings of systems, dashed frames are borders of rights: user mode, kernel mode, hardware. Amber lines cross into the kernel, mint lines carry data back.
+- Commands and output stand in a sunken box, the command itself in violet. Output is an example, and the page says so.
+- Fields of an instruction: violet says what to do, cyan is an input, mint the result, amber a number.
+
 ## The lab
 
 - A bench has a wide work area and a column of 340 px: first the steps, then the selected part, then readings. On a phone the steps come first.
@@ -102,6 +110,7 @@ Three states that differ in shape and word, not only in colour: a dashed ring fo
 | Devices | Viewer, Anatomy, Flows, Software, Connections (ExchangeView), Security, Electronics, ScenarioPlayer, EvidenceBadge, DeviceCard, in `src/devices/device-explorer/` |
 | Visualizations | Player, Viewport, Visual, LessonVisuals, SystemDiagram, IsoDrawing, and the kit (Part, Box, Wire, Traveller, Plot, Cells, Lamp, Toggle), in `src/visualizations/` |
 | Hardware engineering | Ticks, Plan (diagram with its parts), OpenInLab, in `src/pages/engineering/` |
+| Computers and systems | AreaView, Ticks and Rail (shared with hardware engineering), CompareTable, in `src/pages/` and `src/components/lesson/` |
 | Lab | Workbench, BoardEditor, Inspector, Steps, Multimeter, Oscilloscope, TimeChart, CodeEditor, SceneFrame, in `src/labs/` |
 | Text motion | RisingText, ReadingText, CipherText (adapted from React Bits) |
 | Shell | Sidebar, Drawer, Header with breadcrumbs, HeaderTools, QuickNote, CommandPalette, SearchPanel |

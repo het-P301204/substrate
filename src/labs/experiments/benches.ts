@@ -7,6 +7,7 @@ export const benches: Record<LabRoomId, Configs[keyof Configs]> = {
   'circuit-design': { board: board({}) },
   'digital-logic': { board: board({ IN1: ['in', 40, 60], IN2: ['in', 40, 140], XOR1: ['xor', 180, 80], OUT1: ['out', 340, 90] }, 'IN1.y XOR1.a', 'IN2.y XOR1.b', 'XOR1.y OUT1.a') },
   'computer-architecture': { code: '; Counts from 5 down to 1.\n        MOV  R0, #5\nagain:  OUT  R0\n        SUB  R0, #1\n        JNZ  again\n        HALT\n' },
+  assembly: { code: '# Adds two numbers and prints the result.\n        li   a0, 40\n        addi a0, a0, 2\n        li   a7, 1        # call 1: print a number\n        ecall\n\n        li   a0, 0\n        li   a7, 93       # call 93: the end\n        ecall\n' },
   microcontroller: { board: board({ UNO1: ['uno', 60, 40], R1: ['resistor', 340, 80, { ohms: 220 }], LED1: ['led', 480, 120, { colour: 'green' }, 1] }, 'UNO1.d13 R1.a', 'R1.b LED1.a', 'LED1.k UNO1.gnd2'), code: 'void setup() {\n  pinMode(13, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  digitalWrite(13, HIGH);\n  Serial.println("on");\n  delay(500);\n  digitalWrite(13, LOW);\n  delay(500);\n}\n' },
   networking: { board: board({ PC1: ['pc', 40, 40, { ip: '192.168.1.10' }], PC2: ['pc', 220, 40, { ip: '192.168.1.20' }], SW1: ['switch', 100, 200] }, 'PC1.eth SW1.p1', 'PC2.eth SW1.p3'), action: { do: 'ping', from: 'PC1', to: 'PC2' } },
   wireless: { scene: 'waves', set: {} },

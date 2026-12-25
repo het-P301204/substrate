@@ -70,3 +70,21 @@
 }
 
 .references { display: grid; gap: var(--s3); font-size: 0.95rem; }
+
+/* Several things compared on the same points. */
+.many { display: grid; gap: var(--s3); }
+.manyScroll { overflow-x: auto; }
+.many table { width: 100%; min-width: 720px; border-collapse: collapse; }
+.many caption { text-align: left; font-weight: 550; padding-bottom: var(--s3); }
+.many :is(th, td) { text-align: left; vertical-align: top; padding: 10px var(--s4) 10px 0; border-bottom: 1px solid var(--line); font-size: var(--t-small); }
+.many thead th { color: var(--text-2); font-weight: 400; }
+.many tbody th { font-weight: 550; min-width: 9ch; }
+.many td { color: var(--text-2); }
+@media (max-width: 720px) {
+  .many table { min-width: 0; }
+  .many :is(table, tbody, tr) { display: grid; }
+  .many thead { display: none; }
+  .many tr { padding-block: var(--s3); border-bottom: 1px solid var(--line); gap: var(--s2); }
+  .many :is(th, td) { padding: 0; border: 0; }
+  .many td::before { content: attr(data-name); display: block; color: var(--text-3, var(--text-2)); font-size: 0.78rem; }
+}

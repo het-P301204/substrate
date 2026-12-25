@@ -35,6 +35,14 @@ const rows: Record<LabRoomId, Row[]> = {
     ['memory-and-pointers', 'Walk through memory', 'How does a program find the next value?', 'Let a register hold an address, and add up a list.', 18, 3, ['ram-rom', 'instruction-sets', 'bus-architecture'], ['loops-and-jumps']],
     ['write-a-program', 'Multiply without multiplying', 'How do you do what the processor cannot?', 'Write a program for something that S16 has no instruction for.', 20, 3, ['source-to-machine-code', 'instruction-sets'], ['loops-and-jumps']],
   ],
+  assembly: [
+    ['riscv-first-program', 'Your first RISC-V program', 'What does a line of assembly become?', 'Three instructions, their machine code, and the registers they change.', 14, 3, ['assembly-programming', 'instruction-sets', 'cpu-registers'], ['run-a-program']],
+    ['riscv-loop', 'Loops and decisions', 'How does a processor do something ten times?', 'Add the numbers from 1 to 10 with a branch that jumps back.', 16, 3, ['assembly-programming', 'fetch-decode-execute'], ['riscv-first-program']],
+    ['riscv-bytes', 'Words and bytes in memory', 'Which end of a number comes first?', 'Store a word, read it back byte by byte, and walk through a list.', 16, 3, ['assembly-programming', 'data-representation', 'ram-rom'], ['riscv-first-program']],
+    ['riscv-function', 'Call a function', 'How does a program find its way back?', 'Arguments, a result, and a register that must be saved.', 18, 3, ['assembly-programming', 'memory-management'], ['riscv-loop']],
+    ['riscv-recursion', 'A function that calls itself', 'Why does the stack grow?', 'Factorial, with one stack frame for each call, and what happens when the frames run out.', 18, 3, ['assembly-programming', 'memory-management'], ['riscv-function']],
+    ['riscv-system-call', 'Ask the system', 'How does a program print without knowing the screen?', 'Hand a text to the system with one instruction, and end the program properly.', 14, 3, ['system-calls', 'assembly-programming', 'user-kernel-space'], ['riscv-bytes']],
+  ],
   microcontroller: [
     ['blink', 'Blink an LED', 'How does a line of text switch on a light?', 'Wire an LED to a pin, and write the first program everyone writes.', 12, 2, ['gpio', 'arduino', 'what-is-embedded'], ['led-circuit']],
     ['read-button', 'Read a button', 'Why does an open wire say yes and no at once?', 'Read a push button, and learn what a pull-up resistor is for.', 14, 2, ['gpio', 'sensor-integration'], ['blink']],

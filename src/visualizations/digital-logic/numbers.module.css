@@ -1,0 +1,31 @@
+.brace, .rule { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.edge { stroke: var(--rose); stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
+.lens { fill: color-mix(in srgb, var(--violet) 7%, transparent); stroke: var(--line-strong); stroke-width: 1; }
+.inside { fill: var(--sunken); stroke: var(--line-strong); }
+.spot circle { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.spot text { font-family: var(--font-mono); font-size: 14px; fill: var(--text); }
+.spot .bits { font-size: 10.5px; fill: var(--text-3); }
+.spot[data-on='true'] circle { stroke-width: 3; stroke: var(--violet); fill: color-mix(in srgb, var(--violet) 22%, var(--surface)); }
+.spot[data-on='true'][data-ink='mint'] circle { stroke: var(--mint); fill: color-mix(in srgb, var(--mint) 24%, var(--surface)); }
+.spot[data-on='true'][data-ink='rose'] circle { stroke: var(--rose); fill: color-mix(in srgb, var(--rose) 24%, var(--surface)); }
+.cell { cursor: pointer; --c: var(--cyan); }
+.cell[data-ink='rose'] { --c: var(--rose); }
+.cell[data-ink='amber'] { --c: var(--amber); }
+.cell rect { fill: var(--surface); stroke: var(--c); stroke-width: 1.5; }
+.cell[data-on='true'] rect { fill: color-mix(in srgb, var(--c) 30%, var(--surface)); }
+.cell text { font-family: var(--font-mono); font-size: 21px; fill: var(--text); }
+.mark path { stroke: var(--text-3); stroke-width: 2; }
+.mark text { font-family: var(--font-mono); font-size: 13px; fill: var(--text-2); }
+.mark[data-on='true'] path { stroke: var(--mint); stroke-width: 4; }
+.mark[data-on='true'] text { fill: var(--mint); font-size: 15px; font-weight: 600; }
+.slice { cursor: pointer; }
+.slice rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.slice[data-on='true'] rect { stroke: var(--violet); stroke-width: 2.5; fill: color-mix(in srgb, var(--violet) 14%, var(--surface)); }
+.slice text { font-family: var(--font-mono); font-size: 19px; fill: var(--text-2); }
+.slice text[data-ink='mint'] { fill: var(--mint); font-weight: 600; }
+.slice .small, .flag .small { font-family: var(--font-ui); font-size: 13px; fill: var(--text-2); }
+.mux { fill: color-mix(in srgb, var(--amber) 12%, var(--surface)); stroke: var(--amber); stroke-width: 1.5; }
+.flag rect { fill: var(--surface); stroke: var(--line-strong); }
+.flag text { font-family: var(--font-mono); font-size: 14px; fill: var(--text-2); }
+.flag[data-on='true'] rect { fill: color-mix(in srgb, var(--mint) 30%, var(--surface)); stroke: var(--mint); }
+.flag[data-on='true'] text { fill: var(--text); }

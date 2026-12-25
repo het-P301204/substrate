@@ -1,7 +1,7 @@
 /** A visualization is data and a drawing. The model that decides what the drawing shows is plain code, kept apart and tested. */
 import type { ComponentType } from 'react'
 
-export type SubjectId = 'electronics' | 'digital-logic' | 'computer-architecture' | 'embedded-systems' | 'networking' | 'wireless' | 'iot' | 'robotics' | 'infrastructure' | 'security'
+export type SubjectId = 'electronics' | 'digital-logic' | 'computer-architecture' | 'operating-systems' | 'embedded-systems' | 'networking' | 'wireless' | 'iot' | 'robotics' | 'infrastructure' | 'security'
 
 /** Amber is energy, cyan is a signal on its way, mint is settled or on, violet is you or a control, rose is trouble. */
 export type Tone = 'amber' | 'cyan' | 'mint' | 'violet' | 'rose' | 'plain'
@@ -53,7 +53,7 @@ export type SimulationState<S> =
   /** A process with countable moments. They can be stepped through in both directions. */
   | { kind: 'frames'; frames: (p: Values) => Frame<S>[]; /** Milliseconds for each moment. */ pace?: number }
   /** A formula with time in it. `length` seconds of model time, shown at `rate` model seconds a second. */
-  | { kind: 'clock'; state: (p: Values, t: number) => S; length: number; rate: number; loop?: boolean; step: number; show: (t: number) => string }
+  | { kind: 'clock'; state: (p: Values, t: number) => S; length: number | ((p: Values) => number); rate: number; loop?: boolean; step: number; show: (t: number) => string }
   /** Moves on from its last state, because the learner steers it. There is no way back, only a new start. */
   | { kind: 'live'; start: (p: Values) => S; next: (state: S, p: Values, dt: number) => S }
 
@@ -131,4 +131,6 @@ export interface VisualizationSummary {
 
 /** Keeps the type of the state inside one definition. */
 export const define = <S,>(v: Visualization<S>): Visualization => v as Visualization
+/** How long a clock runs with these settings. */
+export const lengthOf = (m: { length: number | ((p: Values) => number) }, p: Values) => (typeof m.length === 'function' ? m.length(p) : m.length)
 export const defaults = (v: Pick<Visualization, 'parameters'>): Values => Object.fromEntries(v.parameters.map((x) => [x.key, x.value]))

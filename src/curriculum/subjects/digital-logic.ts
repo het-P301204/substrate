@@ -26,8 +26,8 @@ export default build('digital-logic', [
         keywords: ['two’s complement', 'overflow', 'floating point', 'signed'],
         lessons: [
           ['converting', 2, 'Converting by hand', 18, 'Convert between decimal, binary and hexadecimal'],
-          ['negatives', 4, 'Negative numbers', 18, 'Represent a negative number in two’s complement'],
-          ['fractions', 4, 'Fractions and rounding', 18, 'Explain why 0.1 has no exact binary form'],
+          ['negatives', 4, 'Negative numbers and two’s complement', 18, 'Represent a negative number in two’s complement', 'negative-numbers'],
+          ['fractions', 4, 'Floating point: fractions in binary', 20, 'Explain why 0.1 has no exact binary form', 'floating-point'],
           ['overflow', 8, 'When numbers run out of room', 14, 'Predict what happens when a counter overflows'],
         ],
       },
@@ -43,7 +43,7 @@ export default build('digital-logic', [
         keywords: ['byte', 'ASCII', 'Unicode', 'pixel', 'endianness'],
         lessons: [
           ['bits-and-bytes', 1, 'Bits, bytes and beyond', 12, 'Convert between bits, bytes, kilobytes and megabytes'],
-          ['text-and-images', 3, 'Text, pictures and sound as numbers', 20, 'Describe how a letter and a pixel are stored'],
+          ['text-and-images', 3, 'Text, structures and byte order in memory', 20, 'Describe how text and structures lie in memory, byte by byte', 'text-and-byte-order'],
           ['byte-order', 6, 'Agreeing on byte order', 14, 'Explain why two machines can read the same bytes differently'],
           ['compact', 7, 'Making data smaller', 16, 'Compare lossless and lossy compression'],
           ['data-or-code', 8, 'Is it data or code?', 14, 'Explain why bytes need a trusted meaning'],
@@ -184,7 +184,7 @@ export default build('digital-logic', [
         keywords: ['D flip-flop', 'shift register', 'latch', 'setup time'],
         lessons: [
           ['one-bit', 2, 'Holding one bit', 16, 'Explain what a D flip-flop does on a clock edge'],
-          ['a-row-of-bits', 3, 'From one bit to a register', 14, 'Describe how flip-flops combine into a register'],
+          ['a-row-of-bits', 3, 'Circuits that remember: from latch to register file', 20, 'Describe how flip-flops combine into registers, counters and state machines', 'circuits-that-remember'],
           ['shifting', 5, 'Shifting bits along', 16, 'Explain how a shift register turns parallel data into serial'],
           ['settling', 7, 'Setup, hold and bad timing', 18, 'Explain what goes wrong when data changes at the clock edge'],
         ],

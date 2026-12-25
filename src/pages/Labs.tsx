@@ -89,7 +89,7 @@ export function Component() {
     <>
       <header className={`wrap ${c.head}`}>
         <RisingText>Turn it on and see</RisingText>
-        <p className="lead">Ten laboratories with {experiments.length} experiments. Build it, run it, break it, and find out why it behaves that way. Everything here is simulated, so nothing can be damaged, and each lab says what its simulation leaves out.</p>
+        <p className="lead">Eleven laboratories with {experiments.length} experiments. Build it, run it, break it, and find out why it behaves that way. Everything here is simulated, so nothing can be damaged, and each lab says what its simulation leaves out.</p>
       </header>
       <YourWork />
       <section className={`wrap ${c.section}`}>

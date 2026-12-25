@@ -1,0 +1,156 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'virtual-machines',
+  intro: {
+    what: 'A virtual machine is a complete computer that exists only as a program. It has a processor, memory, a drive and a network card, and an operating system runs on it without noticing that none of these parts is quite real.',
+    why: 'Most servers have little to do most of the time. Several virtual ones can share one real machine, each strictly apart from the others, and each with its own system.',
+    problem: 'An operating system expects to be the sole ruler of its hardware. If two of them are to share one machine, somebody has to stand above both, without either of them breaking or becoming slow.',
+    where: 'In nearly every data centre and all large clouds. On your own computer, when you try out another system. And inside Windows itself, for protection and for Linux.',
+    engineer: 'Virtual machines are the unit in which computing power is rented. They are also the safest place to try something that might go wrong.',
+  },
+  simple: [
+    { type: 'statement', text: 'A flight simulator has a real cockpit. The pilot turns real switches, sees clouds, feels a bump. Only the aeroplane is missing.' },
+    'For the pilot, everything works as in an aeroplane. Behind the wall stands a machine that watches every switch, calculates what an aeroplane would do, and shows it. A mistake costs nothing. You press “reset”, and stand on the runway again.',
+    'A virtual machine is such a simulator for an **operating system**. The system inside is called the **guest**. It believes that it is starting on a real computer. The program behind the wall is the **[[hypervisor]]**, and the real computer is the **host**.',
+    'There is one important difference. A flight simulator calculates everything. A virtual machine lets the guest use the **real processor** most of the time, at full speed. Only when the guest reaches for something that would concern the others does the hypervisor step in.',
+    'And because the whole computer is only data, you can do things with it that are impossible with a real one: copy it, freeze it, take it back to yesterday, or move it to another machine **while it is running**.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Host', body: 'The real machine, with real processors, memory and drives.' },
+      { name: 'Guest', body: 'The operating system inside a virtual machine, with its programs.', term: 'virtual-machine' },
+      { name: 'Hypervisor', body: 'The software that divides the machine and keeps the guests apart.', term: 'hypervisor' },
+      { name: 'Virtual processor', body: 'What a guest believes to be its processor. In truth, it takes turns on the real ones, like a thread.' },
+      { name: 'Image', body: 'The drive of a virtual machine: usually one large file on the host.' },
+      { name: 'Snapshot', body: 'A note of the whole state at one moment, to which you can return.' },
+    ] },
+    '**Hypervisors come in two types.** A **type 1** hypervisor runs directly on the hardware. It is itself the lowest system, and every other one is a guest above it. Servers use this type. A **type 2** hypervisor is a program on an ordinary operating system. You install it on your laptop, and it opens a window with a computer in it.',
+    'The border is not sharp. Linux contains a part called KVM that turns the [[kernel]] itself into a hypervisor. And when Hyper-V is switched on, Windows itself runs in the first, privileged partition above the hypervisor, although it looks as before.',
+    { type: 'note', title: 'Not the same as an emulator', text: 'An emulator imitates another kind of processor, instruction by instruction. That is slow, but lets you run a program for a different processor. A virtual machine uses the processor that is there, and so its guest must be made for this kind.' },
+  ],
+  inside: [
+    'The basic technique is old, and has a good name: **trap and emulate**. Let the guest run directly on the processor, but without full rights. When it tries something that needs them, the processor stops it and calls the hypervisor.',
+    { type: 'walk', title: 'A guest wants something it may not have', diagram: {
+      label: 'A program and a kernel in a guest, a virtual processor on a real one, the hypervisor, a virtual device and the real device of the host.',
+      nodes: { app: ['Program in the guest', 0, 0, 'code'], gk: ['Guest kernel', 1, 0, 'code'], cpu: ['Real processor', 2, 0, 'logic'], hv: ['Hypervisor', 2, 1, 'code'], vdev: ['Virtual drive', 1, 1, 'code'], other: ['Another guest', 3, 0, 'code'], disk: ['Drive of the host', 2, 2, 'machines'] },
+      links: ['app<>gk: system call', 'gk<>cpu: runs directly', 'cpu<>hv: exit and entry', 'hv<>vdev', 'gk<>vdev', 'hv<>disk', 'other<>cpu'],
+    }, steps: [
+      { title: 'Mostly nothing special', body: 'A program in the guest calculates. Its instructions run on the real processor, just as they would without a hypervisor.', at: ['app', 'cpu'] },
+      { title: 'Its own system calls', body: 'The program asks its kernel for a file. That works inside the guest. The hypervisor does not notice.', technical: 'With hardware support, the guest kernel really runs in kernel mode, but in a special “guest” state. The processor delivers system calls and most page faults directly to it.', at: ['app', 'gk', 'cpu'] },
+      { title: 'A step too far', body: 'Now the guest kernel wants to give an order to its drive. There is no real one. The processor stops the guest at this point.', technical: 'A **VM exit**. The processor saves the state of the guest in a structure and jumps into the hypervisor, together with the reason.', at: ['gk', 'cpu', 'hv'] },
+      { title: 'Somebody plays drive', body: 'The hypervisor looks what the guest wanted, and does it on its behalf: it reads the right place in the image file.', technical: 'Simple devices are imitated register by register. For fast ones, see “Going deeper”.', at: ['hv', 'vdev', 'disk'] },
+      { title: 'Meanwhile, the neighbour', body: 'While one guest waits, the real processor is given to another.', technical: 'To the scheduler of the host, a virtual processor is just another thread.', at: ['other', 'cpu', 'hv'] },
+      { title: 'As if nothing had happened', body: 'The guest receives an interrupt: “your data is there”. It goes on exactly where it was stopped.', technical: '**VM entry**. An exit and the following entry cost in the order of a microsecond. The art lies in having few of them.', at: ['hv', 'cpu', 'gk', 'app'] },
+    ] },
+    '**Why processors had to help.** On older x86 processors, some instructions did not stop the guest, but quietly did something different without full rights. Hypervisors then had to rewrite the guest’s code while it was running. Since the middle of the 2000s, processors have had a mode of their own for guests: Intel calls it VT-x, AMD calls it AMD-V. This is **hardware virtualization**. In the settings of the firmware, it can be switched on and off.',
+  ],
+  deep: [
+    ...simply(
+      '**Memory.** Each guest believes that its memory begins at zero. So there are two translations, one behind the other: the guest turns the addresses of its programs into what it takes for real memory, and the hypervisor turns those into real places. Modern processors do both by themselves.',
+      '**Drives and network.** To imitate a real network card exactly is a lot of work for nothing, because both sides know that it is a play. So guests are given special drivers that simply say what they want. That is much faster. If even that is not enough, a guest can be given a real device for itself alone.',
+      '**A network inside the machine.** The virtual network cards are plugged into a **virtual switch**, which exists only in software. In this way guests can speak with each other without a single packet leaving the machine.',
+      '**Moving while running.** The hypervisor copies the memory to another machine while the guest goes on working. What changes meanwhile is copied again. At the end, the guest is stopped for a blink, the last remainder follows, and it goes on over there. The people using it notice nothing.',
+    ),
+    ...technically(
+      '**Memory virtualization.** A guest virtual address becomes a guest physical address through the guest’s page tables, and that becomes a host physical address through a second set, which belongs to the hypervisor. Intel calls these extended page tables (EPT), AMD nested paging, and Microsoft speaks of second-level address translation. The price is a longer walk after a miss in the [[tlb|TLB]], because every step in the guest’s tables is itself a guest address that has to be translated:',
+      { type: 'formula', tex: 'm = (g+1)(h+1) - 1', inputs: [
+        { symbol: 'g', name: 'levels of the guest’s page tables', unit: '', min: 1, max: 5, value: 4, step: 1 },
+        { symbol: 'h', name: 'levels of the hypervisor’s tables', unit: '', min: 0, max: 5, value: 4, step: 1 },
+      ], result: { symbol: 'm', name: 'memory accesses for one translation, at worst', unit: '', of: (v) => (v.g + 1) * (v.h + 1) - 1 }, say: (v) => (v.h === 0 ? 'Without a hypervisor: one access for each level.' : `Instead of ${v.g}. Caches for tables hide most of it, and large pages remove whole levels. Set h to 0 to see a real machine.`) },
+      '**I/O virtualization, three ways.** *Emulation*: the hypervisor imitates a well-known device, for example an old network card. Every guest has a driver for it, but each access to a register is an exit. *Paravirtual devices*: the guest knows that it is a guest. With **virtio**, both sides share queues in memory, and one notification covers many requests. *Passthrough*: a real PCI device is assigned to one guest, and the IOMMU makes sure that its DMA reaches only this guest’s memory. This is fastest, and ties the guest to this machine.',
+      '**Hyper-V as an example.** The hypervisor lies below everything. A root partition with Windows has the drivers and the real devices. Child partitions send their requests over a channel in memory, the VMBus, to service providers in the root partition.',
+      '**KVM as an example.** The Linux kernel offers a device file, and an ordinary process builds a machine with it:',
+      { type: 'code', language: 'c', title: 'The first steps of a virtual machine on Linux', code: '#include <fcntl.h>\n#include <linux/kvm.h>\n#include <stdio.h>\n#include <sys/ioctl.h>\n\nint main(void) {\n    int kvm = open("/dev/kvm", O_RDWR | O_CLOEXEC);\n    if (kvm < 0) { perror("/dev/kvm"); return 1; }\n    printf("version %d\\n", ioctl(kvm, KVM_GET_API_VERSION, 0));\n    int vm = ioctl(kvm, KVM_CREATE_VM, 0);\n    int cpu = ioctl(vm, KVM_CREATE_VCPU, 0);\n    printf("machine %d, processor %d\\n", vm, cpu);\n}', notes: [
+        { line: 7, text: 'If this fails, there is no hardware virtualization, it is switched off, or your user may not use it.' },
+        { line: 10, text: 'The result is a file descriptor. A machine is a thing with a number, like an open file.' },
+        { line: 11, text: 'One virtual processor. It is run later by a thread that calls `KVM_RUN` again and again, and looks after each exit why it came back.' },
+      ] },
+      'The program around it, often QEMU, plays the rest of the computer: firmware, drives, network cards. To the host it is a process like any other. You see it in `ps`, and can limit it.',
+      '**Overcommitment.** Guests seldom use everything that they were promised, so hosts promise more than they have. If all guests want their memory at the same time, the host has to swap, and all become slow. A small driver in the guest, the *balloon*, can ask for memory there and hand it to the host.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Cloud', body: 'What you rent as a “server” is nearly always a virtual machine. It is there within a minute, and gone as quickly.', to: '/how-things-work/data-centre-rack' },
+      { title: 'Consolidation', body: 'Twenty old servers, each busy for five percent of the time, become twenty guests on one or two new machines. That saves power, space and repairs.', to: '/how-things-work/rack-server' },
+      { title: 'Learning', body: 'Install Linux in a window. Break it. Go back to the snapshot. The projects on this site that touch a kernel are meant for exactly this.', to: '/systems/projects/kernel-module' },
+      { title: 'Linux inside Windows', body: 'The second version of the Windows Subsystem for Linux runs a real Linux kernel in a small virtual machine that starts in seconds.', to: '/learn/windows-internals' },
+      { title: 'Cars and aircraft', body: 'A small hypervisor lets the display with maps and music share a chip with functions that must never fail.', to: '/how-things-work/electric-car' },
+    ] },
+    'Snapshots are wonderful for trying things out, and no replacement for a backup. They usually lie on the same drive as the machine itself.',
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'A host with a hypervisor and two guests, virtual processors, memory, drive and switch, and the real hardware.',
+      nodes: { g1: ['Guest with its kernel', 0, 0, 'code'], g2: ['Second guest', 2, 0, 'code'], vcpu: ['Virtual processor', 1, 0, 'logic'], hv: ['Hypervisor', 1, 1, 'code'], vdisk: ['Virtual drive', 0, 1, 'connection'], vswitch: ['Virtual switch', 2, 1, 'connection'], hw: ['Processor with guest mode', 1, 2, 'logic'], ssd: ['Real drive', 0, 2, 'machines'], nic: ['Real network card', 2, 2, 'machines'] },
+      links: ['g1>vcpu', 'g2>vcpu', 'vcpu<>hv', 'g1<>vdisk', 'g2<>vswitch', 'hv<>hw', 'vdisk<>ssd', 'vswitch<>nic', 'hv>vdisk', 'hv>vswitch'],
+    }, components: [
+      { id: 'g1', name: 'Guest with its kernel', purpose: 'Is a complete system of its own.', how: 'It starts, has users, installs updates. It needs looking after, like a real computer.', inputs: 'Virtual hardware', outputs: 'Services', connects: 'Virtual processor and devices', topic: 'virtualization' },
+      { id: 'g2', name: 'Second guest', purpose: 'Runs beside the first, and knows nothing of it.', how: 'It can be another operating system altogether.', inputs: 'Virtual hardware', outputs: 'Services', connects: 'Virtual processor and devices', topic: 'virtualization' },
+      { id: 'vcpu', name: 'Virtual processor', purpose: 'Is a turn on a real processor.', how: 'Four virtual ones do not mean four real ones. If the host is full, they wait.', technical: 'On Linux, `vmstat` in the guest shows waiting for the host as “st”, stolen time.', inputs: 'Instructions of the guest', outputs: 'Work, exits', connects: 'Guest and hypervisor', topic: 'cpu-scheduling' },
+      { id: 'hv', name: 'Hypervisor', purpose: 'Divides, and keeps apart.', how: 'It has the highest rights of all, higher than the kernels above it.', technical: 'On x86 it runs in “root” mode, on Arm at exception level 2.', inputs: 'Exits of the guests', outputs: 'Shares of the machine', connects: 'All guests and the hardware', common: 'KVM, Hyper-V, VMware ESXi, Xen', topic: 'hypervisors' },
+      { id: 'vdisk', name: 'Virtual drive', purpose: 'Holds the files of a guest.', how: 'A large file or an area on the host. It often grows only when it is used.', inputs: 'Blocks from the guest', outputs: 'Blocks in an image file', connects: 'Guest and real drive', topic: 'storage-systems' },
+      { id: 'vswitch', name: 'Virtual switch', purpose: 'Connects guests with each other and with the outside.', how: 'It behaves like a switch in a cupboard, and is a program.', technical: 'Common modes: *bridged*, the guest is a full member of your network. *NAT*, it hides behind the address of the host. *Internal*, it sees only other guests.', inputs: 'Frames', outputs: 'Frames', connects: 'Guests and network card', topic: 'routing-switching' },
+      { id: 'hw', name: 'Processor with guest mode', purpose: 'Makes virtualization fast.', how: 'It lets a guest run directly, and calls the hypervisor only when needed.', inputs: 'Settings for each guest', outputs: 'Execution, exits', connects: 'Hypervisor', common: 'Intel VT-x, AMD-V, Arm EL2', topic: 'cpu-architecture' },
+      { id: 'ssd', name: 'Real drive', purpose: 'Stores all the images.', how: 'All guests share its speed. One that writes a lot slows the others down, unless there is a limit.', inputs: 'Blocks', outputs: 'Blocks', connects: 'Virtual drives', topic: 'storage-systems' },
+      { id: 'nic', name: 'Real network card', purpose: 'Is the way out.', how: 'Some can divide themselves into many small cards, one for each guest.', technical: 'SR-IOV. Each part appears as a PCI device of its own, which can be passed through.', inputs: 'Frames', outputs: 'Frames', connects: 'Virtual switch', topic: 'ethernet' },
+    ] },
+  ],
+  system: [
+    'A virtual machine and a container solve similar problems at different heights. The one divides the hardware, the other the kernel.',
+    { type: 'table', id: 'isolation' },
+    'In practice they are often stacked: a cloud rents out virtual machines, and in each of them run containers. The thick wall separates customers from each other, the thin one separates the programs of one customer.',
+  ],
+  security: [
+    'The wall between two guests is one of the strongest in all of computing that is made of software only. It has a few places that need attention.',
+    { type: 'concepts', items: [
+      { name: 'Small is good', body: 'The hypervisor stands above all guests. A mistake in it concerns everyone. That is why its core is kept small, and why the imitated devices, which contain most mistakes, run separately and with few rights.' },
+      { name: 'Shared hardware', body: 'Guests share caches and processor cores. Traces of one can in principle be measured by another. Careful providers therefore do not let two customers use the same core at the same time.' },
+      { name: 'Who manages it?', body: 'Whoever controls the host controls all guests. The network for management belongs apart from that of the guests.' },
+      { name: 'Copies and snapshots', body: 'They contain everything, including passwords in memory, and old holes that have long been repaired. Treat them like the original.' },
+      { name: 'Conveniences', body: 'Shared folders and a common clipboard are holes in the wall that you make yourself. Switch them off if you want to try something you do not trust.' },
+    ] },
+    ...technically('NIST’s guidelines for hypervisors sort the tasks that have to be secured: isolating the execution of guests, emulating devices and controlling access to them, executing privileged operations for guests, and managing guests and host. They recommend hardware support for virtualization, because it makes the hypervisor smaller, and an IOMMU where devices are passed through. New processors can also encrypt the memory of a guest against the host.'),
+  ],
+  takeaways: [
+    'A virtual machine is a whole computer as a program. Its guest runs its own kernel.',
+    'The guest runs directly on the processor. Only at forbidden steps does the hypervisor take over.',
+    'Type 1 lies directly on the hardware, type 2 runs as a program on another system.',
+    'Processors help with a guest mode and a second address translation, and shared queues make devices fast.',
+    'Because it is only data, a machine can be copied, frozen and moved while it is running.',
+  ],
+  check: { questions: [
+    ask('direct', 'choice', 'Why is a virtual machine almost as fast as a real one when it calculates?',
+      wrong('Because the hypervisor translates each instruction very quickly', 'That would be an emulator, and many times slower.'),
+      right('Because its instructions run directly on the real processor', 'The hypervisor steps in only when the guest does something that would concern the machine as a whole.'),
+      wrong('Because virtual processors have a higher clock speed', 'They have no clock of their own. They are turns on the real ones.')),
+    ask('exits', 'concept', 'Why does a virtio network card bring more speed than an exactly imitated old card?',
+      right('Guest and host share a queue in memory, so that many packets need only one interruption', 'With an imitated card, nearly every access to a register stops the guest.'),
+      wrong('It uses a faster cable', 'There is no cable. The card exists only as an agreement.'),
+      wrong('It leaves out the checks between guests', 'The host still decides where packets go.')),
+    ask('suspicious', 'scenario', 'You want to open a document that you do not trust, and choose a virtual machine for it. Which setting do you check first?',
+      wrong('How many processors it has', 'That decides the speed, not the safety.'),
+      wrong('Whether the window can be made full size', 'Pleasant, but of no importance here.'),
+      right('Whether shared folders, the clipboard and the network are switched off', 'They are ways out of the machine that the hypervisor allows on purpose. Take a snapshot before, and return to it afterwards.')),
+    ponder('two', 'concept', 'Why does each guest need a second translation of addresses? Would it not be simpler to give it a range of real memory?', 'A guest expects memory that starts at zero and has no holes, and it sets up page tables with addresses in it. Two guests cannot both have the real address zero. If the guest were given real addresses, it would have to be changed, and it could enter the addresses of others in its tables. With the second translation, controlled by the hypervisor alone, the guest may do in its own tables what it likes. What it takes for real is mapped once more, and only to places that belong to it. On top of this, the host can spread the memory over free pages, share equal pages, or move the machine elsewhere, without the guest noticing.'),
+    ponder('check', 'practice', 'Find out whether your computer supports hardware virtualization, and whether it is switched on.', 'On Windows, open Task Manager, Performance, CPU. There is a line “Virtualization: enabled” or “disabled”. On Linux, `lscpu | grep -i virtual` shows VT-x or AMD-V, and /dev/kvm exists if it can be used. If it is supported and switched off, there is a setting in the firmware, often called Intel Virtualization Technology or SVM. Even if you never start a virtual machine yourself, it is useful: Windows needs it for some of its protections.'),
+  ] },
+  related: [
+    { label: 'Sharing one machine', to: '/visualizations/machine-sharing', why: 'Processes, containers and virtual machines side by side.' },
+    { label: 'Containers: a process with blinkers on', to: '/learn/containers', why: 'The lighter way, with a thinner wall.' },
+    { label: 'Virtual memory and page tables', to: '/learn/virtual-memory', why: 'The first of the two translations.' },
+    { label: 'From a virtual to a physical address', to: '/visualizations/address-translation', why: 'Follow one address through the tables.' },
+  ],
+  references: [
+    cite('ostepVmm', 'Trap and emulate, machine switches and two translations.'),
+    cite('kvm', 'Virtual machines and processors as file descriptors in Linux.'),
+    cite('msHyperV', 'Partitions, the VMBus and devices in the root partition.'),
+    cite('virtio', 'Why virtual devices have a standard of their own.'),
+    cite('nistHypervisor', 'The tasks of a hypervisor, and how to secure them.'),
+    cite('msWsl', 'A Linux kernel in a small virtual machine on Windows.'),
+    cite('msVbs', 'Virtualization used to protect Windows itself.'),
+  ],
+} satisfies Lesson

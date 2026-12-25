@@ -3,6 +3,7 @@ import { deviceComparisons } from '@/devices/device-comparisons'
 import { experimentHref, experiments, room, rooms } from '@/labs/experiments'
 import { visualizationHref, visualizations, visualSubjects } from '@/visualizations'
 import { areaHref, areas, designHref, designs, handbook, handbookHref, kinds, projectHref, projectLevels, projects } from '@/engineering'
+import { systemAreaHref, systemAreas, systemLevels, systemProjectHref, systemProjects, tableList, toolList } from '@/systems'
 import { normalise } from './text'
 
 export type SearchKind = 'Lesson' | 'Domain' | 'Subject' | 'Topic' | 'Planned lesson' | 'Device' | 'Story' | 'Case study' | 'Comparison' | 'Lab' | 'Experiment' | 'Visualization' | 'Project' | 'Handbook' | 'Design exercise' | 'Engineering' | 'Path' | 'Term' | 'Component' | 'Protocol' | 'Language' | 'Page'
@@ -42,11 +43,18 @@ export const searchIndex: SearchEntry[] = [
   ...handbook.map((h) => ({ id: `handbook-${h.id}`, title: h.name, kind: 'Handbook' as const, detail: h.summary, href: handbookHref(h), tone: 'matter' as const, keywords: `${kinds[h.kind].name} ${h.keywords ?? ''}` })),
   ...designs.map((d) => ({ id: `design-${d.id}`, title: d.title, kind: 'Design exercise' as const, detail: `${d.question} ${d.summary}`, href: designHref(d), tone: 'matter' as const, keywords: `calculate ${d.topics.map((id) => topic(id).name).join(' ')}` })),
   ...areas.map((a) => ({ id: `area-${a.id}`, title: a.name, kind: 'Engineering' as const, detail: `${a.question} ${a.about}`, href: areaHref(a), tone: 'matter' as const, keywords: a.syllabus.flatMap((x) => x.items.map(([name]) => name)).join(' ') })),
+  ...systemProjects.map((p) => ({ id: `project-${p.id}`, title: p.title, kind: 'Project' as const, detail: `${p.summary} ${systemLevels[p.level].name}.`, href: systemProjectHref(p), tone: 'code' as const, keywords: `build make ${p.id.replaceAll('-', ' ')} ${p.tool} ${p.topics.map((id) => topic(id).name).join(' ')}` })),
+  ...systemAreas.map((a) => ({ id: `system-${a.id}`, title: a.name, kind: 'Engineering' as const, detail: `${a.question} ${a.about}`, href: systemAreaHref(a), tone: 'code' as const, keywords: a.syllabus.flatMap((x) => x.items.map(([name]) => name)).join(' ') })),
+  ...toolList.map((t) => ({ id: `tool-${t.id}`, title: t.name, kind: 'Handbook' as const, detail: `${t.question} ${t.system === 'linux' ? 'A Linux tool.' : 'A Windows tool.'}`, href: `/systems/tools#${t.id}`, tone: 'code' as const, keywords: `command tool ${t.system}` })),
+  ...tableList.map((t) => ({ id: `table-${t.id}`, title: t.name, kind: 'Comparison' as const, detail: t.question, href: `/systems/tables#${t.id}`, tone: 'logic' as const, keywords: `compare ${t.words}` })),
   ...paths.map((p) => ({ id: `path-${p.id}`, title: p.name, kind: 'Path' as const, detail: p.promise, href: `/paths?path=${p.id}`, tone: p.tone })),
   ...glossary.map((t) => ({ id: `term-${t.id}`, title: t.name, kind: termKind[t.kind], detail: t.definition, href: `/library/glossary?term=${t.id}`, tone: findDomain(t.domain).stratum })),
   { id: 'page-atlas', title: 'Technology atlas', kind: 'Page', detail: 'How every domain connects to the others.', href: '/atlas' },
   { id: 'page-visualizations', title: 'Visualizations', kind: 'Page', detail: 'Drawings and 3D models that explain how things work.', href: '/visualizations' },
   { id: 'page-engineering', title: 'Hardware engineering', kind: 'Page', detail: 'Sixteen areas, twenty projects, a handbook and the engineering lifecycle.', href: '/engineering' },
+  { id: 'page-systems', title: 'Computers and systems', kind: 'Page', detail: 'Twenty-two areas from a bit to a running application, with fifteen projects.', href: '/systems', keywords: 'computer architecture operating system kernel' },
+  { id: 'page-tools', title: 'Tools of Linux and Windows', kind: 'Page', detail: 'Nineteen tools, what each one answers, and where it gets the answer.', href: '/systems/tools', keywords: 'command terminal' },
+  { id: 'page-tables', title: 'Side by side', kind: 'Page', detail: 'Tables that compare instruction sets, memories, kernels, file systems and more.', href: '/systems/tables' },
   { id: 'page-lifecycle', title: 'Engineering lifecycle', kind: 'Page', detail: 'Fourteen stages from a problem to a product, with what each one delivers.', href: '/engineering/lifecycle', keywords: 'requirements components datasheets circuit pcb firmware assembly test debug optimise secure deployment process workflow' },
   { id: 'page-references', title: 'Technical references', kind: 'Page', detail: 'Datasheets, manuals and standards, each with a hint where to begin.', href: '/engineering/references' },
   { id: 'page-notes', title: 'Your notes', kind: 'Page', detail: 'Everything you have written down.', href: '/library/notes' },

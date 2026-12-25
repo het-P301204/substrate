@@ -1,0 +1,152 @@
+import { cite } from '@/content/sources'
+import type { SystemTool } from '../types'
+import { toolList } from './catalogue'
+
+const about = (id: string) => toolList.find((t) => t.id === id)!
+
+export const tools: SystemTool[] = [
+  {
+    ...about('ps'), command: 'ps -eo pid,ppid,user,stat,rss,comm --sort=-rss | head',
+    output: '    PID    PPID USER     STAT   RSS COMMAND\n   2143    1890 ada      Sl   412880 firefox\n   1890    1702 ada      Ssl  188412 gnome-shell\n    642       1 root     Ss    21544 NetworkManager\n      1       0 root     Ss    13108 systemd',
+    inside: 'There is no list of processes to ask for. `ps` opens the directory `/proc`, where the kernel shows one folder for each process, and reads files such as `/proc/1890/stat` and `/proc/1890/status`. The kernel writes their text at the moment they are read.',
+    read: 'PPID is the parent: every process but the first was started by another. In STAT, S means asleep, R running or ready, D waiting for a device, Z ended but not yet collected by its parent. RSS is memory in RAM, in KB. Shared pages count for everyone who uses them, so the column adds up to more than there is.',
+    care: 'It is a snapshot. A program that lives for a moment may never appear.',
+    reference: cite('manPs', 'Columns, states and options of ps.'),
+  },
+  {
+    ...about('top'), command: 'top',
+    output: 'top - 14:02:11 up 3 days, load average: 0.42, 0.51, 0.48\nTasks: 312 total, 1 running, 311 sleeping\n%Cpu(s): 6.2 us, 1.8 sy, 91.6 id, 0.3 wa\n\n    PID USER   PR  NI    RES S  %CPU  %MEM COMMAND\n   2143 ada    20   0   403m S  12.3   2.5 firefox',
+    inside: 'It reads `/proc/stat` and the files of every process, waits, and reads them again. The kernel only counts upwards: ticks spent in user mode, in the kernel, at rest. A percentage is the difference between two readings, divided by the time in between.',
+    read: '`us` is time in programs, `sy` time in the kernel, `id` rest, and `wa` rest while a drive had not yet answered. The load average counts tasks that run, are ready, or wait for a device. Press `1` to see each core, `M` to sort by memory, and `q` to leave.',
+    care: '100% means one full core. A program with four busy threads shows 400%. The keys `k` and `r` stop programs or change their priority, so leave them alone while you only look.',
+    reference: cite('manTop', 'What each field and key means.'),
+  },
+  {
+    ...about('htop'), command: 'htop',
+    inside: 'It reads the same files under `/proc` as `top`, again and again. What is new is the presentation: a bar for each core, colours for the kinds of memory, a tree of parents and children, and a list you can scroll.',
+    read: 'In the memory bar, the part for the cache is not lost: the kernel gives it back when programs need it. F5 shows the tree, F6 chooses the column to sort by, F10 leaves.',
+    care: 'Usually it has to be installed first. F7, F8 and F9 change priorities or stop programs.',
+    reference: cite('htop', 'What the tool is and where to get it.'),
+  },
+  {
+    ...about('lsblk'), command: 'lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS',
+    output: 'NAME          SIZE TYPE  FSTYPE      MOUNTPOINTS\nnvme0n1     476.9G disk\n├─nvme0n1p1   512M part  vfat        /boot/efi\n├─nvme0n1p2     1G part  ext4        /boot\n└─nvme0n1p3 475.4G part  crypto_LUKS\n  └─root    475.4G crypt ext4        /',
+    inside: 'It reads the directory `/sys`, in which the kernel shows its own list of block devices and how they hang together, and asks the device manager `udev` for the kinds of file systems. It does not read the drives themselves unless it has to.',
+    read: 'The indentation is the truth about layers: a drive, a partition in it, an encrypted container in that, and a file system on top. What has no mount point is not in use as files.',
+    care: 'It only looks. Its neighbours `fdisk`, `mkfs` and `dd` can erase a drive. Check a name such as `nvme0n1` twice before you give it to one of them.',
+    reference: cite('manLsblk', 'Where its information comes from, and the columns.'),
+  },
+  {
+    ...about('lspci'), command: 'lspci -k',
+    output: '00:02.0 VGA compatible controller: Intel Corporation Alder Lake-P GT2\n        Kernel driver in use: i915\n01:00.0 Non-Volatile memory controller: Samsung Electronics Co Ltd\n        Kernel driver in use: nvme\n        Kernel modules: nvme',
+    inside: 'Every PCI device carries a small block of numbers, its configuration space, with the numbers of its maker and model. The kernel read it while starting and shows it under `/sys/bus/pci`. The names come from a list of known numbers on your drive.',
+    read: 'The first column is the place: bus, device, function. If the line “Kernel driver in use” is missing, no driver has taken the device, and it does nothing.',
+    care: 'Some details are only shown to root.',
+    reference: cite('manLspci', 'The options, and what needs root.'),
+  },
+  {
+    ...about('lsusb'), command: 'lsusb -t',
+    output: '/:  Bus 02.Port 1: Dev 1, Class=root_hub, Driver=xhci_hcd, 10000M\n    |__ Port 2: Dev 4, If 0, Class=Mass Storage, Driver=uas, 5000M\n/:  Bus 01.Port 1: Dev 1, Class=root_hub, Driver=xhci_hcd, 480M\n    |__ Port 6: Dev 3, If 0, Class=Human Interface Device, Driver=usbhid, 12M',
+    inside: 'When you plug something in, the kernel asks it who it is. The answers, called descriptors, contain the maker, the class and the speeds. The tool reads them from what the kernel shows under `/sys` and `/dev/bus/usb`.',
+    read: 'With `-t` you see a tree with speeds. A fast drive at 480M sits in an old socket or on an old cable. The class tells the system which driver fits, so most mice need none of their own.',
+    care: 'The option `-v` shows everything the device says about itself, sometimes with a serial number. Remove it before you post the output anywhere.',
+    reference: cite('manLsusb', 'The tree view and the detailed view.'),
+  },
+  {
+    ...about('dmesg'), command: 'sudo dmesg --human --nopager | tail -n 20',
+    output: '[ +0.000004] usb 1-6: new high-speed USB device number 7 using xhci_hcd\n[ +0.148211] usb-storage 1-6:1.0: USB Mass Storage device detected\n[ +1.031840] sd 1:0:0:0: [sda] 60062500 512-byte logical blocks: (30.8 GB/28.6 GiB)\n[ +0.002113]  sda: sda1',
+    inside: 'The kernel cannot write into a file while it is still starting. It writes into a ring in its own memory, and new messages replace the oldest. `dmesg` reads that ring through `/dev/kmsg`.',
+    read: 'Plug something in and look at the end: that is the quickest way to see whether the hardware was noticed at all. Look at the beginning for the start of the machine.',
+    care: 'Many systems let only root read it, because the messages contain addresses and names of devices.',
+    reference: cite('manDmesg', 'Where the messages are read from.'),
+  },
+  {
+    ...about('journalctl'), command: 'journalctl --boot --priority=warning --no-pager | tail -n 20',
+    output: 'Dec 25 14:01:58 desk kernel: usb 1-6: device descriptor read/64, error -71\nDec 25 14:02:03 desk NetworkManager[642]: <warn> dhcp4 (wlan0): request timed out\nDec 25 14:02:40 desk sshd[3120]: error: kex_exchange_identification: Connection closed by remote host',
+    inside: 'The service `systemd-journald` collects what the kernel, the services and other programs report, adds who said it, and keeps it in files under `/var/log/journal` or, until the next start, under `/run/log/journal`. The tool searches those files.',
+    read: '`--boot -1` is the start before this one: useful after a crash. `--unit=ssh` shows one service, `--follow` waits for new lines, `--since "1 hour ago"` cuts out a time.',
+    care: 'Ordinary users see their own messages. Those of the system need root or membership in a group. Logs contain names, addresses and times: treat them as private.',
+    reference: cite('manJournalctl', 'Filters, and who may read what.'),
+  },
+  {
+    ...about('free'), command: 'free -h',
+    output: '               total        used        free      shared  buff/cache   available\nMem:            15Gi       5.1Gi       1.2Gi       611Mi       9.6Gi        10Gi\nSwap:          8.0Gi          0B       8.0Gi',
+    inside: 'It reads one text, `/proc/meminfo`, and rearranges it. Nothing is measured: the kernel keeps these counts anyway, because it has to know them.',
+    read: 'Look at “available”, not at “free”. The kernel fills unused memory with copies of files, and gives them back at once when a program needs room. Empty memory is wasted memory.',
+    reference: cite('manFree', 'Which line of /proc/meminfo each column shows.'),
+  },
+  {
+    ...about('vmstat'), command: 'vmstat 1 5',
+    output: 'procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------\n r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st\n 1  0      0 1254400 201232 9822100  0    0    12    38  820 1630  6  2 92  0  0\n 5  0      0 1250112 201232 9822104  0    0     0     0 2911 5120 88 10  2  0  0',
+    inside: 'It reads `/proc/stat`, `/proc/meminfo` and `/proc/vmstat` once a second and shows differences. The first line is different: it shows the average since the machine was started. Skip it.',
+    read: '`r` counts tasks that run or are ready: more than you have cores means a queue. `b` counts those waiting for a device. `si` and `so` are pages moving in from swap and out to it: if both stay above zero, memory is short. `cs` counts context switches each second.',
+    reference: cite('manVmstat', 'The meaning of every column.'),
+  },
+  {
+    ...about('strace'), command: 'strace -f -e trace=openat,read,write,close cat /etc/hostname',
+    output: 'openat(AT_FDCWD, "/etc/hostname", O_RDONLY) = 3\nread(3, "desk\\n", 131072)              = 5\nwrite(1, "desk\\n", 5)                  = 5\nread(3, "", 131072)                    = 0\nclose(3)                               = 0',
+    inside: 'It uses the system call `ptrace`. The kernel stops the program at each system call, on the way in and on the way out, and lets `strace` read its registers and memory. Then the program goes on.',
+    read: 'Each line is a call, its arguments, and what came back. `= -1 ENOENT` means: there is no such file. A program that fails without a word often says it here. `strace -c` counts calls instead of listing them.',
+    care: 'Two stops for every call make a program many times slower. Do not use it on a service that others depend on. The output can contain passwords and file contents. You may only watch your own programs, unless you are root.',
+    reference: cite('manStrace', 'What it records, and its options.'),
+  },
+  {
+    ...about('ltrace'), command: 'ltrace -e malloc+free+strlen ./program',
+    output: 'program->malloc(100)          = 0x55d0c8a2a2a0\nprogram->strlen("hello")      = 5\nprogram->free(0x55d0c8a2a2a0) = <void>',
+    inside: 'Calls from a program into a shared library go through a small table of jumps. `ltrace` puts breakpoints there and is told about each one, with the same mechanism as `strace`. So it sees calls between program and library, which the kernel never notices.',
+    read: 'Compare it with `strace`: one `printf` may cause no system call at all, because the library collects text first. That difference is the whole idea of a library above the kernel.',
+    care: 'It often shows nothing for programs that were linked with all their libraries inside, or built with certain protections. That is not a fault of the program.',
+    reference: cite('manLtrace', 'What it intercepts, and how to filter.'),
+  },
+  {
+    ...about('perf'), command: 'perf stat -e cycles,instructions,cache-misses,branch-misses ls',
+    output: ' Performance counter stats for \'ls\':\n\n     2,914,038   cycles\n     3,402,771   instructions      #  1.17  insn per cycle\n        21,960   cache-misses\n        17,204   branch-misses\n\n   0.001412336 seconds time elapsed',
+    inside: 'A processor has counters that count events in hardware: cycles, finished instructions, missed cache lines, wrong guesses. The system call `perf_event_open` lets the kernel set them up for one program and read them. With `perf record`, a counter interrupts the program after so many events, and the place where it stands is noted.',
+    read: 'Instructions per cycle tell more than a percentage of use. Well below 1 usually means waiting for memory. `perf record -g ./program` followed by `perf report` shows which functions the time went into.',
+    care: 'The setting `kernel.perf_event_paranoid` decides what ordinary users may measure. In a virtual machine, the counters are often missing.',
+    reference: cite('manPerfStat', 'Counting events for one program.'),
+  },
+  {
+    ...about('task-manager'), command: 'taskmgr',
+    inside: 'It asks the Windows kernel for its list of processes and their counters, through the same documented and internal functions that other tools use, and asks again every second or so. Percentages are differences between two readings, as on Linux.',
+    read: 'Press Ctrl+Shift+Esc to open it. On the page “Details”, each line is one process, with its number. On “Performance”, open the processor and look at the speed: if it stays below the base speed under load, heat or power is the limit. “Startup apps” shows what starts with you.',
+    care: '“End task” gives a program no time to save. Ending a process of the system can stop Windows.',
+    reference: cite('msProcesses', 'What a process and a thread are on Windows.'),
+  },
+  {
+    ...about('device-manager'), command: 'devmgmt.msc',
+    inside: 'The Plug and Play manager in the kernel keeps a tree of everything it has found, with one node for each device. Device Manager draws that tree and reads the rest from the registry, where the drivers and settings of each device are listed.',
+    read: 'Choose View, Devices by connection: now you see the real tree, from the board through the buses to each device. A yellow sign means that a device is there, but its driver did not start. The code under “Device status” says why.',
+    care: 'Looking is safe. “Disable device” and “Uninstall device” act at once, and can take away your keyboard, screen or network.',
+    reference: cite('msDeviceStacks', 'Device nodes, and the drivers stacked on them.'),
+  },
+  {
+    ...about('resource-monitor'), command: 'perfmon /res',
+    inside: 'Windows reports events such as “this process read that file” through a built-in tracing service. Resource Monitor listens to them and adds them up by process, together with the performance counters of the system.',
+    read: 'On the page “Disk”, sort by total and look at the response time. A few milliseconds are good for a hard disk. On an SSD, tens of milliseconds mean that it is overloaded. On “Memory”, “Hard faults” counts pages that had to come from a drive.',
+    reference: cite('msResource', 'The switch /res starts Resource Monitor.'),
+  },
+  {
+    ...about('event-viewer'), command: 'eventvwr.msc',
+    inside: 'Windows, its services and other programs send events to one service, which writes them into files, one for each log. Each event has a source, a number, a level and a time. The viewer reads those files and puts words to the numbers.',
+    read: 'Begin with Windows Logs, System, and look only at the minutes around the trouble. Every healthy computer has errors in its log. What counts is an event that appears when your problem does, and only then.',
+    care: 'Do not clear a log to make it look tidy: it is your evidence. Callers who point at ordinary entries and offer help are a known form of fraud.',
+    reference: cite('msEventLog', 'Why events are collected in one place.'),
+  },
+  {
+    ...about('process-explorer'), command: 'procexp',
+    inside: 'It asks the kernel for processes, threads, loaded libraries and handles. A handle is the number a program gets for something the kernel keeps for it: a file, a registry key, a lock. For the full view it loads a small driver of its own, because some of this is not shown to ordinary programs.',
+    read: 'The upper window is a tree of parents and children. The lower one shows the handles or the libraries of the chosen process. Ctrl+F finds who has a certain file open, which is what you need when Windows refuses to delete it.',
+    care: 'Get it only from Microsoft. Closing a handle by force can damage the data of the program that owns it.',
+    reference: cite('msProcessExplorer', 'Its two windows, and what they show.'),
+  },
+  {
+    ...about('sysinternals'), command: 'start https://learn.microsoft.com/sysinternals/',
+    inside: 'A collection of small programs, published by Microsoft and free. Process Monitor records every access to files and to the registry, Autoruns lists everything that starts by itself, and VMMap shows how a process uses its addresses. They use documented functions where these exist, and drivers of their own where they do not.',
+    read: 'Process Monitor drowns you in lines at first. Set a filter for the name of one program before you start it, and stop the recording after a few seconds.',
+    care: 'Some of the tools can change or remove things. Autoruns, for example, can switch off entries that Windows needs. Look first, and change nothing you cannot explain.',
+    reference: cite('msSysinternals', 'The collection, and where to get it.'),
+  },
+]
+const byId = new Map(tools.map((t) => [t.id, t]))
+export const getTool = (id: string) => byId.get(id)

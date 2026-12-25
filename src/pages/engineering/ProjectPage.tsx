@@ -5,8 +5,7 @@ import { abbreviations, lessonsIn, shortFormsIn, topic, topicHref } from '@/cont
 import { getHandbook, getProject, handbookHref, loadProject, projectHref, projectLevels, projectModes, projects, type Project, type ProjectSummary } from '@/engineering'
 import { experimentHref, getExperiment } from '@/labs/experiments'
 import { useLab } from '@/labs/persistence/store'
-import { usePage, useReducedMotion } from '@/lib/hooks'
-import { useStore } from '@/lib/store'
+import { usePage } from '@/lib/hooks'
 import { DiagramView } from '@/components/lesson/DiagramView'
 import { readLink } from '@/components/lesson/links'
 import { References } from '@/components/lesson/References'
@@ -16,16 +15,12 @@ import { Button, ButtonLink } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
 import { Rich } from '@/components/ui/Prose'
 import { NotFound } from '../Fallback'
+import { Rail, Ticks } from './Ticks'
 import c from '../common.module.css'
 import lessonStyle from '../lesson.module.css'
 import s from './engineering.module.css'
 
 export const loader = ({ params }: LoaderFunctionArgs) => loadProject(params.id!)
-
-function Ticks({ id, group, items }: { id: string; group: string; items: { text: string; more?: string }[] }) {
-  const done = useStore((state) => state.projects[id]), tick = useStore((state) => state.tick)
-  return <ul className={s.ticks}>{items.map((x) => { const key = `${group}: ${x.text.slice(0, 60)}`; return <li key={key}><label><input type="checkbox" checked={!!done?.includes(key)} onChange={(e) => tick(id, key, e.target.checked)} /><span><Rich text={x.text} />{x.more && <small><Rich text={x.more} /></small>}</span></label></li> })}</ul>
-}
 
 function Plan({ p }: { p: Project }) {
   const [open, setOpen] = useState<string>()
@@ -54,7 +49,6 @@ function OpenInLab({ p, title }: { p: Project; title: string }) {
 
 function Page({ p, summary }: { p: Project; summary: ProjectSummary }) {
   usePage(summary.title, [{ label: 'Hardware engineering', to: '/engineering' }, { label: 'Projects', to: '/engineering/projects' }, { label: summary.title }], { href: projectHref(summary), title: summary.title, type: 'project' }, 'matter')
-  const still = useReducedMotion()
   const experiment = summary.experiment ? getExperiment(summary.experiment) : undefined, next = projects[(projects.indexOf(summary) + 1) % projects.length]
   const forms = useMemo(() => shortFormsIn(JSON.stringify(p, (k, v) => (['code', 'bench', 'url', 'id'].includes(k) ? undefined : v))).filter((f) => abbreviations[f]), [p])
   const reading = summary.topics.flatMap((t) => lessonsIn(t))
@@ -70,7 +64,7 @@ function Page({ p, summary }: { p: Project; summary: ProjectSummary }) {
         {p.virtual && <p className="muted small" style={{ maxWidth: '70ch' }}>What the lab version leaves out: {p.virtual}</p>}
       </header>
       <div className={`wrap ${s.body}`}>
-        <nav className={s.rail} aria-label="On this page">{contents.map(([id, name]) => <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); history.replaceState(history.state, '', `#${id}`) }}>{name}</a>)}</nav>
+        <Rail contents={contents} />
         <div className={s.sections}>
           {p.safety && <aside className={s.safety}><h2>Before you begin</h2><p>{p.safety}</p></aside>}
           <section id="goal"><h2>What it must do</h2><p className="muted" style={{ marginBottom: 'var(--s3)' }}>Each can be checked at the end. Tick it when you have proven it.</p><Ticks id={p.id} group="goal" items={p.requirements.map((text) => ({ text }))} /></section>

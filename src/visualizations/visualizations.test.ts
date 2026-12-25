@@ -6,7 +6,7 @@ import { getExperiment } from '@/labs/experiments'
 import { loadVisualization, visualizations, visualsFor, visualSubjects } from '.'
 import { inLessons } from './catalogue'
 import { StageContext, type Stage } from './engine/context'
-import { defaults, type Frame, type SimulationParameter, type Values, type Visualization } from './types'
+import { defaults, lengthOf, type Frame, type SimulationParameter, type Values, type Visualization } from './types'
 
 const all = (await Promise.all(visualizations.map((v) => loadVisualization(v.id)))) as Visualization[]
 const each = all.filter(Boolean).map((v) => [v.id, v] as const)
@@ -23,12 +23,12 @@ function settings(v: Visualization): Values[] {
 function states(v: Visualization, p: Values): { state: unknown; frame?: Frame<unknown> }[] {
   const m = v.model
   if (m.kind === 'still') return [{ state: m.state(p) }]
-  if (m.kind === 'clock') return [0, 0.13, 0.5, 0.77, 1].map((n) => ({ state: m.state(p, n * m.length) }))
+  if (m.kind === 'clock') return [0, 0.13, 0.5, 0.77, 1].map((n) => ({ state: m.state(p, n * lengthOf(m, p)) }))
   if (m.kind === 'live') { let s = m.start(p); const out = [{ state: s }]; for (let n = 0; n < 60; n++) s = m.next(s, p, 0.04); out.push({ state: s }); return out }
   return m.frames(p).map((frame) => ({ state: frame.state, frame }))
 }
 const draw = (v: Visualization, state: unknown, p: Values, more: Partial<Stage> = {}) => renderToStaticMarkup(createElement(StageContext, { value: { lit: [], labels: true, playing: true, still: true, names: Object.fromEntries(v.components.map((c) => [c.id, c.name])), pick: () => {}, ...more } }, createElement(v.Scene, { state, p, set: () => {}, zoom: 1 })))
-const nonsense = /NaN|undefined|Infinity|\[object/
+const nonsense = /\de\+\d|NaN|undefined|Infinity|\[object/
 
 describe('the catalogue', () => {
   it('has a definition for every entry, and unique ids', () => {

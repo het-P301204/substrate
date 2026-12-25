@@ -1,3 +1,4 @@
+import { getTable } from '@/systems/tables'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { abbreviations, allBefore, comparisons, getComparison, getDevice, getLesson, getTerm, getTopic, glossary, lessonPlans, lessons, loadLesson, sectionsOf, sectionTitles, shortFormsIn, topic, type Block, type Diagram, type Lesson, type Mode } from '.'
 import { catalogue } from './lessons/catalogue'
@@ -28,8 +29,8 @@ function words(value: unknown): number {
 const inMode = (l: Lesson, mode: Mode) => words([l.intro, l.takeaways, l.check, blocksOf(l).filter((b) => typeof b === 'string' || !b.in || b.in === mode)])
 
 describe('lessons', () => {
-  it('has the fifteen lessons of Phase 3 and the thirty-four of Phase 7, each with its text', () => {
-    expect(lessons).toHaveLength(49)
+  it('has the fifteen lessons of Phase 3, the thirty-four of Phase 7 and the thirty-nine of Phase 8, each with its text', () => {
+    expect(lessons).toHaveLength(88)
     expect(Object.keys(catalogue).sort()).toEqual(lessons.map((l) => l.id).sort())
     expect(texts.map((t) => t?.id)).toEqual(lessons.map((l) => l.id))
   })
@@ -105,7 +106,7 @@ describe('links and words', () => {
     for (const [, id] of all().matchAll(/"term":"([^"]+)"/g)) expect(getTerm(id), id).toBeTruthy()
     for (const [, id] of all().matchAll(/"topic":"([^"]+)"/g)) expect(getTopic(id), id).toBeTruthy()
     for (const t of glossary) expect(getTopic(t.topic), t.id).toBeTruthy()
-    for (const { at, b } of everyBlock()) if (b.type === 'compare') expect(getComparison(b.id), at).toBeTruthy()
+    for (const { at, b } of everyBlock()) if (b.type === 'compare') expect(getComparison(b.id), at).toBeTruthy(); else if (b.type === 'table') expect(getTable(b.id), at).toBeTruthy()
     for (const [, to] of all().matchAll(/"to":"([^"]+)"/g)) {
       expect(resolves(to), to).toBe(true)
     }

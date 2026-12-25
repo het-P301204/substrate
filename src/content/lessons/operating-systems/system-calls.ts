@@ -1,0 +1,163 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'system-calls',
+  intro: {
+    what: 'A system call is a request from a program to the kernel: open this file, send this message, give me more memory. It is the only official way for a program to reach anything outside its own memory.',
+    why: 'Programs run with limited rights, so that one of them cannot harm the others. But a program that may do nothing at all is useless. It needs a door through which it can ask, and behind which somebody checks.',
+    problem: 'The door must let requests in without letting the program itself in. If a program could simply jump into the middle of the kernel, it could jump past the check. So the way in has to be fixed, and the processor has to enforce it.',
+    where: 'In every program you run. Starting a small command on Linux takes dozens of system calls, and a web browser makes thousands each second.',
+    engineer: 'System calls are where your program meets the real world. If you can read a list of them, you can see what any program does, why it is slow, and what it was refused. It is one of the best tools for finding mistakes.',
+  },
+  simple: [
+    { type: 'statement', text: 'Think of a bank with a counter and a pane of glass.' },
+    'You cannot walk into the vault. You step up to the counter, fill in a form and push it through the slot. The form has a number at the top: 3 for “withdraw”, 7 for “change my address”. The clerk checks who you are and whether the form makes sense. Then the clerk goes into the vault, not you, and pushes the result back through the slot.',
+    'Your program is the customer. The [[kernel]] is the clerk. The vault holds the files, the network and all devices. And the form is a **system call**.',
+    'Two things matter about that counter. First, there is only one slot, always in the same place. Nobody can climb in anywhere else. Second, the clerk never trusts the form. A wrong account number, a missing signature, an amount below zero: all of that is checked before anything is touched.',
+    'You will hardly ever fill in such a form yourself. In your programming language you write “open the file” or “print this”, and a **library** fills in the form and pushes it through. That is why many programmers never notice that the counter exists.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'System call', body: 'A request to the kernel, with a number that says which one, and a few arguments.', term: 'system-call' },
+      { name: 'Library function', body: 'An ordinary function in your own program. Some of them end in a system call, many do not.' },
+      { name: 'Privilege level', body: 'A setting of the processor that decides what is allowed. Programs run at the lowest level, the kernel at a higher one.', term: 'privilege-level' },
+      { name: 'Trap', body: 'The change into the kernel that a special instruction sets off. The processor raises the level and jumps to a fixed place, in one step.' },
+      { name: 'System call table', body: 'A list inside the kernel: number 0 means this function, number 1 that one.' },
+      { name: 'File descriptor', body: 'A small number that stands for something open. 0, 1 and 2 are input, output and error messages.' },
+      { name: 'Error number', body: 'The kernel’s reason for a “no”: does not exist, not permitted, no space left.' },
+    ] },
+    'Do not mix up the two kinds of functions. Working out a square root needs no kernel, because it only uses the processor and your own memory. Reading a file always does. A good question to ask: does this touch anything outside my own memory? If yes, there is a system call in it somewhere.',
+    'The list is surprisingly short. Linux has a few hundred calls, and most programs live on about twenty: open, read, write, close, ask for memory, start a program, wait, exit, connect, send, receive.',
+  ],
+  inside: [
+    { type: 'walk', title: 'One call, there and back', diagram: {
+      label: 'A program calls a library function, which fills registers and executes a special instruction. The processor changes to kernel mode at a fixed entry. The kernel looks up the call, checks the arguments, does the work and returns.',
+      nodes: { program: ['Program', 0, 0, 'machines'], library: ['Library function', 1, 0, 'machines'], registers: ['Registers', 2, 0, 'logic'], entry: ['Kernel entry', 2, 1, 'code'], table: ['Table of calls', 3, 1, 'code'], check: ['Check', 3, 2, 'code'], work: ['Do it', 2, 2, 'code'], back: ['Way back', 1, 1, 'logic'] },
+      links: ['program>library: write(1, …)', 'library>registers', 'registers>entry: syscall', 'entry>table', 'table>check', 'check>work', 'work>entry: result', 'entry>back', 'back>library'],
+      frames: [{ name: 'Kernel mode', from: [2, 1], to: [3, 2] }],
+    }, steps: [
+      { title: 'An ordinary call', body: 'Your program calls `write`. So far nothing special has happened. It is a function in your own memory.', at: ['program', 'library'] },
+      { title: 'Fill in the form', body: 'The library puts the number of the call and its arguments into registers: what, where to, how much.', technical: 'On Linux for x86-64, the number goes into rax and up to six arguments into rdi, rsi, rdx, r10, r8 and r9. For `write` the number is 1.', at: ['library', 'registers'] },
+      { title: 'The special instruction', body: 'One instruction does two things at once: it raises the privilege level, and it jumps to the one address that the kernel has set.', technical: 'It is called `syscall` on x86-64, `svc` on ARM64 and `ecall` on RISC-V. The entry address sits in a register that only the kernel can write.', at: ['registers', 'entry'] },
+      { title: 'Put everything aside', body: 'The kernel changes to a stack of its own and saves the registers of the program, so that it can go on later as if nothing had happened.', technical: 'The kernel never works on the program’s stack. That memory belongs to the program, and another thread could change it at any moment.', at: ['entry'] },
+      { title: 'Which form is it?', body: 'The number leads to a line in the table, and that to a function. A number outside the table is refused.', at: ['entry', 'table'] },
+      { title: 'Trust nothing', body: 'Is number 1 really open? May it be written? Does the text lie in memory that belongs to this program? Only then does the work begin.', technical: 'Data is copied from user memory with special functions that cope with a bad address. Reading it twice would be a mistake: it could change in between.', at: ['table', 'check'] },
+      { title: 'Do it', body: 'The kernel copies the text to its destination. If that takes long, the program sleeps, and another one runs.', at: ['check', 'work'] },
+      { title: 'Back through the slot', body: 'The result goes into a register, the level is lowered again, and the library continues. It returns the number of bytes written, or an error.', technical: 'On Linux a value between −4095 and −1 means an error. The C library then stores the positive number in `errno` and returns −1.', at: ['work', 'entry', 'back', 'library'] },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      'How do the walls hold? The processor has a small switch inside that says “program” or “kernel”. While it stands at “program”, many instructions do nothing but raise an alarm. A program cannot turn the switch itself. It can only use the special instruction, and that always ends at the kernel’s front door. There, the kernel is already in control.',
+      'Going through the door costs time. Not much: some hundred billionths of a second. But a program that writes a file letter by letter goes through it once for every letter. That is why libraries collect first and send later.',
+      { type: 'formula', tex: 't = \\frac{n}{b} \\cdot c', inputs: [
+        { symbol: 'n', name: 'bytes to write', unit: 'B', min: 1000, max: 1e8, value: 1e6, log: true },
+        { symbol: 'b', name: 'bytes in each call', unit: 'B', min: 1, max: 65536, value: 1, log: true },
+        { symbol: 'c', name: 'cost of one call', unit: 's', min: 1e-7, max: 2e-6, value: 3e-7, log: true },
+      ], result: { symbol: 't', name: 'time spent on calls alone', unit: 's', of: ({ n, b, c }) => (Math.ceil(n / b)) * c }, say: ({ n, b }) => `${Math.ceil(n / b).toLocaleString('en-GB')} trips through the door. Move the second slider to 4,096, which is what libraries typically collect.` },
+      { type: 'expand', title: 'Why does my printed text sometimes appear late?', text: 'Because it is still in the library’s collection box. Many languages send a line when it is complete, if the output goes to a screen, and only when the box is full, if it goes to a file. If a program crashes, what is in the box is lost. That is why messages about errors are usually sent at once.' },
+    ),
+    ...technically(
+      '**Privilege levels.** x86 has four, numbered 0 to 3 and called rings. In practice kernels use 0 and programs 3. ARM64 has exception levels: EL0 for programs, EL1 for the kernel, EL2 for a hypervisor, EL3 for the firmware’s secure monitor. RISC-V has user, supervisor and machine mode. The names differ, the idea is the same: some instructions, registers and pages can only be used from a certain level upwards, and the only ways up are traps, whose targets the higher level has chosen.',
+      'The registers for a call are part of the contract between kernel and programs, and they differ from the ones used between functions:',
+      { type: 'code', language: 'c', title: 'A system call without any library (Linux, x86-64)', code: 'static long write_raw(int fd, const void *data, long size) {\n    long result;\n    __asm__ volatile ("syscall"\n        : "=a"(result)\n        : "a"(1L), "D"((long)fd), "S"(data), "d"(size)\n        : "rcx", "r11", "memory");\n    return result;\n}\n\nint main(void) {\n    return write_raw(1, "Hello\\n", 6) == 6 ? 0 : 1;\n}', notes: [
+        { line: 3, text: 'The one instruction that changes the privilege level.' },
+        { line: 4, text: 'The answer comes back in rax: a count, or a negative error number.' },
+        { line: 5, text: 'Number 1 means write. Then the descriptor, the address and the length, in rdi, rsi and rdx.' },
+        { line: 6, text: 'The instruction itself uses rcx and r11 to remember the return address and the flags, so their old values are lost.' },
+      ] },
+      'On ARM64 the number goes into x8 and the arguments into x0 to x5. On RISC-V it is a7 and a0 to a5. Numbers differ too: `write` is 1 on x86-64 and 64 on the other two. Windows does not publish its numbers at all. They change between versions, and programs are expected to use the documented functions of its libraries.',
+      '**Watching.** The tool `strace` prints every call that a program makes. Here a program copies a small file to the screen:',
+      { type: 'code', language: 'bash', title: 'What a program really asks for (example output, shortened)', code: '$ strace ./show\nexecve("./show", ["./show"], 0x7ffd1c2e /* 24 vars */) = 0\nbrk(NULL)                               = 0x55d0c8a4e000\nopenat(AT_FDCWD, "notes.txt", O_RDONLY) = 3\nread(3, "Buy milk\\n", 4096)             = 9\nwrite(1, "Buy milk\\n", 9)               = 9\nread(3, "", 4096)                       = 0\nclose(3)                                = 0\nexit_group(0)                           = ?', notes: [
+        { line: 2, text: 'The start of the program is itself a system call, made by the shell.' },
+        { line: 4, text: 'The first free number is 3, because 0, 1 and 2 are already open.' },
+        { line: 7, text: 'Zero bytes means: the end of the file. It is not an error.' },
+        { line: 9, text: 'This one never returns, so there is no result.' },
+      ] },
+      '**Avoiding the trip.** Asking for the time is so common that Linux makes it possible without entering the kernel. It maps a small page of code and data, the **vDSO**, into every process. The kernel keeps the time in it up to date, and the library reads it like an ordinary variable. Other ways to save trips are larger buffers, calls that take a list of buffers, and memory-mapped files.',
+      'The cost of a call has grown since 2018. To hide the kernel from programs that misuse speculative execution, many processors now change page tables or clear predictors on the way in. That made small calls noticeably dearer, and batching more valuable.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Saving a photo', body: 'Open, a few hundred writes, one call that insists that everything has reached the drive, close, rename. Good programs write a new file and then rename it, so a crash never leaves half a photo.', to: '/how-things-work/smartphone' },
+      { title: 'A web server', body: 'Accept, read, open, send, close, for each visitor. Fast servers are fast mostly because they need few calls for each answer.', to: '/how-things-work/rack-server' },
+      { title: 'A sandboxed browser tab', body: 'It has given up almost all calls. If a page wants to save a file, the tab has to ask another process, which asks you.' },
+      { title: '“Permission denied”', body: 'Not an opinion of the program. It is the kernel’s answer to one single call, passed on to you.' },
+      { title: 'On our RISC-V bench', body: 'The lab has a tiny system with a few calls of its own. The instruction is the real one.', to: '/lab/assembly/riscv-system-call' },
+    ] },
+  ],
+  parts: [
+    'About twenty calls carry most programs. On Linux they are grouped roughly like this. Windows has the same groups under other names.',
+    { type: 'explorer', diagram: {
+      label: 'Groups of system calls around the kernel: files, memory, processes, devices, network and time, and waiting.',
+      nodes: { files: ['Files', 0, 0, 'connection'], memory: ['Memory', 1, 0, 'logic'], processes: ['Processes', 2, 0, 'machines'], kernel: ['Kernel', 1, 1, 'code'], network: ['Network', 0, 1, 'connection'], waiting: ['Waiting and time', 2, 1, 'code'], devices: ['Devices', 0, 2, 'logic'], rights: ['Rights', 2, 2, 'code'], messages: ['Messages', 1, 2, 'connection'] },
+      links: ['files>kernel', 'memory>kernel', 'processes>kernel', 'network>kernel', 'waiting>kernel', 'devices>kernel', 'rights>kernel', 'messages>kernel'],
+    }, components: [
+      { id: 'files', name: 'Files', purpose: 'Reach data that outlives the program.', how: 'open, read, write, close, rename. Opening checks the rights once and gives a number. After that, the number is enough.', inputs: 'A name, or a number of something open', outputs: 'Bytes, or an error', connects: 'The file layer of the kernel', common: 'open, read, write, close, stat', topic: 'file-systems' },
+      { id: 'memory', name: 'Memory', purpose: 'Get and return pages.', how: 'Your language’s memory functions call these only when their own supply runs out.', technical: '`mmap` adds a range to the address space, `munmap` removes it, `mprotect` changes what may be done with it.', inputs: 'A size, and what it is for', outputs: 'An address', connects: 'The memory manager', common: 'mmap, munmap, brk', topic: 'memory-management' },
+      { id: 'processes', name: 'Processes', purpose: 'Start and end programs.', how: 'On Linux a process copies itself, and the copy then loads another program. The parent waits for the result.', inputs: 'A program and its arguments', outputs: 'A process number, later an exit code', connects: 'The scheduler', common: 'fork, execve, wait, exit', topic: 'process-management' },
+      { id: 'kernel', name: 'Kernel', purpose: 'Checks and carries out.', how: 'The same entry for all groups, then a table, then the function.', inputs: 'Numbers in registers', outputs: 'One number', connects: 'All groups', topic: 'kernel-architecture' },
+      { id: 'network', name: 'Network', purpose: 'Talk to other machines.', how: 'A connection becomes a number too, so the same read and write work with it.', inputs: 'An address and a port', outputs: 'A connection', connects: 'The network stack', common: 'socket, connect, accept, send', topic: 'tcp-udp' },
+      { id: 'waiting', name: 'Waiting and time', purpose: 'Sleep until something happens.', how: 'A program that waits costs nothing. It names what it waits for, and the kernel wakes it.', technical: '`epoll` on Linux and completion ports on Windows let one thread wait for thousands of connections.', inputs: 'A list of numbers, a time limit', outputs: 'Which of them is ready', connects: 'The scheduler', common: 'poll, epoll, nanosleep', topic: 'cpu-scheduling' },
+      { id: 'devices', name: 'Devices', purpose: 'Reach what does not fit read and write.', how: 'One general call passes a command number to a driver: set the volume, change the resolution.', inputs: 'A device, a command, some data', outputs: 'Whatever the driver answers', connects: 'Drivers', common: 'ioctl', topic: 'device-drivers' },
+      { id: 'rights', name: 'Rights', purpose: 'Change who may do what.', how: 'Set the permissions of a file, or give up rights that the program no longer needs.', inputs: 'A file or a process', outputs: 'Yes or no', connects: 'Every check in the kernel', common: 'chmod, setuid, seccomp', topic: 'user-kernel-space' },
+      { id: 'messages', name: 'Messages', purpose: 'Let processes work together.', how: 'Pipes, local connections, shared memory and signals.', inputs: 'Data from one process', outputs: 'The same data in another', connects: 'Processes', common: 'pipe, kill, shmget', topic: 'process-management' },
+    ] },
+  ],
+  system: [
+    'A system call is one of three ways into the kernel. The other two, interrupts and exceptions, use nearly the same mechanism, but nobody asked for them.',
+    { type: 'mermaid', label: 'A sequence: program calls library, library enters the kernel, the kernel starts a slow device, another program runs meanwhile, an interrupt arrives, and the first program gets its answer.', caption: 'A call that has to wait does not stop the computer. It stops only the program that asked.', code: 'sequenceDiagram\n  participant P as Your program\n  participant K as Kernel\n  participant O as Another program\n  participant D as Drive\n  P->>K: read(3, buffer, 4096)\n  K->>D: fetch the block\n  K->>O: your turn\n  D-->>K: interrupt: ready\n  K-->>P: 4096' },
+    'So a program is always in one of two states: it calculates, or it waits inside a system call. When something seems frozen, the question is usually: in which call is it waiting, and for what?',
+  ],
+  security: [
+    'The calls are the whole surface of the kernel that a program can touch. Every one of them is a place where a wrong check could let someone through. That leads to a simple idea: close the doors that a program does not need.',
+    { type: 'concepts', items: [
+      { name: 'Filters', body: 'A program can tell the kernel: from now on, allow me only these calls. It cannot take that back. If a bug is used against it later, most doors are already shut.' },
+      { name: 'Check at the kernel', body: 'A check in the program’s own code can be skipped by whoever controls the program. A check behind the door cannot.' },
+      { name: 'Watch your own programs', body: 'If a simple tool opens your browser’s password file, a list of its calls shows it. Trace only programs on your own computer.' },
+    ] },
+    ...technically('On Linux the filter mechanism is called **seccomp**. A small program decides for each call, by its number and arguments, whether it is allowed, refused with an error, or ends the process. Its documentation says plainly that this is not a sandbox by itself, but a tool that reduces the exposed surface of the kernel. Containers, browsers and system services all use it, together with namespaces and reduced rights. In your own kernel or firmware code, remember three rules: check lengths before use, copy arguments once and check the copy, and never follow a pointer from user space directly.'),
+  ],
+  takeaways: [
+    'A program cannot open a file. It can only ask the kernel to do it.',
+    'One special instruction raises the privilege level and jumps to a fixed entry, both at once.',
+    'The kernel checks every argument, does the work, and returns one number.',
+    'A trip through the door is short but not free, so libraries collect data and make fewer, larger calls.',
+    'Every call a program gives up is a door that cannot be used against you.',
+  ],
+  check: { questions: [
+    ask('needs-kernel', 'choice', 'Which of these needs a system call?',
+      wrong('Sorting a list of a thousand numbers', 'It uses only the processor and the program’s own memory.'),
+      wrong('Calling another function in the same program', 'That is a jump inside user mode. Nothing outside is touched.'),
+      right('Finding out the size of a file', 'The answer lies outside the program’s memory, so it has to ask.')),
+    ask('jump', 'concept', 'Why can a program not simply jump to the kernel’s code and skip the checks?',
+      right('Kernel memory cannot be reached at the program’s privilege level', 'The only way up is a trap, and it always ends at the entry that the kernel has chosen.'),
+      wrong('Because it does not know the address', 'Hiding addresses helps a little, but it is not what holds the wall.'),
+      wrong('Because the library forbids it', 'The library is part of the program. It could be replaced at any time.')),
+    ask('slow', 'scenario', 'A program writes a log of ten million characters, one call for each. It is slow, although the drive is fast. What helps most?',
+      wrong('A faster drive', 'The time is not lost at the drive. It is lost at the door.'),
+      right('Collect the characters, and write them in larger pieces', 'With 4,096 characters in each call, ten million trips become about 2,500.'),
+      wrong('More processor cores', 'One thread makes these calls one after another. Other cores cannot help it.')),
+    ponder('errno', 'concept', 'Why should a program look at the result of every single call, even of `close`?', 'Because the world outside can refuse at any time. The drive may be full, the network gone, the file deleted by someone else. For files, some errors appear only when the data is really written, and that can be as late as `close`. A program that ignores the answer goes on with a wrong idea of the world and reports success. The kernel’s answer is the only information it has.'),
+    ponder('trace', 'practice', 'If you have a Linux system or a virtual machine, run `strace -c ls`. Which call is made most often? If not, use the drawing in this lesson and name each step from memory.', 'The table shows a count for each call. For `ls` you will typically see many `mmap` and `openat` calls, because the libraries are loaded first, then calls that read the directory and ask about each file, and very few `write` calls, because the output was collected. The real work of the program, one `getdents64`, nearly disappears among the preparations.'),
+  ] },
+  related: [
+    { label: 'A system call', to: '/visualizations/system-call', why: 'The same journey, with every register and layer in view.' },
+    { label: 'Ask the system', to: '/lab/assembly/riscv-system-call', why: 'Fill the registers yourself, and execute the instruction.' },
+    { label: 'Talk to the kernel in C', to: '/systems/projects/syscalls-in-c', why: 'Copy a file with four calls, and watch it happen.' },
+    { label: 'strace', to: '/systems/tools#strace', why: 'The tool that lists every request.' },
+  ],
+  references: [
+    cite('manSyscall', 'Instructions and registers for system calls on each processor.'),
+    cite('manSyscalls', 'The list of Linux system calls.'),
+    cite('ostepMechanism', 'Traps, the trap table, and what a call costs.'),
+    cite('xv6', 'How a RISC-V kernel enters, checks and returns.'),
+    cite('vdso', 'Reading the time without entering the kernel.'),
+    cite('seccomp', 'Filters for system calls, and what they are not.'),
+    cite('kernelSpectre', 'Why the way into the kernel has become dearer.'),
+    cite('manStrace', 'Watching the calls of a program.'),
+  ],
+} satisfies Lesson

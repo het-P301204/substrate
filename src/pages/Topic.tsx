@@ -2,6 +2,7 @@ import { useLocation, useParams } from 'react-router'
 import { abbreviations, devicesTeaching, domain, formatMinutes, getSubject, getTopic, labs, lessonsOf, levels, pathsWith, shortFormsIn, stages, topic, topicHref, unlocks, type Topic } from '@/content'
 import { experimentHref, experimentsOn } from '@/labs/experiments'
 import { visualizationHref, visualsOn } from '@/visualizations'
+import { systemAreaHref, systemAreas, systemProjectHref, systemProjectsOn, tableList, toolList } from '@/systems'
 import { areaHref, areasWith, designHref, designs, handbook, handbookHref, projectHref, projectsOn } from '@/engineering'
 import { usePage } from '@/lib/hooks'
 import { useStore, type TopicStatus } from '@/lib/store'
@@ -44,6 +45,7 @@ function Page({ t }: { t: Topic }) {
   const tries = experimentsOn(t.id).sort((a, b) => a.topics.indexOf(t.id) - b.topics.indexOf(t.id))
   const seen = visualsOn(t.id)
   const entries = handbook.filter((h) => h.topic === t.id), sums = designs.filter((x) => x.topics.includes(t.id)), build = projectsOn(t.id), areas = areasWith(t.id)
+  const beside = systemAreas.filter((a) => a.topics.includes(t.id)), alsoBuild = systemProjectsOn(t.id), sideBySide = tableList.filter((x) => x.topic === t.id), commands = toolList.filter((x) => x.topic === t.id)
   const forms = shortFormsIn(JSON.stringify([t.name, t.summary, t.application, t.security, t.completion, t.prerequisites.map((p) => p.why), lessonsOf(t).map((l) => [l.title, l.objectives])])).filter((f) => abbreviations[f])
   return (
     <div data-tone={d.stratum}>
@@ -99,8 +101,10 @@ function Page({ t }: { t: Topic }) {
         {tries.length > 0 && <div><h2>Experiments</h2><ul>{tries.map((e) => <li key={e.id}><Go className="link" to={experimentHref(e)}>{e.title}</Go></li>)}</ul></div>}
         {entries.length > 0 && <div><h2>In the handbook</h2><ul>{entries.map((h) => <li key={h.id}><Go className="link" to={handbookHref(h)}>{h.name}</Go></li>)}</ul></div>}
         {sums.length > 0 && <div><h2>Design exercises</h2><ul>{sums.map((x) => <li key={x.id}><Go className="link" to={designHref(x)}>{x.title}</Go></li>)}</ul></div>}
-        {build.length > 0 && <div><h2>Projects</h2><ul>{build.map((x) => <li key={x.id}><Go className="link" to={projectHref(x)}>{x.title}</Go></li>)}</ul></div>}
+        {build.length + alsoBuild.length > 0 && <div><h2>Projects</h2><ul>{build.map((x) => <li key={x.id}><Go className="link" to={projectHref(x)}>{x.title}</Go></li>)}{alsoBuild.map((x) => <li key={x.id}><Go className="link" to={systemProjectHref(x)}>{x.title}</Go></li>)}</ul></div>}
+        {sideBySide.length + commands.length > 0 && <div><h2>Look it up</h2><ul>{sideBySide.map((x) => <li key={x.id}><Go className="link" to={`/systems/tables#${x.id}`}>{x.name}</Go></li>)}{commands.map((x) => <li key={x.id}><Go className="link" to={`/systems/tools#${x.id}`}>{x.name}</Go></li>)}</ul></div>}
         {areas.length > 0 && <div><h2>Hardware engineering</h2><ul>{areas.map((x) => <li key={x.id}><Go className="link" to={areaHref(x)}>{x.name}</Go></li>)}</ul></div>}
+        {beside.length > 0 && <div><h2>Computers and systems</h2><ul>{beside.map((x) => <li key={x.id}><Go className="link" to={systemAreaHref(x)}>{x.name}</Go></li>)}</ul></div>}
         {inside.length > 0 && <div><h2>See it in a device</h2><ul>{inside.map((x) => <li key={x.id}><Go className="link" to={`/how-things-work/${x.id}`}>{x.name}</Go></li>)}</ul></div>}
         {through.length > 0 && <div><h2>On these paths</h2><ul>{through.map((p) => <li key={p.id}><Go className="link" to={`/paths?path=${p.id}&module=${p.modules.find((m) => m.topics.includes(t.id))!.id}`}>{p.name}</Go></li>)}</ul></div>}
         {forms.length > 0 && <div><h2>Short forms used here</h2><dl>{forms.map((f) => <div key={f}><dt>{f}</dt><dd>{abbreviations[f]}</dd></div>)}</dl></div>}

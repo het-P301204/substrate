@@ -1,6 +1,7 @@
 /** Works through an experiment without a screen, the way the benches do it. Used by the tests. */
 import { Circuit, type Meter } from '../circuit-simulator/circuit'
 import { assemble, power, step as cpuStep, type Cpu } from '../cpu-simulator/cpu'
+import { assemble as assembleRiscv, power as powerRiscv, step as riscvStep, type Riscv } from '../riscv/riscv'
 import { Logic } from '../digital-logic/logic'
 import type { Board, Settings, SimId, Value, Wire } from '../engine/types'
 import { getScene as getSecurity } from '../hardware-security/scenes'
@@ -90,6 +91,13 @@ export class CpuPlayer extends Player<'cpu'> {
   private put(c: Cpu) { this.cpu = c; const { faults, words } = assemble(this.config.code); this.report({ ...c, faults: faults.length, words: words.length }) }
   code(text: string | ((old: string) => string)) { this.config = { code: typeof text === 'string' ? text : text(this.config.code) }; const { faults, words } = assemble(this.config.code); if (faults.length) throw new Error(`Line ${faults[0].line}: ${faults[0].text}`); this.put(power(words)); return this }
   run(stages = 3000) { for (let n = 0; n < stages && !this.cpu.halted; n++) this.put(cpuStep(this.cpu)); return this }
+  start() { return this.code(this.config.code) }
+}
+export class RiscvPlayer extends Player<'riscv'> {
+  private cpu: Riscv = powerRiscv({ rows: [], data: [] })
+  private put(c: Riscv) { this.cpu = c; const { faults, rows } = assembleRiscv(this.config.code); this.report({ ...c, faults: faults.length, words: rows.length }) }
+  code(text: string | ((old: string) => string)) { this.config = { code: typeof text === 'string' ? text : text(this.config.code) }; const built = assembleRiscv(this.config.code); if (built.faults.length) throw new Error(`Line ${built.faults[0].line}: ${built.faults[0].text}`); this.put(powerRiscv(built)); return this }
+  run(most = 3000) { for (let n = 0; n < most && !this.cpu.halted; n++) this.put(riscvStep({ ...this.cpu, paused: false })); return this }
   start() { return this.code(this.config.code) }
 }
 export class MicroPlayer extends BoardPlayer<'micro'> {

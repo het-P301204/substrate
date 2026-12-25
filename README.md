@@ -3,7 +3,7 @@
 A personal, interactive way to learn how technology works, from moving charge to thinking machines.
 For one learner, on one computer. No accounts, no server, no tracking.
 
-**Status:** Phases 1 to 7 complete: interface, curriculum, lesson engine, visualization engine, device explorer, Engineering Lab and the hardware engineering domain. 49 lessons, 77 visualizations, 33 devices, 7 scenarios, 6 case studies, 79 lab experiments, 20 projects, 67 handbook pages and 8 design exercises are written. The rest of the curriculum is planned.
+**Status:** Phases 1 to 8 complete: interface, curriculum, lesson engine, visualization engine, device explorer, Engineering Lab, hardware engineering, and computers and systems. 88 lessons, 97 visualizations, 33 devices, 7 scenarios, 16 case studies, 85 lab experiments, 35 projects, 67 handbook pages, 8 design exercises, 12 comparison tables and 19 explained tools are written. The rest of the curriculum is planned.
 **Started:** December 2026
 
 ## Run it
@@ -37,6 +37,7 @@ src/
   three/         3D scenes, each loaded only when needed
   visualizations/  Drawings and models with a guided tour: engine, models and texts by subject.
   engineering/   Hardware engineering: areas, handbook, projects, design exercises, lifecycle and references. Typed data and tested sums.
+  systems/       Computers and systems: areas, projects, comparison tables, tools and references. Typed data.
   labs/          The Engineering Lab: simulation engines, benches and experiments. Also the six quick instruments.
   pages/         One file per route
   styles/        Design tokens and global rules
@@ -54,7 +55,7 @@ Domain > Subject > Chapter > Topic > Subtopic > Lesson, as typed data in `src/cu
 | `subjects/` | One file per domain, with its subjects, chapters, topics and lesson plans |
 | `prerequisites/` | What a topic needs, what it unlocks, what is still missing |
 | `knowledge-graph/` | Every dependency with its reason, links between domains, six threads to follow |
-| `learning-paths/` | Fifteen paths, each made of modules that point at topics |
+| `learning-paths/` | Sixteen paths, each made of modules that point at topics |
 
 A topic exists once. Paths and related links point to it by id, so nothing is written twice.
 
@@ -102,7 +103,7 @@ Everything about devices is in `src/devices/`. One page (`pages/Device.tsx`) sho
 
 ## The visualizations
 
-77 drawings and 3D models at `/visualizations`, in the lessons (section “See it work”), on topic pages and in search. Everything is in `src/visualizations/`.
+97 drawings and 3D models at `/visualizations`, in the lessons (section “See it work”), on topic pages and in search. Everything is in `src/visualizations/`.
 
 | Folder | What it holds |
 |---|---|
@@ -142,9 +143,27 @@ One way through the whole curriculum, at `/engineering`. It is not a thirteenth 
 
 `engineering.test.ts` checks every link, term, short form and required part. `projects.test.ts` runs the beginner projects in the virtual lab. `design.test.ts` and `visualizations/engineering.test.ts` compare the sums with results worked out another way.
 
+## Computers and systems
+
+A second way through the curriculum, at `/systems`: from a switch to a running application. Like hardware engineering, it is not a domain of its own. Topics and lessons stay in digital logic, computer architecture, operating systems and infrastructure, and `src/systems/` joins them.
+
+| Folder | What it holds |
+|---|---|
+| `areas/data.ts` | Twenty-two areas with a syllabus of 460 items, each with the page and often the section that explains it |
+| `projects/` | `catalogue.ts` lists the fifteen. One file each: prerequisites, steps with code and output, tests, and what the real thing does differently |
+| `tables/` | Twelve tables that compare things on the same points. A lesson shows one with `{ type: 'table', id }`, and `/systems/tables` shows them all |
+| `tools/` | Thirteen Linux and six Windows tools: the question, the command, where the answer comes from |
+| `references/` | Documents by subject, as entries of `src/content/sources.ts` |
+
+- **A project:** a line in `projects/catalogue.ts`, and `projects/<id>.ts`. `source(title, code, notes)` in `write.ts` ties each note to a piece of its line. `checked` says exactly what was run, and what was only compiled.
+- **A table:** `table(...)` in `tables/index.ts`, with the first column as the thing itself, and at least one source.
+- **Case studies** of processors and systems are with the others, in `src/devices/device-case-studies/`.
+
+`systems.test.ts` checks every link down to the section, every term and short form, and that the commands only look. `visualizations/systems.test.ts` compares the models with textbook results and with the output of a real assembler.
+
 ## The Engineering Lab
 
-Ten laboratories at `/lab`, 79 experiments, and an open bench in each. Everything is in `src/labs/`. The engines are plain TypeScript without React, so they can be tested alone.
+Eleven laboratories at `/lab`, 85 experiments, and an open bench in each. Everything is in `src/labs/`. The engines are plain TypeScript without React, so they can be tested alone.
 
 | Folder | What it holds |
 |---|---|
@@ -153,11 +172,12 @@ Ten laboratories at `/lab`, 79 experiments, and an open bench in each. Everythin
 | `electronics/`, `instruments/` | Parts and symbols; multimeter, oscilloscope, waveforms and measurements |
 | `digital-logic/` | Gates and clocked parts that settle after every change |
 | `cpu-simulator/` | S16, a 16-bit teaching processor, with its assembler. `ops` in `cpu.ts` is the instruction set and its documentation |
+| `riscv/` | RV32IM, the real 32-bit RISC-V with multiplication: assembler, decoder and processor in `riscv.ts`. A test compares its machine code with that of LLVM |
 | `microcontroller/` | `language.ts` compiles a small part of Arduino-style C++ to instructions, `machine.ts` runs them, `micro.ts` joins the pins to the circuit simulator |
 | `networking/` | Frames, ARP, IP, ICMP, UDP, TCP, DHCP, DNS, NAT, VLANs and firewall rules, followed step by step |
 | `wireless/`, `hardware-security/` | Formulas and checks in `model.ts`, scenes and their settings in `scenes.ts` |
 | `iot/`, `robotics/` | MQTT-style messages over a drawn system; a two-wheeled robot with the same language as the microcontroller |
-| `experiments/` | `rooms.ts` (the ten labs), `catalogue.ts` (one line per experiment), `texts/` (one file per lab, loaded when opened), `play.ts` (works through an experiment without a screen) |
+| `experiments/` | `rooms.ts` (the eleven labs), `catalogue.ts` (one line per experiment), `texts/` (one file per lab, loaded when opened), `play.ts` (works through an experiment without a screen) |
 | `code-editor/`, `persistence/` | CodeMirror with our own compilers behind it; saving, and checking of files |
 
 - **An experiment** is data. Each step has a `when` that looks at what the simulation reports, so a step ticks itself when it is really done.
@@ -166,7 +186,7 @@ Ten laboratories at `/lab`, 79 experiments, and an open bench in each. Everythin
 - **Files and saved work are checked** part by part before they are used (`persistence/files.ts`).
 - **Saved work** lies in this browser under the key `substrate-lab`, apart from the rest. `persistence/storage.ts` is the one place to change if a server should keep it one day.
 
-What each simulation leaves out is said on every lab and experiment page. In short: no heat or tolerances in circuits, no gate delays, no caches or pipelines, no interrupts or exact timing in the microcontroller, no congestion or checksums in the network, and estimates instead of measurements in radio.
+What each simulation leaves out is said on every lab and experiment page. In short: no heat or tolerances in circuits, no gate delays, no caches, pipelines or privilege levels in the two processors, no interrupts or exact timing in the microcontroller, no congestion or checksums in the network, and estimates instead of measurements in radio.
 
 ## How a lesson is built
 
@@ -191,11 +211,11 @@ Each lesson's text is its own file and loads only when it is opened, so hundreds
 
 ## What is still a prototype
 
-- 998 of 1,047 lessons are plans: a title, an objective and a time, marked "Planned". Times are estimates.
+- 1,007 of 1,095 lessons are plans: a title, an objective and a time, marked "Planned". Times are estimates.
 - Device interiors are representative layouts, not teardowns of real products. 3D models are built from the drawings: positions are as drawn, thickness is simplified.
 - The drone, earbuds and smart bulb have a drawing only, because they are not flat.
 - Visualizations explain; they do not measure. Each one says what it leaves out, on its own page.
-- Projects are designs to build from, not finished products. Their programs were compiled, and the beginner ones run in the virtual lab, but none was tried on a real board. Each page says how it was checked.
+- Projects are designs to build from, not finished products. The hardware programs were compiled, and the beginner ones run in the virtual lab, but none was tried on a real board. The systems projects in Python and C were run on Windows. Those that need Linux were only compiled, and the kernel module not even that. Each page says how it was checked.
 - Lab models are simplified, and each one says how. The microcontroller lab is not a full Arduino or ESP32.
 
 Notes, bookmarks and progress live in this browser's local storage under the key `substrate`, and lab work under `substrate-lab`. Clearing site data removes both.

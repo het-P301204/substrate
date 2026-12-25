@@ -2,6 +2,7 @@ import type { Level, Question, Reference, RelatedLesson } from '@/content'
 import type { CircuitReading, Meter } from '../circuit-simulator/circuit'
 import type { Cpu } from '../cpu-simulator/cpu'
 import type { LogicReading } from '../digital-logic/logic'
+import type { Riscv } from '../riscv/riscv'
 import type { Board, LabRoomId, Settings, SimId } from '../engine/types'
 import type { ScopeReading, ScopeSetup } from '../instruments/scope'
 import type { IotReading } from '../iot/iot'
@@ -17,6 +18,7 @@ export interface Configs {
   micro: { board: Board; code: string }
   logic: { board: Board }
   cpu: { code: string }
+  riscv: { code: string }
   network: { board: Board; action: Action; /** Loses the frame with this number. */ lose?: number }
   wireless: { scene: string; set: Settings }
   iot: { board: Board }
@@ -29,6 +31,7 @@ export interface Readings {
   micro: MicroReading & { running: boolean }
   logic: LogicReading
   cpu: Cpu & { faults: number; words: number }
+  riscv: Riscv & { faults: number; words: number }
   network: NetworkReading
   wireless: Record<string, number | string | boolean>
   iot: IotReading

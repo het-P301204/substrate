@@ -1,0 +1,161 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'how-file-systems-work',
+  intro: {
+    what: 'A file system is the bookkeeping that turns a drive into files and folders. It remembers which blocks belong to which file, what the file is called, how large it is, and who may open it.',
+    why: 'A drive knows nothing about files. It offers millions of numbered blocks, and can do two things with them: read number 48,213, and write number 48,213. Everything else has to be built on top.',
+    problem: 'The books have to stay correct even if the power fails in the middle of a change. And they have to be quick: finding one name among a million must not mean reading a million names.',
+    where: 'On every SSD, hard disk, memory card and phone. The names you may have met when formatting something, FAT32, exFAT, NTFS, ext4 and APFS, are different ways of keeping these books.',
+    engineer: 'File systems decide whether a crash costs you a second or a day, whether a card works in a camera and in a PC, and whether a deleted file is really gone. The ideas inside, above all the journal, also turn up in databases and firmware.',
+  },
+  simple: [
+    { type: 'statement', text: 'Think of a warehouse with a million numbered boxes, all of the same size, and one careful bookkeeper.' },
+    'You bring a long letter. It does not fit into one box, so the bookkeeper cuts it up and puts the pieces into boxes 12, 13, 14 and 907. Then a **file card** is written: “letter, 15 pages, belongs to Anna, lies in 12 to 14 and 907”. The card gets a number, say 55. And in the **register** of your folder a line is added: “letter to grandma: card 55”.',
+    'Notice that the name is not on the card. It is only in the register. That sounds odd, but it is practical. If you rename the letter, only one line in the register changes. The card and the boxes stay as they are, even if the letter is as thick as an encyclopaedia.',
+    'If you throw the letter away, the bookkeeper crosses out the line and puts the card and the boxes on the list of free ones. Nobody empties the boxes. The paper stays in there until somebody else needs the box. That is why deleted files can often be brought back.',
+    'And if the light goes out in the middle of the work? A careful bookkeeper first writes in a diary: “I am going to put page 16 into box 908 and change card 55.” Only then does the work begin. When the light comes back, the diary shows what was unfinished. That diary is called a **[[journal]]**.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Block', body: 'The smallest unit a file system hands out, usually 4 kilobytes. Even a file of one byte takes a whole block. Windows calls it a cluster.' },
+      { name: 'File', body: 'A row of bytes with a size. The file system does not care what they mean.' },
+      { name: 'Inode', body: 'The file card: size, owner, rights, times, and the places of the blocks. The name is not in it.', term: 'inode' },
+      { name: 'Directory', body: 'A file whose content is a list: name, inode number. A folder is nothing more.' },
+      { name: 'Metadata', body: 'Data about data: everything in the inode, the directories and the lists of free blocks.' },
+      { name: 'Superblock', body: 'The first page of the books. It says what kind of file system this is, how large the blocks are, and where the other parts lie.' },
+      { name: 'Journal', body: 'A diary of changes that are about to be made.', term: 'journal' },
+    ] },
+    'Keep two things apart. The **drive** is a thing: an SSD, a hard disk, a memory card. The **file system** is an order on it. One and the same drive can carry any of them, and formatting means: write an empty set of books. A drive can also be divided into several **partitions**, each with a file system of its own.',
+    'The metadata of a photo of 5 megabytes takes a few hundred bytes. But if it is lost, the photo is lost too. Its blocks are still there, but nobody knows which ones they are, or in what order.',
+  ],
+  inside: [
+    { type: 'walk', title: 'A file is born, read, changed and deleted', diagram: {
+      label: 'A program asks the kernel. The file system uses directory, inode, free list, journal and data blocks on the drive.',
+      nodes: { program: ['Program', 0, 0, 'machines'], fs: ['File system', 1, 0, 'code'], dir: ['Directory', 2, 0, 'connection'], inode: ['Inode 55', 2, 1, 'connection'], bitmap: ['List of free blocks', 0, 1, 'code'], journal: ['Journal', 1, 1, 'code'], blocks: ['Data blocks', 2, 2, 'logic'] },
+      links: ['program>fs: by name', 'fs>dir', 'dir>inode: number', 'inode>blocks: places', 'fs<>bitmap', 'fs>journal: first'],
+    }, steps: [
+      { title: 'Create', body: 'A program wants a new file, “notes”. The file system takes a free inode, number 55, and adds the line “notes: 55” to the directory.', technical: 'Two different blocks have to change, plus the list of free inodes. That is why it needs protection against a crash in between.', at: ['program', 'fs', 'dir', 'inode'] },
+      { title: 'Store', body: 'The program writes 10 kilobytes. Three blocks are needed. The file system finds three neighbours in the free list, fills them, and notes them in the inode.', technical: 'The choice is often delayed until the data is really written out. By then the final size is known, and one connected piece can be found. That is called delayed allocation.', at: ['fs', 'bitmap', 'inode', 'blocks'] },
+      { title: 'Find and read', body: 'Later someone opens “home/anna/notes”. The search begins at the root, and in each directory it finds the number of the next one. The last inode knows the blocks.', technical: 'Each step can cost two reads: the inode of the directory, and its content. In practice nearly all of this comes from a cache in memory.', at: ['program', 'dir', 'inode', 'blocks'] },
+      { title: 'Change', body: 'Overwriting the middle of the file changes a data block and the time in the inode. Making it longer also needs new blocks.', at: ['inode', 'blocks', 'bitmap'] },
+      { title: 'Rename', body: 'Only the line in the directory changes. The data does not move, whatever its size.', technical: 'Moving to another partition is different. That is another file system with other inodes, so the content really has to be copied.', at: ['dir'] },
+      { title: 'Delete', body: 'The line in the directory goes, and the inode counts one name less. At zero, its blocks return to the free list. Their content stays where it is, for now.', technical: 'If a program still has the file open, the blocks stay reserved until it closes it. This is why deleting a huge log file sometimes frees no space.', at: ['dir', 'inode', 'bitmap'] },
+    ] },
+    'How does an inode note where the blocks are? The old way was a list of numbers, one for each block. For large files that becomes long, so further blocks full of numbers were added. Today most file systems use **extents**: “from block 5,000 on, 800 blocks”. One line can stand for megabytes, as long as the blocks lie next to each other.',
+  ],
+  deep: [
+    ...simply(
+      'What does a small file cost? A file of 100 bytes takes a whole block of 4,096. The rest is unused. For one file that is nothing. For a hundred thousand tiny files it adds up.',
+      { type: 'formula', tex: 'W = N \\cdot \\frac{b}{2}', inputs: [
+        { symbol: 'N', name: 'number of files', unit: '', min: 100, max: 1e7, value: 100000, log: true },
+        { symbol: 'b', name: 'size of a block', unit: 'B', min: 512, max: 2097152, value: 4096, log: true },
+      ], result: { symbol: 'W', name: 'space lost in half-empty last blocks', unit: 'B', of: ({ N, b }) => (N * b) / 2 }, say: ({ b }) => (b > 60000 ? 'Large blocks suit films and backups. For many small files they are a waste.' : 'On average the last block of a file is half empty. With blocks of a few kilobytes that hardly matters.') },
+      'Which format for a memory stick? If it should work everywhere, from the television to the car, FAT32 is the safest choice, but no file may reach 4 gigabytes. If you want to carry films, take exFAT. For the drive inside a computer, stay with what its system suggests.',
+      'And please use “eject” before you pull the stick out. FAT32 and exFAT have no journal. If the books are being changed at that moment, they can end up in a muddle.',
+      { type: 'expand', title: 'How can deleted files be recovered, and how do I prevent it?', text: 'Recovery programs search for inodes and blocks that are marked as free but not yet reused. Stop using the drive at once if you want something back. On an SSD the chances are poor, because the system tells the drive which blocks are free, and it erases them in the background. If you want the opposite, do not rely on deleting. Encrypt the drive from the beginning. Then what remains in the free blocks is unreadable, and throwing away the key destroys everything at once.' },
+    ),
+    ...technically(
+      '**A crash, worked through.** A program adds one block to a file. Three writes are needed: the data block D, the inode I with the new size and place, and the bitmap B that marks the block as used. The power fails after one or two of them:',
+      { type: 'code', language: 'text', title: 'What is on the drive after the crash', code: 'written      what the books say                           damage\nD            nothing refers to the new block              new data lost, books correct\nI            the file ends in a block marked as free      garbage in the file, books contradict\nB            a block is used, but by nobody               space lost until a check\nI and B      books agree, but the block has old content   garbage in the file\nD and I      content right, block still marked free       will be given to another file\nD and B      content safe, block reserved, no owner       new data lost, space lost', notes: [
+        { line: 5, text: 'The nastiest case. The books look perfect, so no check will ever find it.' },
+        { line: 6, text: 'Works today. Some day two files share this block.' },
+      ] },
+      'A **journal** solves this in four steps. Write the data block to its place. Write copies of I and B into the journal, and wait. Write a small **commit** record, and wait. Then copy I and B to their real places, at leisure. If the crash comes before the commit, the journal entry is ignored, and the file is as it was. If it comes after, the entry is replayed at the next start. There is no state in between. This is the usual mode of ext4, called *ordered*: only metadata goes through the journal, but the data is written first, so the inode never points at old garbage. Writing the data through the journal as well is safer and slower.',
+      'The other solution is **[[copy-on-write]]**. Btrfs normally uses it for its books and for data alike, APFS above all for its books. What is still in use is not overwritten. The new version of a block goes to a free place, then the block that points at it, and so on up to the root. The last step replaces the root in a single write. Until then the old tree is valid, and afterwards the new one. Keep the old root, and you have a **snapshot** for almost nothing.',
+      '**Durability needs a request.** After `write`, the data is in the page cache. A power cut in the next seconds loses it. Only `fsync` returns when it has reached the drive. The careful way to replace a file is therefore: write a new one, `fsync` it, then `rename` it over the old name. Rename is atomic, so everyone sees either the old version or the new one.',
+      '**Many file systems, one tree.** On Linux and macOS there are no drive letters. A file system is **mounted**: its root appears in place of an existing directory. The kernel’s [[vfs|virtual file system]] defines a set of functions, such as look up, read, write and rename, and every file system supplies its own version. Below it they all speak to a **block device**: anything that can read and write numbered blocks, be it an SSD, a partition, an encrypted container or a file. Some file systems have no drive at all. `/proc` makes up its content at the moment you read it.',
+      'Names can point at the same inode twice. A **hard link** is a second line in a directory with the same number, so both names are equal, and the file lives until the last one is gone. A **symbolic link** is a small file that contains a path. It can cross into other file systems, and it can point at nothing.',
+    ),
+    { type: 'table', id: 'file-systems' },
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A phone', body: 'One file system for the system itself, mounted read-only and checked at every start, another for your data, encrypted with keys that depend on your PIN.', to: '/how-things-work/smartphone' },
+      { title: 'A camera card', body: 'Must be readable by everything, so it is exFAT or FAT32. Films longer than 4 gigabytes are cut into several files on FAT32.', to: '/how-things-work/security-camera' },
+      { title: 'A server', body: 'XFS or ext4 on several drives at once. A network service shares the files, but the books are kept only here.', to: '/how-things-work/storage-array' },
+      { title: 'Restore points', body: 'Before a large update, the system takes a snapshot. It takes a second, because nothing is copied, only kept.', to: '/how-things-work/laptop' },
+      { title: 'A small device', body: 'Even a sensor with one megabyte of flash often keeps its settings in a tiny file system that survives a power cut at any moment.', to: '/how-things-work/iot-sensor' },
+    ] },
+  ],
+  parts: [
+    'A small Linux partition with ext4, as it lies on the drive. The groups repeat hundreds of times, so that the inode of a file and its blocks can be close together.',
+    { type: 'explorer', diagram: {
+      label: 'The parts of a file system on a partition: superblock, group descriptors, bitmaps, inode table, data blocks, directory blocks and the journal.',
+      nodes: { super: ['Superblock', 0, 0, 'code'], groups: ['Group table', 1, 0, 'code'], bitmaps: ['Bitmaps', 2, 0, 'code'], inodes: ['Inode table', 1, 1, 'connection'], dirs: ['Directory blocks', 0, 1, 'connection'], data: ['Data blocks', 2, 1, 'logic'], journal: ['Journal', 1, 2, 'code'] },
+      links: ['super>groups', 'groups>bitmaps', 'groups>inodes', 'dirs>inodes: number', 'inodes>data: extents', 'journal>inodes: repair'],
+      frames: [{ name: 'One partition', from: [0, 0], to: [2, 2] }],
+    }, components: [
+      { id: 'super', name: 'Superblock', purpose: 'Says what this is.', how: 'Kind, version, block size, number of blocks and inodes, and whether it was closed properly the last time. It is read first when mounting.', technical: 'Copies are kept in several groups, because without it nothing can be found.', inputs: 'Formatting', outputs: 'The key figures', connects: 'Group table', common: 'One block', topic: 'file-systems' },
+      { id: 'groups', name: 'Group table', purpose: 'A map of the districts.', how: 'For each group of blocks it says where the bitmaps and the inodes lie, and how many are free.', technical: 'With blocks of 4 KB, a group has 32,768 of them, or 128 MB, because one block of bitmap has that many bits.', inputs: 'The superblock', outputs: 'Places', connects: 'Bitmaps and inodes', topic: 'file-systems' },
+      { id: 'bitmaps', name: 'Bitmaps', purpose: 'What is free?', how: 'One bit for each block, another set with one bit for each inode. 1 means taken.', inputs: 'Creating and deleting', outputs: 'A free number', connects: 'Data blocks and inodes', topic: 'file-systems' },
+      { id: 'inodes', name: 'Inode table', purpose: 'All file cards.', how: 'The number of an inode gives its place by a simple sum. In ext4 their number is fixed when formatting, so a drive can run out of inodes while it still has space.', technical: 'Usually 256 bytes each. Up to four extents fit into the inode itself. More of them form a tree.', inputs: 'A number', outputs: 'Size, rights, places', connects: 'Directories and data', common: 'One for every 16 KB of space', topic: 'file-systems' },
+      { id: 'dirs', name: 'Directory blocks', purpose: 'Names.', how: 'Pairs of name and number. Large directories are arranged as a tree, so that a name is found in a few steps.', inputs: 'A name', outputs: 'An inode number', connects: 'Inodes', topic: 'file-systems' },
+      { id: 'data', name: 'Data blocks', purpose: 'The content.', how: 'Over nine tenths of the partition. The file system never looks inside.', inputs: 'Your bytes', outputs: 'The same bytes', connects: 'Inodes', topic: 'storage-systems' },
+      { id: 'journal', name: 'Journal', purpose: 'Survive a crash.', how: 'A fixed area that is written in a circle. After an unclean stop, it is read, and finished entries are carried out.', inputs: 'Changes to the books', outputs: 'Correct books after a crash', connects: 'Everything that is metadata', common: 'Some megabytes up to a gigabyte', topic: 'file-systems' },
+    ] },
+  ],
+  system: [
+    'A file passes through several layers, and each knows only its neighbour. The program knows names. The virtual file system knows which file system is responsible. The file system knows blocks. The driver knows the drive. And an SSD has one more set of books inside, because it cannot overwrite flash in place either.',
+    { type: 'mermaid', label: 'The layers between a program and a drive: program, virtual file system, file system, page cache, block layer, driver and drive.', caption: 'If the content is already in the page cache, the lower half is not needed at all.', code: 'flowchart TB\n  P["Program: open, read, write"] --> V["Virtual file system"]\n  V --> F["ext4, XFS, FAT32, ..."]\n  F <--> C["Page cache in RAM"]\n  F --> B["Block layer: order and combine"]\n  B --> D["Driver"]\n  D --> S["SSD: its own map<br/>from numbers to flash"]' },
+    'This separation is why you can put an encrypted layer in the middle, or a second drive as a mirror, without any program noticing.',
+  ],
+  security: [
+    'Each inode carries the answer to the question “who may do what?”. On Linux and macOS the basic form is short: three rights for three groups of people.',
+    { type: 'code', language: 'bash', title: 'Reading permissions (example output)', code: '$ ls -l\n-rw-r-----  1 anna  family   2048 Dec 25 10:12 budget.txt\n-rwxr-xr-x  1 anna  family  16312 Dec 20 18:40 backup\ndrwx------  2 anna  family   4096 Dec 24 09:00 private', notes: [
+      { line: 2, text: 'Anna may read and write (rw-), members of “family” may read (r--), all others nothing (---). As a number: 640.' },
+      { line: 3, text: 'x means: may be run as a program. Everyone may run this one, but only Anna may change it. 755.' },
+      { line: 4, text: 'For a directory, x means: may go through it. Nobody but Anna gets in, so the rights of the files inside do not even matter. 700.' },
+    ] },
+    'The number is easy to work out: read counts 4, write 2, run 1. Add them up for each of the three groups. Windows uses lists instead, in which any number of users and groups can each get their own rights.',
+    { type: 'concepts', items: [
+      { name: 'Rights end with the system', body: 'Whoever takes the drive out and connects it to another computer can ignore all of this. Only encryption still holds then.' },
+      { name: '“777” is not a repair', body: 'It lets everybody do everything. If something does not work, find out which right is missing, and give only that one.' },
+      { name: 'Deleting is not erasing', body: 'Before you sell a device, use its own reset function, which throws away the encryption key. For an unencrypted drive, use the secure erase of the drive.' },
+      { name: 'Backups', body: 'A journal protects the books, not your work. It does not help against a broken drive or a file you deleted by mistake.' },
+    ] },
+    ...technically('A special case is the set-user-ID bit: such a program runs with the rights of its owner, whoever starts it. It is needed for a few tools, such as the one that changes your password. Every other one is a risk, so it is worth listing them now and then: `find / -perm -4000 -type f 2>/dev/null`.'),
+  ],
+  takeaways: [
+    'A drive offers numbered blocks. A file system adds names, folders, owners and order.',
+    'The inode holds everything about a file except its name. The name is in the directory.',
+    'Renaming changes one line, and deleting only marks blocks as free. The content stays for a while.',
+    'A journal, or never overwriting, keeps the books correct when the power fails in the middle.',
+    'Permissions hold only while the system is running. Encryption also holds afterwards.',
+  ],
+  check: { questions: [
+    ask('rename', 'choice', 'Why does renaming a film of 8 GB take no longer than renaming a short text?',
+      wrong('The film is copied very quickly', 'Nothing is copied. Even a fast SSD would need seconds for that.'),
+      right('Only an entry in the directory changes', 'The name is not part of the file. The inode and the blocks stay as they are.'),
+      wrong('The name is stored in the first block', 'Then the first block would have to be rewritten. The name is in the directory, not in the file.')),
+    ask('format', 'scenario', 'You want to carry a video of 12 GB on a memory stick from a Windows PC to a Mac. Which format do you choose?',
+      wrong('FAT32', 'Both read it, but no file can reach 4 GB.'),
+      right('exFAT', 'Both can read and write it, and the size is no problem.'),
+      wrong('ext4', 'Neither Windows nor macOS reads it without extra software.')),
+    ask('journal', 'concept', 'What does a journal that records only metadata promise after a power cut?',
+      wrong('That everything you typed has been saved', 'What was still in memory is gone. Only fsync gives that promise.'),
+      right('That the books of the file system do not contradict each other', 'Half-finished changes are completed or ignored. The content of files is another matter.'),
+      wrong('That the drive cannot fail', 'A journal lies on the same drive. If the drive dies, it dies as well.')),
+    ponder('df', 'concept', 'A drive shows 30% free space, but no new file can be created. What could be the reason?', 'On file systems with a fixed number of inodes, such as ext4, they can run out before the space does. That happens with millions of very small files, for example in a mail server or a folder of a cache. `df -i` shows it. Other possible reasons: a limit for this user has been reached, the file system was switched to read-only after an error, or you have no right to write in this directory. The message usually tells them apart, if you read it closely.'),
+    ponder('permissions', 'practice', 'Work out the numbers for these rights: “owner may do everything, group may read and run, others nothing”, and “everyone may read, only the owner may write”.', 'The first is 7 (4 + 2 + 1) for the owner, 5 (4 + 1) for the group and 0 for others: 750, or rwxr-x---. The second is 6 (4 + 2), 4 and 4: 644, or rw-r--r--. If you have a Linux or Mac terminal, try both with `chmod` on a file you made for this, and look at the result with `ls -l`.'),
+  ] },
+  related: [
+    { label: 'Inside a file system', to: '/visualizations/file-system-map', why: 'Write, rename and delete files, and pull the plug.' },
+    { label: 'A file system in a file', to: '/systems/projects/toy-file-system', why: 'Build one with inodes and a bitmap.' },
+    { label: 'How an SSD writes', to: '/visualizations/flash-blocks', why: 'The second set of books, inside the drive.' },
+    { label: 'Seven file systems', to: '/systems/tables#file-systems', why: 'The table from this lesson.' },
+  ],
+  references: [
+    cite('ostepFs', 'Superblock, bitmaps, inodes, directories, and the reads and writes behind each action.'),
+    cite('ostepJournal', 'The crash cases, and how a journal deals with them.'),
+    cite('ostepFiles', 'Files, directories, links and rename.'),
+    cite('ext4Journal', 'What ext4 puts through its journal by default.'),
+    cite('ext4Blocks', 'Block groups in ext4.'),
+    cite('kernelVfs', 'One set of functions for all file systems.'),
+    cite('manInode', 'What an inode contains, and the permission bits.'),
+    cite('btrfs', 'Copy-on-write, snapshots and checksums.'),
+    cite('msFsCompare', 'Limits of FAT32, exFAT and NTFS.'),
+  ],
+} satisfies Lesson

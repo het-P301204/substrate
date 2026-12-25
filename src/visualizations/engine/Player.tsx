@@ -6,7 +6,7 @@ import { useStore } from '@/lib/store'
 import { Button, IconButton, Segmented, Slider, Switch } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
 import { Rich, TermLink } from '@/components/ui/Prose'
-import type { ComponentMetadata, LegendEntry, SimulationParameter, Value, Values, Visualization } from '../types'
+import { lengthOf, type ComponentMetadata, type LegendEntry, type SimulationParameter, type Value, type Values, type Visualization } from '../types'
 import { StageContext, type Stage } from './context'
 import { useSceneState, useSceneTime, useSimulation, type Simulation } from './useSimulation'
 import { Viewport } from './Viewport'
@@ -74,7 +74,8 @@ function Beside({ sim }: { sim: Simulation }) {
 function Track({ sim }: { sim: Simulation }) {
   const t = useSceneTime(sim), { model } = sim.v
   if (sim.frames) return sim.last > 0 ? <label className={s.track}><span>{sim.at + 1} of {sim.last + 1}</span><input type="range" aria-label="Moment" min={0} max={sim.last} value={sim.at} style={{ '--fill': `${(sim.at / sim.last) * 100}%` } as React.CSSProperties} onChange={(e) => sim.jump(e.target.valueAsNumber)} /></label> : null
-  if (model.kind === 'clock') return <label className={s.track}><span>{model.show(t)}</span><input type="range" aria-label="Time" aria-valuetext={model.show(t)} min={0} max={model.length} step={model.length / 400} value={t} style={{ '--fill': `${(t / model.length) * 100}%` } as React.CSSProperties} onChange={(e) => sim.jump(e.target.valueAsNumber)} /></label>
+  const end = model.kind === 'clock' ? lengthOf(model, sim.p) : 0
+  if (model.kind === 'clock') return <label className={s.track}><span>{model.show(t)}</span><input type="range" aria-label="Time" aria-valuetext={model.show(t)} min={0} max={end} step={end / 400} value={t} style={{ '--fill': `${Math.min(100, (t / end) * 100)}%` } as React.CSSProperties} onChange={(e) => sim.jump(e.target.valueAsNumber)} /></label>
   return null
 }
 

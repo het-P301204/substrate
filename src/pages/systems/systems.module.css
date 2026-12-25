@@ -1,0 +1,33 @@
+.layers { display: grid; }
+.layers > li { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s3) var(--s6); padding-block: var(--s5); border-top: 1px solid var(--line); }
+.layers > li > div { padding-left: var(--s4); border-left: 4px solid var(--tone); }
+.layers h3 { font-size: 1.25rem; }
+.layers p { color: var(--text-2); font-size: var(--t-small); margin-top: var(--s1, 4px); }
+.layers ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--s4) var(--s5); }
+.layers a { display: grid; gap: 3px; }
+.layers strong { font-weight: 550; }
+.layers a:hover strong { color: var(--tone); }
+.layers span { color: var(--text-2); font-size: var(--t-small); line-height: 1.45; }
+@media (max-width: 860px) { .layers > li { grid-template-columns: minmax(0, 1fr); } }
+
+.tool { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: var(--s3) var(--s6); padding-block: var(--s6); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header) + var(--s4)); }
+.tool h3 { font-family: var(--font-mono); font-size: 1.3rem; }
+.tool > div:first-child p { color: var(--text-2); margin-top: var(--s2); }
+.tool > div:last-child { display: grid; gap: var(--s4); min-width: 0; max-width: 780px; }
+.shell { margin: 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.55; overflow-x: auto; }
+.shell b { font-weight: 600; color: var(--violet); }
+.facts { display: grid; gap: var(--s3); margin: 0; }
+.facts dt { font-weight: 550; }
+.facts dd { margin: 2px 0 0; color: var(--text-2); }
+.jump { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-family: var(--font-mono); font-size: 0.9rem; }
+.table { padding-block: var(--s6); scroll-margin-top: calc(var(--header) + var(--s4)); }
+.table h2 { font-size: 1.7rem; }
+.table > p { color: var(--text-2); margin-block: var(--s2) var(--s4); }
+.sources { font-size: var(--t-small); margin-top: var(--s2); color: var(--text-2); }
+@media (max-width: 860px) { .tool { grid-template-columns: minmax(0, 1fr); } }
+
+.stepList { display: grid; gap: var(--s7); counter-reset: step; }
+.stepList > li { display: grid; gap: var(--s3); min-width: 0; }
+.stepList h3 { font-size: 1.2rem; }
+.stepList h3::before { counter-increment: step; content: counter(step) '. '; color: var(--tone); }
+.stepList p { max-width: 72ch; }

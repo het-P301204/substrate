@@ -1,0 +1,160 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'paging-and-swapping',
+  intro: {
+    what: 'The kernel hands out memory in pages of a few kilobytes, and it does so as late as possible. When memory runs short, it takes pages back that nobody has used for a while. Some of them are written to the drive first. That is swapping.',
+    why: 'Programs ask for much more memory than they use, and at any moment they use only a small part of what they have. If every request were filled at once and for ever, a computer would be full after a handful of programs.',
+    problem: 'So the kernel makes promises that it could not keep if everyone called them in on the same day. It has to decide which page to give up, without knowing which one will be needed next. A wrong choice costs a trip to the drive, and that takes a thousand times longer than a trip to memory.',
+    where: 'In all desktop, server and phone systems. Phones usually compress pages instead of writing them to flash, but the choice of a victim is the same.',
+    engineer: 'When a machine suddenly becomes a hundred times slower, this is often the reason. If you can read the signs, you know whether to add memory, to close something, or to change how a program walks through its data.',
+  },
+  simple: [
+    { type: 'statement', text: 'A small library has shelves for a thousand books. Its catalogue promises ten thousand.' },
+    'That is no lie. The other books are in a cellar. If you ask for one, the librarian goes down and fetches it. It takes a while, but you get it. And because people mostly want the same few hundred books, the shelves upstairs are enough nearly all the time.',
+    'The shelves are your computer’s RAM. The cellar is the drive. The librarian is the [[kernel]]. A book is a **[[page]]**, a block of memory of usually 4 kilobytes. Asking for a book that is not on the shelf is a **[[page-fault]]**.',
+    'What if the shelves are full? Then a book has to go down before another can come up. Which one? A good librarian takes one that nobody has touched for a long time. A bad choice would be the one that the next visitor wants.',
+    'And if too many people want too many different books? Then the librarian does nothing but run up and down the stairs, and nobody gets to read. That is called **thrashing**. The computer is busy all the time, and nothing moves.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Page and frame', body: 'A page is a block of addresses. A frame is a block of real memory of the same size. The kernel decides which page is in which frame.', term: 'page' },
+      { name: 'Page fault', body: 'A program touches a page that has no frame, or that it may not use. The processor stops it and calls the kernel.', term: 'page-fault' },
+      { name: 'Demand paging', body: 'A page gets its frame only when it is touched for the first time.' },
+      { name: 'Working set', body: 'The pages a program really uses during a while. If they all fit into memory, it runs at full speed.' },
+      { name: 'Swap', body: 'Room on the drive for pages that have no file of their own.', term: 'swap' },
+      { name: 'Dirty page', body: 'A page that was changed since it was read. It has to be written before its frame can be used for something else.' },
+      { name: 'Page cache', body: 'Memory that holds parts of files, because they may be wanted again. It uses whatever is free.' },
+    ] },
+    'Not every page fault is bad. If the page only has to be entered in a table, because it is already in memory or simply starts as zeros, it takes about a microsecond. That is a **minor fault**, and programs have thousands of them as they start. If the page has to come from the drive, it is a **major fault**. On an SSD it takes around a tenth of a millisecond, on a hard disk around ten.',
+    'And “memory is 90% full” is not bad news either. The kernel fills free memory with parts of files, on purpose. Empty memory is of no use to anyone. That cache is given up at once when a program needs the room.',
+  ],
+  inside: [
+    { type: 'walk', title: 'A page that is not there', diagram: {
+      label: 'A program touches an address. The processor finds no entry in the page table and calls the kernel. The kernel finds a free frame or takes one from another page, reads the content from the drive, updates the table and lets the program try again.',
+      nodes: { program: ['Program', 0, 0, 'machines'], mmu: ['Address unit', 1, 0, 'logic'], table: ['Page table', 2, 0, 'code'], kernel: ['Kernel', 1, 1, 'code'], victim: ['Choose a victim', 0, 1, 'code'], frame: ['Frame in RAM', 2, 1, 'logic'], drive: ['Drive', 1, 2, 'logic'], swap: ['Swap', 0, 2, 'logic'] },
+      links: ['program>mmu: address', 'mmu>table', 'mmu>kernel: page fault', 'kernel>victim', 'victim>swap: if dirty', 'kernel>drive: read', 'drive>frame', 'kernel>frame', 'frame>table: enter it'],
+    }, steps: [
+      { title: 'An ordinary instruction', body: 'The program loads a number from an address. It has no idea that anything is special about it.', at: ['program', 'mmu'] },
+      { title: 'No entry', body: 'The processor looks into the page table. The entry says: not present. The instruction cannot be finished.', technical: 'The faulting address is put into a register, and the core enters the kernel through an exception. The program counter still points at the same instruction.', at: ['mmu', 'table'] },
+      { title: 'Is it allowed at all?', body: 'The kernel checks whether this address belongs to the program. If not, the program is ended. This is the famous “segmentation fault”.', at: ['kernel'] },
+      { title: 'Find a frame', body: 'If a frame is free, good. If not, another page has to give up its own.', technical: 'Linux tries to keep some frames free in advance. A background thread, kswapd, begins to reclaim when their number falls below a mark. Only if that is not enough does the program itself have to wait for it.', at: ['kernel', 'victim'] },
+      { title: 'Save the old content', body: 'If the victim was changed, it is written out first: to its file, or into the swap area. An unchanged page of a file can simply be dropped.', at: ['victim', 'swap'] },
+      { title: 'Fetch', body: 'The kernel asks the drive for the content. That takes long, so another program runs meanwhile.', technical: 'Usually the neighbours are read as well, because they are likely to be wanted next.', at: ['drive', 'frame'] },
+      { title: 'Try again', body: 'The entry in the table is filled in. The program repeats the very same instruction, and this time it works. It never notices more than a delay.', at: ['table', 'mmu', 'program'] },
+    ] },
+    'Now the interesting question: which page should go? Here are three rules on the same ten requests, with room for three pages:',
+    { type: 'code', language: 'text', title: 'Three rules, one list of requests', code: 'pages wanted            7 1 2 7 3 7 4 1 7 2     faults\n\nfirst in, first out     F F F . F F F F . F       8\nleast recently used     F F F . F . F F . F       7\nknowing the future      F F F . F . F . . F       6', notes: [
+      { line: 3, text: 'F means fault. This rule throws out page 7 at the first chance, because it came first, although it is used all the time.' },
+      { line: 4, text: 'Page 7 was used a moment ago, so it stays. That saves one fault.' },
+      { line: 5, text: 'Gives up the page that is needed last. No rule can do better, and none can know this. It is a yardstick.' },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      'How bad is a fault? Compare. Reading from memory takes about a tenth of a microsecond. Reading a page from an SSD takes about a hundred microseconds, a thousand times longer. So even very few faults spoil the average.',
+      { type: 'formula', tex: 't = (1 - p) \\cdot m + p \\cdot d', inputs: [
+        { symbol: 'p', name: 'part of all accesses that need the drive', unit: '', min: 1e-7, max: 0.01, value: 0.001, log: true },
+        { symbol: 'm', name: 'time for memory', unit: 's', min: 5e-8, max: 2e-7, value: 1e-7, log: true },
+        { symbol: 'd', name: 'time for the drive', unit: 's', min: 5e-5, max: 1e-2, value: 1e-4, log: true },
+      ], result: { symbol: 't', name: 'average time for one access', unit: 's', of: ({ p, m, d }) => (1 - p) * m + p * d }, say: ({ m }, t) => `${(t / m).toFixed(t / m < 10 ? 1 : 0)} times slower than memory alone. One fault in a thousand accesses is enough to halve the speed.` },
+      'That is why a computer does not slow down gently when memory runs short. It runs well for a long time, and then, a few programs later, everything stands still. The shelves were enough, and suddenly they are not.',
+      'If nothing helps, because even the swap area is full, the kernel has one last measure. It picks one program, usually a large one, and ends it, to save the rest. On Linux this part is called the **OOM killer**, for “out of memory”. If a big program vanishes without a word, look into the log.',
+      { type: 'expand', title: 'Should I switch swap off if I have plenty of memory?', text: 'Usually not. A little swap lets the kernel move out pages that were used once at the start and never again. Their room can then serve as cache for files. What you do not want is constant traffic in both directions. A swap area that is partly full and quiet is nothing to worry about.' },
+    ),
+    ...technically(
+      '**Replacement in practice.** Exact “least recently used” would need a note for every single memory access, which no kernel can afford. The hardware offers one bit for each page: accessed or not. The **clock** rule makes do with that. The frames stand in a circle, and a hand moves round. If the bit is set, it is cleared and the page gets a second chance. If not, the page goes. Linux refines this with several lists by age, and treats file pages and program data separately. The setting `swappiness` shifts the balance between the two.',
+      'A strange fact about “first in, first out”: with more memory it can have **more** faults. For the requests 1 2 3 4 1 2 5 1 2 3 4 5 it has 9 faults with three frames and 10 with four. This is Belady’s anomaly. “Least recently used” cannot do that: what is in memory with three frames is always also there with four.',
+      '**Copy-on-write.** When a process copies itself with `fork`, the kernel copies only the page tables, and marks all writable pages as read-only in both. Both processes read the same frames. The first one that writes causes a fault. The kernel sees that the page is shared, copies this single page, and lets the write go through. A process of a gigabyte is thus “copied” in a few milliseconds, and most of its pages never are.',
+      '**Shared memory** uses the same mechanism on purpose, without the copy. Two processes ask for the same frames in their address spaces, and what one writes, the other sees at once. It is the fastest way to exchange data, and it needs locks like any other shared data. Shared libraries work this way too: the code is in memory once, however many programs use it.',
+      '**Memory-mapped files** turn a file into a range of addresses. There is no read and no buffer. The first touch of each page causes a fault, and the kernel brings in that part of the file:',
+      { type: 'code', language: 'c', title: 'Count lines without reading (Linux)', code: 'int fd = argc > 1 ? open(argv[1], O_RDONLY) : -1;\nstruct stat about;\nif (fd < 0 || fstat(fd, &about) < 0 || about.st_size == 0) return 1;\nchar *text = mmap(NULL, about.st_size, PROT_READ, MAP_PRIVATE, fd, 0);\nif (text == MAP_FAILED) return 1;\nlong lines = 0;\nfor (off_t i = 0; i < about.st_size; i++) lines += text[i] == \'\\n\';\nprintf("%ld\\n", lines);', notes: [
+        { line: 4, text: 'Returns at once, even for a file of many gigabytes. Nothing has been read yet.' },
+        { line: 7, text: 'Looks like an array. Behind it, pages arrive as they are touched, and leave when memory is needed.' },
+      ] },
+      'The pages come straight from the **page cache**, so there is no second copy. Programs on your computer are started in exactly this way: the file is mapped, and only the parts that run are ever read. With `MAP_SHARED`, changes go back into the file. The price of the comfort is that a read error on the drive now arrives as a signal in the middle of a harmless-looking line.',
+      '**Overcommit.** Because so many promises are never called in, Linux by default grants more memory than there is, within reason. A `malloc` that succeeds is therefore not a proof that the memory exists. That is decided at the first touch. Windows is stricter: it counts promised memory against RAM plus page file, and refuses when the sum is reached.',
+    ),
+    { type: 'table', id: 'page-rules' },
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Too many tabs', body: 'The browser itself notices when memory is short, and drops the content of tabs you have not looked at. When you return, the page loads again.' },
+      { title: 'A phone', body: 'Writing to flash all day would wear it out, so phones compress quiet pages in RAM, and end apps in the background when that is not enough.', to: '/how-things-work/smartphone' },
+      { title: 'The second start is faster', body: 'Close a large program and open it again. Its pages are still in the cache, so the drive is hardly needed.' },
+      { title: 'Hibernation', body: 'All of memory is written to the drive, and the power goes off completely. The next start reads it back.', to: '/how-things-work/laptop' },
+      { title: 'A database', body: 'It knows better than any rule which pages it will need next, so many databases manage a cache of their own and ask the kernel to stay out of it.', to: '/how-things-work/rack-server' },
+    ] },
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'What fills the memory of a computer: program data, file cache, shared pages, kernel memory and free frames, with the drive behind them as files and swap.',
+      nodes: { anon: ['Program data', 0, 0, 'connection'], shared: ['Shared pages', 1, 0, 'connection'], cache: ['File cache', 2, 0, 'connection'], free: ['Free frames', 1, 1, 'logic'], reclaim: ['Reclaimer', 1, 2, 'code'], swap: ['Swap area', 0, 2, 'logic'], files: ['Files', 2, 2, 'logic'], own: ['Kernel’s own', 3, 0, 'code'] },
+      links: ['anon>swap: when quiet', 'cache<>files', 'shared<>cache', 'reclaim>free', 'reclaim>swap', 'reclaim>files', 'own>cache'],
+    }, components: [
+      { id: 'anon', name: 'Program data', purpose: 'Heap and stacks.', how: 'It belongs to no file, so the only place it can go is the swap area. The technical word is anonymous memory.', inputs: 'First touches', outputs: 'Data for programs', connects: 'Swap', common: 'Shown as “used”', topic: 'memory-management' },
+      { id: 'shared', name: 'Shared pages', purpose: 'One copy for many.', how: 'Code of libraries, memory after a fork, and memory that programs share on purpose.', technical: 'A count for each frame says how many tables point at it. It is free only at zero.', inputs: 'fork, mmap', outputs: 'The same frame in several address spaces', connects: 'Page tables of several processes', topic: 'virtual-memory' },
+      { id: 'cache', name: 'File cache', purpose: 'Saves trips to the drive.', how: 'Everything that is read or written passes through it. Unchanged pages can be dropped at once.', technical: 'Changed pages are written back after some seconds, or when too many have piled up.', inputs: 'Reads and writes', outputs: 'File data at the speed of memory', connects: 'Files', common: 'Shown as “cached” or “available”', topic: 'file-systems' },
+      { id: 'free', name: 'Free frames', purpose: 'A small reserve.', how: 'Kept ready, so that the next fault does not have to wait for a victim.', inputs: 'The reclaimer', outputs: 'A frame for whoever needs one', connects: 'Every page fault', common: 'Small, even on a healthy system', topic: 'memory-management' },
+      { id: 'reclaim', name: 'Reclaimer', purpose: 'Finds victims.', how: 'Wakes when the reserve falls below a mark, and looks for pages that nobody has touched lately.', inputs: 'Access bits', outputs: 'Free frames', connects: 'Swap and files', common: 'kswapd in Linux, the working set manager in Windows', topic: 'memory-management' },
+      { id: 'swap', name: 'Swap area', purpose: 'A place for data without a file.', how: 'A partition or a file on the drive, or a compressed area in RAM itself.', inputs: 'Quiet pages', outputs: 'The same pages, later', connects: 'The reclaimer', common: 'Called page file in Windows', topic: 'storage-systems' },
+      { id: 'files', name: 'Files', purpose: 'The home of cached pages.', how: 'What is in a file can always be read again, so its pages are the easiest to give up.', inputs: 'Changed pages', outputs: 'Content', connects: 'The file system', topic: 'file-systems' },
+      { id: 'own', name: 'The kernel’s own', purpose: 'Tables, records, network buffers.', how: 'Mostly cannot be moved out. The kernel would not be able to fetch a page if the code for fetching pages were on the drive.', inputs: 'Requests inside the kernel', outputs: 'Working structures', connects: 'Everything', common: 'Some hundred megabytes on a PC', topic: 'kernel-architecture' },
+    ] },
+  ],
+  system: [
+    'Three parts work together here. The processor notices that a page is missing, because it checks every single access. The kernel decides what to do. The drive supplies the content. None of them could do it alone. The hardware side, with its tables and its small cache of translations, is the subject of the lesson on [[virtual-memory|virtual memory]].',
+    { type: 'mermaid', label: 'A flowchart of what a kernel does at a page fault: not allowed, first touch, shared page, or on the drive.', caption: 'One event, four meanings. Only the last one is slow.', code: 'flowchart TB\n  F["Page fault"] --> A{"May the program<br/>use this address?"}\n  A -->|no| X["End the program"]\n  A -->|yes| B{"Why was it<br/>not there?"}\n  B -->|"first touch"| Z["A frame full of zeros"]\n  B -->|"shared, and now written"| C["Copy this one page"]\n  B -->|"on the drive"| D["Read it, and wait"]\n  Z --> R["Repeat the instruction"]\n  C --> R\n  D --> R' },
+    'If you want to know how your own system is doing, do not look at how much memory is used. Look at whether pages move between memory and swap right now. On Linux, `vmstat 1` shows this in the columns si and so. Zeros mean that all is well.',
+  ],
+  security: [
+    'Whatever was in memory can end up on the drive. A password that was in RAM for a moment may still be in the swap area next year.',
+    { type: 'concepts', items: [
+      { name: 'Encrypt the whole drive', body: 'Then swap and hibernation files are protected too. It is the simplest measure and the most effective.' },
+      { name: 'Clean frames', body: 'A frame that comes from another program is filled with zeros before you get it. Otherwise you could read what was in it.' },
+      { name: 'Limits', body: 'A program that asks for more and more can bring down the whole machine. Limits for groups of processes make sure that only the culprit suffers.' },
+    ] },
+    ...technically('A program that handles keys can ask that a few pages never leave memory, with `mlock` on Linux or `VirtualLock` on Windows, and that they are left out of crash dumps. Copy-on-write also needs care in the kernel: a mistake in 2016, known as Dirty COW, let a program write to pages it was only allowed to read, by winning a race against the copy. It had been in Linux for about nine years, and was closed with a small change.'),
+  ],
+  takeaways: [
+    'Memory is promised early and delivered late, page by page, at the first touch.',
+    'A minor fault takes about a microsecond. A major fault needs the drive and takes a hundred times longer or more.',
+    'The best victim is the page that will be needed last. Real systems guess it from the recent past.',
+    'If the working sets of all programs do not fit, the machine thrashes, and only fewer programs or more memory help.',
+    'The same mechanism gives us cheap process copies, shared libraries and files that look like memory.',
+  ],
+  check: { questions: [
+    ask('minor', 'choice', 'A program asks for 1 GB, and the call returns at once. The memory in use hardly changes. Why?',
+      wrong('The memory was compressed', 'There is nothing to compress yet. No page has been touched.'),
+      right('Frames are given only when pages are touched', 'So far the program has only addresses. The kernel fills in each page at the first access.'),
+      wrong('The call failed', 'It succeeded. What it returned is a promise.')),
+    ask('fifo', 'concept', 'Why is “first in, first out” a poor rule for giving up pages?',
+      right('It ignores whether a page is still being used', 'A page that came early may be the busiest of all, such as the code of a main loop.'),
+      wrong('It needs too much bookkeeping', 'It needs the least of all: one queue.'),
+      wrong('It always gives up dirty pages', 'It does not look at that at all.')),
+    ask('thrash', 'scenario', 'A laptop is extremely slow. The processor is at 5%, but the drive is busy all the time, and pages move constantly between memory and swap. What helps?',
+      wrong('A faster processor', 'It is already waiting 95% of the time.'),
+      wrong('A larger swap area', 'It gives more room for pages in the cellar, but the stairs stay the same.'),
+      right('Close a large program, or add memory', 'The working sets do not fit. Either they become smaller, or the shelves larger.')),
+    ponder('cow', 'concept', 'A process uses 800 MB and calls fork. The child changes 2 MB and ends. How much memory was really copied, if pages have 4 KB?', 'Only the pages that were written: 2 MB, or 512 pages, if the changes lie close together. If the same amount of data were spread out, one byte in each page would be enough to copy the whole page, so it could be far more. In addition the page tables themselves were copied. For 800 MB in pages of 4 KB there are about 200,000 entries of 8 bytes, or 1.6 MB. That is why fork is quick, but not free for very large processes.'),
+    ponder('lru', 'practice', 'Work through the requests 1 2 3 4 1 2 5 1 2 3 4 5 on paper, with four frames, first with “first in, first out” and then with “least recently used”. Then check with the drawing.', 'First in, first out has 10 faults: 1, 2, 3, 4, then hits for 1 and 2, then 5 pushes out 1, and after that every request misses, because each page was thrown out just before it was wanted again. Least recently used has 8: after 1, 2, 3, 4 and the two hits, 5 pushes out 3, then 1 and 2 are hits, and 3, 4 and 5 miss. With three frames the first rule has only 9 faults, which is the famous anomaly.'),
+  ] },
+  related: [
+    { label: 'Page replacement', to: '/visualizations/page-replacement', why: 'Four rules on your own list of requests.' },
+    { label: 'Virtual memory and page tables', to: '/learn/virtual-memory', why: 'How the processor turns an address into a place.' },
+    { label: 'Explore virtual memory', to: '/systems/projects/explore-virtual-memory', why: 'See the promise and the delivery on your own Linux system.' },
+    { label: 'free and vmstat', to: '/systems/tools', why: 'Tools that show whether pages are moving.' },
+  ],
+  references: [
+    cite('ostepSwap', 'The page fault, step by step, and when pages are moved out.'),
+    cite('ostepReplace', 'The replacement rules, thrashing and Belady’s anomaly.'),
+    cite('kernelMm', 'Page cache, anonymous memory, reclaim and the OOM killer in Linux.'),
+    cite('kernelOom', 'The settings behind swapping and overcommit.'),
+    cite('manMmap', 'Mapping files, private and shared.'),
+    cite('manFork', 'Copy-on-write when a process is copied.'),
+    cite('msPageFile', 'The page file in Windows, and what it is for.'),
+    cite('msWorkingSet', 'The working set of a process in Windows.'),
+  ],
+} satisfies Lesson

@@ -1,0 +1,152 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'what-is-an-operating-system',
+  intro: {
+    what: 'An operating system is the program that runs the computer for all other programs. It shares out the processor, the memory and the devices, and it offers simple ways to use them, such as “open this file” or “play this sound”.',
+    why: 'Hardware is hard to use. A drive knows only numbered blocks, a screen only coloured points, and a processor runs one list of instructions. Without a helper, every program would have to bring its own way of dealing with all of that.',
+    problem: 'And there is never only one program. A browser, a music player and dozens of background helpers want the same processor at the same moment. Somebody has to decide who goes first, and make sure that a mistake in one does not ruin the others.',
+    where: 'In PCs, phones, televisions, routers, cars, cash machines and nearly every server. Only very small devices, such as a simple remote control, do without one.',
+    engineer: 'Almost everything you build will run on top of an operating system. Knowing what it promises, and what each promise costs, tells you why a program is slow, why it was refused, and where to look when it fails.',
+  },
+  simple: [
+    { type: 'statement', text: 'Think of a large shared kitchen with one very good manager.' },
+    'Many cooks work in it. There are four hobs, two ovens and one cold room. If everyone simply took what they wanted, there would be quarrels and burnt soup. So there is a manager who never cooks. The manager says: you may use this hob for a few minutes, then it is somebody else’s turn. Here is your own shelf in the cold room, and nobody else can open it. If you need the oven, tell me, and I will switch it on for you.',
+    'The **operating system** is that manager. The cooks are your programs. The hobs are the processor, the shelves are the memory, and the oven is a device such as a printer or a camera.',
+    'The manager does two different things. First, **sharing**: it divides one machine among many. Second, **making things easy**: a cook asks for “180 degrees” and does not have to know which gas valve to turn. Nearly everything an operating system does is one of these two.',
+    'There is one more thing. The manager has a key that no cook has. Only with that key can the ovens be switched on. This is why a program that goes wrong usually takes only itself down. It never had the key to the rest.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Hardware', body: 'The parts you can touch: processor, memory, drive, screen, network card.' },
+      { name: 'Kernel', body: 'The core of the operating system. It is loaded first, stays in memory, and has full rights over the hardware.', term: 'kernel' },
+      { name: 'Process', body: 'A program that is running, with memory of its own.', term: 'process' },
+      { name: 'Library', body: 'Ready-made functions that many programs use, so that each does not have to write them again.' },
+      { name: 'Service', body: 'A program without a window that works in the background, such as the one that looks after Wi-Fi.' },
+      { name: 'System call', body: 'A request from a program to the kernel. It is the only official way to reach files, network and devices.', term: 'system-call' },
+      { name: 'Abstraction', body: 'A simple picture of something complicated. A “file” is one: it hides thousands of blocks on a drive.' },
+    ] },
+    'The responsibilities of an operating system fit on one hand, and a thumb. It **runs programs** and decides whose turn it is. It **hands out memory** and takes it back. It **keeps files**. It **talks to devices** through drivers. It **connects** the machine to networks. And it **keeps the rules**: who may read what, and which program may do what.',
+    'Notice what is not on the list. A browser, a calculator or a photo editor often comes with the system, but it is an ordinary program. You could remove it, and the machine would still run.',
+    'The processor helps to keep order. It has at least two ways of working. In **user mode**, a program may calculate as much as it likes, but it cannot touch devices or the memory of others. In **kernel mode**, everything is allowed. Programs run in user mode, the kernel in kernel mode.',
+  ],
+  inside: [
+    { type: 'walk', title: 'What happens when you save a document', diagram: {
+      label: 'You press a key in an editor. The request goes through a library to the kernel, which checks it, passes it to the file system and a driver, and lets another program run while the drive works.',
+      nodes: { you: ['You', 0, 0, 'machines'], app: ['Editor', 1, 0, 'code'], lib: ['Library', 2, 0, 'code'], kernel: ['Kernel', 2, 1, 'code'], files: ['File system', 1, 1, 'code'], other: ['Another program', 3, 1, 'code'], driver: ['Driver', 1, 2, 'code'], drive: ['Drive', 0, 2, 'logic'] },
+      links: ['you>app: Ctrl+S', 'app>lib', 'lib>kernel: system call', 'kernel>files', 'files>driver', 'driver>drive: blocks', 'kernel<>other'],
+      frames: [{ name: 'Kernel mode', from: [1, 1], to: [2, 2] }],
+    }, steps: [
+      { title: 'You ask the program', body: 'The key press itself has already travelled through the system: keyboard, driver, kernel, and then to the window you are looking at.', at: ['you', 'app'] },
+      { title: 'The program asks the library', body: 'The editor calls a function that means “write this text to that file”. It does not know what kind of drive you have.', technical: 'On Linux this ends in a function of the C library, on Windows in `WriteFile`. Both are ordinary code in user mode.', at: ['app', 'lib'] },
+      { title: 'Through the door', body: 'The library cannot write to the drive either. It makes a system call. The processor changes to kernel mode and goes on at a place that only the kernel can choose.', technical: 'One special instruction raises the privilege level and jumps to a fixed entry point at the same time. There is no way to raise the level and stay in your own code.', at: ['lib', 'kernel'] },
+      { title: 'May you?', body: 'The kernel looks at who is asking and whether this file may be written by that person. If not, the answer is an error, and nothing else happens.', at: ['kernel'] },
+      { title: 'From a name to blocks', body: 'The file system knows where the parts of this file lie, and finds free room for the new text.', technical: 'Usually the data goes into the page cache in RAM first. The write to the drive follows some seconds later, unless the program insists on it with `fsync`.', at: ['kernel', 'files'] },
+      { title: 'The driver speaks to the drive', body: 'The driver knows this model of drive. It says: put these bytes into those blocks, and call me when you are done.', at: ['files', 'driver', 'drive'] },
+      { title: 'Meanwhile, somebody else', body: 'A drive is slow compared with a processor. So the kernel lets another program run. When the drive reports back, the work goes on.', technical: 'The waiting thread is taken off the processor. An interrupt from the drive makes it ready again.', at: ['kernel', 'other'] },
+    ] },
+    'Seven steps, and most of them took place in software that the editor’s author never had to think about. That is what an operating system is for.',
+  ],
+  deep: [
+    ...simply(
+      'How can fifty programs run on eight processor cores? They take turns. A program works for a few thousandths of a second, then the next one does. You could count to fifty turns before you have finished a blink. So it looks as if all of them ran together.',
+      { type: 'formula', tex: 't = (N - 1) \\cdot s', inputs: [{ symbol: 'N', name: 'programs that all want this core', unit: '', min: 1, max: 60, value: 6, step: 1 }, { symbol: 's', name: 'length of one turn', unit: 's', min: 0.001, max: 0.1, value: 0.005, log: true }], result: { symbol: 't', name: 'longest wait for the next turn', unit: 's', of: ({ N, s }) => (N - 1) * s }, say: (_, t) => (t < 0.05 ? 'Too short to notice.' : t < 0.2 ? 'You would begin to feel that something is slow.' : 'Typing would stutter. That is what an overloaded computer feels like.') },
+      'And how can all their memory fit? It often does not. The system promises each program a large room, but furnishes it only where the program really steps. What has not been used for a long time can be moved to the drive. The lesson about paging shows how.',
+      { type: 'expand', title: 'Is Windows the operating system, or the part I see?', text: 'Both, in everyday speech. The desktop with its icons and menus is a set of programs that run on top. Linux makes this plain: you can remove the whole desktop, and the system still runs, with nothing but text. Servers usually work that way.' },
+    ),
+    ...technically(
+      'Two words from the textbooks describe the two jobs. **Virtualisation of resources** means that one physical thing is made to look like many private ones: a processor becomes many threads, RAM becomes many address spaces. **Abstraction** means that awkward hardware gets a clean interface: blocks become files, frames on a wire become sockets.',
+      'How much an abstraction hides is easiest to see without one. This is the whole code for printing on a serial port when there is no operating system, on a common kind of serial chip:',
+      { type: 'code', language: 'c', title: 'Printing without an operating system', code: '#include <stdint.h>\nstatic volatile uint8_t *const DATA = (volatile uint8_t *)0x10000000;\nstatic volatile uint8_t *const STATUS = (volatile uint8_t *)0x10000005;\n\nvoid say(const char *text) {\n    while (*text) {\n        while (!(*STATUS & 0x20)) { }\n        *DATA = (uint8_t)*text++;\n    }\n}', notes: [
+        { line: 2, text: 'The address where this chip sits on this one board. On another board the program would print nothing, or do damage.' },
+        { line: 7, text: 'Wait until the chip has room for a letter. The processor does nothing useful meanwhile.' },
+        { line: 8, text: 'If two programs did this at once, their letters would be mixed.' },
+      ] },
+      'Compare that with `write(1, "Hello\\n", 6)`. The number 1 stands for “wherever my output goes”: a window, a file, a printer or a program on another continent. The program is the same in each case, it can be interrupted while it waits, and nobody else’s text gets in between.',
+      'Sharing has a price. Each turn ends with a [[context-switch]], and in the worst case a ready thread waits for all the others: t = (N − 1)(s + c), with the slice s and the cost of a switch c. A short slice makes a system lively and wastes more time on switching. A long one does the reverse. The lesson on scheduling works this out.',
+      '**Policy and mechanism** are kept apart in good designs. The mechanism is *how* to switch from one thread to another. The policy is *which* thread comes next. A server and a phone can then use the same kernel with different policies, which is exactly what Linux does.',
+      'What counts as “the operating system” depends on whom you ask. The narrow answer is the [[kernel]]. The wide one adds libraries, services, the shell and the tools without which nobody could use it. A Linux **distribution** is the wide answer: one kernel, and thousands of packages from other people.',
+    ),
+    { type: 'table', id: 'os-kinds' },
+    'The kinds differ less in their parts than in what they put first. A phone system stops a program that you have not looked at for a while, because the battery matters most. A server system would never do that. A real-time system may be slower on average, but it is never late. If you want to see that last kind from inside, read the lesson on tasks and deadlines.',
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Laptop', body: 'Its system juggles hundreds of threads, and still moves the pointer at once when you touch the pad.', to: '/how-things-work/laptop' },
+      { title: 'Smartphone', body: 'The system decides which app may see the camera, and asks you first. The app cannot get round the question.', to: '/how-things-work/smartphone' },
+      { title: 'Router', body: 'Often a small Linux without a screen. You meet it only through a web page.', to: '/how-things-work/wifi-router' },
+      { title: 'A server in a rack', body: 'It may run for a year without a restart, and serves thousands of people who never see it.', to: '/how-things-work/rack-server' },
+      { title: 'A light bulb with Wi-Fi', body: 'Its tiny system fits into a few hundred kilobytes and shares one small processor between radio and lamp.', to: '/how-things-work/smart-bulb' },
+    ] },
+    'The same families turn up again and again. Android, most web servers, most televisions and a great many cars run on a Linux kernel. Apple’s systems share a kernel called XNU. Windows runs on a kernel called NT, first sold in 1993.',
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'The layers of a computer in use: applications and the user interface at the top, then libraries and services, then the kernel, then the hardware.',
+      nodes: { apps: ['Applications', 0, 0, 'machines'], ui: ['User interface', 1, 0, 'machines'], libs: ['Libraries', 0, 1, 'code'], services: ['System services', 1, 1, 'code'], kernel: ['Kernel', 1, 2, 'code'], drivers: ['Drivers', 2, 2, 'code'], hardware: ['Hardware', 2, 3, 'logic'] },
+      links: ['ui<>apps: starts', 'apps>libs: calls', 'ui>services', 'libs>kernel: system calls', 'services>kernel', 'kernel<>drivers', 'drivers<>hardware'],
+      frames: [{ name: 'Kernel mode', from: [1, 2], to: [2, 2] }],
+    }, components: [
+      { id: 'apps', name: 'Applications', purpose: 'Do what you bought the computer for.', how: 'Each runs as one or more processes, in user mode, with memory of its own. An app never touches hardware. It asks.', inputs: 'Your clicks, files, network data', outputs: 'Pictures, sound, documents', connects: 'Libraries, and through them the kernel', common: 'Browser, game, spreadsheet', topic: 'app-to-hardware' },
+      { id: 'ui', name: 'User interface', purpose: 'Lets a person give orders and see results.', how: 'Either windows, icons and touch, or a **shell**: a program that reads a line of text, starts what you named, and waits for the next line. Both are ordinary programs.', technical: 'A display server or compositor owns the screen, collects the pictures of all windows and combines them. The input goes to the window that has the focus.', inputs: 'Keys, mouse, touch', outputs: 'Started programs, a picture on the screen', connects: 'Applications and services', common: 'Windows desktop, GNOME, a terminal with bash', topic: 'linux-terminal' },
+      { id: 'libs', name: 'Libraries', purpose: 'Give programs convenient functions.', how: 'They turn “print this sentence” into the right system calls, and keep programs independent of details that change.', technical: 'Shared libraries are loaded once and mapped into every process that uses them. The C library is the thinnest layer above the system calls.', inputs: 'Function calls', outputs: 'System calls, results', connects: 'Applications above, the kernel below', common: 'glibc, the Windows API, UIKit', topic: 'system-calls' },
+      { id: 'services', name: 'System services', purpose: 'Work that has to go on without a window.', how: 'Started at boot or when needed. They look after network, sound, printing, updates and logs, and usually run under an account with few rights.', technical: 'On Linux often supervised by systemd, on Windows by the Service Control Manager. If one crashes, it can be started again.', inputs: 'Settings, requests from programs', outputs: 'Working network, sound, updates', connects: 'Applications and the kernel', common: 'Dozens on a fresh installation', topic: 'process-management' },
+      { id: 'kernel', name: 'Kernel', purpose: 'Shares the machine and keeps programs apart.', how: 'Schedules, hands out memory, manages files, checks rights. It runs only when it is called: by a program, by a device or by the clock.', inputs: 'System calls, interrupts', outputs: 'Results, switched threads, commands to devices', connects: 'Everything', common: 'Linux, NT, XNU', topic: 'kernel-architecture' },
+      { id: 'drivers', name: 'Drivers', purpose: 'Speak the language of one device.', how: 'They offer the kernel the same few functions for every device of a kind, and hide what is special about this one.', inputs: 'Requests from the kernel, interrupts from the device', outputs: 'Commands and data for the device', connects: 'Kernel and hardware', common: 'One for each device in the machine', topic: 'device-drivers' },
+      { id: 'hardware', name: 'Hardware', purpose: 'Does the physical work.', how: 'The processor also guards the rules: it refuses forbidden instructions and memory, and calls the kernel when somebody tries.', inputs: 'Commands, electricity', outputs: 'Finished work, interrupts', connects: 'Drivers', common: 'See the desktop PC', topic: 'motherboards-chipsets' },
+    ] },
+  ],
+  system: [
+    'The layers depend on one another in one direction only. An application cannot run without the kernel. The kernel can run without any application. That is why a hung program can be ended, while a hung kernel means pressing the button.',
+    { type: 'mermaid', label: 'A sequence in which an application calls a library, the library makes a system call, the kernel uses a driver, and the answer returns the same way.', caption: 'Every request goes down through the layers and comes back up. Only the kernel and its drivers touch the device.', code: 'sequenceDiagram\n  participant A as Application\n  participant L as Library\n  participant K as Kernel\n  participant D as Driver and device\n  A->>L: read the next line\n  L->>K: system call: read\n  K->>K: may this process read this file?\n  K->>D: fetch these blocks\n  D-->>K: interrupt: done\n  K-->>L: 4096 bytes\n  L-->>A: one line of text' },
+    'You can try two of these layers right here. In “User space and kernel space” you can let a driver crash and see who survives. In “Where is the bottleneck?” you load a machine until its manager runs out of things to share.',
+  ],
+  security: [
+    'The operating system is the referee. It decides who may read a file, which program may use the microphone, and whether one program may look at another. If the referee can be fooled, all rules are worthless.',
+    { type: 'concepts', items: [
+      { name: 'Accounts', body: 'Every process runs in the name of a user. What it may do depends on that user, so work with an ordinary account and keep the administrator for installing.' },
+      { name: 'Few rights', body: 'A program should get only what it needs. A calculator that asks for your contacts deserves a question.' },
+      { name: 'Updates', body: 'When a hole in a system is repaired, the repair also tells everyone where the hole was. Machines that are not updated are the easy targets.' },
+      { name: 'End of support', body: 'A system that no longer gets updates should not stay on the internet, however well it still works.' },
+    ] },
+    ...technically('The part that must be trusted without checking is called the trusted computing base. For an ordinary system it contains the kernel, all its drivers, the firmware and every program with administrator rights. Making that set smaller is one of the few measures that help against mistakes nobody has found yet.'),
+  ],
+  takeaways: [
+    'An operating system does two things: it shares one machine among many programs, and it makes hardware easy to use.',
+    'Its core is the kernel. Everything else, including the desktop, is ordinary software on top.',
+    'Programs run in user mode and have to ask. The kernel runs in kernel mode and decides.',
+    'The question behind each kind of system is what it puts first: response, throughput, battery, deadlines or size.',
+    'It is also the referee, so keeping it up to date protects everything that runs on it.',
+  ],
+  check: { questions: [
+    ask('two-jobs', 'choice', 'Which pair describes the work of an operating system best?',
+      right('Sharing the machine, and hiding its complications', 'Every single task, from scheduling to files, is one of these two, or both.'),
+      wrong('Showing windows, and browsing the web', 'Both are done by ordinary programs that run on top. A server does without either.'),
+      wrong('Making the processor faster, and saving energy', 'It cannot make the processor faster. It can only decide how its time is used.')),
+    ask('direct', 'concept', 'Why can an ordinary program not write to the drive directly?',
+      wrong('Because it does not know the brand of the drive', 'It could find out. The brand is not what stops it.'),
+      right('Because the processor refuses such instructions in user mode', 'It has to ask the kernel, which checks whether this file may be written by this user.'),
+      wrong('Because drives accept data from one program only', 'A drive takes orders from whoever may talk to it. The rule comes from processor and kernel.')),
+    ask('kind', 'scenario', 'You build the control unit of an airbag. Which quality of the system matters most?',
+      wrong('A high throughput', 'Doing many things per hour does not help if the one that matters comes late.'),
+      wrong('A comfortable user interface', 'Nobody will ever look at it.'),
+      right('A guaranteed longest reaction time', 'That is what a real-time system is made for: never late, rather than fast on average.')),
+    ponder('without', 'concept', 'Imagine a computer that runs only one program, for ever. Does it need an operating system?', 'Not necessarily. With one program there is nothing to share, and if the program knows its few devices, it can talk to them directly. Many small devices work this way. An operating system pays off when there are several jobs with different urgency, when the hardware is complicated, such as Wi-Fi or a file system, or when programs come from different people and must be kept apart.'),
+    ponder('count', 'practice', 'Open Task Manager, Activity Monitor or `top`, and count the running processes. How many did you start yourself?', 'Typically there are between one hundred and four hundred, and you started fewer than ten. The rest are services, helpers of your programs and parts of the desktop. Sort them by processor time: most use none at all, because they are waiting for something. That is the normal state of a process.'),
+  ] },
+  related: [
+    { label: 'User space and kernel space', to: '/visualizations/kernel-and-user-space', why: 'Let a driver crash, and see what is left standing.' },
+    { label: 'Eight kinds of operating system', to: '/systems/tables#os-kinds', why: 'The table from this lesson, beside all others.' },
+    { label: 'How a computer boots', to: '/learn/how-a-computer-boots', why: 'How the manager gets into the building.' },
+    { label: 'An operating system in miniature', to: '/systems/projects/os-simulator', why: 'Build the main parts yourself, in small.' },
+  ],
+  references: [
+    cite('ostepIntro', 'Sharing and simplifying hardware as the two themes of operating systems.'),
+    cite('ostepMechanism', 'User mode, kernel mode and the way between them.'),
+    cite('msModes', 'The two modes in Windows, and what follows when code crashes in each.'),
+    cite('whatisOs', 'Kinds of operating systems and their tasks.'),
+    cite('qnxMicro', 'What a system for critical devices puts first.'),
+  ],
+} satisfies Lesson

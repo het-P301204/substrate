@@ -156,7 +156,7 @@ function TryIt() {
       <div>
         <h2>Two switches, one light</h2>
         <p className="lead">It is off when the switches agree, and on when they differ. That small rule is how a computer adds. Try it here, then build something larger in the lab.</p>
-        <div className={s.buttons}><ButtonLink variant="primary" to="/lab/digital-logic/binary-adder">Build an adder</ButtonLink><ButtonLink variant="quiet" to="/lab">See the ten labs</ButtonLink></div>
+        <div className={s.buttons}><ButtonLink variant="primary" to="/lab/digital-logic/binary-adder">Build an adder</ButtonLink><ButtonLink variant="quiet" to="/lab">See the eleven labs</ButtonLink></div>
       </div>
       <LogicBoard circuit={circuit} signals={signals} onSet={set} />
     </section>

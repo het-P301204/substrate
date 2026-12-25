@@ -1,0 +1,63 @@
+.run, .card, .row, .block, .layer, .level { --c: var(--line-strong); }
+:is(.run, .card, .row, .block, .layer, .level)[data-ink='violet'] { --c: var(--violet); }
+:is(.run, .card, .row, .block, .layer, .level)[data-ink='cyan'] { --c: var(--cyan); }
+:is(.run, .card, .row, .block, .layer, .level)[data-ink='amber'] { --c: var(--amber); }
+:is(.run, .card, .row, .block, .layer, .level)[data-ink='mint'] { --c: var(--mint); }
+:is(.run, .card, .row, .block, .layer, .level)[data-ink='rose'] { --c: var(--rose); }
+.run { fill: color-mix(in srgb, var(--c) 62%, var(--surface)); }
+.wait { fill: color-mix(in srgb, var(--rose) 55%, var(--surface)); }
+.change { fill: var(--rose); }
+.idle { fill: none; stroke: var(--line-strong); stroke-dasharray: 3 3; }
+.arrive { stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.now { stroke: var(--text); stroke-width: 1.5; }
+.title, .note, .faint { font-family: var(--font-ui); }
+.title { font-size: 14.5px; font-weight: 600; fill: var(--text); }
+.note { font-size: 12.5px; fill: var(--text-2); }
+.value { font-family: var(--font-mono); font-size: 14px; fill: var(--text); }
+.faint { font-size: 12px; fill: var(--text-3); }
+.card rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.card[data-on='true'] rect { stroke: var(--c); stroke-width: 2.5; fill: color-mix(in srgb, var(--c) 10%, var(--surface)); }
+.ask rect { fill: var(--surface); stroke: var(--line-strong); }
+.ask text, .frame text, .place text { font-family: var(--font-mono); fill: var(--text); font-size: 17px; }
+.ask[data-past='true'] text { fill: var(--text-3); }
+.ask[data-now='true'] rect { fill: color-mix(in srgb, var(--violet) 30%, var(--surface)); stroke: var(--violet); stroke-width: 2; }
+.frame rect { fill: var(--surface); stroke: var(--line); }
+.frame text { font-size: 14px; fill: var(--text-2); }
+.frame[data-new='true'] rect, .place[data-new='true'] rect { fill: color-mix(in srgb, var(--rose) 26%, var(--surface)); stroke: var(--rose); }
+.frame[data-hit='true'] rect, .place[data-hit='true'] rect { fill: color-mix(in srgb, var(--mint) 28%, var(--surface)); stroke: var(--mint); }
+.place rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 2; }
+.place text { font-size: 22px; }
+.place[data-out] rect { fill: none; stroke: var(--rose); stroke-dasharray: 5 5; }
+.place .markText { font-family: var(--font-ui); font-size: 12.5px; fill: var(--text-2); }
+.hand { fill: var(--amber); }
+.paper { fill: var(--sunken); stroke: var(--line); }
+.paper[data-full='true'] { stroke: var(--amber); stroke-width: 2; }
+.line text { font-family: var(--font-mono); font-size: 13.5px; fill: var(--text-2); }
+.line rect { fill: color-mix(in srgb, var(--violet) 26%, transparent); }
+.line[data-on='true'] text { fill: var(--text); }
+.stackFrame rect { fill: var(--surface); stroke: var(--line-strong); }
+.stackFrame[data-top='true'] rect { stroke: var(--violet); stroke-width: 2; fill: color-mix(in srgb, var(--violet) 13%, var(--surface)); }
+.heap rect { fill: none; stroke: var(--line); }
+.heap text { font-family: var(--font-mono); fill: var(--text); }
+.heap .faint { fill: var(--text-3); }
+.heap[data-state='used'] rect { fill: color-mix(in srgb, var(--cyan) 30%, var(--surface)); stroke: var(--cyan); }
+.heap[data-state='lost'] rect { fill: color-mix(in srgb, var(--rose) 30%, var(--surface)); stroke: var(--rose); }
+.heap[data-state='free'] rect { fill: none; stroke: var(--cyan); stroke-dasharray: 4 4; }
+.heap[data-state='free'] text { fill: var(--text-3); }
+.row rect { fill: color-mix(in srgb, var(--c) 12%, var(--surface)); stroke: var(--c); stroke-width: 1.5; }
+.row text { font-family: var(--font-mono); font-size: 14px; fill: var(--text); }
+.row[data-ink='plain'] rect { fill: none; stroke-dasharray: 4 4; }
+.row[data-ink='plain'] text { fill: var(--text-3); }
+.row[data-hot='true'] rect, .block[data-hot='true'] rect { stroke: var(--amber); stroke-width: 3; }
+.block rect { fill: color-mix(in srgb, var(--c) 18%, var(--surface)); stroke: var(--c); stroke-width: 1.5; }
+.block[data-ink='plain'] rect { fill: none; stroke: var(--line-strong); stroke-dasharray: 4 4; }
+.block text { font-family: var(--font-mono); font-size: 13px; fill: var(--text); }
+.block[data-used='false'] text { fill: var(--text-3); }
+.block .faint { font-size: 11.5px; fill: var(--text-3); }
+.layer rect { fill: color-mix(in srgb, var(--c) 16%, var(--surface)); stroke: var(--c); stroke-width: 1.5; }
+.wall { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 7 5; }
+.wall[data-strong='true'] { stroke-dasharray: none; stroke-width: 3; }
+.pane rect { fill: color-mix(in srgb, var(--rose) 9%, var(--surface)); stroke: var(--rose); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.pane[data-on='true'] rect { fill: color-mix(in srgb, var(--mint) 11%, var(--surface)); stroke: var(--mint); stroke-dasharray: none; stroke-width: 2; }
+.trough { fill: var(--sunken); stroke: var(--line-strong); }
+.level { fill: color-mix(in srgb, var(--c) 55%, var(--surface)); }

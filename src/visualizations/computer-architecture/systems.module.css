@@ -1,0 +1,35 @@
+.field { --c: var(--text-3); }
+.field[data-ink='violet'], .byte[data-ink='violet'], .owner[data-ink='violet'], .copy[data-ink='violet'] { --c: var(--violet); }
+.field[data-ink='cyan'], .byte[data-ink='cyan'], .owner[data-ink='cyan'] { --c: var(--cyan); }
+.field[data-ink='amber'], .byte[data-ink='amber'], .owner[data-ink='amber'], .copy[data-ink='amber'] { --c: var(--amber); }
+.field[data-ink='mint'], .byte[data-ink='mint'], .owner[data-ink='mint'], .copy[data-ink='mint'] { --c: var(--mint); }
+.byte[data-ink='rose'], .owner[data-ink='rose'] { --c: var(--rose); }
+.field rect { fill: color-mix(in srgb, var(--c) 20%, var(--surface)); stroke: var(--c); stroke-width: 1.5; }
+.field text { font-family: var(--font-mono); fill: var(--text); }
+.field circle { fill: color-mix(in srgb, var(--c) 40%, var(--surface)); stroke: var(--c); }
+.field .no { font-size: 12.5px; }
+.strong { font-weight: 600; fill: var(--text); }
+.panel { fill: var(--sunken); stroke: var(--line); }
+.address { font-family: var(--font-mono); font-size: 12px; fill: var(--text-3); }
+.byte { --c: var(--line-strong); }
+.byte rect { fill: color-mix(in srgb, var(--c) 24%, var(--surface)); stroke: var(--c); stroke-width: 1.5; }
+.byte text { font-family: var(--font-mono); font-size: 19px; fill: var(--text); }
+.byte[data-gap='true'] rect { stroke-dasharray: 4 4; fill: none; }
+.byte[data-gap='true'] text { fill: var(--text-3); }
+.owner { --c: var(--line-strong); }
+.owner path { fill: none; stroke: var(--c); stroke-width: 2; }
+.owner text, .copy .label { font-family: var(--font-ui); }
+.owner text { font-size: 14px; fill: var(--text); }
+.entry rect { fill: var(--surface); stroke: var(--line); }
+.entry text { font-family: var(--font-mono); font-size: 13px; fill: var(--text-2); }
+.entry[data-on='true'] rect { fill: color-mix(in srgb, var(--mint) 24%, var(--surface)); stroke: var(--mint); stroke-width: 2; }
+.entry[data-on='true'] text { fill: var(--text); }
+.entry[data-bad='true'] rect { fill: color-mix(in srgb, var(--rose) 24%, var(--surface)); stroke: var(--rose); }
+.entry .found { font-weight: 600; }
+.copy { --c: var(--line-strong); }
+.copy rect { fill: var(--surface); stroke: var(--c); stroke-width: 2; }
+.copy[data-on='true'] rect { fill: color-mix(in srgb, var(--c) 18%, var(--surface)); }
+.copy .label { font-size: 13px; fill: var(--text-2); }
+.copy .big { font-family: var(--font-mono); font-size: 26px; font-weight: 600; fill: var(--text); }
+.copy[data-on='false'] .big { fill: var(--text-3); }
+.old { stroke: var(--rose); stroke-width: 2.5; }

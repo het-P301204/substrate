@@ -9,6 +9,7 @@ import { Go } from '@/components/ui/Go'
 import { Rich, TermLink } from '@/components/ui/Prose'
 import { ReadingText } from '@/components/ui/TextMotion'
 import { Compare } from './Compare'
+import { CompareTable } from './Table'
 import { Explorer } from './Explorer'
 import { FormulaExplorer } from './FormulaExplorer'
 import { Walk } from './Walk'
@@ -67,6 +68,7 @@ function BlockView({ block }: { block: Exclude<Block, string> }) {
     case 'story': return <div className={s.full}><ScrollStory compact steps={block.steps}>{(step) => <FrameJourney step={step} />}</ScrollStory></div>
     case 'equation': return <div className={s.equation}><Suspense fallback={<Loading />}><Equation tex={block.tex} /></Suspense><dl>{block.where.map((w) => <div key={w.symbol}><dt>{w.symbol}</dt><dd>{w.meaning}</dd></div>)}</dl></div>
     case 'formula': return <div className={s.wide}><FormulaExplorer {...block} /></div>
+    case 'table': return <div className={s.full}><CompareTable id={block.id} /></div>
     case 'compare': return <div className={s.wide}><Compare id={block.id} /></div>
     case 'chart': return <div className={s.wide}><Figure caption={block.caption}><Near height={400}><PathLossChart /></Near></Figure></div>
     case 'code': return <div className={s.wide}><CodeBlock {...block} /></div>

@@ -82,7 +82,7 @@ export function Component() {
   return (
     <>
       <header className={`wrap ${c.head}`}>
-        <RisingText>Fifteen ways through</RisingText>
+        <RisingText>Sixteen ways through</RisingText>
         <p className="lead">Each path crosses several domains to answer one question. Topics are shared between paths, so nothing you learn is wasted.</p>
       </header>
       <div className={`wrap ${s.groups}`} role="group" aria-label="Choose a path">

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createStore, useStore } from 'zustand'
 import { useFrameLoop } from '@/lib/hooks'
-import { defaults, type Frame, type Value, type Values, type Visualization } from '../types'
+import { defaults, lengthOf, type Frame, type Value, type Values, type Visualization } from '../types'
 
 export type PlayMode = 'guided' | 'free'
 /** `slow` follows `state` a few times a second, for text that should stay readable. */
@@ -20,7 +20,7 @@ export function useSimulation(v: Visualization, { visible, still }: { visible: b
   const [picked, setPicked] = useState<string>()
 
   const frames = useMemo(() => (model.kind === 'frames' ? model.frames(p) : undefined), [model, p])
-  const first = useRef<{ settings: Values; t: number }>({ settings: p, t: v.steps[0].time ?? 0 })
+  const first = useRef<{ settings: Values; t: number }>({ settings: p, t: begin(v, v.steps[0].time, p, still) })
   const [moving] = useState(() => createStore<Moving>(() => { const s = model.kind === 'live' ? model.start(first.current.settings) : model.kind === 'clock' ? model.state(first.current.settings, first.current.t) : undefined; return { t: first.current.t, state: s, slow: s, slowT: first.current.t } }))
   const now = useRef(p)
   now.current = p
@@ -31,7 +31,7 @@ export function useSimulation(v: Visualization, { visible, still }: { visible: b
     moving.setState({ t, state: s, slow: s, slowT: t })
   }, [model, moving])
   // A formula shows a new setting at once, whether it runs or not.
-  useEffect(() => { if (model.kind === 'clock') seek(moving.getState().t, p) }, [p, model, seek, moving])
+  useEffect(() => { if (model.kind === 'clock') seek(model.loop ? moving.getState().t : Math.min(moving.getState().t, lengthOf(model, p)), p) }, [p, model, seek, moving])
 
   const last = frames ? frames.length - 1 : 0
   const range = frames && mode === 'guided' ? place(v, step, p, frames.length) : { from: 0, to: last }
@@ -52,7 +52,8 @@ export function useSimulation(v: Visualization, { visible, still }: { visible: b
     let t = old.t, state = old.state
     if (model.kind === 'clock') {
       t += delta * model.rate
-      if (t > model.length) { if (model.loop) t %= model.length; else { t = model.length; setPlaying(false) } }
+      const end = lengthOf(model, now.current)
+      if (t > end) { if (model.loop) t %= end; else { t = end; setPlaying(false) } }
       state = model.state(now.current, t)
     } else if (model.kind === 'live') { t += delta; state = model.next(old.state, now.current, delta) }
     const speak = seconds - spoken.current > 0.16
@@ -71,10 +72,12 @@ export function useSimulation(v: Visualization, { visible, still }: { visible: b
     if (model.kind === 'frames') {
       const { from, to } = place(v, n, settings)
       setFrame(still ? to : from); setPlaying(!still && to > from)
-    } else { seek(stop.time ?? 0, settings); setPlaying(!still) }
+    } else { seek(begin(v, stop.time, settings, still), settings); setPlaying(!still) }
   }
   const change = (key: string, value: Value) => {
     const next = { ...now.current, [key]: value }
+    // A run that was over stays over, and shows the whole of the new one.
+    if (model.kind === 'clock' && !model.loop && moving.getState().t >= lengthOf(model, now.current)) seek(lengthOf(model, next), next)
     now.current = next
     setP(next)
     // Another setting makes another story, so it begins again.
@@ -90,19 +93,22 @@ export function useSimulation(v: Visualization, { visible, still }: { visible: b
   }
   const play = () => {
     if (!playing && frames && at >= range.to) setFrame(range.from)
-    if (!playing && model.kind === 'clock' && !model.loop && moving.getState().t >= model.length) seek(0)
+    if (!playing && model.kind === 'clock' && !model.loop && moving.getState().t >= lengthOf(model, now.current)) seek(0)
     setPlaying(!playing)
   }
   const nudge = (way: 1 | -1) => {
     setPlaying(false)
     if (frames) setFrame(Math.max(0, Math.min(last, at + way)))
-    else if (model.kind === 'clock') { const t = moving.getState().t + way * model.step; seek(model.loop ? (t + model.length) % model.length : Math.max(0, Math.min(model.length, t))) }
+    else if (model.kind === 'clock') { const t = moving.getState().t + way * model.step, end = lengthOf(model, now.current); seek(model.loop ? (t + end) % end : Math.max(0, Math.min(end, t))) }
     else if (model.kind === 'live') { const old = moving.getState(); let s = old.state; for (let n = 0; n < 5; n++) s = model.next(s, now.current, 0.04); moving.setState({ t: old.t + 0.2, state: s, slow: s, slowT: old.t + 0.2 }) }
   }
   const jump = (n: number) => { setPlaying(false); if (frames) setFrame(n); else seek(n) }
   return { v, mode, step, p, frames, at, range, last, playing, picked, moving, go, change, explore, reset, play, nudge, jump, pick: setPicked }
 }
 export type Simulation = ReturnType<typeof useSimulation>
+
+/** Where a stop begins in time. Without movement, a run with an end is shown finished. */
+const begin = (v: Visualization, time: number | undefined, p: Values, still: boolean) => time ?? (still && v.model.kind === 'clock' && !v.model.loop ? lengthOf(v.model, p) : 0)
 
 /** First and last moment that a stop of the tour covers. */
 function place(v: Visualization, step: number, p: Values, count?: number) {

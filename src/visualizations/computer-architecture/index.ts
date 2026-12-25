@@ -1,3 +1,4 @@
+import { addressTranslation, cacheCoherence, instructionExplorer, memoryBytes } from './systems'
 import { hasWebGL } from '@/components/diagrams/Stage3D'
 import { processorModel } from '../components'
 import { define, type Visualization } from '../types'
@@ -265,4 +266,4 @@ const motherboardExplorer = define<{ view: string }>({
   ],
 })
 
-export const visualizations: Visualization[] = [cpuCycle, pipelineView, memoryHierarchy, cpuGpu, riscCisc, memoryCells, storageDrives, flashBlocks, virtualMemory, motherboardExplorer, processorModel]
+export const visualizations: Visualization[] = [cpuCycle, pipelineView, memoryHierarchy, cpuGpu, riscCisc, memoryCells, storageDrives, flashBlocks, virtualMemory, instructionExplorer, memoryBytes, addressTranslation, cacheCoherence, motherboardExplorer, processorModel]

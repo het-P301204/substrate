@@ -4,15 +4,15 @@ import { checkConfig, kindsOf, readFile } from '../persistence/files'
 import { getWorld } from '../robotics/world'
 import { benches } from './benches'
 import { experiments, experimentsIn, getExperiment, loadExperiments, rooms, type Experiment, type SimId } from '.'
-import { CircuitPlayer, CpuPlayer, IotPlayer, LogicPlayer, MicroPlayer, NetworkPlayer, Player, RobotPlayer, ScenePlayer } from './play'
+import { CircuitPlayer, CpuPlayer, RiscvPlayer, IotPlayer, LogicPlayer, MicroPlayer, NetworkPlayer, Player, RobotPlayer, ScenePlayer } from './play'
 
 const texts = new Map<string, Experiment>()
 beforeAll(async () => { for (const r of rooms) for (const e of await loadExperiments(r.id)) texts.set(e.id, e) })
 const text = (id: string) => texts.get(id)!
 
-describe('the ten laboratories', () => {
+describe('the eleven laboratories', () => {
   it('all exist, each with experiments, an open bench and a word about its limits', () => {
-    expect(rooms).toHaveLength(10)
+    expect(rooms).toHaveLength(11)
     for (const r of rooms) {
       expect(domains.some((d) => d.id === r.domain), r.id).toBe(true); expect(experimentsIn(r.id).length, r.id).toBeGreaterThanOrEqual(4); expect(r.model.length, r.id).toBeGreaterThan(120); expect(r.objectives.length).toBe(3)
       expect(checkConfig(r.sim, benches[r.id]), r.id).toBeUndefined()
@@ -84,7 +84,7 @@ const finished = (p: Player<never> | Player<SimId>, ...tried: number[]) => {
   expect(left, `${p.e.id}, step ${left + 1}: ${p.e.steps[left]?.text}`).toBe(-1)
   for (const n of tried) expect(p.tried, `${p.e.id}, challenge ${n + 1}: ${p.e.challenges[n].text}`).toContain(n)
 }
-const circuit = (id: string) => new CircuitPlayer(text(id)), logic = (id: string) => new LogicPlayer(text(id)), cpu = (id: string) => new CpuPlayer(text(id)).start(), micro = (id: string) => new MicroPlayer(text(id)), net = (id: string) => new NetworkPlayer(text(id)), iot = (id: string) => new IotPlayer(text(id)), robot = (id: string) => new RobotPlayer(text(id)), scene = (id: string) => new ScenePlayer(text(id)).set({})
+const circuit = (id: string) => new CircuitPlayer(text(id)), logic = (id: string) => new LogicPlayer(text(id)), riscv = (id: string) => new RiscvPlayer(text(id)).start(), cpu = (id: string) => new CpuPlayer(text(id)).start(), micro = (id: string) => new MicroPlayer(text(id)), net = (id: string) => new NetworkPlayer(text(id)), iot = (id: string) => new IotPlayer(text(id)), robot = (id: string) => new RobotPlayer(text(id)), scene = (id: string) => new ScenePlayer(text(id)).set({})
 
 describe('electronics, step by step', () => {
   it('led-circuit', () => finished(circuit('led-circuit').wire('BAT1.p R1.a').wire('R1.b LED1.a').wire('LED1.k BAT1.n').power().set('R1', { ohms: 470 }).set('R1', { ohms: 100 }).cut('LED1').wire('R1.b LED1.k', 'LED1.a BAT1.n').cut('LED1').set('R1', { ohms: 330 }).add('LED2', 'led').wire('R1.b LED1.a', 'LED1.k LED2.a', 'LED2.k BAT1.n'), 0, 1, 2))
@@ -172,6 +172,39 @@ describe('digital logic, step by step', () => {
     p.cut('XOR1.y', 'FF1.qn FF1.d').add('GO', 'in', { on: true }).add('MA', 'mux').add('MB', 'mux').wire('FF1.q MA.d0', 'FF1.qn MA.d1', 'GO.y MA.s', 'MA.y FF1.d', 'FF2.q MB.d0', 'XOR1.y MB.d1', 'GO.y MB.s', 'MB.y FF2.d').beat(2); finished(p, 0)
   })
 })
+describe('assembly, step by step', () => {
+  const end = '\nli a0, 0\nli a7, 93\necall\n', print = '\nli a7, 1\necall'
+  it('riscv-first-program', () => {
+    const p = riscv('riscv-first-program').run().code((c) => c.replace('add  a0', 'sub  a0')).run().code((c) => c.replace('sub  a0', 'add  a0').replace('25  ', '983 ')).run(); finished(p)
+    p.code(`li a0, 21\nslli a0, a0, 1${print}${end}`).run().code(`li t0, 5000${end}`).run(); finished(p, 0, 1)
+  })
+  it('riscv-loop', () => {
+    const p = riscv('riscv-loop').run().code((c) => c.replace('t1, 10 ', 't1, 100')).run().code((c) => c.replace('t0, 1  ', 't0, 2  ').replace('t0, t0, 1', 't0, t0, 2')).run(); finished(p)
+    p.code(`li t0, 100\naddi t1, t0, 1\nmul a0, t0, t1\nsrli a0, a0, 1${print}${end}`).run().code(`li t0, 5\nx: mv a0, t0${print}\naddi t0, t0, -1\nbnez t0, x${end}`).run(); finished(p, 0, 1)
+  })
+  it('riscv-bytes', () => {
+    const p = riscv('riscv-bytes').run().code((c) => c.replace('lw   a0, 0(t1)', 'lw   a0, 16(t1)')).run().code((c) => c.replace('16(t1)', '2(t1)')).run()
+    const sum = (more = '') => `.data\nnumber: .word 0x12345678\nlist: .word 4, 8, 15, 16, 23\n.text\nla t1, list${more}\nli t2, 5\nli a0, 0\nx: lw t3, 0(t1)\nadd a0, a0, t3\naddi t1, t1, 4\naddi t2, t2, -1\nbnez t2, x${print}${end}`
+    p.code(sum()).run(); finished(p); p.code(sum('\nli t4, 7\nsw t4, 8(t1)')).run()
+    p.code(`.data\nn: .word 0x12345678\n.text\nla t0, n\nlbu a0, 0(t0)\nlbu a1, 1(t0)\nlbu a2, 2(t0)\nlbu a3, 3(t0)\nsb a3, 0(t0)\nsb a2, 1(t0)\nsb a1, 2(t0)\nsb a0, 3(t0)${end}`).run(); finished(p, 0, 1)
+  })
+  it('riscv-function', () => {
+    const p = riscv('riscv-function').run().code((text('riscv-function').solution as { code: string }).code).run().code((c) => c.replace('lw   ra', '# lw   ra')).run(400); finished(p)
+    p.code(`li a0, 17\nli a1, 71\ncall max${print}${end}\nmax: bge a0, a1, done\nmv a0, a1\ndone: ret`).run()
+    p.code((text('riscv-function').solution as { code: string }).code.replace('        call sum\n', '        li s0, 99\n        call sum\n').replace(/ecall/, 'ecall\n        mv a0, s0\n        ecall')).run(); finished(p, 0, 1)
+  })
+  it('riscv-recursion', () => {
+    const p = riscv('riscv-recursion').run().code((c) => c.replace('a0, 4', 'a0, 10')).run().code((c) => c.replace('a0, 10', 'a0, 13')).run().code((c) => c.replace('beqz', '# beqz')).run(); finished(p)
+    p.code(`li t0, 10\nli a0, 1\nx: mul a0, a0, t0\naddi t0, t0, -1\nbnez t0, x${print}${end}`).run()
+    p.code(`li a0, 10\ncall fib${print}${end}\nfib: li t0, 2\nblt a0, t0, out\naddi sp, sp, -16\nsw ra, 12(sp)\nsw s0, 8(sp)\nsw s1, 4(sp)\nmv s0, a0\naddi a0, a0, -1\ncall fib\nmv s1, a0\naddi a0, s0, -2\ncall fib\nadd a0, a0, s1\nlw s1, 4(sp)\nlw s0, 8(sp)\nlw ra, 12(sp)\naddi sp, sp, 16\nout: ret`).run(5000); finished(p, 0, 1)
+  })
+  it('riscv-system-call', () => {
+    const p = riscv('riscv-system-call').run().code((c) => c.replace('a2, 18', 'a2, 5')).run().code((c) => c.replace('a2, 5', 'a2, 5000')).run().code((c) => c.replace('a2, 5000', 'a2, 22').replace('Hello from RISC-V', 'Good morning, everyone')).run(); finished(p)
+    p.code(`li s0, 1\nx: mv a0, s0${print}\nli a0, ' '\nli a7, 11\necall\naddi s0, s0, 1\nli t0, 3\nble s0, t0, x${end}`).run()
+    p.code(`.data\nt: .asciz "Count me"\n.text\nla a1, t\nli a2, 0\nx: add t0, a1, a2\nlbu t1, 0(t0)\nbeqz t1, y\naddi a2, a2, 1\nj x\ny: li a0, 1\nli a7, 64\necall${end}`).run(); finished(p, 0, 1)
+  })
+})
+
 describe('computer architecture, step by step', () => {
   it('run-a-program', () => { const p = cpu('run-a-program').run().code((c) => c.replace('DATA  25', 'DATA  83')).run(); finished(p); p.code((c) => c.replace('83', '25').replace('ADD ', 'SUB ')).run().code((c) => c.replace('        HALT\n', '').replace('DATA  25', 'DATA  -1')).run(200).code('LOAD R0,[a]\nLOAD R1,[b]\nADD R0,R1\nLOAD R1,[c]\nADD R0,R1\nOUT R0\nNOP\nHALT\na: DATA 1\nb: DATA 2\nc: DATA 3').run(); finished(p, 0, 1, 2) })
   it('loops-and-jumps', () => { const p = cpu('loops-and-jumps').run().code((c) => c.replace('#3', '#10')).run().code('MOV R0, #1\nagain: OUT R0\nADD R0, #1\nCMP R0, #6\nJNZ again\nHALT').run(); finished(p); p.code('MOV R0, #2\nagain: OUT R0\nADD R0, #2\nCMP R0, #12\nJNZ again\nHALT').run().code('LOAD R0,[a]\nLOAD R1,[b]\nCMP R0,R1\nJN second\nOUT R0\nHALT\nsecond: OUT R1\nHALT\na: DATA 12\nb: DATA 30').run(); finished(p, 0, 1) })

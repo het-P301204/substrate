@@ -41,8 +41,8 @@ describe('coverage', () => {
     const names = topicsIn(id as DomainId).map((t) => t.name)
     for (const item of items.split('; ')) expect(names).toContain(renamed[`${id}/${item}`] ?? item)
   })
-  it('has all fourteen learning paths', () => {
-    expect(paths.map((p) => p.name).sort()).toEqual([...journeys].sort())
+  it('has the fourteen learning paths that were asked for, and one for hardware engineers', () => {
+    expect(paths.map((p) => p.name).sort()).toEqual([...journeys, 'Become a hardware engineer'].sort())
   })
 })
 

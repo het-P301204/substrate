@@ -4,7 +4,7 @@
 ## Project
 
 **Type:** Development  
-**Status:** Active. Phases 1 (interface), 2 (curriculum), 3 (lesson engine, 15 lessons), 4 (visualization engine, 66 visualizations; built after 6), 5 (device explorer: 33 devices, 7 scenarios, 6 case studies) and 6 (Engineering Lab: 10 labs, 79 experiments) done. Phase 7 needs explicit instruction  
+**Status:** Active. Phases 1 (interface), 2 (curriculum), 3 (lesson engine), 4 (visualization engine; built after 6), 5 (device explorer: 33 devices, 7 scenarios, 6 case studies), 6 (Engineering Lab: 10 labs, 79 experiments) and 7 (hardware engineering: 49 lessons in all, 77 visualizations, 20 projects, 67 handbook entries, 8 design exercises) done. Phase 8 needs explicit instruction  
 
 ## Project-Specific Rules
 
@@ -19,12 +19,15 @@
 - Lab engines in `src/labs/` stay free of React, and are tested against known results. Every experiment step has a `when`, and a script in `experiments.test.ts` that finishes it. Say what a model leaves out.
 - Never run typed code with `eval` or `Function`. New abilities go into the virtual machine's library (`microcontroller/language.ts`). Anything loaded from a file or storage passes `checkConfig` first.
 - The lab's security experiments explain protections on made-up devices. No instructions for attacking real ones.
+- Hardware engineering (`src/engineering/`) joins what is spread over the domains. Do not teach a thing twice: link to it. Every item of an area's syllabus leads to a page that exists.
+- Project code is compiled before it is published, and `checked` says exactly what was done. Never claim a test on real hardware. Values of real parts come from a datasheet that was opened, and carry its source.
 - One learner: no accounts, social features, points, streaks or rankings.
 - Before finishing: `npm test`, `npm run typecheck`, `npm run build`.
 
 ## Notes
 
 - Mermaid is used for flowcharts, sequences and state diagrams in lessons, and loads only when one is near. The code editor in the lab is CodeMirror, not Monaco: it works on phones and is a fraction of the size. It loads only with a lab that has code.
+- The ESP32 programs are compiled with version 4.0 of the Arduino core. It replaced the Bluetooth library (`BLE.h`) and removed old mbedTLS calls (use `psa/crypto.h`). A global called `link` clashes with a system function.
 - The THREE.Clock console warning comes from React Three Fiber, not this code.
 - React Flow is version 13: changes are applied with `changes.applyTo(nodes)`, and `fitView` needs measured nodes. The lab boards share `src/labs/engine/BoardEditor.tsx`.
 - drei `Html` labels need the `portal` set in `Studio.tsx`. Without it the first label disappears.

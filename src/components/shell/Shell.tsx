@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Bookmark, BookOpen, Boxes, ChartNetwork, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass } from 'lucide-react'
+import { Bookmark, BookOpen, Boxes, ChartNetwork, CircuitBoard, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { strata } from '@/content'
@@ -16,6 +16,7 @@ const nav = [
   { to: '/', label: 'Home', icon: House },
   { to: '/explore', label: 'Explore', icon: Compass },
   { to: '/paths', label: 'Learning paths', icon: Route },
+  { to: '/engineering', label: 'Hardware engineering', icon: CircuitBoard },
   { to: '/visualizations', label: 'Visualizations', icon: ChartNetwork },
   { to: '/lab', label: 'Engineering Lab', icon: FlaskConical },
   { to: '/how-things-work', label: 'How things work', icon: Boxes },
@@ -144,7 +145,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
       <nav className={s.crumbs} aria-label="Breadcrumb">
         <ol>
           {crumbs.map((crumb, i) => (
-            <li key={crumb.label} aria-current={i === crumbs.length - 1 ? 'page' : undefined}>
+            <li key={i} aria-current={i === crumbs.length - 1 ? 'page' : undefined}>
               {crumb.to ? <Go to={crumb.to}>{crumb.label}</Go> : crumb.label}
             </li>
           ))}

@@ -93,7 +93,7 @@ export default build('emerging', [
         lessons: [
           ['sand-to-wafer', 1, 'From sand to wafer', 14, 'Describe how a wafer is made'],
           ['printing-with-light', 4, 'Printing with light', 18, 'Explain photolithography in outline'],
-          ['layer-by-layer', 3, 'Layer by layer', 16, 'Name the main steps repeated for each layer'],
+          ['layer-by-layer', 3, 'How chips are made, layer by layer', 20, 'Name the main steps repeated for each layer', 'how-chips-are-made'],
           ['yield', 7, 'Counting the good ones', 14, 'Explain how defects and chip size affect cost'],
           ['fragile-chain', 8, 'A fragile chain', 12, 'Explain why chip supply is a security question'],
         ],

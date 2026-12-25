@@ -1,3 +1,4 @@
+import { batteryCharging, boardMaking, buckConverter, chipMaking, filterResponse, opAmpGain } from './engineering'
 import { si } from '@/lib/units'
 import { boardModel, componentModels } from '../components'
 import { define, type SimulationParameter, type Visualization } from '../types'
@@ -230,4 +231,4 @@ const toGates = define<ReturnType<typeof cmos>>({
   ],
 })
 
-export const visualizations: Visualization[] = [ohmsLaw, seriesParallel, electronFlow, basicParts, pnJunction, transistorSwitch, amplifierStage, toGates, componentModels, boardModel]
+export const visualizations: Visualization[] = [ohmsLaw, seriesParallel, electronFlow, basicParts, pnJunction, transistorSwitch, amplifierStage, toGates, componentModels, boardModel, filterResponse, opAmpGain, buckConverter, batteryCharging, chipMaking, boardMaking]

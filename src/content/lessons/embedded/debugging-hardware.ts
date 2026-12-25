@@ -1,0 +1,158 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'debugging-hardware',
+  intro: {
+    what: 'Debugging is finding out why something does not do what it should. With hardware, the cause can be in the code, in the wiring, in a part, in the supply, or in your idea of how it ought to work.',
+    why: 'Almost no circuit works at the first attempt, not even those of professionals. The difference is that they expect it, and find the cause in an hour and not in a week.',
+    problem: 'The natural reaction is to change something and see whether it helps: another cable, another chip, another line of code. That sometimes works and teaches nothing. Worse, each change can add a second fault, and then nobody knows what the first one was.',
+    where: 'At every bench where a new board is switched on, in every repair shop, and at three in the morning beside a machine that has stopped.',
+    engineer: 'Debugging takes a large share of any hardware project. It is a skill with a method, like cooking, and hardly depends on talent. The method is always the same: observe, guess, test one thing, write it down.',
+  },
+  simple: [
+    { type: 'statement', text: 'A lamp does not light. You could buy a new lamp, a new cable and a new socket. Or you could plug the lamp in somewhere else.' },
+    'That second idea is the whole art. One small test, and half of all possible causes are gone. If the lamp lights in the other room, lamp and cable are fine. If not, the socket is innocent. Another such test halves what is left, and after a few of them only one suspect remains.',
+    'So do not ask “what could it be?” and try things at random. Ask: “**what can I check that rules out the most?**”',
+    'The second habit is to begin at the bottom. Without power, nothing works. Without the right voltage, everything works a little and wrongly. So always look at the supply first, even if you are sure that it is the software. Especially then.',
+    'And the third: believe what you measure, not what you remember. “I checked that yesterday” has cost more time than all broken parts together.',
+    { type: 'note', title: 'Before you touch anything', text: 'Work only on circuits with low voltages. Do not open anything that plugs into the wall. A device can hold a dangerous charge after it was unplugged. When in doubt, leave it closed.' },
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Symptom', body: 'What you see: no light, wrong numbers, a restart every ten minutes. It is where you start, not the cause.' },
+      { name: 'Hypothesis', body: 'A guess that can be tested: “the 3.3 volts are missing”.' },
+      { name: 'Isolation', body: 'Cutting the system in two and finding out which half has the fault.' },
+      { name: 'Root cause', body: 'The reason behind the reason. The fuse blew because of a short, and the short came from a solder bridge.' },
+      { name: 'Rail', body: 'A supply voltage that feeds part of the board, such as 5 V or 3.3 V.' },
+      { name: 'Multimeter', body: 'Shows one number: volts, ohms, amps. It also beeps when two points are connected.' },
+      { name: 'Oscilloscope', body: 'Draws a voltage as a picture over time.', term: 'oscilloscope' },
+      { name: 'Logic analyser', body: 'Records many digital wires and reads the messages in them.', term: 'logic-analyzer' },
+      { name: 'Debugger', body: 'Stops the program inside the chip and lets you look around.' },
+    ] },
+    'Choose the instrument by the question. Is the voltage there? Multimeter. Is it **steady**? Oscilloscope. Did the sensor answer? Logic analyser. Why did the program take the other branch? Debugger.',
+  ],
+  inside: [
+    'A new sensor board lies on the table. You plug it in, and nothing happens: no light, no message. Here is a search from start to end.',
+    { type: 'walk', title: 'The board that does nothing', diagram: {
+      label: 'A power connector feeds a regulator, which supplies the chip. The chip needs a clock and a released reset, runs firmware, and talks to a sensor and a serial port.',
+      nodes: { usb: ['5 V input', 0, 0, 'matter'], reg: ['Regulator, 3.3 V', 1, 0, 'matter'], chip: ['Microcontroller', 1, 1, 'code'], reset: ['Reset line', 0, 1, 'logic'], clock: ['Clock', 2, 0, 'matter'], fw: ['Firmware', 2, 1, 'code'], serial: ['Serial port', 0, 2, 'connection'], sensor: ['Sensor', 2, 2, 'machines'], bus: ['I²C bus', 1, 2, 'connection'] },
+      links: ['usb>reg', 'reg>chip: power', 'reset>chip', 'clock>chip', 'fw>chip', 'chip>serial', 'chip<>bus', 'bus<>sensor'],
+    }, steps: [
+      { title: 'Look, before you measure', body: 'Unplug it. Look closely, with a magnifier if you have one. Is anything the wrong way round? Is there a bridge of solder between two pins? Is a part missing? Does something smell?', technical: 'Then measure the resistance between each rail and ground without power. A few ohms where you expect hundreds means a short. Do not apply power until it is found.', at: ['usb', 'reg', 'chip'] },
+      { title: 'Power, gently', body: 'Connect a supply with a current limit. If the board takes more than it should, the supply holds back, and nothing burns.', technical: 'Set the right voltage, and a limit slightly above what you calculated, say 100 mA. Note the current. It is one of the most telling numbers of all.', at: ['usb'] },
+      { title: 'Is the 5 V there? Is the 3.3 V?', body: 'The first is. The second is not: 0.0 volts behind the regulator. Half of the board is now innocent.', technical: 'Measure at the pins of the chip, not only at the connector. A trace or a joint in between can be broken.', at: ['usb', 'reg'] },
+      { title: 'Why?', body: 'The regulator has 5 volts at its input and is cold. The datasheet shows a third pin, “enable”, which must be high. On the board, it goes nowhere.', technical: 'A floating enable is not a broken regulator. A new part would have changed nothing. Join the pin to the input with a thin wire, and correct the schematic at the same time.', at: ['reg'] },
+      { title: 'Power is good, still silent', body: 'Now 3.3 volts are there. Next question: may the chip run at all? The reset line must be high. It is.', at: ['reset', 'chip'] },
+      { title: 'Does its heart beat?', body: 'A picture on the oscilloscope shows the clock swinging. Good.', technical: 'Do not touch the crystal pins with an ordinary probe: its capacitance can stop them. Let the firmware send the clock to a spare pin, and look there.', at: ['clock', 'chip'] },
+      { title: 'Is there a program in it?', body: 'The smallest possible program is loaded: one that blinks a light. It blinks. So chip, power, clock and loading are all proven at once.', at: ['fw', 'chip'] },
+      { title: 'One thing at a time', body: 'Now the serial port, then the sensor. The sensor does not answer. The logic analyser shows the question going out with address 48, but the datasheet says 49 for the way this pin is wired. One number in the code, and it works.', at: ['serial', 'bus', 'sensor'] },
+    ] },
+    'Two faults, neither of them in a part. With random swapping, two good parts would have been replaced, and both faults would still be there.',
+  ],
+  deep: [
+    ...simply(
+      'Some faults come and go. They are the hard ones, because the board always works while you watch. The way in is to make them happen **more often**. Warm the board gently with a hair dryer. Cool one part with a cold spray. Move the cable. Lower the voltage a little. When the fault follows one of these, you have a direction.',
+      'Another strong trick is **comparison**. Put a board that works beside the one that does not, and measure the same points on both. Where the numbers begin to differ, the fault is near.',
+      'And keep a small diary: what you saw, what you guessed, what you did, what happened. It feels slow. But it stops you from testing the same thing three times, and it finds the moment when you were wrong.',
+      'When it finally works, one step is left. Undo your repair. Does the fault come back? Then you have found the cause. If it does not, it only went away for now, and will come back at the customer’s.',
+      { type: 'expand', title: 'Printing messages or using a debugger?', text: 'Both. Printed messages show how things developed over time, and they work in a device that is far away. But they take time and can change the behaviour, sometimes so much that the fault disappears. A debugger shows everything at one moment, but it stops the world. A motor does not wait for you to think. For fast faults, switch a spare pin on and off at the interesting place and watch it with an oscilloscope. That costs almost no time.' },
+    ),
+    ...technically(
+      'Halving is powerful because it is a logarithm: among 1,000 possible places, ten good tests are enough. Order the tests by what they rule out, divided by what they cost.',
+      'Every instrument changes what it measures. A voltmeter is a resistor of about 10 MΩ. On a divider made of large resistors, it is part of the circuit:',
+      { type: 'formula', tex: 'V = V_S\\,\\frac{R_2 \\parallel R_M}{R_1 + R_2 \\parallel R_M}', inputs: [
+        { symbol: 'V_S', name: 'supply', unit: 'V', min: 1, max: 24, value: 12, step: 1 },
+        { symbol: 'R_1', name: 'upper resistor', unit: 'Ω', min: 1e3, max: 1e7, value: 1e6, log: true },
+        { symbol: 'R_2', name: 'lower resistor', unit: 'Ω', min: 1e3, max: 1e7, value: 1e6, log: true },
+        { symbol: 'R_M', name: 'the instrument', unit: 'Ω', min: 1e5, max: 1e8, value: 1e7, log: true },
+      ], result: { symbol: 'V', name: 'what you read', unit: 'V', of: (v) => { const p = (v.R_2 * v.R_M) / (v.R_2 + v.R_M); return (v.V_S * p) / (v.R_1 + p) } }, say: (v, r) => { const real = (v.V_S * v.R_2) / (v.R_1 + v.R_2), off = 100 * (1 - r / real); return `Without the instrument there would be ${Number(real.toPrecision(3))} V. The reading is ${off < 0.05 ? 'practically right' : `${Number(off.toPrecision(2))}% too low`}. ${off > 5 ? 'Do not blame the circuit for this.' : 'That is good enough for most questions.'}` } },
+      'An oscilloscope probe also adds capacitance, some 10 pF at the ×10 setting and about ten times as much at ×1. Its long ground clip is a small coil, and makes clean edges look as if they were ringing. For fast signals, use the short ground spring.',
+      '**Order for a first power-on:** resistance of all rails to ground, current-limited supply, each rail in the order of the design, ripple of each rail, reset, clock, debugger connects, smallest program, then one peripheral after another. Write this list before the board arrives, and give it test points.',
+      'A [[swd|debug probe]] can stop the core at a breakpoint, step through lines, show memory and every register, and stop when a certain variable is changed. That last one, a watchpoint, finds the code that overwrites something it should not. After a crash, the chip can still tell you why it restarted. Print that at every start, together with a self-test:',
+      { type: 'code', language: 'c', title: 'A self-test that says what is wrong', code: 'typedef struct { const char *name; bool (*test)(void); } check_t;\n\nstatic const check_t checks[] = {\n    { "3.3 V rail",  rail_ok },\n    { "clock",       clock_ok },\n    { "flash",       flash_ok },\n    { "sensor 0x49", sensor_ok },\n};\n\nint self_test(void) {\n    int failed = 0;\n    print_line("reset cause", reset_cause());\n    for (unsigned i = 0; i < sizeof checks / sizeof checks[0]; i++) {\n        bool ok = checks[i].test();\n        print_line(checks[i].name, ok ? "ok" : "FAILED");\n        if (!ok) failed++;\n    }\n    return failed;\n}', notes: [
+        { line: 3, text: 'From the bottom up: power, clock, memory, then what depends on them.' },
+        { line: 7, text: 'The address is part of the name. Whoever reads this in a year will be grateful.' },
+        { line: 12, text: 'Why did the chip start? Power, a button, the watchdog, or a dip in the supply? Most chips keep this in a register. Read it before it is cleared.' },
+        { line: 16, text: 'Go on after a failure. The pattern of failures says more than the first one.' },
+      ] },
+      '**Root cause.** Ask “why” until the answer is something you can change. The board resets. Why? The supply dips. Why? The radio takes 300 mA for a moment. Why does that matter? The capacitor is too small and too far away. Why? The layout rule was not checked. Repair the board, and then add the check to your list, so that it never happens again.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A new sensor board', body: 'The project “Custom sensor PCB” has a full plan for the first power-on.', to: '/engineering/projects/sensor-pcb' },
+      { title: 'Restarts when the pump runs', body: 'The motor pulls the shared supply down. An oscilloscope on the rail shows it at once. A multimeter does not, because it is too slow.', to: '/learn/motors-and-drivers' },
+      { title: 'Wrong only in the afternoon', body: 'The sun shines on the sensor. Not every fault is electrical.', to: '/learn/sensor-accuracy' },
+      { title: 'Works on the bench, fails in the case', body: 'The metal lid touches a pin, or the radio can no longer be heard. Ask what is different.' },
+    ] },
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'The instruments of a bench around the board under test.',
+      nodes: { supply: ['Bench supply', 0, 0, 'matter'], meter: ['Multimeter', 1, 0, 'machines'], scope: ['Oscilloscope', 2, 0, 'machines'], board: ['Your board', 1, 1, 'code'], logic: ['Logic analyser', 2, 1, 'machines'], generator: ['Function generator', 0, 1, 'machines'], usb: ['USB analyser', 0, 2, 'connection'], probe: ['Debug probe', 1, 2, 'code'], serial: ['Serial monitor', 2, 2, 'connection'] },
+      links: ['supply>board', 'board>meter', 'board>scope', 'board>logic', 'generator>board', 'board<>probe', 'board>serial', 'board<>usb'],
+    }, components: [
+      { id: 'supply', name: 'Bench supply', purpose: 'Gives power, and no more than you allow.', how: 'You set a voltage and a current limit. If the limit is reached, the voltage falls and the parts live.', technical: 'Watch the current while the board starts. A known good board gives a pattern that you will soon recognise.', inputs: 'Mains', outputs: 'A safe low voltage', connects: 'The power input', topic: 'multimeters-oscilloscopes' },
+      { id: 'meter', name: 'Multimeter', purpose: 'Answers “is it there?” and “is it connected?”.', how: 'It shows an average over about a third of a second.', technical: 'Voltage is measured across, current in series. In the current setting it is nearly a short circuit, so put the leads back afterwards.', inputs: 'Two points', outputs: 'One number', connects: 'Rails, joints, resistors', topic: 'multimeters-oscilloscopes', fails: 'It hides everything that is quick: dips, noise, pulses.' },
+      { id: 'scope', name: 'Oscilloscope', purpose: 'Shows what a voltage does between two moments.', how: 'It draws again and again, always beginning at the same event, the trigger.', technical: 'Trigger on a falling edge a little below the rail to catch a dip. Bandwidth should be some five times the fastest signal you care about.', inputs: 'A probe and a ground', outputs: 'A curve', connects: 'Any signal, one end always to ground', topic: 'multimeters-oscilloscopes' },
+      { id: 'board', name: 'Your board', purpose: 'Is the suspect.', how: 'Test points, labels and a light for each rail save hours.', technical: 'Design for debugging: a header for the probe, a serial port, one free pin, and zero-ohm resistors that can cut a rail in two.', inputs: 'Power and signals', outputs: 'Evidence', connects: 'All instruments', topic: 'pcb-fundamentals' },
+      { id: 'logic', name: 'Logic analyser', purpose: 'Reads conversations.', how: 'It records eight or more wires and writes the bytes above them.', technical: 'Sample at least four times faster than the clock you look at. The free program sigrok decodes most common buses.', inputs: 'Digital lines', outputs: 'Messages with their times', connects: 'Buses and pins', topic: 'hardware-debugging', fails: 'It sees only 0 and 1. A weak signal in between needs an oscilloscope.' },
+      { id: 'generator', name: 'Function generator', purpose: 'Makes a known signal.', how: 'Feed it into a filter or an amplifier and see what comes out.', inputs: 'Your settings', outputs: 'Sine, square, pulses', connects: 'The input of a circuit', topic: 'multimeters-oscilloscopes' },
+      { id: 'usb', name: 'USB analyser', purpose: 'Listens to a plug and a computer.', how: 'It sits in between and shows every packet.', technical: 'Often a software capture on the computer is enough. A hardware one also shows devices that never manage to introduce themselves.', inputs: 'The cable', outputs: 'A list of packets', connects: 'Host and device', topic: 'other-interfaces' },
+      { id: 'probe', name: 'Debug probe', purpose: 'Looks inside the running chip.', how: 'It uses two to five wires of the chip that exist only for this, called SWD or JTAG.', technical: 'OpenOCD joins many probes and chips to the debugger GDB. JTAG can also test the solder joints of a board without any program.', inputs: 'Commands', outputs: 'Memory, registers, control', connects: 'The debug pins', topic: 'jtag-swd' },
+      { id: 'serial', name: 'Serial monitor', purpose: 'Shows what the program says about itself.', how: 'A cheap adapter turns the UART into text on your screen.', technical: 'Give every line a time and a source. Keep a switch that turns details on.', inputs: 'TX of the board', outputs: 'Text', connects: 'A UART', topic: 'uart' },
+    ] },
+  ],
+  system: [
+    'The search as a loop. Print it and hang it above the bench.',
+    { type: 'mermaid', label: 'A loop: observe, compare with what should be, list causes, choose the test that halves them, change one thing, note, repeat, and finally undo the repair to confirm.', caption: 'The arrow back is not a failure. A guess that was ruled out is progress.', code: 'flowchart TD\n  A[Describe the symptom exactly] --> B[What should happen here?]\n  B --> C[List the possible causes]\n  C --> D[Choose the test that rules out the most]\n  D --> E[Test one thing, write it down]\n  E --> F{One cause left?}\n  F -->|no| C\n  F -->|yes| G[Repair]\n  G --> H[Undo it: does the fault return?]\n  H -->|no| C\n  H -->|yes| I[Repair for good, add a check for next time]' },
+    'When you are stuck, explain the fault to somebody, or to a rubber duck on your desk. In saying “and here there are 3.3 volts, of course”, you will hear the “of course”. That is what you have not measured yet.',
+  ],
+  security: [
+    'Everything that helps you to look inside also helps others.',
+    { type: 'concepts', items: [
+      { name: 'Lock the port', body: 'The debug pins let anybody read memory and change the program. Before shipping, lock them, or let them open only for somebody who can prove who they are.' },
+      { name: 'Quiet logs', body: 'Messages should help you without telling secrets: no passwords, no keys, no personal data.' },
+      { name: 'Test points', body: 'They are useful in the factory and later in repair. Decide on purpose which stay reachable and what they show.' },
+      { name: 'Only your own', body: 'Open and measure devices that belong to you or that you have permission to work on.' },
+    ] },
+    ...technically('Keep a way back for service: authenticated debugging, or a repair mode that erases all user data first. A port that is closed for ever turns every failed unit into waste.'),
+  ],
+  takeaways: [
+    'Do not swap parts at random. Choose the test that rules out the most.',
+    'Begin at the bottom: look, check for shorts, power, reset, clock, smallest program, then one thing at a time.',
+    'Match the instrument to the question. A multimeter shows an average, an oscilloscope the shape, a logic analyser the message, a debugger the program.',
+    'Change one thing at a time and write it down.',
+    'Every measurement disturbs the circuit a little. Know by how much.',
+    'A fault is understood when you can switch it on and off at will.',
+  ],
+  check: { questions: [
+    ask('first', 'choice', 'A board that worked yesterday is silent today. What do you check first?',
+      wrong('The latest change in the code', 'It may be the cause, but this test takes long and assumes that the hardware is fine.'),
+      right('The supply voltages at the chip', 'It takes half a minute, and everything else depends on it.'),
+      wrong('A new microcontroller', 'Replacing a part before you have evidence can add a second fault.')),
+    ask('dip', 'scenario', 'A device restarts whenever its radio sends. The multimeter shows a steady 3.3 V. What now?',
+      wrong('The supply is fine, so it must be the program', 'A multimeter averages. It cannot show a dip of a thousandth of a second.'),
+      right('Look at the rail with an oscilloscope that triggers on a dip', 'Short bursts of current pull the voltage down for a moment. Only a picture over time shows it.'),
+      wrong('Exchange the radio', 'It does exactly what it should. The question is whether the supply can follow.')),
+    ask('halve', 'choice', 'A signal passes through eight stages, and nothing comes out at the end. Where do you measure first?',
+      right('In the middle, after stage four', 'Either result rules out half of the stages. Three measurements are enough for eight.'),
+      wrong('At the first stage, then the second, and so on', 'That can take up to eight measurements. It works, but slowly.'),
+      wrong('At the last stage again', 'You already know that nothing comes out there.')),
+    ponder('undo', 'concept', 'Why undo a repair that works?', 'Because two things happened at the same time: you changed something, and the fault went away. That is not proof that one caused the other. Perhaps you moved a cable while soldering. If the fault comes back when you undo the change, and disappears again when you repeat it, you have shown the connection. Without that, the fault may return at the worst moment.'),
+    ponder('plan', 'practice', 'Write the first six steps for a new board with a battery input, two supply voltages, a microcontroller and a display.', 'First look for wrong polarity, bridges and missing parts. Second, measure the resistance of both rails to ground without power. Third, apply the battery voltage from a supply limited to about 100 milliamps and note the current. Fourth, measure both rails at the pins of the chips. Fifth, check that reset is high and connect the debugger. Sixth, load a program that blinks. Only then connect the display.'),
+  ] },
+  related: [
+    { label: 'Read an oscilloscope', to: '/lab/electronics/waveforms', why: 'Practise trigger, period and amplitude on a virtual one.' },
+    { label: 'Debug probe', to: '/engineering/handbook/debug-probe', why: 'How to stop a chip and look inside.' },
+    { label: 'Testing hardware and firmware', to: '/learn/testing-hardware', why: 'How to find faults before they become a search.' },
+  ],
+  references: [
+    cite('openOcd', 'How a debug adapter reaches a chip through SWD or JTAG.'),
+    cite('gdb', 'Breakpoints and watchpoints.'),
+    cite('sigrok', 'Free software that records and decodes digital signals.'),
+    cite('jtagIntro', 'Testing solder joints with boundary scan.'),
+  ],
+} satisfies Lesson

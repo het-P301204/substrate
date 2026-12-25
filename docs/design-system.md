@@ -65,6 +65,14 @@ In scenarios, a mint square means the stage works without the internet, and a cy
 - Text in drawings is 12.5 px or larger at the size it was drawn. Narrow screens scroll the drawing sideways, they do not shrink it below 600 px.
 - Moving dashes are current or a 1, faster means more. A label travelling along a line is one message. With reduced motion everything stands at its end, and Play still works.
 
+## Hardware engineering
+
+- Lists are rows with a hairline, not cards. A filled surface is for the calculation bench of a design exercise and for short asides.
+- A long page has its contents in a rail of 190 px on the left, like a lesson. Below 1100 px the rail goes.
+- Tick boxes for requirements, assembly and tests are the only progress shown. No percentages.
+- In cross-sections of chips and boards, colours stand for materials and the names stand beside them. The legend repeats the important ones.
+- A safety note has a rose outline and stands before everything else on the page.
+
 ## The lab
 
 - A bench has a wide work area and a column of 340 px: first the steps, then the selected part, then readings. On a phone the steps come first.
@@ -93,6 +101,7 @@ Three states that differ in shape and word, not only in colour: a dashed ring fo
 | Curriculum | TopicList, TopicRow, TopicIndex, StatusMark, TopicStatusMark |
 | Devices | Viewer, Anatomy, Flows, Software, Connections (ExchangeView), Security, Electronics, ScenarioPlayer, EvidenceBadge, DeviceCard, in `src/devices/device-explorer/` |
 | Visualizations | Player, Viewport, Visual, LessonVisuals, SystemDiagram, IsoDrawing, and the kit (Part, Box, Wire, Traveller, Plot, Cells, Lamp, Toggle), in `src/visualizations/` |
+| Hardware engineering | Ticks, Plan (diagram with its parts), OpenInLab, in `src/pages/engineering/` |
 | Lab | Workbench, BoardEditor, Inspector, Steps, Multimeter, Oscilloscope, TimeChart, CodeEditor, SceneFrame, in `src/labs/` |
 | Text motion | RisingText, ReadingText, CipherText (adapted from React Bits) |
 | Shell | Sidebar, Drawer, Header with breadcrumbs, HeaderTools, QuickNote, CommandPalette, SearchPanel |

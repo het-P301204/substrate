@@ -1,0 +1,158 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'motors-and-drivers',
+  intro: {
+    what: 'An [[actuator]] turns electricity into movement. A driver is the circuit in between: it takes a faint order from a [[microcontroller]] and passes on enough current to carry it out.',
+    why: 'A pin of a microcontroller can give a few thousandths of an amp to some hundredths. A small motor wants ten times more, and in the moment it starts, a hundred times. Something has to stand between them.',
+    problem: 'Motors do not only take. When you switch one off, its coil pushes back with a voltage that can destroy the chip that gave the order. A driver has to supply the current, choose the direction, and survive the reply.',
+    where: 'In printers, drones, disk drives, washing machines, electric windows, camera lenses, door locks and the buzzer of your phone.',
+    engineer: 'You choose a kind of motor by what has to happen: turn fast, hold an angle, move exact steps or give one short push. Then you size the driver for the worst moment, which is a motor that is stuck.',
+  },
+  simple: [
+    { type: 'statement', text: 'A pin is a voice, not a muscle. It can say “turn”. Somebody stronger has to do the turning.' },
+    'Think of a lorry driver who turns the wheel with two fingers. The fingers only give the direction. The strength comes from the engine, through the power steering. A motor driver is power steering for a chip: small signal in, large current out.',
+    'The simplest driver is a single [[transistor]]. It can switch a motor on and off. To make it turn the other way, the current has to flow the other way too, and for that you need four switches, arranged around the motor like the letter H. This is an [[h-bridge|H-bridge]]. Close two opposite switches and it turns left. Close the other two and it turns right.',
+    'And how do you get half speed? By switching on and off very quickly, thousands of times a second. The motor is far too heavy to follow, so it feels only the average. This is [[pwm|pulse-width modulation]], the same trick that dims a lamp.',
+    'There is one thing to watch. A motor contains a coil, and a coil hates sudden changes. Switch it off, and it tries to keep the current going at any price, with a spark if need be. A small [[diode]] beside it gives that current a harmless way round.',
+  ],
+  fundamentals: [
+    'The most useful question is not “which motor is best?” but “what has to happen?”.',
+    { type: 'concepts', items: [
+      { name: 'DC motor', body: 'Turns as long as it gets a voltage. More voltage, more speed. It does not know where it is.' },
+      { name: 'Servo', body: 'Goes to an angle and holds it. Motor, gears, sensor and a small controller share one box.' },
+      { name: 'Stepper motor', body: 'Turns in exact small steps, one for each pulse. It needs no sensor, as long as it is never overloaded.' },
+      { name: 'Brushless motor', body: 'Strong, quiet and long-lived. The magnets turn, the coils stand still, and electronics must switch them at the right moment.' },
+      { name: 'Solenoid', body: 'A coil that pulls in a piece of iron. One short movement, for a valve or a lock.' },
+      { name: 'Linear actuator', body: 'A motor with a screw. It pushes slowly and strongly, and stays where it is when switched off.' },
+      { name: 'Relay', body: 'A coil that moves a switch. It lets a small voltage control a separate and dangerous one.', term: 'relay' },
+    ] },
+    'A plain motor draws the most current when it does **not** turn. This is the stall current. It flows for an instant at every start, and for as long as something blocks the motor. A turning motor works as a small generator against its own supply, and so it takes much less.',
+  ],
+  inside: [
+    'Follow one order through an H-bridge: forward at half speed, then stop.',
+    { type: 'walk', title: 'Forward, half speed, stop', diagram: {
+      label: 'A microcontroller sends pulses to a driver. Four switches connect the motor to the battery or to ground. An encoder on the shaft reports back.',
+      nodes: { mcu: ['Microcontroller', 0, 1, 'code'], logic: ['Driver logic', 0, 2, 'logic'], hl: ['Upper left switch', 1, 1, 'matter'], hr: ['Upper right switch', 3, 1, 'matter'], motor: ['Motor', 2, 2, 'machines'], ll: ['Lower left switch', 1, 3, 'matter'], lr: ['Lower right switch', 3, 3, 'matter'], battery: ['Battery', 2, 0, 'matter'], encoder: ['Encoder', 0, 0, 'machines'] },
+      links: ['mcu>logic: pulses', 'battery>hl', 'battery>hr', 'logic>hl', 'logic>ll', 'hl>motor: current in', 'motor>lr: and out', 'motor>ll', 'hr>motor', 'encoder>mcu: ticks'],
+    }, steps: [
+      { title: 'The order', body: 'The program sets one pin to pulses and the other to low. That means: forward, half of the time.', technical: 'A hardware timer makes the pulses, often at about 20 kHz, which is above what people can hear.', at: ['mcu', 'logic'] },
+      { title: 'A path opens', body: 'The upper left and the lower right switch close. Current flows from the battery through the motor to ground.', technical: 'The switches are MOSFETs. In a DRV8833, the pair in the path has about 0.36 ohms in total, so 1 A costs 0.36 V and warms the chip by 0.36 W.', at: ['battery', 'hl', 'motor', 'lr'] },
+      { title: 'The first moment', body: 'The motor stands still, so nothing holds the current back except the resistance of its wire. This is the largest current of all.', technical: 'I = V / R. As the motor gains speed, it produces a voltage of its own that opposes the supply, and the current falls.', at: ['motor', 'battery'] },
+      { title: 'Between two pulses', body: 'The switches open, but the coil insists on its current. It is led round in a circle, and the motor keeps turning.', technical: 'Through the diodes, the current dies away quickly: fast decay. With both lower switches closed, it circulates for longer and the speed is steadier: slow decay. The input pattern decides.', at: ['motor', 'll', 'lr'] },
+      { title: 'Never both on one side', body: 'If the upper and the lower switch on one side closed together, they would short the battery. The driver makes that impossible.', technical: 'It is called shoot-through. The logic inserts a dead time of a fraction of a microsecond, in which both are open.', at: ['logic', 'hl', 'll'] },
+      { title: 'How far did it go?', body: 'A disc on the shaft reports every bit of turning. The program counts, and now knows speed and position.', at: ['encoder', 'mcu'] },
+      { title: 'Stop, but how?', body: 'With all switches open, the motor rolls to a stop. With both lower ones closed, it brakes hard, because it has to drive its own current.', technical: 'For the DRV8833: both inputs low is coast, both high is brake.', at: ['logic', 'll', 'lr', 'motor'] },
+    ] },
+    'This is all inside one small chip that costs about as much as a coffee. You could build it from four transistors, but the chip also protects itself against heat, short circuits and a supply that is too low.',
+  ],
+  deep: [
+    ...simply(
+      'How do you choose? Go through four questions.',
+      '**Does it need to know its position?** If not, a DC motor with a transistor is enough, as in a fan. If it needs an angle within half a turn, take a servo. If it needs exact steps over a long way, as in a printer, take a stepper. **Does it run for years without a break?** Then brushless, because brushes wear out.',
+      '**Is it one short push?** Then a solenoid. **Must it hold a load without power?** Then something with a screw or a worm gear, which cannot be pushed back.',
+      'And always ask what happens when it is stuck. A blocked motor draws its largest current, does no work, and turns everything into heat. Good designs notice this and switch off.',
+      { type: 'expand', title: 'Why does my microcontroller restart when the motor starts?', text: 'Because both share one battery. In the first instant the motor takes so much current that the voltage drops, and the chip believes that the power has gone. Give the motor its own supply, or a large capacitor close to the driver, and join only the grounds.' },
+    ),
+    ...technically(
+      'A brushed DC motor behaves like a resistor in series with a voltage that grows with speed. With winding resistance R, motor constant k and speed ω:',
+      { type: 'formula', tex: 'I = \\frac{D\\,V - k\\,\\omega}{R}', inputs: [
+        { symbol: 'V', name: 'supply voltage', unit: 'V', min: 3, max: 24, value: 6, step: 0.5 },
+        { symbol: 'D', name: 'duty cycle', unit: '%', min: 10, max: 100, value: 100, step: 5 },
+        { symbol: 'k', name: 'motor constant, in V for each rad/s', unit: 'V·s', min: 0.002, max: 0.05, value: 0.01, log: true },
+        { symbol: 'n', name: 'speed, in turns a minute', unit: '', min: 0, max: 5000, value: 0, step: 100 },
+        { symbol: 'R', name: 'resistance of the winding', unit: 'Ω', min: 0.2, max: 30, value: 2, log: true },
+      ], result: { symbol: 'I', name: 'motor current', unit: 'A', of: (v) => ((v.D / 100) * v.V - v.k * v.n * 2 * Math.PI / 60) / v.R }, say: (v, i) => { const stall = (v.D / 100) * v.V / v.R, top = ((v.D / 100) * v.V / v.k) * 60 / (2 * Math.PI); return i < 0 ? 'The motor turns faster than this voltage would drive it, so it works as a generator and brakes.' : `${v.n === 0 ? 'This is the stall current, which a driver must survive or limit.' : `Blocked, it would take ${stall.toPrecision(3)} A.`} Without load it would reach about ${Number(top.toPrecision(2)).toLocaleString('en-GB')} turns a minute.` } },
+      'The same k gives the torque: k times the current. So torque means current, and current means heat, which grows with its square. Size the driver for the stall current, or limit the current on purpose. A driver rated 1.5 A continuous and 2 A peak, such as the DRV8833 in its better cooled package, would not carry the 3 A of this example. It would switch itself off again and again.',
+      '**One direction only.** A logic-level MOSFET between motor and ground, 100 Ω at its gate, 10 kΩ from gate to ground so that it stays off while the chip restarts, and a flyback diode across the motor. The transistor array ULN2003A holds seven switches of up to 500 mA with these diodes built in, but drops up to 1.6 V at 350 mA. With a 5 V supply, that is a third of the voltage gone.',
+      '**Servo.** The usual hobby servo expects a pulse every 20 ms. A length of 1 ms means one end, 2 ms the other, and 1.5 ms the middle. Limits differ between models, so find them carefully.',
+      '**Stepper.** A typical motor needs 200 full steps for a turn. A driver such as the DRV8825 divides each into up to 32 smaller ones and regulates the current in both windings. Speed must rise gradually. If you ask for too much, the motor loses steps, and nobody tells you.',
+      '**Brushless.** Three windings must be switched in step with the rotor. Hall sensors tell where it is, or the driver works it out from the voltage of the idle winding, which is impossible at standstill. Simple drives switch in six blocks. Field-oriented control calculates smooth currents, and gives quiet, strong running at low speed.',
+      { type: 'code', language: 'c', title: 'A motor that never jumps', code: 'extern void pwm_a(uint8_t duty);   /* 0 to 255, input 1 */\nextern void pwm_b(uint8_t duty);   /* 0 to 255, input 2 */\n\nstatic int16_t now;                /* -255 to 255 */\n\n/* Call every 10 ms with the wanted speed. */\nvoid motor_step(int16_t wanted) {\n    const int16_t most = 5;\n    if (wanted > 255) wanted = 255;\n    if (wanted < -255) wanted = -255;\n    if (wanted > now + most) now += most;\n    else if (wanted < now - most) now -= most;\n    else now = wanted;\n    pwm_a(now > 0 ? (uint8_t)now : 0);\n    pwm_b(now < 0 ? (uint8_t)-now : 0);\n}', notes: [
+        { line: 4, text: 'One signed number holds speed and direction. The sign decides which input gets the pulses.' },
+        { line: 8, text: 'From standstill to full speed takes 51 steps, about half a second. This keeps the current of a start and of a reversal small.' },
+        { line: 9, text: 'Limit first. A wrong value from elsewhere must not reach the hardware.' },
+        { line: 14, text: 'Pulses on one input while the other is low: forward, with fast decay on a DRV8833.' },
+      ] },
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: '3D printer', body: 'Steppers move the head, a DC motor turns the fan, and a MOSFET heats the nozzle.' },
+      { title: 'Drone', body: 'Four brushless motors, each with its own controller that switches the windings thousands of times a second.', to: '/how-things-work/drone' },
+      { title: 'Smart lock', body: 'A small DC motor with a strong gear. The lock notices the rising current when the bolt has reached its end.', to: '/how-things-work/smart-lock' },
+      { title: 'Robot vacuum', body: 'Two wheels with encoders, one fan, one brush. Each has its own driver and its own current limit.', to: '/how-things-work/mobile-robot' },
+      { title: 'Smart plug', body: 'A relay, because the mains must stay completely separate from the chip.', to: '/how-things-work/smart-plug' },
+    ] },
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'A drive with everything around it: controller, driver, motor, gears, sensor, supply with capacitor, and protection.',
+      nodes: { ctrl: ['Controller', 0, 0, 'code'], driver: ['Driver', 1, 0, 'matter'], motor: ['Motor', 2, 0, 'machines'], gear: ['Gears', 3, 0, 'machines'], encoder: ['Encoder', 3, 1, 'machines'], sense: ['Current sensing', 0, 1, 'matter'], supply: ['Motor supply', 1, 2, 'matter'], cap: ['Bulk capacitor', 1, 1, 'matter'], diode: ['Flyback path', 2, 1, 'matter'] },
+      links: ['ctrl>driver: pulses', 'driver>motor: amps', 'motor>gear', 'motor>encoder', 'encoder>ctrl', 'driver>sense', 'sense>ctrl: how much?', 'supply>cap', 'cap>driver', 'diode<>motor'],
+    }, components: [
+      { id: 'ctrl', name: 'Controller', purpose: 'Decides speed and direction.', how: 'Compares what it wants with what the encoder says, and changes the pulses.', technical: 'Pulses from a hardware timer. If the program stops, the output must fall to a safe state, not stay on.', inputs: 'Ticks, current, orders', outputs: 'Pulses', connects: 'Driver and sensors', topic: 'pwm' },
+      { id: 'driver', name: 'Driver', purpose: 'Turns pulses into current.', how: 'Four strong switches, the logic that keeps them from shorting, and protection.', technical: 'Look at the voltage range, the continuous current in your package, the resistance of the switches, and what it does when something is wrong.', inputs: 'Logic levels', outputs: 'Up to several amps', connects: 'Supply and motor', common: 'DRV8833 for small motors, separate MOSFETs for large ones', topic: 'motor-drivers' },
+      { id: 'motor', name: 'Motor', purpose: 'Makes the movement.', how: 'A current in a magnetic field feels a force.', inputs: 'Current', outputs: 'Torque and speed', connects: 'Driver and gears', common: 'From milliwatts to kilowatts', topic: 'motors-servos', fails: 'Brushes wear, bearings dry out, windings burn when it is blocked for long.' },
+      { id: 'gear', name: 'Gears', purpose: 'Trade speed for strength.', how: 'A small wheel drives a large one: slower and stronger.', technical: 'A ratio of 50 to 1 gives fifty times the torque, minus friction, and a little play that a controller must live with.', inputs: 'Fast and weak', outputs: 'Slow and strong', connects: 'Motor and load', topic: 'mechanical-systems' },
+      { id: 'encoder', name: 'Encoder', purpose: 'Says how far it has turned.', how: 'Counts marks on a disc or a magnet. Two signals, slightly shifted, also give the direction.', technical: 'On the motor side of the gears it counts finer, but does not see the play. Count in hardware, not in an interrupt for each edge.', inputs: 'Turning', outputs: 'Pulses', connects: 'Shaft and controller', topic: 'encoders' },
+      { id: 'sense', name: 'Current sensing', purpose: 'Notices when the motor struggles.', how: 'A tiny resistor in the path of the current gives a small voltage.', technical: '0.1 Ω gives 100 mV at 1 A, which an amplifier makes measurable. It is the earliest sign of a blocked motor.', inputs: 'Motor current', outputs: 'A small voltage', connects: 'Driver and converter', topic: 'op-amps' },
+      { id: 'supply', name: 'Motor supply', purpose: 'Gives the energy.', how: 'Separate from the supply of the chip, with a common ground at one point.', inputs: 'Battery or adapter', outputs: 'A strong voltage', connects: 'Capacitor and driver', topic: 'power-regulation' },
+      { id: 'cap', name: 'Bulk capacitor', purpose: 'Covers the first instant.', how: 'A store right beside the driver, because wires are too slow for sudden currents.', technical: 'It also takes back the energy of a braking motor. Without it, the supply voltage can rise above the limit of the driver.', inputs: 'Charge', outputs: 'Short bursts', connects: 'Supply and driver', common: '100 to 1,000 µF', topic: 'capacitors-inductors' },
+      { id: 'diode', name: 'Flyback path', purpose: 'Gives the coil’s current a way round.', how: 'Without it, the voltage rises until something breaks.', technical: 'In an H-bridge the MOSFETs contain these diodes. A single transistor needs one beside the coil, with its stripe towards plus.', inputs: 'The current of a coil that was switched off', outputs: 'A little heat', connects: 'Across the coil', common: 'A Schottky diode for motors, a 1N4148 for small relays', topic: 'transistor-circuits' },
+    ] },
+  ],
+  system: [
+    'A gate that opens by itself brings everything together: a motor, a limit, a sensor and a plan for the case that something is in the way.',
+    { type: 'mermaid', label: 'State diagram of an automatic gate with opening, open, closing, closed and fault.', caption: 'The motor is only one part. Most of the design is about when not to move.', code: 'stateDiagram-v2\n  [*] --> Closed\n  Closed --> Opening: button\n  Opening --> Open: end reached\n  Open --> Closing: 30 s, and path free\n  Closing --> Closed: end reached\n  Closing --> Opening: current too high or beam broken\n  Opening --> Fault: takes too long\n  Closing --> Fault: takes too long\n  Fault --> Closed: checked by a person' },
+    'Notice the time limits. If the end switch breaks, the motor would push for ever. A second, independent condition catches that: no movement may take longer than it ever should.',
+  ],
+  security: [
+    'This is where software touches the physical world. A wrong number on a screen is annoying. A wrong number at a motor can hurt somebody.',
+    { type: 'concepts', items: [
+      { name: 'Safe when the program stops', body: 'Decide what each output does when the chip hangs, restarts or loses power. A resistor that holds the driver off costs less than a cent.' },
+      { name: 'Limits that software cannot change', body: 'End switches, fuses and an emergency stop act directly on the power, not through the program.' },
+      { name: 'Orders from outside', body: 'If a motor can be controlled over a network, check who asks, and whether the order makes sense right now. A gate that is closing should not obey blindly.' },
+      { name: 'Heat', body: 'A stuck motor and an overloaded driver are fire risks. Measure the current or the temperature, and switch off.' },
+    ] },
+    ...technically('For anything that can injure a person, a normal microcontroller program is not enough by itself. Safety standards ask for independent, monitored circuits. Stay with small motors and low voltages while you learn.'),
+  ],
+  takeaways: [
+    'A pin gives an order. A driver supplies the current.',
+    'Choose the motor by the movement: DC for turning, servo for angles, stepper for exact steps, brushless for long and strong running, solenoid for one push.',
+    'A motor takes its largest current when it stands still. Size or limit the driver for that moment.',
+    'An H-bridge sets the direction with four switches and the speed with pulses.',
+    'Every coil needs a path for its current when it is switched off.',
+    'Decide first what happens when the motor is stuck and when the program stops.',
+  ],
+  check: { questions: [
+    ask('stall', 'choice', 'When does a DC motor draw the most current?',
+      wrong('At full speed without load', 'Then it produces a voltage of its own that almost equals the supply, so little current flows.'),
+      right('When it is blocked or just starting', 'Without movement there is no opposing voltage. Only the resistance of the winding limits the current.'),
+      wrong('It is always the same', 'It changes a great deal with speed and load. That is why you can detect a blocked motor by its current.')),
+    ask('diode', 'choice', 'What does the diode beside a relay coil do?',
+      right('It lets the coil’s current fade away safely after switching off', 'The coil keeps its current flowing. Without a path, the voltage rises until the transistor breaks down.'),
+      wrong('It makes the relay switch faster', 'It makes the release a little slower. The gain is that the transistor survives.'),
+      wrong('It protects the relay from a reversed battery', 'With the battery reversed, this diode would conduct and short it. It is there for the moment of switching off.')),
+    ask('choose', 'scenario', 'A camera slider must move 80 cm, very evenly, and stop at places you choose. There is no sensor on the rail. Which motor?',
+      wrong('A hobby servo', 'It turns through about half a turn and holds an angle. It is not made for a long way.'),
+      wrong('A solenoid', 'It makes one short, abrupt movement of a few millimetres.'),
+      right('A stepper with a microstepping driver', 'Every step is a known distance, so counting pulses gives the position. A switch at one end sets the zero.')),
+    ponder('pwm', 'concept', 'Why does a motor turn smoothly although PWM switches it off thousands of times a second?', 'Two things carry it across the gaps. The coil keeps the current flowing through the diodes or the lower switches, so the current hardly falls between pulses. And the rotor has mass, so its speed cannot change in fifty millionths of a second. What the motor responds to is the average voltage, which is the supply times the duty cycle.'),
+    ponder('size', 'practice', 'A 12 V motor has a winding resistance of 4 ohms. You have a driver for 1.5 A continuous with an adjustable current limit. What do you do?', 'The stall current is 12 divided by 4, which is 3 A, twice what the driver can give for long. Either choose a driver for at least 3 A, or set the limit to about 1.2 A and accept that the motor starts with 40 per cent of its full torque. Add a slow start, a time limit for a blocked motor, and a large capacitor at the driver.'),
+  ] },
+  related: [
+    { label: 'Motor and H-bridge, drawn', to: '/visualizations/motor-driver', why: 'Close the four switches yourself, and see what a stall does.' },
+    { label: 'Drive a relay safely', to: '/lab/circuit-design/design-relay-driver', why: 'Transistor, diode and values on a virtual bench.' },
+    { label: 'Design a transistor switch', to: '/engineering/design/transistor-switch', why: 'The calculation for a driver with one transistor.' },
+    { label: 'PID control', to: '/learn/pid-control', why: 'How the encoder’s answer becomes the next order.' },
+  ],
+  references: [
+    cite('drv8833', 'Voltage range, currents, switch resistance, and the input patterns for forward, reverse, coast and brake.'),
+    cite('uln2003', 'Seven switches of 500 mA with built-in diodes, and their voltage drop.'),
+    cite('drv8825', 'Microstepping up to 1/32 with regulated current.'),
+    cite('bldc', 'Block, sinusoidal and field-oriented control, with and without sensors.'),
+  ],
+} satisfies Lesson

@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { abbreviations, allBefore, comparisons, getComparison, getDevice, getLab, getLesson, getTerm, getTopic, glossary, lessonPlans, lessons, loadLesson, sectionsOf, sectionTitles, shortFormsIn, topic, type Block, type Diagram, type Lesson, type Mode } from '.'
+import { abbreviations, allBefore, comparisons, getComparison, getDevice, getLesson, getTerm, getTopic, glossary, lessonPlans, lessons, loadLesson, sectionsOf, sectionTitles, shortFormsIn, topic, type Block, type Diagram, type Lesson, type Mode } from '.'
 import { catalogue } from './lessons/catalogue'
+import { crossings } from '@/components/lesson/crossings'
 import { readLink } from '@/components/lesson/links'
+import { resolves } from '@/engineering/links'
 import { adcCode, averageCurrent, drainCurrent, tmp36 } from '@/lib/physics'
 import { upgradeLessons, upgradeVisuals } from '@/lib/store'
 import { si } from '@/lib/units'
@@ -26,8 +28,8 @@ function words(value: unknown): number {
 const inMode = (l: Lesson, mode: Mode) => words([l.intro, l.takeaways, l.check, blocksOf(l).filter((b) => typeof b === 'string' || !b.in || b.in === mode)])
 
 describe('lessons', () => {
-  it('has the fifteen lessons of Phase 3, each with its text', () => {
-    expect(lessons).toHaveLength(15)
+  it('has the fifteen lessons of Phase 3 and the thirty-four of Phase 7, each with its text', () => {
+    expect(lessons).toHaveLength(49)
     expect(Object.keys(catalogue).sort()).toEqual(lessons.map((l) => l.id).sort())
     expect(texts.map((t) => t?.id)).toEqual(lessons.map((l) => l.id))
   })
@@ -85,6 +87,7 @@ describe('diagrams', () => {
     expect(new Set(cells).size, `${where}: two boxes in one place`).toBe(cells.length)
     expect(Math.max(...Object.values(d.nodes).map((n) => n[1])), where).toBeLessThanOrEqual(3)
     for (const text of d.links) { const { from, to } = readLink(text); for (const end of [from, to]) expect(d.nodes[end], `${where}: ${text}`).toBeTruthy() }
+    expect(crossings(d), where).toEqual([])
   }
   it('join boxes that exist, and light up boxes that exist', () => {
     for (const { at, b } of everyBlock()) {
@@ -104,9 +107,7 @@ describe('links and words', () => {
     for (const t of glossary) expect(getTopic(t.topic), t.id).toBeTruthy()
     for (const { at, b } of everyBlock()) if (b.type === 'compare') expect(getComparison(b.id), at).toBeTruthy()
     for (const [, to] of all().matchAll(/"to":"([^"]+)"/g)) {
-      const [, kind, a, c] = to.split(/[/?]/)
-      const ok = kind === 'lab' ? getLab(a) : kind === 'how-things-work' ? getDevice(a) : kind === 'learn' ? getLesson(a) : kind === 'explore' ? getTopic(c)?.domain === a : false
-      expect(ok, to).toBeTruthy()
+      expect(resolves(to), to).toBe(true)
     }
     for (const [, device, part] of all().matchAll(/how-things-work\/([a-z-]+)\?part=([a-z-]+)/g)) expect(getDevice(device)!.parts.some((p) => p.id === part), `${device} ${part}`).toBe(true)
   })

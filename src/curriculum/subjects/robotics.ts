@@ -138,7 +138,7 @@ export default build('robotics', [
         check: 'Tune a simulated loop and explain what each term contributed.',
         keywords: ['proportional', 'integral', 'derivative', 'tuning', 'windup'],
         lessons: [
-          ['three-terms', 2, 'Now, so far, next', 18, 'Explain what each of the three terms does'],
+          ['three-terms', 2, 'PID control: now, so far, next', 20, 'Explain what each of the three terms does', 'pid-control'],
           ['tuning', 5, 'Tuning by hand', 20, 'Tune a loop in a sensible order'],
           ['in-code', 6, 'A controller in twenty lines', 18, 'Outline a controller that runs on a microcontroller'],
           ['limits', 7, 'Limits, windup and noise', 16, 'Explain two practical problems and their cures'],

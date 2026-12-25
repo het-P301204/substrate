@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import type { Mode, SectionId } from '@/content'
 import { formerDomains, getDomain } from '@/curriculum/domains'
 
-export type ItemType = 'lesson' | 'domain' | 'topic' | 'device' | 'lab' | 'term' | 'diagram' | 'path' | 'visualization'
+export type ItemType = 'lesson' | 'domain' | 'topic' | 'device' | 'lab' | 'term' | 'diagram' | 'path' | 'visualization' | 'project' | 'handbook' | 'engineering'
 
 /** Anything that can be bookmarked, noted or remembered. `href` is its identity. */
 export interface Item {
@@ -39,6 +39,8 @@ interface State {
   topics: Record<string, TopicStatus>
   lessons: Record<string, LessonProgress>
   answers: Record<string, number>
+  /** What has been ticked on a project page, by project. */
+  projects: Record<string, string[]>
 
   setTheme: (theme: ThemeChoice) => void
   toggleSidebar: () => void
@@ -52,6 +54,7 @@ interface State {
   seeSection: (lesson: string, section: string) => void
   finishLesson: (lesson: string, topic: string, done: boolean) => void
   answer: (question: string, option?: number) => void
+  tick: (project: string, item: string, on: boolean) => void
 }
 
 /** The note dialog, which the header and any page can open. */
@@ -115,6 +118,7 @@ export const useStore = create<State>()(
       topics: {},
       lessons: {},
       answers: {},
+      projects: {},
 
       setTheme: (theme) => set({ theme }),
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
@@ -169,6 +173,7 @@ export const useStore = create<State>()(
           else answers[question] = option
           return { answers }
         }),
+      tick: (project, item, on) => set((s) => { const others = (s.projects[project] ?? []).filter((x) => x !== item); return { projects: { ...s.projects, [project]: on ? [...others, item] : others } } }),
     }),
     { name: 'substrate', version: 4, migrate: (saved, version) => {
       const topics = version < 2 ? upgrade(saved as SavedV1) : saved

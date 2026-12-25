@@ -34,7 +34,7 @@ export default {
     'Follow one message, from a friend’s phone to a tap on your wrist.',
     { type: 'walk', title: 'A message reaches your wrist', diagram: {
       label: 'A message comes from the internet to the phone’s modem and operating system, crosses Bluetooth, and wakes the watch’s processor, screen and vibration motor.',
-      nodes: { cloud: ['Message server', 0, 0, 'connection'], modem: ['Phone modem', 1, 0, 'connection'], os: ['Phone system', 2, 0, 'code'], radioP: ['Phone Bluetooth', 2, 1, 'connection'], radioW: ['Watch Bluetooth', 1, 1, 'connection'], small: ['Low-power processor', 0, 1, 'logic'], main: ['Main processor', 0, 2, 'logic'], screen: ['Display', 1, 2, 'machines'], haptic: ['Vibration motor', 2, 2, 'machines'] },
+      nodes: { cloud: ['Message server', 0, 0, 'connection'], modem: ['Phone modem', 1, 0, 'connection'], os: ['Phone system', 2, 0, 'code'], radioP: ['Phone Bluetooth', 2, 1, 'connection'], radioW: ['Watch Bluetooth', 1, 1, 'connection'], small: ['Low-power processor', 0, 1, 'logic'], main: ['Main processor', 1, 2, 'logic'], screen: ['Display', 0, 2, 'machines'], haptic: ['Vibration motor', 2, 2, 'machines'] },
       links: ['cloud>modem: internet', 'modem>os', 'os>radioP: summary', 'radioP<>radioW: encrypted', 'radioW>small: interrupt', 'small>main: wake up', 'main>screen', 'main>haptic'],
     }, steps: [
       { title: 'It arrives at the phone', body: 'The message comes over the mobile network or Wi-Fi. The phone decides whether it deserves your attention, and whether the watch should show it.', at: ['cloud', 'modem', 'os'] },

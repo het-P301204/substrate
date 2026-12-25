@@ -1,0 +1,160 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'uart-i2c-spi',
+  intro: {
+    what: 'UART, I²C and SPI are three simple ways for chips on a board to send numbers to each other, one bit after another, over a handful of wires.',
+    why: 'A [[microcontroller]] rarely works alone. It has a temperature sensor, a display, a memory chip and a radio around it. Joining each of them with eight parallel wires would use up every pin and fill the board with copper.',
+    problem: 'As soon as bits travel one by one, three questions appear. When exactly does one bit end and the next begin? Who is allowed to talk? And who is meant? The three answer them differently, and that is what makes each one good at something else.',
+    where: 'Almost every device with more than one chip uses at least one of them. A smartwatch has all three, several times over.',
+    engineer: 'You choose the connection once and live with it for the life of the board. The choice depends on speed, number of parts, pins, distance and noise. A minute of arithmetic also saves days: most faults on these wires come from wrong timing or a wrong resistor.',
+  },
+  simple: [
+    { type: 'statement', text: 'Two people want to pass a message through a wall by knocking. They have to agree how fast to knock, who begins, and what a knock means.' },
+    '**UART** is two people who agreed beforehand: “one knock every second”. Nobody beats time during the message. They only have to start together, and be sure that their watches run alike. Each has a wire of its own for talking, so both can talk at once.',
+    '**SPI** adds a drummer. One wire beats the time, and with every beat one bit moves. Nobody needs an exact watch, so it can go very fast. For each partner there is one more wire that means “you, now”.',
+    '**I²C** is a room with many people and only two wires: one for the beat and one for talking. Whoever begins calls a name first, a number called the **address**. Only the one with that number answers. It is slower, but you can add another sensor without another wire.',
+    'So the short version is this. One partner far away, or a computer: UART. One partner and a lot of data: SPI. Many small partners with little to say: I²C.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'TX and RX', body: 'Transmit and receive, the two wires of a UART. They cross over: what one side sends is what the other receives.' },
+      { name: 'Baud rate', body: 'How many bits are sent each second on a UART. Both sides must be set to the same number.' },
+      { name: 'Clock line', body: 'A wire that beats the time, so that both sides agree when to look. SPI calls it SCLK and I²C calls it SCL.' },
+      { name: 'Controller and peripheral', body: 'The one that beats the time and starts every exchange, and the ones that answer. Older texts say master and slave.' },
+      { name: 'Address', body: 'A number of seven bits with which a chip on an I²C bus is called.', term: 'i2c' },
+      { name: 'Chip select', body: 'One wire for each SPI partner. Pulled low, it means: this is for you.', term: 'spi' },
+      { name: 'Pull-up resistor', body: 'Holds an I²C wire high until somebody pulls it low.', term: 'pull-up' },
+      { name: 'Acknowledge', body: 'A short “got it” after every eight bits on I²C.', term: 'ack' },
+    ] },
+    'All three need one more thing that is easily forgotten: a common **ground**. A voltage only means something compared with another. Two boards without a joined ground do not agree on what “high” is. And both sides must use the same voltage. A 5-volt signal can destroy a 3.3-volt chip.',
+  ],
+  inside: [
+    'Send the letter A over each of them. In binary it is 01000001.',
+    { type: 'walk', title: 'One letter, three ways', diagram: {
+      label: 'A microcontroller in the middle is joined to a computer by UART, to a display by SPI, and to two sensors by I²C.',
+      nodes: { pc: ['Computer', 0, 0, 'machines'], uart: ['UART: TX, RX', 1, 0, 'connection'], mcu: ['Microcontroller', 2, 0, 'code'], spi: ['SPI: clock, 2 data, select', 2, 1, 'connection'], display: ['Display', 1, 1, 'machines'], i2c: ['I²C: SDA, SCL', 3, 0, 'connection'], one: ['Sensor 0x48', 3, 1, 'matter'], two: ['Sensor 0x76', 3, 2, 'matter'] },
+      links: ['mcu>uart', 'uart<>pc: no clock', 'mcu>spi', 'spi>display: fast', 'mcu<>i2c', 'i2c<>one', 'one<>two: same two wires'],
+    }, steps: [
+      { title: 'UART: a falling edge says “now”', body: 'The wire rests high. To begin, it goes low for the length of one bit. This start bit is the only signal for time that the receiver gets.', at: ['mcu', 'uart'] },
+      { title: 'UART: eight bits by the watch', body: 'Then come the eight bits, the last one first: 1, 0, 0, 0, 0, 0, 1, 0. The receiver looks in the middle of each. A stop bit, high again, ends it.', technical: 'The common setting 8N1 means eight data bits, no parity and one stop bit. So ten bits travel for each byte, and 115,200 baud carry at most 11,520 bytes a second.', at: ['uart', 'pc'] },
+      { title: 'SPI: choose the partner', body: 'The select wire of the display goes low. All others stay deaf.', at: ['mcu', 'spi', 'display'] },
+      { title: 'SPI: eight beats, eight swaps', body: 'With every beat, one bit goes out and one comes back at the same time. After eight beats, both sides have exchanged a byte, whether they needed it or not.', technical: 'Two shift registers form a ring. This is full duplex. To read, the controller sends anything, often 0x00, just to make the clock run. Most chips send the highest bit first.', at: ['spi', 'display', 'mcu'] },
+      { title: 'I²C: attention, then a name', body: 'The data wire falls while the clock is high. That happens at no other time, so everybody knows: a message begins. Then seven bits of address follow, and one that says read or write.', technical: 'This is the START condition. Data may change only while the clock is low, which is what makes START and STOP unmistakable.', at: ['mcu', 'i2c', 'one', 'two'] },
+      { title: 'I²C: “here”', body: 'The sensor with this address pulls the wire low for one beat. If nobody does, the program knows at once that no such chip is there.', at: ['i2c', 'one'] },
+      { title: 'I²C: byte by byte', body: 'Eight bits, then another “got it”. In the end the data wire rises while the clock is high: finished, the wires are free.', technical: 'Nine clock beats for each byte. A single write of one byte to one register takes START, address, register, data and STOP: 27 beats and a little more, about 70 µs at 400 kHz.', at: ['mcu', 'i2c', 'one'] },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      'Why do I²C wires need resistors when the others do not? Because on I²C nobody ever pushes a wire **up**. Every chip can only pull it down to ground, or let go. The resistor brings it back up. This is clever: if two chips talk at once, nothing can break, because nobody fights against anybody.',
+      'But the resistor has to be right. Too large, and the wire climbs slowly, like a heavy door on a weak spring. The next beat comes before it is up. Too small, and the chips are not strong enough to pull it down. Between one and ten thousand ohms is usual, and 4.7 thousand is a good first try for slow buses.',
+      'And why does a UART sometimes show nonsense, such as “ÿþ¿”? Nearly always because the two sides are set to different speeds. The bits are there, but they are cut in the wrong places.',
+      { type: 'expand', title: 'What if two sensors have the same address?', text: 'Then both answer and the data is garbage. Many chips have a pin that changes the address by one, so two or four of them fit on one bus. If that is not enough, there are small switch chips that join one group at a time, or you use a second pair of wires.' },
+    ),
+    ...technically(
+      '**UART timing.** The receiver synchronises once, on the edge of the start bit, and then samples bit after bit. The last sample, in the middle of the stop bit, comes 9.5 bit times later. If the two clocks differ by more than about half a bit over that time, some 5%, it fails. After subtracting the coarse sampling of real receivers, keep each side within 2%. An ATmega328P at 16 MHz can make 115,200 baud only with an error of 2.1%, and 9,600 baud with 0.2%. That is why some speeds work and others do not.',
+      '**Parity** adds one bit, so that the number of ones becomes even or odd. It notices one wrong bit but not two. A checksum over the whole message is better.',
+      '**I²C pull-ups.** The smallest resistor follows from the current that a chip must be able to sink: 3 mA at no more than 0.4 V. The largest follows from the time in which the wire, with its capacitance C, must rise from 30% to 70% of the supply:',
+      { type: 'formula', tex: 'R_{max} = \\frac{t_r}{0.8473\\;C_b} \\qquad R_{min} = \\frac{V_{CC} - 0.4}{3\\,\\text{mA}}', inputs: [
+        { symbol: 'C_b', name: 'capacitance of the bus', unit: 'F', min: 1e-11, max: 4e-10, value: 1e-10, log: true },
+        { symbol: 't_r', name: 'longest rise time (1 µs at 100 kHz, 300 ns at 400 kHz)', unit: 's', min: 1.2e-7, max: 1e-6, value: 3e-7, log: true },
+        { symbol: 'V_CC', name: 'supply voltage', unit: 'V', min: 2.5, max: 5, value: 3.3, step: 0.1 },
+      ], result: { symbol: 'R_max', name: 'largest pull-up', unit: 'Ω', of: (v) => v.t_r / (0.8473 * v.C_b) }, say: (v, r) => { const low = (v.V_CC - 0.4) / 0.003; return r < low ? `The smallest allowed is ${Math.round(low)} Ω, so no value fits. Shorten the bus, slow it down or split it.` : `Anything from ${Math.round(low).toLocaleString('en-GB')} Ω to ${Math.round(r).toLocaleString('en-GB')} Ω works. ${r > 4700 && low < 4700 ? '4.7 kΩ is a good choice.' : r > 2200 && low < 2200 ? '2.2 kΩ is a good choice.' : 'Take a standard value in the middle.'} Remember that every module may bring its own resistors, and in parallel they add up to a smaller one.` } },
+      'Estimate about 10 pF for each chip and its pins, plus the wiring. The specification allows 400 pF for the normal speeds. A chip may also hold the clock low to gain time. This is clock stretching, and not every controller handles it well.',
+      '**SPI modes.** Does the clock rest low or high, and is the bit read on the first edge or the second? That makes four modes, 0 to 3. Mode 0, resting low and reading on the rising edge, is the most common. The wrong mode often gives values that are shifted by one bit, which is easy to recognise.',
+      { type: 'code', language: 'c', title: 'SPI in mode 0, made by hand', code: 'extern void sck(int level);\nextern void mosi(int level);\nextern int  miso(void);\n\nuint8_t spi_swap(uint8_t out) {\n    uint8_t in = 0;\n    for (int i = 7; i >= 0; i--) {\n        mosi((out >> i) & 1);        /* set up while the clock is low */\n        sck(1);                      /* both sides read now */\n        in = (uint8_t)((in << 1) | miso());\n        sck(0);                      /* both sides change now */\n    }\n    return in;\n}', notes: [
+        { line: 7, text: 'Highest bit first. A few chips want it the other way round. The datasheet says so.' },
+        { line: 8, text: 'Data is prepared while the clock is low, so it is steady when the clock rises.' },
+        { line: 10, text: 'One bit goes out and one comes in, in the same beat. There is no separate “read”.' },
+        { line: 13, text: 'The hardware unit of a chip does exactly this, only faster and without the processor.' },
+      ] },
+      '**Limits.** I²C runs at 100 or 400 kbit/s in most designs, and up to 1 Mbit/s and 3.4 Mbit/s in its faster modes. SPI has no official limit; 10 to 50 MHz on a short board is normal. Both are made for centimetres. For metres, use a UART with a line driver, or [[can|CAN]].',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Smartwatch', body: 'Motion sensor, heart sensor and charger share I²C or have an SPI of their own. The display is on a fast link, because a picture is a lot of data.', to: '/how-things-work/smartwatch' },
+      { title: 'Router', body: 'Its firmware lies in an SPI flash chip with eight legs. The start-up messages come out of a UART.', to: '/how-things-work/wifi-router' },
+      { title: 'OLED dashboard', body: 'A display and two sensors on the same two wires. A project to build.', to: '/engineering/projects/oled-dashboard' },
+      { title: 'GPS module', body: 'It sends its position once a second as plain text over a UART. You could read it with your eyes.' },
+      { title: 'Memory card', body: 'Most SD cards can also be used over SPI, slowly, with four wires and any microcontroller.' },
+    ] },
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'Every wire of the three connections around one microcontroller.',
+      nodes: { tx: ['TX and RX', 0, 0, 'connection'], baud: ['Baud generator', 1, 0, 'logic'], mcu: ['Microcontroller', 1, 1, 'code'], sclk: ['SCLK', 2, 0, 'connection'], data: ['MOSI and MISO', 2, 1, 'connection'], cs: ['Chip select', 2, 2, 'connection'], sda: ['SDA', 0, 1, 'connection'], scl: ['SCL', 0, 2, 'connection'], pull: ['Pull-ups', 1, 2, 'matter'] },
+      links: ['mcu<>baud', 'baud<>tx', 'mcu>sclk', 'mcu<>data', 'mcu>cs', 'mcu<>sda', 'mcu<>scl', 'pull>scl', 'pull>sda'],
+    }, components: [
+      { id: 'tx', name: 'TX and RX', purpose: 'Carry the bits of a UART, one wire in each direction.', how: 'The TX of one side goes to the RX of the other.', technical: 'Two more wires, RTS and CTS, can say “wait”, so that a slow receiver loses nothing.', inputs: 'Bytes', outputs: 'Bits with start and stop', connects: 'Two devices', common: '9,600 to 921,600 baud', topic: 'uart', fails: 'TX joined to TX is the most common mistake of all.' },
+      { id: 'baud', name: 'Baud generator', purpose: 'Is the watch of the UART.', how: 'Divides the clock of the chip down to the speed that was agreed.', technical: 'The divider is a whole number, so not every speed can be hit. An internal oscillator that is off by several per cent adds to the error.', inputs: 'The system clock', outputs: 'A sampling rhythm', connects: 'The UART', topic: 'clock-signals' },
+      { id: 'mcu', name: 'Microcontroller', purpose: 'Starts most exchanges.', how: 'It has hardware units for all three. The program hands over bytes and is called when they are done.', technical: 'For long transfers, [[dma|DMA]] feeds the unit without the processor.', inputs: 'What the program wants to know', outputs: 'Clock, select and data', connects: 'Everything here', topic: 'mpu-vs-mcu' },
+      { id: 'sclk', name: 'SCLK', purpose: 'Beats the time on SPI.', how: 'Only the controller drives it. It runs only while data moves.', technical: 'At tens of megahertz its edges matter: keep it short, with ground beside it, and a small series resistor at the source.', inputs: 'The controller', outputs: 'Edges', connects: 'All SPI partners', topic: 'spi' },
+      { id: 'data', name: 'MOSI and MISO', purpose: 'Carry the data of SPI, out and in.', how: 'One wire for each direction, and both work at the same time.', technical: 'A partner that is not selected must let go of MISO. Newer datasheets use other names, such as SDO and SDI, seen from the chip itself.', inputs: 'Bits', outputs: 'Bits', connects: 'All SPI partners', topic: 'spi' },
+      { id: 'cs', name: 'Chip select', purpose: 'Says who is meant.', how: 'One wire for each partner, low when active.', technical: 'Many chips treat its falling edge as the start of a command and its rising edge as the end. Do not let it go up in the middle.', inputs: 'The controller', outputs: 'Attention', connects: 'One partner each', topic: 'spi' },
+      { id: 'sda', name: 'SDA', purpose: 'Carries the data of I²C, in both directions.', how: 'Anybody may pull it low, and nobody pushes it high.', technical: 'If a chip was interrupted in the middle of a byte, it may hold this wire low. Up to nine beats on the clock set it free.', inputs: 'Pulls to ground', outputs: 'A level', connects: 'All chips on the bus', topic: 'i2c' },
+      { id: 'scl', name: 'SCL', purpose: 'Beats the time on I²C.', how: 'Usually driven by the controller. A slow partner may hold it for a while.', inputs: 'The controller', outputs: 'Edges', connects: 'All chips on the bus', common: '100 or 400 kHz', topic: 'i2c' },
+      { id: 'pull', name: 'Pull-ups', purpose: 'Bring SDA and SCL back up.', how: 'One resistor for each wire, to the supply. One pair for the whole bus.', inputs: 'The supply', outputs: 'A high level at rest', connects: 'SDA and SCL', common: '2.2 to 10 kΩ', topic: 'resistors-potentiometers', fails: 'Without them nothing works at all, and the program hangs or reports “no answer”.' },
+    ] },
+  ],
+  system: [
+    'With the three in mind, choosing is quick. Ask in this order.',
+    { type: 'mermaid', label: 'A decision tree: distance, sound, amount of data and number of parts lead to CAN, I2S, SPI, I2C or UART.', caption: 'Start with the parts you need. If a sensor exists only with one interface, the question is answered.', code: 'flowchart TD\n  A{Leaves the board?} -->|metres, noisy| B[CAN or a UART with line driver]\n  A -->|to a computer| C[USB, or UART with an adapter]\n  A -->|no| D{Sound?}\n  D -->|yes| E[I2S]\n  D -->|no| F{A lot of data, or very fast?}\n  F -->|yes| G[SPI]\n  F -->|no| H{Several small chips?}\n  H -->|yes| I[I2C]\n  H -->|just one| J[UART or I2C]' },
+    'There are others for special tasks. [[can|CAN]] ties a vehicle together. USB plugs into a computer and brings power. I²S carries sound. Ethernet reaches a network over a hundred metres. PCIe joins processors with fast storage. And JTAG and SWD exist to look inside a chip while it runs. The handbook has a page for each.',
+    { type: 'examples', items: [
+      { title: 'USB', body: 'Data and power in one plug, with a computer in charge.', to: '/engineering/handbook/usb-interface' },
+      { title: 'I²S', body: 'Three wires for stereo sound.', to: '/engineering/handbook/i2s-interface' },
+      { title: 'Ethernet', body: 'A network over a hundred metres of cable.', to: '/engineering/handbook/ethernet-interface' },
+      { title: 'PCIe', body: 'Fast lanes for storage and graphics.', to: '/engineering/handbook/pcie-interface' },
+      { title: 'JTAG and SWD', body: 'A door into the running chip.', to: '/engineering/handbook/swd-interface' },
+    ] },
+  ],
+  security: [
+    'None of the three was made with enemies in mind. They have no passwords and no encryption. Whoever can touch the wires can listen and talk.',
+    { type: 'concepts', items: [
+      { name: 'The open console', body: 'A UART with start-up messages, and perhaps a login, is on many boards. Switch it off in the product, or let it say nothing useful.' },
+      { name: 'Readable memory', body: 'A flash chip on SPI can be read with a clip in a minute. Encrypt what is in it, and check a signature before running it.' },
+      { name: 'A bus that listens', body: 'On I²C, every chip hears everything. Do not send keys over it in the clear. Security chips can encrypt their side of the talk.' },
+      { name: 'One bad chip blocks all', body: 'If a single part holds SDA low, the whole bus is dead. Plan a way out: free the bus with clock beats, or cut the power of that part.' },
+    ] },
+    ...technically('Give every transfer a time limit. A driver that waits for ever for an acknowledge has stopped more devices than any attacker.'),
+  ],
+  takeaways: [
+    'UART has no clock wire. Both sides must be set to the same speed, within about 2%.',
+    'SPI has a clock and one select wire for each partner. It is fast, and data moves in both directions at once.',
+    'I²C joins many chips with two wires, addresses and pull-up resistors. It is slower but saves pins.',
+    'All of them need a common ground and matching voltages.',
+    'Pull-ups have a lower and an upper limit. Calculate them from the capacitance and the speed.',
+    'They are made for centimetres. For metres and noise, choose CAN or a line driver.',
+  ],
+  check: { questions: [
+    ask('sensors', 'scenario', 'You add three small sensors to a board with only two free pins. Each sends a few bytes a second. What do you use?',
+      right('I²C', 'Two wires serve them all, if their addresses differ. The amount of data is tiny.'),
+      wrong('SPI', 'It would need three shared wires and three select wires.'),
+      wrong('Three UARTs', 'Each would need pins of its own, and most small sensors have no UART.')),
+    ask('nonsense', 'choice', 'A serial monitor shows strange symbols, but always the same ones for the same text. What do you check first?',
+      wrong('The cable for a break', 'With a broken wire you would see nothing, or random noise.'),
+      right('The baud rate on both sides', 'With different speeds, the bits are read in the wrong places. The result is wrong but repeatable.'),
+      wrong('The pull-up resistors', 'A UART has none. Its output pushes the wire both up and down.')),
+    ask('read', 'choice', 'On SPI, the controller wants to read one byte. What must it do?',
+      wrong('Wait until the partner sends it', 'The partner cannot send by itself, because it does not control the clock.'),
+      right('Send one byte, any byte', 'Only a running clock moves data. While one byte goes out, the wanted one comes in.'),
+      wrong('Raise chip select', 'That ends the exchange. The partner would stop listening.')),
+    ponder('open', 'concept', 'Why can several chips share the wires of I²C without damaging each other?', 'Because no chip ever drives a wire high. Each output can only connect the wire to ground or let go, and a resistor brings it up. If two chips use the wire at the same moment, one pulls it low and the other lets go, and that is not a short circuit. With ordinary outputs, one pushing up and one pulling down would mean a large current through both.'),
+    ponder('pull', 'practice', 'A 3.3 V bus runs at 400 kHz with an estimated 200 pF. Which pull-ups are allowed?', 'The largest is 300 ns divided by 0.8473 and by 200 pF, which is about 1,770 ohms. The smallest is 3.3 minus 0.4 volts divided by 3 mA, about 970 ohms. So 1.5 kΩ fits. The usual 4.7 kΩ would be too weak here and would work only at 100 kHz, where up to 5,900 ohms are allowed.'),
+  ] },
+  related: [
+    { label: 'UART, SPI and I²C, drawn', to: '/visualizations/serial-buses', why: 'One letter on three kinds of wires, bit by bit.' },
+    { label: 'Show it on a display', to: '/lab/microcontroller/show-readings', why: 'Talk to a display over two wires.' },
+    { label: 'Logic analyser', to: '/engineering/handbook/logic-analyser', why: 'The instrument that reads these messages for you.' },
+    { label: 'The CAN bus', to: '/learn/can-bus', why: 'What changes when the wires get long and the surroundings loud.' },
+  ],
+  references: [
+    cite('i2cSpec', 'Speeds, START and STOP, addressing, acknowledge and clock stretching.'),
+    cite('i2cPullups', 'The two formulas for pull-up resistors, with the limits for rise time and capacitance.'),
+    cite('atmega328', 'The baud rate errors of a real chip at 16 MHz.'),
+  ],
+} satisfies Lesson

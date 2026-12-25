@@ -1,0 +1,27 @@
+.drawn { fill: none; stroke: var(--text-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.drawn[data-on='true'] { stroke: var(--amber); }
+.solid { fill: color-mix(in srgb, var(--text-3) 18%, var(--surface)); stroke: var(--text-2); stroke-width: 2; stroke-linejoin: round; }
+.solid[data-on='true'] { fill: color-mix(in srgb, var(--amber) 40%, var(--surface)); stroke: var(--amber); }
+.dot { fill: var(--text-2); stroke: none; }
+.body { fill: color-mix(in srgb, var(--text-3) 9%, var(--surface)); stroke: var(--line-strong); stroke-width: 1.6; stroke-linejoin: round; }
+.fill { fill: color-mix(in srgb, var(--ink) 55%, var(--surface)); stroke: none; }
+.slab { stroke: color-mix(in srgb, var(--text) 22%, transparent); stroke-width: 1; }
+.slab[data-look='silicon'] { fill: color-mix(in srgb, var(--text-3) 42%, var(--surface)); }
+.slab[data-look='glass'] { fill: color-mix(in srgb, var(--blue) 20%, var(--surface)); }
+.slab[data-look='violet'] { fill: color-mix(in srgb, var(--violet) 62%, var(--surface)); }
+.slab[data-look='resist'] { fill: color-mix(in srgb, var(--rose) 38%, var(--surface)); }
+.slab[data-look='mask'] { fill: var(--text-2); }
+.slab[data-look='rose'] { fill: var(--rose); }
+.slab[data-look='cyan'] { fill: color-mix(in srgb, var(--cyan) 52%, var(--surface)); }
+.slab[data-look='copper'] { fill: color-mix(in srgb, var(--amber) 72%, var(--surface)); }
+.slab[data-look='amber'] { fill: var(--amber); }
+.slab[data-look='resin'] { fill: color-mix(in srgb, var(--mint) 12%, var(--surface)); }
+.slab[data-look='mint'] { fill: color-mix(in srgb, var(--mint) 46%, var(--surface)); }
+.slab[data-look='solder'] { fill: color-mix(in srgb, var(--text-2) 72%, var(--surface)); }
+.slab[data-look='tin'] { fill: color-mix(in srgb, var(--text) 62%, var(--surface)); }
+.slab[data-look='body'] { fill: color-mix(in srgb, var(--violet) 26%, var(--surface)); }
+.rays path { stroke: var(--violet); stroke-width: 1.6; stroke-dasharray: 5 5; opacity: 0.8; }
+.ions { opacity: 0.9; }
+.heat path { fill: none; stroke: var(--rose); stroke-width: 2.4; stroke-linecap: round; }
+.guide { fill: none; stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 2 4; }
+[data-part]:focus-visible .slab { stroke: var(--violet); stroke-width: 3; }

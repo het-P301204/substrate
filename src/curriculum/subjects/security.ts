@@ -16,6 +16,7 @@ export default build('security', [
           ['layers-of-trust', 2, 'Layers that trust each other', 14, 'Explain why trust starts at the bottom'],
           ['in-your-pocket', 5, 'The protections in your pocket', 12, 'Name four hardware protections in a phone'],
           ['ethics', 8, 'Permission first', 12, 'State what authorised testing requires'],
+          ['design-in', 7, 'Designing secure hardware', 20, 'Choose protections for a device from its threats', 'designing-secure-hardware'],
         ],
       },
       {

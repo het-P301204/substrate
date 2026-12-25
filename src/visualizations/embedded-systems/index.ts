@@ -1,3 +1,4 @@
+import { buildPipeline, canArbitration, raceCondition, rtosScheduler, sensorCalibration } from './engineering'
 import { chipModel } from '../components'
 import { systemScene, type SystemState } from '../diagrams/SystemScene'
 import { define, type SystemPlan, type Visualization } from '../types'
@@ -161,4 +162,4 @@ const serial = define<{ slots: Slot[]; at: number; wire: Wire; letter: string }>
   ],
 })
 
-export const visualizations: Visualization[] = [architecture, sensorToChip, pwmDac, interrupts, serial, chipModel]
+export const visualizations: Visualization[] = [architecture, sensorToChip, pwmDac, interrupts, serial, chipModel, sensorCalibration, buildPipeline, raceCondition, rtosScheduler, canArbitration]

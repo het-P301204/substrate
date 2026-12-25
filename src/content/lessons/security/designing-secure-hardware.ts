@@ -1,0 +1,156 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'designing-secure-hardware',
+  intro: {
+    what: 'Secure hardware keeps its promises even when somebody else holds it. It starts only software that its maker approved, keeps its keys to itself, and can be repaired from afar when a weakness is found.',
+    why: 'A server stands in a locked room. A door lock, a camera or a meter hangs on a wall where anyone can reach it, and can be bought by anyone who wants to study it at home. Its protection has to be inside.',
+    problem: 'Many devices left the factory with an open debug port, the same password in every unit, and no way to update. Each of these is easy to avoid during design and nearly impossible to repair afterwards.',
+    where: 'In phones, bank cards, game consoles and cars for years. Now laws and standards ask for the basics in ordinary connected products too.',
+    engineer: 'Security is not a part that you add at the end. It decides which chip you buy, how you draw the board and what happens at the last station of the factory. That is why it belongs in the first week of a project.',
+  },
+  simple: [
+    { type: 'statement', text: 'Think of a castle. It is not one thick wall. It is a gate, a guard who knows the seal, a keep for the treasure, and a plan for the day the gate falls.' },
+    'Before you build a wall, ask **what is worth protecting, and from whom**. A toy that blinks needs very little. A door lock protects a home. So you begin with a list: what could somebody want, what could they do, and how bad would it be? Everything else follows from that list.',
+    'The most important guard stands at the start. When a device switches on, a tiny program inside the chip runs first. It cannot be changed by anyone, not even by the maker. It looks at the seal on the next program. If the seal is genuine, it hands over. If not, it stops. That program checks the next one, and so on. This is called [[secure-boot]], and the first, unchangeable link is the [[root-of-trust]].',
+    'The treasure is a **key**: a long secret number, different in each device. With it a device can prove who it is without ever saying the number aloud. It should live in a place that programs can use but not read, like a stamp in a sealed box with a slot for paper.',
+    'And because nobody builds a perfect castle, there must be a way to send repairs: updates, sealed like everything else.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Threat model', body: 'A short list: what you protect, from whom, what they can reach, and what you accept.' },
+      { name: 'Root of trust', body: 'The part that everything else relies on. It must be small, simple and unchangeable.', term: 'root-of-trust' },
+      { name: 'Signature', body: 'A seal made with a secret key and checked with a public one. A device can check it, but cannot make it.' },
+      { name: 'Integrity', body: 'Nothing was changed. This is a different question from “is it secret?”.' },
+      { name: 'Device identity', body: 'A unique key and certificate for each device, so that one stolen key opens one device and not all of them.' },
+      { name: 'Anti-rollback', body: 'The device refuses versions that are older than a mark it keeps, even if their seal is genuine.' },
+      { name: 'Defence in depth', body: 'Several independent protections. If one falls, the next still stands.' },
+    ] },
+    'How long must a secret be? That depends on how many guesses are possible each second. Try a six-digit code, which is worth about 20 bits. Then slow the guessing down, and see that a lock which makes you wait is worth more than a longer code.',
+    { type: 'formula', tex: 't = \\frac{2^{n}}{2\\,r}', inputs: [
+      { symbol: 'n', name: 'length of the secret', unit: 'bits', min: 10, max: 60, value: 20 },
+      { symbol: 'r', name: 'guesses each second', unit: '', min: 0.1, max: 1e12, value: 1000, log: true },
+    ], result: { symbol: 't', name: 'average time to guess it', unit: 's', of: (v) => 2 ** v.n / (2 * v.r) }, say: (_, s) => { const y = s / 31557600; return s < 3600 ? `${s < 1 ? 'Less than a second' : s < 90 ? `${Math.round(s)} seconds` : `About ${Math.round(s / 60)} minutes`}. Useless without a limit on the number of tries.` : y < 1 ? `That is about ${Math.round(s / 3600).toLocaleString('en-GB')} hours. Too short for something that hangs on a wall for years.` : y < 1000 ? `About ${Math.round(y)} years, but many fast computers together would change that.` : 'Longer than any device lives. Real keys have 128 bits and more, so guessing is not their weak point.' } },
+  ],
+  inside: [
+    'Follow a door lock from the moment its battery is inserted to a safe update. Every step answers a question that the one before left open.',
+    { type: 'walk', title: 'A chain of trust', diagram: {
+      label: 'Code in ROM checks the bootloader with a key fingerprint stored in fuses. The bootloader checks the firmware. A protected key store signs messages to the server. Updates arrive in a second slot.',
+      nodes: { rom: ['Boot ROM', 0, 0, 'logic'], fuses: ['Fuses', 1, 0, 'matter'], loader: ['Bootloader', 0, 1, 'code'], app: ['Firmware', 1, 1, 'code'], vault: ['Key store', 2, 1, 'matter'], slot: ['Second slot', 1, 2, 'code'], server: ['Server', 2, 2, 'connection'], debug: ['Debug port', 2, 0, 'machines'] },
+      links: ['fuses>rom: fingerprint', 'rom>loader: checks', 'loader>app: checks', 'app<>vault: sign this', 'vault<>server: proof', 'server>slot: update', 'loader>slot: checks', 'fuses>debug: locked'],
+    }, steps: [
+      { title: 'The first instruction', body: 'The chip starts in a program that was made together with the silicon. Nobody can replace it.', technical: 'Boot ROM is part of the mask set. Its errors cannot be repaired either, which is why it is kept as small as possible.', at: ['rom'] },
+      { title: 'Whose seal counts?', body: 'Tiny fuses in the chip hold the fingerprint of the maker’s public key. They are burned once, in the factory.', technical: 'A fingerprint, a hash, is enough. The full public key travels with the firmware and is compared with it. On the ESP32, a digest of the RSA-3072 key is stored in eFuse.', at: ['fuses', 'rom'] },
+      { title: 'Check, then hand over', body: 'The ROM checks the bootloader. The bootloader checks the firmware. If a single bit is wrong, the chain stops.', technical: 'Hash the image, verify the signature of the hash, then jump. The check must cover everything that will run, including configuration that changes behaviour.', at: ['rom', 'loader', 'app'] },
+      { title: 'Close the workshop door', body: 'During development, engineers look into the chip through a debug port. In the finished product a fuse closes it.', technical: 'Permanent, or with authenticated unlocking, in which the chip asks a question that only the maker’s key can answer. Espressif’s bootloader disables JTAG when it enables secure boot.', at: ['fuses', 'debug'] },
+      { title: 'Prove who you are', body: 'The server sends a random number. The key store signs it. The secret itself never leaves its box.', technical: 'Challenge and response with a private key for each device, usually as part of a TLS connection. The random number prevents an old answer from being used again.', at: ['app', 'vault', 'server'] },
+      { title: 'Renew', body: 'An update is written into a second slot while the old version keeps running. It is checked, tried out, and undone if it does not start properly.', technical: 'After its self-test the new version marks itself as good. Only then may the counter of the oldest allowed version go up. Raising it too early can leave a device that can neither go forward nor back.', at: ['server', 'slot', 'loader', 'app'] },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      'What if somebody opens the device and measures it? A chip uses a little more or less power depending on what it calculates. With enough measurements, that can hint at a secret, as you can guess what happens in a kitchen from the sounds. This is a [[side-channel]]. Makers of secure chips answer it by doing the same amount of work whatever the secret is, and by mixing in random noise.',
+      'Another idea is to disturb a chip at the right moment, so that it trips and skips a check. Good chips have sensors for strange voltages, clocks and temperatures and restart when something is off. Good programs help too: they check important things **twice**, in different ways, and treat “not sure” as “no”.',
+      'Do you need all this for your own project? Hardly. But you do need the basics: no shared password, a closed debug port, signed updates and encrypted connections. Those four stop nearly everything that happens to ordinary devices.',
+      { type: 'expand', title: 'Is it not safer to keep the design secret?', text: 'A secret design helps for a while, but it must not be what your security depends on. Devices can be bought and opened. Assume that your opponent knows everything except the keys. If the device is still safe then, it is well designed. This principle is over a hundred years old. It also lets experts check your work, and use well-known methods in place of home-made ones.' },
+    ),
+    ...technically(
+      '**From threats to requirements.** Write down assets, entry points and attacker abilities, then rate each threat by likelihood and damage. Useful classes of attacker: remote over the network, nearby by radio, minutes with the device, and weeks in a laboratory. For a consumer product, the first three are the target. What matters about the fourth is that **breaking one unit must not break the others**.',
+      '**Where keys live,** in rising order of protection:',
+      { type: 'concepts', items: [
+        { name: 'In external flash', body: 'Readable by anyone who can reach the board. Never for secrets, unless the flash is encrypted with a key inside the chip.' },
+        { name: 'In internal flash with read-out protection', body: 'A hurdle. Its quality depends on the chip.' },
+        { name: 'In fuses or OTP that only hardware can read', body: 'The crypto unit uses the key, software cannot see it. The ESP32 keeps the key of its flash encryption this way.' },
+        { name: 'In a secure element or TPM', body: 'A separate chip, tested against physical attacks. It does not release the key, only results.' },
+        { name: 'In an HSM', body: 'A hardware security module: a protected machine at the maker, where the **signing** keys live. If those leak, everything is lost.' },
+      ] },
+      'FIPS 140-3 defines four levels for such modules, from a correct implementation up to one that detects opening and unusual conditions and erases its keys.',
+      '**Anti-rollback.** A genuine but old version with a known weakness is still genuine. Therefore the chip keeps a lowest allowed security version in fuses or protected memory. Increase it only when a release closes a serious hole, because fuses are limited and the step cannot be undone.',
+      '**Side channels and faults, as design tasks.** NIST describes side channels as leakage through timing, power and electromagnetic or acoustic emissions. Countermeasures: constant-time libraries, masking, limits on how often a key is used, and fresh session keys. Against faults: brown-out and clock monitors, detectors such as those of the RP2350, values for “yes” and “no” that differ in many bits, repeated checks, and a default that refuses.',
+      '**Tamper detection.** A switch, a light sensor or a fine mesh of traces in the case raises an alarm. Decide what follows: a log entry, a message, or erasing keys. False alarms in the field are expensive, so test with drops and temperature changes.',
+      '**Board choices.** Put firmware flash and processor close together or in one package. Run buses with sensitive content on inner layers. Remove labels from service pads. Place a secure element beside the processor. All of this costs an attacker time, but it is only ever an addition to the locks in the chip.',
+      '**Supply chain.** Buy security parts from authorised dealers. Load keys at a trusted station, one set for each device, and count them. Keep a list of all software components, an SBOM, so that you know within an hour whether a new weakness concerns you.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Smartphone', body: 'A separate processor guards the keys. Even an app that has taken over the main system cannot read them.', to: '/how-things-work/smartphone' },
+      { title: 'Smart lock', body: 'It has to work without the internet, survive an empty battery, and record who opened. Practise a threat model on it in the lab.', to: '/lab/hardware-security/threat-model' },
+      { title: 'Laptop', body: 'A TPM records what was started and releases the key of the disk only if everything is as it should be.', to: '/lab/hardware-security/tpm-sealing' },
+      { title: 'Electric car', body: 'Dozens of computers, each with signed software, and laws that ask the maker to supply updates for years.', to: '/how-things-work/electric-car' },
+    ] },
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'The building blocks of a secure device: processor with secure boot, secure element, encrypted flash, random numbers, tamper sensor, voltage monitor, debug lock, radio, and signing service.',
+      nodes: { cpu: ['Processor', 1, 1, 'code'], element: ['Secure element', 1, 0, 'matter'], flash: ['Encrypted flash', 0, 0, 'connection'], random: ['Random numbers', 0, 1, 'logic'], monitor: ['Supply monitor', 2, 1, 'matter'], tamper: ['Tamper sensor', 2, 0, 'machines'], lock: ['Debug lock', 0, 2, 'machines'], radio: ['Radio', 2, 2, 'connection'], signing: ['Signing service', 3, 2, 'connection'] },
+      links: ['flash<>cpu', 'cpu<>element', 'random>cpu', 'monitor>cpu: reset', 'tamper>element', 'lock>cpu', 'cpu<>radio', 'signing>radio: signed updates'],
+      frames: [{ name: 'The device', from: [0, 0], to: [2, 2] }],
+    }, components: [
+      { id: 'cpu', name: 'Processor', purpose: 'Runs only approved software.', how: 'Its ROM starts the chain of checks. Many chips also separate a small secure part from the rest.', technical: 'TrustZone on Cortex-M33 splits memory and peripherals into two worlds. Keep the secure one small enough to review.', inputs: 'Signed code', outputs: 'Trusted behaviour', connects: 'Everything', topic: 'secure-boot' },
+      { id: 'element', name: 'Secure element', purpose: 'Keeps the identity.', how: 'It creates its key inside, never shows it, and answers questions with it.', technical: 'Bind it to its host with a shared key, so that the bus between them reveals nothing useful and the chip cannot simply be moved.', inputs: 'Data to sign', outputs: 'Signatures', connects: 'Processor, over I²C or SPI', common: 'Around a euro or less in quantity', topic: 'device-identity' },
+      { id: 'flash', name: 'Encrypted flash', purpose: 'Makes a copy of the memory worthless.', how: 'The chip encrypts everything it writes with a key of its own and decrypts while reading.', technical: 'Encryption alone does not prove integrity. It is used together with secure boot, not in its place.', inputs: 'Firmware and settings', outputs: 'Unreadable data on the outside', connects: 'Processor', topic: 'encryption-hardware' },
+      { id: 'random', name: 'Random numbers', purpose: 'Makes keys that nobody can guess.', how: 'A circuit turns physical noise into bits.', technical: 'Check at start-up that it works. Weak randomness has broken otherwise sound products.', inputs: 'Thermal noise or jitter', outputs: 'Unpredictable bits', connects: 'All cryptography', topic: 'cryptography-basics' },
+      { id: 'monitor', name: 'Supply monitor', purpose: 'Notices unusual voltage or clock.', how: 'If something leaves the normal range, it resets the chip before the chip can make a mistake.', inputs: 'Supply, clock, temperature', outputs: 'A reset', connects: 'Processor', topic: 'fault-injection' },
+      { id: 'tamper', name: 'Tamper sensor', purpose: 'Notices that the case was opened.', how: 'A switch, a light sensor or a conducting mesh, on a small battery if needed.', inputs: 'Light, movement, a broken wire', outputs: 'An alarm', connects: 'Secure element or a protected input', topic: 'defensive-analysis' },
+      { id: 'lock', name: 'Debug lock', purpose: 'Closes JTAG, SWD and serial consoles.', how: 'A fuse or a protection level turns them off, or allows them only after a proof.', technical: 'Plan how returned units are examined: authenticated unlock, or an erase that removes all secrets first.', inputs: 'A decision in the factory', outputs: 'A closed port', connects: 'Debug pins', topic: 'debug-security' },
+      { id: 'radio', name: 'Radio', purpose: 'Connects the device, and is its largest entrance.', how: 'Every message is encrypted and checked before any part of it is used.', inputs: 'Messages from anybody', outputs: 'Only valid ones', connects: 'Processor', topic: 'secure-communication' },
+      { id: 'signing', name: 'Signing service', purpose: 'Puts the seal on new firmware.', how: 'It runs at the maker, with the key in protected hardware, and signs only what has passed tests and two people’s approval.', inputs: 'A tested build', outputs: 'A signed update', connects: 'Update server', topic: 'hsm' },
+    ] },
+  ],
+  system: [
+    'Security accompanies the product through its whole life. Each stage has one task that no other stage can do.',
+    { type: 'mermaid', label: 'Security tasks along the life of a product: requirements, chip choice, development, factory, operation and retirement.', caption: 'One product, six moments.', code: 'flowchart LR\n  A["Idea: threat model"] --> B["Chip: secure boot, key store"]\n  B --> C["Development: signed builds, reviews"]\n  C --> D["Factory: unique keys, lock the ports"]\n  D --> E["In use: updates, reports of weaknesses"]\n  E --> F["End: erase keys and data"]\n  E -- "lessons" --> A' },
+    ...simply('Ask five questions about anything you build. Does every unit have its own password or key? Can it be updated, and does it check the update? Are the ports closed that only you needed? Is the connection encrypted? And can somebody who finds a weakness reach you? If you can say yes five times, you are ahead of many products on the market.'),
+    ...technically('Standards help you to forget nothing. ETSI EN 303 645 lists the basics for consumer products and begins with “no universal default passwords”. NIST IR 8259 describes what a maker should do before and after the sale. SP 800-193 asks platforms to protect, detect and **recover**. PSA Certified connects ten security goals with an independent evaluation. Test your own device only: with written permission, in an isolated network, and with a plan for whatever you find.'),
+  ],
+  security: [
+    'Security measures can fail too, and a careless one can hurt the owner more than an attacker would.',
+    { type: 'concepts', items: [
+      { name: 'Lost signing key', body: 'If it is gone, no device can ever be updated again. If it is stolen, anyone can write updates. Keep it in protected hardware, with a tested backup and room for a second key in the device.' },
+      { name: 'Fuses burned too early', body: 'They cannot be undone. Practise the complete process on a few sacrificial boards before you touch the first real one.' },
+      { name: 'A lock without a key', body: 'If nobody can repair a device, it becomes waste. Plan how the owner can reset it and how a workshop can help, without a secret back door.' },
+      { name: 'Alarm without a plan', body: 'Detecting an attack is useful only if somebody knows what to do next. Write that down before the first alarm.' },
+    ] },
+  ],
+  takeaways: [
+    'Begin with a threat model. It tells you which protections are worth their price.',
+    'Trust starts in something unchangeable: ROM code and fuses. Each stage checks the next before it hands over.',
+    'Every device gets its own key, in a place where software can use it but not read it.',
+    'Close debug ports, encrypt connections, and accept only signed updates that are not older than the allowed version.',
+    'Assume that one unit will be broken into, and design so that all others stay safe.',
+  ],
+  check: { questions: [
+    ask('secure-boot', 'choice', 'What does secure boot guarantee?',
+      wrong('That the software has no errors', 'A signed program can still contain mistakes. The signature says who approved it, not how good it is.'),
+      right('That only software signed by the right key is started', 'Each stage checks the next, beginning with code that cannot be changed.'),
+      wrong('That nobody can read the software', 'That would be the job of flash encryption.')),
+    ask('shared-key', 'scenario', 'A company puts the same secret key into all 50,000 of its cameras. Someone extracts it from one camera. What follows?',
+      right('All 50,000 cameras can now be imitated', 'A shared secret is only as safe as the weakest unit. With one key for each device, one camera would be lost and the rest would be safe.'),
+      wrong('Only that camera is affected', 'It would be, if each one had its own key. That is the reason to do it that way.'),
+      wrong('Nothing, because the key was encrypted during transport', 'It was not taken in transport, but from a device in somebody’s hands.')),
+    ask('rollback', 'concept', 'Why should a device refuse an old firmware version that carries a genuine signature?',
+      wrong('Old signatures expire after a year', 'Signatures of firmware usually have no end date.'),
+      right('The old version may contain a weakness that has since become known', 'Installing it again would open a hole that had been closed. A counter for the lowest allowed version prevents that.'),
+      wrong('Older versions are always slower', 'Speed has nothing to do with it, and it is often the other way round.')),
+    ponder('model', 'practice', 'Write a small threat model for a smart garden pump: three things worth protecting, three ways in, and one measure for each.', 'Worth protecting: water and plants (no unwanted pumping), the home network behind it, and data about when somebody is at home. Ways in: the Wi-Fi connection, an update, and the case in the garden. Measures: an encrypted connection with its own key and no default password, signed updates, and a locked debug port. Also a limit in the hardware: the pump switches off after ten minutes, whatever the software says.'),
+    ponder('skip', 'choice', 'Your team wants to leave the debug port open in the product, “to help with repairs”. What do you suggest instead?', 'Lock it, and plan the repair properly. The chip can ask for a proof that only the service department can give, or unlock only after erasing all secrets and personal data. For most faults, a report that the device sends with the owner’s consent, or a self-test mode, is more useful than a debug port. An open port would help anyone who holds the device, not only you.'),
+  ] },
+  related: [
+    { label: 'Start only what you trust', to: '/lab/hardware-security/secure-boot', why: 'Switch secure boot on and off, and see what gets through.' },
+    { label: 'Update without risk', to: '/lab/hardware-security/firmware-update', why: 'Four ways an update can go wrong, and what saves the device.' },
+    { label: 'Secure firmware update system', to: '/engineering/projects/secure-update', why: 'Build signed updates with a way back.' },
+    { label: 'JTAG', to: '/engineering/handbook/jtag-interface', why: 'What the port is for, and why it has to be closed.' },
+  ],
+  references: [
+    cite('idfSecureBoot', 'How a real chip checks its bootloader and its application.'),
+    cite('idfOta', 'Undoing a failed update, and refusing old security versions.'),
+    cite('fips140', 'Four levels of protection for modules that hold keys.'),
+    cite('sideChannel', 'What counts as a side channel.'),
+    cite('etsiIot', 'Basic requirements for connected consumer products.'),
+    cite('nist193', 'Protect, detect and recover.'),
+    cite('supplyChain', 'Risks between the chip maker and the customer.'),
+  ],
+} satisfies Lesson

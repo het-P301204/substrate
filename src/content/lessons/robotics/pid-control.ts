@@ -1,0 +1,157 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'pid-control',
+  intro: {
+    what: 'A [[pid|PID controller]] is a short calculation that keeps something where you want it: a temperature, a speed, an angle. It compares what is with what should be, and reacts in three ways at once.',
+    why: 'The world does not hold still. Wind pushes a drone, a hill slows a car, an open window cools a room. An order that was right a second ago is wrong now. Something has to look, compare and correct, again and again.',
+    problem: 'Correct too little, and you never arrive. Correct too much, and you shoot past, turn back, shoot past again. In between lies a calm, quick movement to the goal, and three numbers decide whether you get it.',
+    where: 'In ovens, 3D printers, drones, cruise control, disk drives, power supplies and chemical plants. It is probably the most used control method in the world.',
+    engineer: 'It takes twenty lines of code and works for a surprising number of machines, even when nobody knows their exact mathematics. But the twenty lines have traps, and a controller that is tuned badly can shake a machine to pieces.',
+  },
+  simple: [
+    { type: 'statement', text: 'You are under the shower, and it is too cold. You turn the tap a little. You wait. Still cold. A little more. Now it is hot, and you turn back.' },
+    'You have just been a controller. You had a goal, you felt the difference, and you corrected. Doing this without feeling the water would be hopeless: a fixed position of the tap is right only as long as nobody else turns on another one. The first way is called a **closed loop**, because the result comes back to you. The second is an **open loop**: set it and hope.',
+    'Now look at how clever people do it. They use three thoughts.',
+    '**How far away am I now?** Very cold, so turn a lot. Nearly right, so turn a little. This is the **P** part.',
+    '**Has it been wrong for a long time?** If the water has been slightly too cool for a whole minute, a small extra turn is needed, even though the difference is tiny. This is the **I** part. It remembers.',
+    '**How quickly is it changing?** If it is getting warmer fast, ease off now, before it is too hot. This is the **D** part. It looks ahead.',
+    'Add up the three reactions, and you have a PID controller. Now, so far, and where it is heading.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Setpoint', body: 'The value you want: 21 degrees, 100 kilometres an hour, an arm at 60 degrees.', term: 'setpoint' },
+      { name: 'Measured value', body: 'What the sensor says it is now.' },
+      { name: 'Error', body: 'Setpoint minus measured value. This is not a mistake, only the distance that is left.' },
+      { name: 'Output', body: 'What the controller orders: how much to heat, how strongly to push.' },
+      { name: 'Overshoot', body: 'Going past the goal before coming back.' },
+      { name: 'Stable', body: 'Every disturbance dies away. Unstable means that the swings get larger by themselves.' },
+      { name: 'Tuning', body: 'Finding the three numbers that suit one particular machine.' },
+    ] },
+    'Two facts surprise most people. First, a controller does not need to know **why** the value is wrong. Wind, load or a weak battery all show up as an error, and all are corrected in the same way. Second, feedback can make things worse. A correction that comes too late pushes when it should already pull. Every shaking machine and every howling microphone is feedback that arrived too late or too strongly.',
+  ],
+  inside: [
+    'Follow a 3D printer that has to bring its nozzle to 200 degrees and hold it there.',
+    { type: 'walk', title: 'Heating to 200 degrees', diagram: {
+      label: 'The setpoint and the measured temperature meet at a comparison. The error goes to P and I, the measurement to D, and their sum drives the heater. The heater warms the nozzle, and a sensor reports back.',
+      nodes: { goal: ['Setpoint, 200 °C', 0, 0, 'machines'], compare: ['Error', 0, 1, 'logic'], p: ['P: now', 1, 0, 'code'], i: ['I: so far', 1, 1, 'code'], d: ['D: next', 1, 2, 'code'], sum: ['Sum and limit', 2, 1, 'logic'], heater: ['Heater', 3, 1, 'matter'], nozzle: ['Nozzle', 3, 2, 'machines'], sensor: ['Temperature sensor', 2, 2, 'matter'] },
+      links: ['goal>compare', 'compare>p', 'compare>i', 'p>sum', 'i>sum', 'd>sum', 'sum>heater: 0 to 100%', 'heater>nozzle', 'nozzle>sensor', 'sensor>d', 'sensor>compare: how warm'],
+    }, steps: [
+      { title: 'Far away', body: 'The nozzle has 20 degrees. The error is 180. The P part asks for much more than the heater can give, so it runs at full power.', technical: 'The output is limited to 0 to 100%. This is called saturation. While it lasts, the loop is effectively open.', at: ['goal', 'compare', 'p', 'sum', 'heater'] },
+      { title: 'Coming closer', body: 'At 190 degrees, the error is only 10. P asks for less and less. That is good, because the heat that is already on its way will still arrive.', at: ['p', 'sum', 'heater', 'nozzle'] },
+      { title: 'It is rising fast', body: 'D sees that the temperature climbs quickly, and takes something away. The nozzle glides towards the goal and does not shoot past it.', technical: 'D follows the slope of the measurement. Here the temperature rises, so D is negative, like a brake that works harder the faster you go.', at: ['nozzle', 'sensor', 'd', 'sum'] },
+      { title: 'Stuck just below', body: 'With P alone it would stop at 194. There, the little push from an error of 6 is exactly what is lost to the air. P is content, but we are not.', technical: 'This is the steady-state error. To hold the temperature, some power is needed all the time, and P gives power only if there is an error.', at: ['p', 'compare', 'nozzle'] },
+      { title: 'Patience pays', body: 'I adds up the 6 degrees, second after second. Its share grows until the error is gone. Then it stops growing, and keeps what it has.', technical: 'At rest, P and D are both zero, and I alone supplies the holding power.', at: ['i', 'sum', 'heater'] },
+      { title: 'Cold plastic arrives', body: 'The printer starts, and cold plastic takes heat away. The error returns, and all three react. After a moment it is 200 again. Nobody had to tell the controller about the plastic.', at: ['nozzle', 'sensor', 'compare', 'p', 'i', 'd'] },
+    ] },
+    'This whole circle runs several times a second in the printer, and thousands of times in a drone.',
+  ],
+  deep: [
+    ...simply(
+      'How do you find the three numbers? By trying, in a sensible order. Set I and D to zero.',
+      '**First P.** Raise it until the machine reacts briskly and just begins to swing. Then take back about a third.',
+      '**Then D**, if it still swings. Raise it until the swinging is gone. If the motor begins to buzz or tremble, that was too much: D reacts to every tiny jump of the sensor.',
+      '**Then I**, slowly, until the last small difference disappears in a reasonable time. Too much of it brings the swinging back, slower and larger than before.',
+      'And never tune a strong machine without a way to stop it at once. A wrong sign, plus instead of minus, makes it run away from the goal at full power.',
+      { type: 'expand', title: 'Do I always need all three?', text: 'No. Most controllers in industry use only P and I. For slow things such as ovens and rooms, D brings little. For things that swing, such as arms and drones, D is what keeps them calm. And if a small remaining error does not matter, P alone is enough and very hard to get wrong.' },
+    ),
+    ...technically(
+      'With error e(t) = setpoint − measurement, the output is:',
+      { type: 'equation', tex: 'u(t) = K_p\\,e(t) + K_i \\int_0^t e(\\tau)\\,d\\tau + K_d\\,\\frac{de(t)}{dt}', where: [{ symbol: 'u', meaning: 'the output, such as heating power' }, { symbol: 'Kp', meaning: 'reaction to the error now' }, { symbol: 'Ki', meaning: 'reaction to the sum of all errors so far' }, { symbol: 'Kd', meaning: 'reaction to the speed of change' }] },
+      'Why P alone does not arrive can be calculated. A room loses G watts for each degree that it is warmer than outside. At rest, heating and loss are equal: Kp times the error equals G times the difference to outside.',
+      { type: 'formula', tex: 'e_{\\infty} = \\frac{G\\,(S - T_{out})}{K_p + G}', inputs: [
+        { symbol: 'K_p', name: 'P, in watts for each degree of error', unit: 'W', min: 50, max: 10000, value: 300, log: true },
+        { symbol: 'G', name: 'loss, in watts for each degree', unit: 'W', min: 20, max: 400, value: 100, log: true },
+        { symbol: 'S', name: 'setpoint', unit: '°C', min: 15, max: 25, value: 21, step: 0.5 },
+        { symbol: 'T_out', name: 'outside', unit: '°C', min: -20, max: 14, value: 5, step: 1 },
+      ], result: { symbol: 'e_∞', name: 'error that stays', unit: '°C', of: (v) => (v.G * (v.S - v.T_out)) / (v.K_p + v.G) }, say: (v, e) => `The room settles at ${(v.S - e).toFixed(1)} °C, heated with ${Math.round(v.K_p * e).toLocaleString('en-GB')} W. ${e > 1 ? 'More P brings it closer, but never all the way, and in a real loop with delay it begins to swing. This is the job of I.' : 'Close enough for many purposes. In a real loop with delay, so high a P may already swing.'}` },
+      'In code, the integral becomes a sum and the derivative a difference. Four details make it usable:',
+      { type: 'code', language: 'c', title: 'A PID controller that behaves', code: 'typedef struct {\n    float kp, ki, kd;\n    float low, high;        /* limits of the output */\n    float sum, last;        /* start with the first measurement in last */\n} pid_t_;\n\n/* Call at a fixed rhythm. dt in seconds. */\nfloat pid_step(pid_t_ *c, float setpoint, float measured, float dt) {\n    float error = setpoint - measured;\n    float slope = (measured - c->last) / dt;\n    c->last = measured;\n\n    float sum = c->sum + c->ki * error * dt;\n    float out = c->kp * error + sum - c->kd * slope;\n\n    if (out > c->high) { out = c->high; if (error > 0) sum = c->sum; }\n    if (out < c->low)  { out = c->low;  if (error < 0) sum = c->sum; }\n    c->sum = sum;\n    return out;\n}', notes: [
+        { line: 7, text: 'The rhythm must be steady. Use a timer, not a loop that takes longer on some days.' },
+        { line: 10, text: 'The slope of the measurement, not of the error. Otherwise a new setpoint would be an infinitely steep step and give a violent kick.' },
+        { line: 13, text: 'The gain is inside the sum, so changing Ki while it runs does not cause a jump.' },
+        { line: 16, text: 'Against windup: while the output is at its limit, the sum must not grow further in that direction. Without this, it would grow for minutes and then overshoot wildly.' },
+      ] },
+      '**How often?** Aim for at least ten steps within the time the system needs to react, and more if you use D. Every delay, in the sensor, in a filter, in the calculation, eats into stability. This is why a heavily smoothed sensor can make a loop swing that was calm before.',
+      '**Noise and D.** A step of one unit in the sensor, divided by a dt of a thousandth of a second, looks like a speed of a thousand units a second. Pass the slope through a low-pass filter, or measure the speed directly, with a gyroscope for example.',
+      '**What good looks like.** Give it a step and look at the curve: the time to reach the goal, the overshoot, the time until it stays within a small band, and the error that remains. A little overshoot is often the price of speed. In a lift or a surgical robot, it is not allowed at all.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Drone', body: 'One controller for each axis, often two in a row: the outer one asks for an angle, the inner one for a speed of rotation.', to: '/how-things-work/drone' },
+      { title: 'Robot arm', body: 'Each joint has its own loop. Gravity is a steady load, so without I the arm would hang a little low.', to: '/how-things-work/robot' },
+      { title: 'Thermostat', body: 'Simple ones only switch on below and off above the goal. Better ones learn how slowly your room reacts.', to: '/how-things-work/smart-thermostat' },
+      { title: 'Factory', body: 'Pressure, flow and level in thousands of pipes, mostly with P and I, in a programmable controller.', to: '/how-things-work/plc' },
+      { title: 'Power supply', body: 'Your phone charger corrects its voltage many thousands of times a second in the same way, built from analog parts.' },
+    ] },
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'The control loop: setpoint, comparison, controller with three terms, limiter, actuator, the machine that is disturbed from outside, and sensor.',
+      nodes: { setpoint: ['Setpoint', 0, 0, 'machines'], compare: ['Comparison', 1, 0, 'logic'], prop: ['P term', 2, 0, 'code'], integ: ['I term', 2, 1, 'code'], deriv: ['D term', 2, 2, 'code'], limiter: ['Limiter', 3, 1, 'logic'], actuator: ['Actuator', 3, 2, 'machines'], process: ['The machine', 3, 3, 'machines'], sensor: ['Sensor', 1, 3, 'matter'] },
+      links: ['setpoint>compare', 'compare>prop', 'compare>integ', 'sensor>deriv', 'prop>limiter', 'integ>limiter', 'deriv>limiter', 'limiter>actuator', 'actuator>process', 'process>sensor', 'sensor>compare'],
+    }, components: [
+      { id: 'setpoint', name: 'Setpoint', purpose: 'Says where to go.', how: 'It comes from a person or from another program.', technical: 'Large jumps are hard on the machine. A ramp, which moves the setpoint gradually, often helps more than better tuning.', inputs: 'A wish', outputs: 'A value', connects: 'The comparison', topic: 'control-systems' },
+      { id: 'compare', name: 'Comparison', purpose: 'Finds the error.', how: 'One subtraction. Its sign decides whether the loop corrects or runs away.', inputs: 'Setpoint and measurement', outputs: 'The error', connects: 'The three terms', topic: 'control-systems' },
+      { id: 'prop', name: 'P term', purpose: 'Reacts to how far away it is.', how: 'Like a spring: twice as far, twice as strong.', technical: 'More P is faster, leaves a smaller error, and is less stable.', inputs: 'The error now', outputs: 'A share of the output', connects: 'The sum', topic: 'pid-control' },
+      { id: 'integ', name: 'I term', purpose: 'Removes what stays wrong.', how: 'It adds up small errors until they count.', technical: 'It removes a constant error completely, but adds delay. It must be limited when the output is at its limit.', inputs: 'All errors so far', outputs: 'A slowly changing share', connects: 'The sum', topic: 'pid-control', fails: 'Windup: a large sum, collected while nothing could be done, that has to be worked off later.' },
+      { id: 'deriv', name: 'D term', purpose: 'Brakes in time.', how: 'Like a shock absorber: the faster the movement, the stronger the resistance.', technical: 'It allows more P without swinging. It amplifies noise, so it is always combined with a filter.', inputs: 'The slope of the measurement', outputs: 'A share that works against movement', connects: 'The sum', topic: 'pid-control' },
+      { id: 'limiter', name: 'Limiter', purpose: 'Keeps the order within what is possible and safe.', how: 'A heater cannot do more than 100%, nor less than zero.', technical: 'Every real loop has one, in the code or in the hardware. Better in the code, where the I term can know about it.', inputs: 'The sum', outputs: 'A possible order', connects: 'The actuator', topic: 'pid-control' },
+      { id: 'actuator', name: 'Actuator', purpose: 'Carries it out.', how: 'A heater, a motor, a valve.', technical: 'Friction and play make it miss small orders. Then the loop may crawl around the goal for ever.', inputs: 'An order', outputs: 'Heat, force, flow', connects: 'The machine', topic: 'actuators' },
+      { id: 'process', name: 'The machine', purpose: 'Is what you want to control.', how: 'It has weight, warmth, friction and delay. These decide how hard it is. The world disturbs it too, with wind, loads and open doors. That is why control is needed at all.', technical: 'Pure delay is the worst enemy. If it is longer than the reaction time of the machine, a PID has to be tuned very cautiously.', inputs: 'The actuator, and disturbances from outside', outputs: 'The real value', connects: 'Actuator and sensor', topic: 'control-systems' },
+      { id: 'sensor', name: 'Sensor', purpose: 'Closes the loop.', how: 'The controller knows only what the sensor says. If that is wrong, it steers perfectly to the wrong place.', technical: 'Place it close to what matters, and fast enough for the loop.', inputs: 'The real value', outputs: 'The measured value', connects: 'The comparison', topic: 'robot-sensors' },
+    ] },
+  ],
+  system: [
+    'In a device, the controller is a small part in the middle. Around it, other code decides whether it may run at all.',
+    { type: 'mermaid', label: 'State diagram around a controller: off, warming up, controlling, fault, with checks on time and sensor.', caption: 'The formula takes one line of the design. Everything around it makes it safe.', code: 'stateDiagram-v2\n  [*] --> Off\n  Off --> WarmingUp: start\n  WarmingUp --> Controlling: near the goal\n  WarmingUp --> Fault: no rise after 20 s\n  Controlling --> Fault: sensor impossible, too hot, or falling at full power\n  Controlling --> Off: stop\n  Fault --> Off: checked by a person' },
+    'The checks “no rise after 20 seconds” and “falling at full power” are the most important lines. If the sensor has fallen out of the nozzle, the controller sees cold and heats for ever. Several printers have burned because such a check was missing.',
+  ],
+  security: [
+    'A control loop does what its sensor tells it, with all the power it has.',
+    { type: 'concepts', items: [
+      { name: 'Loss of the sensor', body: 'A broken wire often reads as “very cold” or “not moving”, and the answer is full power. Detect it, and switch off.' },
+      { name: 'Limits outside the loop', body: 'A thermal fuse or an end switch must work without any software.' },
+      { name: 'Settings from outside', body: 'Who can change setpoint and gains can damage the machine. Check that values are within sensible limits, whoever sends them.' },
+      { name: 'A stopped program', body: 'If the calculation stops, the last output remains. A [[watchdog]] and an output that falls back to zero prevent the worst.' },
+    ] },
+    ...technically('In industrial plants, changed setpoints are among the threats that engineers plan for. Independent safety systems watch the same process with sensors of their own, and cannot be reached over the same network.'),
+  ],
+  takeaways: [
+    'An open loop hopes. A closed loop measures, compares and corrects.',
+    'P reacts to the error now, I to its sum so far, D to the direction in which it is moving.',
+    'P alone leaves an error under load. I removes it. D prevents overshoot.',
+    'Tune in the order P, D, I, with small steps and a stop button.',
+    'Limit the output, and stop the sum while it is at the limit.',
+    'Delay is the enemy of stability. Measure quickly, and calculate at a steady rhythm.',
+  ],
+  check: { questions: [
+    ask('low', 'choice', 'An arm with a weight always stops two degrees below its goal and stays there. Which part is missing or too small?',
+      wrong('D', 'It acts only while something moves. Here nothing moves any more.'),
+      right('I', 'It adds up the two degrees until the extra force holds the weight and the error is gone.'),
+      wrong('None, this is normal', 'It is normal for P alone. A controller with I does better.')),
+    ask('swing', 'scenario', 'After you doubled P, a drone rocks quickly from side to side. What is the best next step?',
+      right('Lower P, or add some D', 'The reaction is too strong for its delay. Less push or an earlier brake calms it.'),
+      wrong('Raise P further, so that it corrects faster', 'The swings would grow, and the drone would fall.'),
+      wrong('Add more I', 'I reacts even later and makes swinging worse.')),
+    ask('windup', 'choice', 'An oven was open for ten minutes with the controller running. After closing the door, it gets far too hot. Why?',
+      wrong('The heater is broken', 'It does what it is told. The order is wrong.'),
+      wrong('D is too large', 'D would slow the rise.'),
+      right('The I term has collected a huge sum', 'This is windup. The sum should stop growing while the heater is already at full power.')),
+    ponder('open', 'concept', 'When is an open loop good enough?', 'When the machine always reacts in the same way and nothing disturbs it much, or when an error does not matter. A toaster runs for a fixed time. A stepper motor counts steps and does not check. It is simpler, cheaper and cannot become unstable. As soon as loads, temperature or wear change the result, and the result matters, you need a sensor and a closed loop.'),
+    ponder('tune', 'practice', 'Describe how you would tune the speed controller of a small robot car, step by step.', 'Lift the car, so that the wheels turn freely, and have a stop button ready. Check the sign: a positive error must speed the wheel up. Set I and D to zero, and raise P until the speed reacts quickly without trembling. Put the car on the floor, because the load changes everything, and correct P. Then add I until the speed on a slope returns to the goal within about a second. D is rarely needed for speed. Finally limit the output and test a blocked wheel.'),
+  ] },
+  related: [
+    { label: 'Open loop, closed loop, PID', to: '/visualizations/feedback-control', why: 'Turn the three numbers and watch an arm.' },
+    { label: 'Tune a PID controller', to: '/lab/robotics/pid-control', why: 'Practise on a robot that cannot break.' },
+    { label: 'Close a feedback loop', to: '/lab/robotics/feedback-loop', why: 'The first step: with and without a sensor.' },
+    { label: 'Motors and drivers', to: '/learn/motors-and-drivers', why: 'What carries out the order.' },
+  ],
+  references: [
+    cite('feedbackSystems', 'Feedback, stability, proportional, integral and derivative action, and windup.'),
+    cite('px4', 'How a drone’s software separates estimation from control.'),
+  ],
+} satisfies Lesson

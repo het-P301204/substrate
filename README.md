@@ -3,7 +3,7 @@
 A personal, interactive way to learn how technology works, from moving charge to thinking machines.
 For one learner, on one computer. No accounts, no server, no tracking.
 
-**Status:** Phases 1 to 6 complete: interface, curriculum, lesson engine, visualization engine, device explorer and Engineering Lab. (Phase 4 was built last.) 15 lessons, 66 visualizations, 33 devices, 7 scenarios, 6 case studies and 79 lab experiments are written. The rest of the curriculum is planned.
+**Status:** Phases 1 to 7 complete: interface, curriculum, lesson engine, visualization engine, device explorer, Engineering Lab and the hardware engineering domain. 49 lessons, 77 visualizations, 33 devices, 7 scenarios, 6 case studies, 79 lab experiments, 20 projects, 67 handbook pages and 8 design exercises are written. The rest of the curriculum is planned.
 **Started:** December 2026
 
 ## Run it
@@ -36,6 +36,7 @@ src/
   illustrations/ Line drawings of devices, domains and gates
   three/         3D scenes, each loaded only when needed
   visualizations/  Drawings and models with a guided tour: engine, models and texts by subject.
+  engineering/   Hardware engineering: areas, handbook, projects, design exercises, lifecycle and references. Typed data and tested sums.
   labs/          The Engineering Lab: simulation engines, benches and experiments. Also the six quick instruments.
   pages/         One file per route
   styles/        Design tokens and global rules
@@ -53,7 +54,7 @@ Domain > Subject > Chapter > Topic > Subtopic > Lesson, as typed data in `src/cu
 | `subjects/` | One file per domain, with its subjects, chapters, topics and lesson plans |
 | `prerequisites/` | What a topic needs, what it unlocks, what is still missing |
 | `knowledge-graph/` | Every dependency with its reason, links between domains, six threads to follow |
-| `learning-paths/` | Fourteen paths, each made of modules that point at topics |
+| `learning-paths/` | Fifteen paths, each made of modules that point at topics |
 
 A topic exists once. Paths and related links point to it by id, so nothing is written twice.
 
@@ -101,7 +102,7 @@ Everything about devices is in `src/devices/`. One page (`pages/Device.tsx`) sho
 
 ## The visualizations
 
-66 drawings and 3D models at `/visualizations`, in the lessons (section “See it work”), on topic pages and in search. Everything is in `src/visualizations/`.
+77 drawings and 3D models at `/visualizations`, in the lessons (section “See it work”), on topic pages and in search. Everything is in `src/visualizations/`.
 
 | Folder | What it holds |
 |---|---|
@@ -119,6 +120,27 @@ A model is one of four kinds: `still` (depends on settings only), `frames` (a pr
 - **A system diagram** needs no drawing code: a plan with boxes and lines, and `tell([...])` with moments such as `'amber sensor>adc: 0.74 V'`.
 - **A 3D model** is a list of boxes, discs and rings in `components/bodies.ts`. The flat drawing is made from the same list.
 - `visualizations.test.ts` draws every one with every setting at both ends, and checks that each explained part can be chosen, each stop of a tour is valid, and no number breaks. `models.test.ts` compares the calculations with results worked out another way.
+
+## Hardware engineering
+
+One way through the whole curriculum, at `/engineering`. It is not a thirteenth domain. Topics and lessons stay in their domains (electronics, embedded systems, robotics, security, emerging), and `src/engineering/` joins them and adds what an engineer needs beside them.
+
+| Folder | What it holds |
+|---|---|
+| `areas/data.ts` | The sixteen areas. Each lists its lessons, topics, practice and a syllabus of 411 items in all, each with the page that explains it |
+| `handbook/` | 67 entries of six kinds: components, platforms, sensors, actuators, interfaces, instruments. `catalogue.ts` holds one line each and the questions every kind answers. One file per kind holds the texts, loaded when opened |
+| `projects/` | `catalogue.ts` lists the twenty. One file each, with requirements, diagram, parts, sums, pins, code, assembly, tests, faults, security |
+| `design/` | `models.ts` (sums, no texts) and `exercises.ts` (assumptions, steps, parts to choose, warnings) |
+| `lifecycle/` | Fourteen stages, one product followed through all of them |
+| `references/` | 117 documents by subject, each with a hint where to begin. They are entries of `src/content/sources.ts` |
+| `links.ts` | `resolves(href)`: does an address inside the app lead to a page? All content tests use it |
+
+- **A handbook entry:** a line in `handbook/catalogue.ts`, and an `entry(...)` in the file of its kind. Values from a datasheet go into the last argument, with their source. Open the datasheet first.
+- **A project:** a line in `projects/catalogue.ts`, and `projects/<id>.ts`. Copy a neighbour. `source(title, code, notes)` ties each note to a piece of the line it explains. `bench` puts the finished circuit and program into the lab. `checked` says exactly how the code was tested.
+- **A design exercise:** a line in `design/catalogue.ts`, the sum in `models.ts`, the texts in `exercises.ts`. The test tries every corner of the sliders.
+- **Ticks on project pages** are kept in the `substrate` store under `projects`.
+
+`engineering.test.ts` checks every link, term, short form and required part. `projects.test.ts` runs the beginner projects in the virtual lab. `design.test.ts` and `visualizations/engineering.test.ts` compare the sums with results worked out another way.
 
 ## The Engineering Lab
 
@@ -169,10 +191,11 @@ Each lesson's text is its own file and loads only when it is opened, so hundreds
 
 ## What is still a prototype
 
-- 964 of 979 lessons are plans: a title, an objective and a time, marked "Planned". Times are estimates.
+- 998 of 1,047 lessons are plans: a title, an objective and a time, marked "Planned". Times are estimates.
 - Device interiors are representative layouts, not teardowns of real products. 3D models are built from the drawings: positions are as drawn, thickness is simplified.
 - The drone, earbuds and smart bulb have a drawing only, because they are not flat.
 - Visualizations explain; they do not measure. Each one says what it leaves out, on its own page.
+- Projects are designs to build from, not finished products. Their programs were compiled, and the beginner ones run in the virtual lab, but none was tried on a real board. Each page says how it was checked.
 - Lab models are simplified, and each one says how. The microcontroller lab is not a full Arduino or ESP32.
 
 Notes, bookmarks and progress live in this browser's local storage under the key `substrate`, and lab work under `substrate-lab`. Clearing site data removes both.

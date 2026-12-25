@@ -74,7 +74,7 @@ export default {
   parts: [
     { type: 'explorer', diagram: {
       label: 'The main blocks of a processor core, with memory outside it.',
-      nodes: { control: ['Control unit', 1, 0, 'code'], pc: ['Program counter', 0, 0, 'code'], registers: ['Registers', 0, 1, 'logic'], alu: ['ALU', 1, 1, 'logic'], cache: ['Cache', 2, 0, 'logic'], clock: ['Clock', 2, 1, 'matter'], memory: ['Main memory', 1, 2, 'connection'] },
+      nodes: { control: ['Control unit', 1, 0, 'code'], pc: ['Program counter', 0, 0, 'code'], registers: ['Registers', 0, 1, 'logic'], alu: ['ALU', 1, 1, 'logic'], cache: ['Cache', 2, 0, 'logic'], clock: ['Clock', 2, 1, 'matter'], memory: ['Main memory', 3, 0, 'connection'] },
       links: ['pc>control', 'cache>control', 'control>alu', 'registers<>alu', 'clock>alu', 'memory<>cache'],
       frames: [{ name: 'Processor', from: [0, 0], to: [2, 1] }],
     }, components: [

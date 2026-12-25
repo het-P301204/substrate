@@ -7,11 +7,11 @@ import { useStore } from '@/lib/store'
 import s from './search.module.css'
 
 const kinds: { kind?: SearchKind; label: string }[] = [
-  { label: 'Everything' }, { kind: 'Domain', label: 'Domains' }, { kind: 'Subject', label: 'Subjects' }, { kind: 'Topic', label: 'Topics' }, { kind: 'Path', label: 'Paths' }, { kind: 'Device', label: 'Devices' }, { kind: 'Experiment', label: 'Experiments' }, { kind: 'Visualization', label: 'Visualizations' }, { kind: 'Story', label: 'Stories' }, { kind: 'Component', label: 'Components' },
+  { label: 'Everything' }, { kind: 'Domain', label: 'Domains' }, { kind: 'Subject', label: 'Subjects' }, { kind: 'Topic', label: 'Topics' }, { kind: 'Path', label: 'Paths' }, { kind: 'Device', label: 'Devices' }, { kind: 'Experiment', label: 'Experiments' }, { kind: 'Visualization', label: 'Visualizations' }, { kind: 'Project', label: 'Projects' }, { kind: 'Handbook', label: 'Handbook' }, { kind: 'Story', label: 'Stories' }, { kind: 'Component', label: 'Components' },
   { kind: 'Protocol', label: 'Protocols' }, { kind: 'Language', label: 'Languages' }, { kind: 'Term', label: 'Terms' }, { kind: 'Planned lesson', label: 'Planned lessons' },
 ]
 const starters = ['lesson-how-wifi-works', 'experiment-led-circuit', 'device-smartwatch', 'domain-electronics', 'path-computer-from-zero', 'page-atlas'].map((id) => searchIndex.find((e) => e.id === id)!)
-const action: Partial<Record<SearchKind, string>> = { Lesson: 'start the lesson', Lab: 'open the lab', Experiment: 'open the experiment', Visualization: 'see it work', Device: 'look inside', Story: 'follow the story', Comparison: 'compare them', Path: 'see the path', 'Planned lesson': 'see the plan' }
+const action: Partial<Record<SearchKind, string>> = { Lesson: 'start the lesson', Lab: 'open the lab', Experiment: 'open the experiment', Visualization: 'see it work', Device: 'look inside', Story: 'follow the story', Comparison: 'compare them', Path: 'see the path', Project: 'open the project', Handbook: 'look it up', 'Design exercise': 'calculate it', Engineering: 'open the area', 'Planned lesson': 'see the plan' }
 
 /** One search experience, used by both the palette and the search page. */
 export function SearchPanel({ query, onQuery, onOpened, page }: { query: string; onQuery: (q: string) => void; onOpened?: () => void; page?: boolean }) {

@@ -1,0 +1,35 @@
+.axis, .lane { stroke: var(--line-strong); }
+.wave { stroke: var(--ink); stroke-width: 2.8; }
+.thin { stroke: var(--ink); stroke-width: 1.5; }
+.guide { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 5; }
+.metal { stroke: var(--ink, var(--text)); stroke-width: 4; }
+.feed { fill: var(--violet); stroke: none; }
+.bit rect { fill: var(--surface); stroke: var(--line-strong); }
+.bit[data-on='true'] rect { fill: color-mix(in srgb, var(--ink) 25%, var(--surface)); stroke: var(--ink); }
+.bit text { font-family: var(--font-mono); font-size: 15px; fill: var(--text); }
+.lobe { fill: color-mix(in srgb, var(--cyan) 16%, transparent); stroke: var(--cyan); stroke-width: 1.4; }
+.ring { stroke: var(--ink); stroke-width: 2; }
+.ripple { stroke: var(--ink); stroke-width: 2; animation: glow 1.6s ease-in-out infinite; }
+@keyframes glow { 50% { stroke-width: 4; } }
+.pulse { stroke: var(--ink); stroke-width: 2.2; transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-out infinite; }
+@keyframes pulse { from { transform: scale(0.5); opacity: 0.8; } to { transform: scale(1.15); opacity: 0; } }
+.wall { fill: color-mix(in srgb, var(--text-3) 40%, var(--surface)); stroke: var(--text-3); }
+.got { fill: var(--mint); stroke: var(--mint); }
+.deaf { stroke: var(--rose); stroke-dasharray: 5 6; stroke-width: 1.8; }
+.block rect { fill: color-mix(in srgb, var(--ink) 45%, var(--surface)); stroke: var(--ink); stroke-width: 1; }
+.block text { font-family: var(--font-ui); font-size: 12px; fill: var(--text); }
+.busy { fill: var(--amber); stroke: var(--amber); stroke-dasharray: 4 5; }
+.channel { fill: transparent; stroke: var(--line-strong); stroke-width: 1; }
+.channel[data-use='true'] { fill: color-mix(in srgb, var(--violet) 55%, transparent); stroke: none; }
+.hop { fill: var(--cyan); stroke: none; opacity: 0.75; }
+.hop[data-lost='true'] { fill: var(--rose); opacity: 1; }
+.hop[data-now='true'] { stroke: var(--text); stroke-width: 1.5; opacity: 1; }
+.field { stroke: var(--violet); stroke-dasharray: 6 6; stroke-width: 1.6; }
+.device { fill: color-mix(in srgb, var(--text-3) 14%, var(--surface)); stroke: var(--text-2); stroke-width: 1.8; }
+.coil { stroke: var(--amber); stroke-width: 2; }
+.chip { fill: var(--surface); stroke: var(--text-2); stroke-width: 2; }
+.chip[data-on='true'] { fill: var(--mint); stroke: var(--mint); }
+.plate { fill: var(--text-3); stroke: none; }
+.road { stroke: var(--text-3); stroke-width: 6; }
+.car { fill: color-mix(in srgb, var(--mint) 35%, var(--surface)); stroke: var(--mint); }
+.wheel { fill: var(--surface); stroke: var(--text); stroke-width: 2; }

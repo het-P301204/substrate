@@ -1,0 +1,25 @@
+.scene { display: grid; gap: var(--s4); }
+.picture { display: block; width: 100%; height: 260px; border-radius: var(--r-sm); background: var(--sunken); }
+.picture[data-tall='true'] { height: 330px; }
+.budget { display: grid; gap: 7px; }
+.budget > div { display: grid; grid-template-columns: 11.5em minmax(0, 1fr) 3.2em; gap: var(--s3); align-items: center; font-size: 0.9rem; }
+.budget > div > span { color: var(--text-2); }
+.budget output { font-family: var(--font-mono); text-align: right; }
+.track { position: relative; height: 18px; border-radius: 3px; background: var(--sunken); }
+.track i { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; transition: left var(--d-quick), width var(--d-quick); }
+.track b { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed; }
+.budget p { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: var(--t-small); color: var(--text-2); }
+.budget p span::before { content: ''; display: inline-block; height: 12px; margin-right: 8px; border-left: 2px dashed var(--c); vertical-align: -2px; }
+.words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.words > div { padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: var(--sunken); display: grid; }
+.words span { font-size: var(--t-small); color: var(--text-2); }
+.words strong { font-family: var(--font-mono); font-weight: 500; font-size: 1.5rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.words [data-bad='true'] strong { color: var(--rose); }
+.words [data-bad='false'] strong { color: var(--mint); }
+.bits { font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.7; word-break: break-all; color: var(--text-2); }
+.bits i { font-style: normal; }
+.bits i:nth-child(8n) { margin-right: 0.7em; }
+.bits [data-bad='true'] { color: var(--on-accent); background: var(--rose); border-radius: 2px; }
+.verdict { padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: color-mix(in srgb, var(--amber) 13%, var(--surface)); }
+.verdict[data-ok='true'] { background: color-mix(in srgb, var(--mint) 13%, var(--surface)); }
+@media (max-width: 640px) { .budget > div { grid-template-columns: minmax(0, 1fr) 3.2em; } .budget > div > span { grid-column: 1 / -1; margin-bottom: -5px; } }

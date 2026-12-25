@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 import type { Mode, SectionId } from '@/content'
 import { formerDomains, getDomain } from '@/curriculum/domains'
 
-export type ItemType = 'lesson' | 'domain' | 'topic' | 'device' | 'lab' | 'term' | 'diagram' | 'path'
+export type ItemType = 'lesson' | 'domain' | 'topic' | 'device' | 'lab' | 'term' | 'diagram' | 'path' | 'visualization'
 
 /** Anything that can be bookmarked, noted or remembered. `href` is its identity. */
 export interface Item {
@@ -99,6 +99,10 @@ export const upgradeLessons = <T extends SavedV2>({ lessons = {}, ...rest }: T) 
   answers: {},
 })
 
+/** Phase 4 put visualizations into lessons that may have been read before. A lesson that was read to the end stays read. */
+const always: SectionId[] = ['intro', 'simple', 'fundamentals', 'inside', 'deep', 'world', 'system', 'takeaways', 'check', 'next']
+export const upgradeVisuals = <T extends SavedV2>({ lessons = {}, ...rest }: T) => ({ ...rest, lessons: Object.fromEntries(Object.entries(lessons).map(([id, l]) => [id, always.every((x) => l.seen.includes(x)) && !l.seen.includes('visual') ? { ...l, seen: [...l.seen, 'visual'] } : l])) })
+
 export const useStore = create<State>()(
   persist(
     (set) => ({
@@ -166,9 +170,9 @@ export const useStore = create<State>()(
           return { answers }
         }),
     }),
-    { name: 'substrate', version: 3, migrate: (saved, version) => {
+    { name: 'substrate', version: 4, migrate: (saved, version) => {
       const topics = version < 2 ? upgrade(saved as SavedV1) : saved
-      return (version < 3 ? upgradeLessons(topics as SavedV2) : topics) as State
+      return upgradeVisuals((version < 3 ? upgradeLessons(topics as SavedV2) : topics) as SavedV2) as unknown as State
     } },
   ),
 )

@@ -7,10 +7,10 @@ export const abbreviations: Record<string, string> = {
   CAN: 'Controller Area Network', CDN: 'content delivery network', CISC: 'complex instruction set computer', CoAP: 'Constrained Application Protocol', CPU: 'central processing unit',
   DAC: 'digital-to-analog converter', DC: 'direct current', DHCP: 'Dynamic Host Configuration Protocol', DMA: 'direct memory access', DNS: 'Domain Name System',
   ECC: 'error-correcting code', FM: 'frequency modulation', FPGA: 'field-programmable gate array',
-  GHz: 'gigahertz, a billion cycles per second', GNSS: 'global navigation satellite system', GPIO: 'general-purpose input/output', GPS: 'Global Positioning System', GPU: 'graphics processing unit',
+  FR: 'flame retardant (FR-4 is the usual material of circuit boards)', GHz: 'gigahertz, a billion cycles per second', GNSS: 'global navigation satellite system', GPIO: 'general-purpose input/output', GPS: 'Global Positioning System', GPU: 'graphics processing unit',
   HAL: 'hardware abstraction layer', HDD: 'hard disk drive', HDL: 'hardware description language', HSM: 'hardware security module', HTTP: 'Hypertext Transfer Protocol', HTTPS: 'Hypertext Transfer Protocol Secure',
   I2C: 'Inter-Integrated Circuit', IEEE: 'Institute of Electrical and Electronics Engineers', IMU: 'inertial measurement unit', IoT: 'Internet of Things', IP: 'Internet Protocol', IPv4: 'Internet Protocol version 4', IPv6: 'Internet Protocol version 6',
-  JTAG: 'Joint Test Action Group', LAN: 'local area network', LED: 'light-emitting diode',
+  JTAG: 'Joint Test Action Group', LAN: 'local area network', LED: 'light-emitting diode', LoRa: 'Long Range, a radio method for small messages over kilometres',
   MAC: 'media access control', MCU: 'microcontroller unit', MEMS: 'micro-electromechanical system', MHz: 'megahertz, a million cycles per second', MOSFET: 'metal-oxide-semiconductor field-effect transistor', MPU: 'microprocessor unit',
   MQTT: 'a publish-and-subscribe messaging protocol, once short for MQ Telemetry Transport',
   NAND: 'not-and: the opposite of AND', NAS: 'network-attached storage', NAT: 'network address translation', NFC: 'near-field communication', NPU: 'neural processing unit', NVMe: 'Non-Volatile Memory Express',
@@ -52,10 +52,17 @@ Object.assign(abbreviations, {
   UPS: 'uninterruptible power supply', URL: 'uniform resource locator, a web address', USB4: 'fourth generation of USB', UWB: 'ultra-wideband', VPN: 'virtual private network', VRM: 'voltage regulator module',
 })
 
+/** Added with the Engineering Lab. */
+Object.assign(abbreviations, {
+  BPSK: 'binary phase-shift keying', FSK: 'frequency-shift keying', HMAC: 'hash-based message authentication code', NPN: 'the order of the layers in a transistor: negative, positive, negative', OOK: 'on-off keying', PNP: 'the order of the layers in a transistor: positive, negative, positive', QoS: 'quality of service',
+  RC: 'a resistor and a capacitor together', RMS: 'root mean square: the steady value that would heat just as much', SCL: 'serial clock', SDA: 'serial data', SHA: 'Secure Hash Algorithm', UHF: 'ultra-high frequency',
+})
+
 /** Words that look like short forms and are not: product names, instructions, values and logic operators. */
 const names = new Set([
   'ESP32', 'STM32', 'AND', 'OR', 'NOT', 'ATA', 'ADD', 'LOAD', 'JNZ', 'DDRB', 'PORTB', 'CA', 'CV', 'M0', 'M1', 'NT', 'QUIC', 'GRUB', 'AVR', 'MIPS', 'XNU', 'AV1', 'IN', '6E', 'JavaScript', 'OpenWrt', 'StrongBox', 'DisplayPort',
   '1X', '32X3', '32Y1', '32Y1V', '6800H', '680M', 'A16', 'A53', 'A72', 'A76', 'AMD', 'BCM2712', 'C3', 'C6', 'CUDA', 'EtherCAT', 'EtherNet', 'GA10x', 'GET', 'GeForce', 'IBM', 'LoRaWAN', 'M4', 'M7', 'NVIDIA', 'OK', 'OpenBMC', 'PLUS', 'PROFINET', 'RDNA', 'RP1', 'RTX', 'TSMC', 'VII', 'VP9', 'VideoCore', 'WireGuard', 'X3', 'Y1',
+  'ZERO', '002A', 'SOS', '5V', '0x3F', 'DARK', 'FFFF',
   'Base64', '74HC00', 'ATmega328P', 'RP2040', 'TMP36', '8425A', 'CA3F10', '0xFFFFFFF0',
 ])
 

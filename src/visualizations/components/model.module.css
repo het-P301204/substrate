@@ -1,0 +1,8 @@
+.solid { stroke: color-mix(in srgb, var(--c) 55%, var(--text)); stroke-width: 0.8; }
+.top { fill: color-mix(in srgb, var(--c) 82%, white); }
+.left { fill: var(--c); }
+.right { fill: color-mix(in srgb, var(--c) 74%, black); }
+.ring { stroke: var(--c); }
+.rod { stroke: var(--c); stroke-linecap: butt; }
+.solid[data-on='true'] { stroke: var(--violet); stroke-width: 2.4; }
+.fill { position: absolute; inset: 0; }

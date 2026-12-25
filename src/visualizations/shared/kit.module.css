@@ -1,0 +1,55 @@
+.part { cursor: pointer; outline: none; transition: opacity var(--d-quick); }
+.part[data-dim='true'] { opacity: 0.6; }
+.part:hover { opacity: 1; }
+.part[data-on='true'] .box > rect { stroke-width: 2.5; stroke: var(--ink); fill: color-mix(in srgb, var(--ink) 17%, var(--surface)); }
+.part[data-picked='true'] .box > rect, .part:focus-visible .box > rect { stroke: var(--violet); stroke-width: 3; }
+.part[data-picked='true'] > .hit, .part:focus-visible > .hit { stroke: var(--violet); stroke-width: 2; stroke-dasharray: 5 5; }
+.hit { fill: transparent; stroke: none; rx: 8px; }
+.tag { fill: var(--ink, var(--text-2)) !important; font-family: var(--font-ui) !important; }
+.strong { font-weight: 600; fill: var(--ink, var(--text)) !important; }
+.mono { font-family: var(--font-mono) !important; }
+
+.box > rect { fill: color-mix(in srgb, var(--ink) 5%, var(--surface)); stroke: color-mix(in srgb, var(--ink) 55%, var(--line-strong)); stroke-width: 1.5; transition: fill var(--d-quick), stroke var(--d-quick); }
+.box[data-live='true'] > rect { fill: color-mix(in srgb, var(--ink) 20%, var(--surface)); stroke: var(--ink); }
+.box text { font-family: var(--font-ui); font-size: 14.5px; fill: var(--text); }
+.box .under, .cells .under { font-size: 12.5px; fill: var(--text-2); }
+.box .value { font-family: var(--font-mono); font-size: 14px; }
+
+.wire > path:first-child { stroke: var(--line-strong); transition: stroke var(--d-quick); }
+.wire[data-on='true'] > path:first-child { stroke: color-mix(in srgb, var(--ink) 62%, var(--surface)); }
+.wire[data-soft='true'] { opacity: 0.5; }
+.stream { stroke: var(--ink); stroke-dasharray: 3 11; animation: stream 1s linear infinite; }
+@keyframes stream { to { stroke-dashoffset: -28; } }
+.arrow { stroke: var(--ink); }
+.drawn { stroke: currentColor; stroke: var(--text); stroke-width: 2.2; }
+
+.traveller { stroke: none; offset-rotate: 0deg; animation: travel both var(--ease-in-out); pointer-events: none; }
+.traveller[data-lost='true'] { animation-name: vanish; }
+.beside { stroke: none; pointer-events: none; }
+.traveller circle, .traveller rect, .beside rect { fill: var(--ink); }
+.traveller text, .beside text { fill: var(--on-accent); font-family: var(--font-ui); font-size: 13px; font-weight: 600; }
+@keyframes travel { from { offset-distance: 0%; } to { offset-distance: var(--end, 100%); } }
+@keyframes vanish { from { offset-distance: 0%; } 80% { offset-distance: 52%; opacity: 1; } to { offset-distance: 56%; opacity: 0.35; } }
+
+.lamp { stroke: var(--ink); }
+.halo { fill: var(--ink); stroke: none; }
+.bulb { fill: var(--ink); }
+
+.plot > rect { fill: var(--sunken); stroke: var(--line); stroke-width: 1; }
+.plot text { font-family: var(--font-ui); font-size: 12.5px; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.level { stroke: var(--ink); stroke-width: 1.3; stroke-dasharray: 3 5; }
+.inkText { fill: var(--ink) !important; paint-order: stroke; stroke: var(--sunken) !important; stroke-width: 5px !important; }
+.curve { stroke: var(--ink); stroke-width: 2.4; }
+.now { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 3 4; }
+.spot { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
+
+.cells rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; transition: fill var(--d-quick), stroke var(--d-quick); }
+.cells [data-toned='true'] rect { stroke: var(--ink); fill: color-mix(in srgb, var(--ink) 20%, var(--surface)); }
+.cells text { font-family: var(--font-mono); font-size: 14px; fill: var(--text); }
+.toggle { cursor: pointer; outline: none; }
+.toggle rect:nth-child(2) { fill: var(--sunken); stroke: var(--line-strong); }
+.toggle circle { fill: var(--text-2); stroke: none; transition: cx var(--d-quick) var(--ease-out); }
+.toggle[aria-checked='true'] rect:nth-child(2) { fill: color-mix(in srgb, var(--mint) 26%, transparent); stroke: var(--mint); }
+.toggle[aria-checked='true'] circle { fill: var(--mint); }
+.toggle:focus-visible rect:nth-child(2) { stroke: var(--violet); stroke-width: 3; }

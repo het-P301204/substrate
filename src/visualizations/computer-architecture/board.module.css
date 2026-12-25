@@ -1,0 +1,8 @@
+.board { fill: color-mix(in srgb, var(--violet) 9%, var(--surface)); stroke: color-mix(in srgb, var(--violet) 50%, var(--line-strong)); stroke-width: 2; }
+.hole { fill: var(--surface); stroke: var(--line-strong); }
+.part rect { fill: color-mix(in srgb, var(--ink) 15%, var(--surface)); stroke: color-mix(in srgb, var(--ink) 70%, var(--line-strong)); transition: fill var(--d-quick); }
+.part[data-frame='true'] rect { fill: transparent; stroke-dasharray: 5 6; }
+.part :is(path, circle) { stroke: color-mix(in srgb, var(--ink) 55%, transparent); }
+g[data-on='true'] > .part rect { fill: color-mix(in srgb, var(--ink) 34%, var(--surface)); stroke-width: 2.6; stroke: var(--ink); }
+g[data-picked='true'] > .part rect, g:focus-visible > .part rect { stroke: var(--violet); stroke-width: 3; }
+.label text { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; fill: var(--text) !important; }

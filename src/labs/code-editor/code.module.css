@@ -1,0 +1,5 @@
+.editor { height: 100%; min-height: 0; overflow: hidden; }
+.running { background: color-mix(in srgb, var(--violet) 20%, transparent) !important; box-shadow: inset 3px 0 var(--violet); }
+.fault { background: color-mix(in srgb, var(--rose) 18%, transparent) !important; box-shadow: inset 3px 0 var(--rose); }
+.stops { width: 16px; cursor: pointer; color: transparent; }
+.dot { color: var(--rose); font-size: 0.8em; }

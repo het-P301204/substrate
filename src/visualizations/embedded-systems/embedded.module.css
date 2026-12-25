@@ -1,0 +1,14 @@
+.shelf { fill: color-mix(in srgb, var(--text-3) 7%, var(--surface)); stroke: var(--line-strong); }
+.blade { fill: color-mix(in srgb, var(--violet) 30%, var(--surface)); stroke: var(--violet); }
+.hub { fill: var(--text); stroke: none; }
+.signal { stroke: var(--line-strong); stroke-width: 2.4; }
+.signal[data-on='true'] { stroke: var(--amber); }
+.block rect { fill: color-mix(in srgb, var(--ink) 7%, var(--surface)); stroke: var(--line-strong); stroke-width: 1; }
+.block[data-past='true'] rect { fill: color-mix(in srgb, var(--ink) 30%, var(--surface)); stroke: var(--ink); }
+.block text { font-family: var(--font-ui); font-size: 12.5px; fill: var(--text); }
+.guide { stroke: var(--text-3); stroke-dasharray: 3 4; stroke-width: 1; }
+.gap { stroke: var(--ink); stroke-width: 6; stroke-linecap: butt; }
+.cursor { stroke: var(--text); stroke-width: 1.5; }
+.window { fill: color-mix(in srgb, var(--violet) 13%, transparent); stroke: none; }
+.line { stroke: var(--line-strong); stroke-width: 2.4; stroke-linejoin: miter; }
+.line[data-on='true'] { stroke: var(--cyan); }

@@ -42,13 +42,28 @@ export function useReading(sections: readonly Entry[], onSee?: (section: string)
   return { mode, change, current }
 }
 
+/** Goes to a section. Drawings that load on the way make the page longer, so the goal is checked once more on arrival. */
+function travel(id: string, tries = 2) {
+  const el = document.getElementById(id)
+  if (!el) return
+  el.scrollIntoView({ behavior: 'smooth' })
+  const stop = new AbortController(), { signal } = stop
+  // The reader has taken over.
+  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, () => stop.abort(), { signal, passive: true })
+  addEventListener('scrollend', () => {
+    stop.abort()
+    const want = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0, end = scrollY + innerHeight >= document.documentElement.scrollHeight - 4
+    if (tries && !end && Math.abs(el.getBoundingClientRect().top - want) > 16) travel(id, tries - 1)
+  }, { signal })
+}
+
 export function Contents({ sections, seen = [], current, onPick }: { sections: readonly Entry[]; seen?: string[]; current: string; onPick?: () => void }) {
   return (
     <ol className={s.contents}>
       {sections.map((section) => (
         <li key={section.id} data-seen={seen.includes(section.id)}>
           <a href={`#${section.id}`} aria-current={section.id === current ? 'true' : undefined}
-            onClick={(e) => { e.preventDefault(); onPick?.(); document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth' }); history.replaceState(history.state, '', `#${section.id}`) }}>{section.title}</a>
+            onClick={(e) => { e.preventDefault(); onPick?.(); travel(section.id); history.replaceState(history.state, '', `#${section.id}`) }}>{section.title}</a>
         </li>
       ))}
     </ol>

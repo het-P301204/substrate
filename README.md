@@ -3,7 +3,7 @@
 A personal, interactive way to learn how technology works, from moving charge to thinking machines.
 For one learner, on one computer. No accounts, no server, no tracking.
 
-**Status:** Phases 1 (interface), 2 (curriculum), 3 (lesson engine) and 5 (device explorer) complete. 15 lessons, 33 devices, 7 scenarios and 6 case studies are written. The rest of the curriculum is planned. Phase 4 (visualization engine) was not built as a phase of its own: the device explorer uses the diagrams, labs and 3D stage of Phases 1 and 3.
+**Status:** Phases 1 to 6 complete: interface, curriculum, lesson engine, visualization engine, device explorer and Engineering Lab. (Phase 4 was built last.) 15 lessons, 66 visualizations, 33 devices, 7 scenarios, 6 case studies and 79 lab experiments are written. The rest of the curriculum is planned.
 **Started:** December 2026
 
 ## Run it
@@ -16,7 +16,7 @@ npm run dev
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server |
-| `npm test` | Checks the curriculum, content links, search, atlas, logic, CPU and physics models |
+| `npm test` | Checks the curriculum, content links, search, atlas and all simulation engines, and works through every lab experiment |
 | `npm run typecheck` | TypeScript |
 | `npm run build` then `npm run preview` | Production build, served locally |
 
@@ -35,7 +35,8 @@ src/
   components/diagrams  Scroll stories, wave field, charts, the 3D stage
   illustrations/ Line drawings of devices, domains and gates
   three/         3D scenes, each loaded only when needed
-  labs/          Six interactive instruments
+  visualizations/  Drawings and models with a guided tour: engine, models and texts by subject.
+  labs/          The Engineering Lab: simulation engines, benches and experiments. Also the six quick instruments.
   pages/         One file per route
   styles/        Design tokens and global rules
 docs/design-system.md   How it should look, move and sound
@@ -98,9 +99,56 @@ Everything about devices is in `src/devices/`. One page (`pages/Device.tsx`) sho
 
 `src/devices/devices.test.ts` checks that every device has all its parts, that the seven questions are answered for every component, that no line in a diagram runs behind a box, that every switch matters, and that every link, term, formula and short form works.
 
+## The visualizations
+
+66 drawings and 3D models at `/visualizations`, in the lessons (section “See it work”), on topic pages and in search. Everything is in `src/visualizations/`.
+
+| Folder | What it holds |
+|---|---|
+| `types.ts` | Visualization, ComponentMetadata, SimulationParameter, SimulationState, VisualizationStep, DiagramNode, DiagramConnection, Signal, DataFlow |
+| `engine/` | `useSimulation.ts` (settings, time, tour, choice: no drawing), `Player.tsx` (the frame and controls around every one), `Viewport.tsx` (zoom and scrolling), `Embed.tsx` (inside a lesson) |
+| `shared/kit.tsx` | The pieces every drawing is made of: Part, Box, Wire, Traveller, Plot, Cells, Toggle |
+| `diagrams/` | Boxes and connections as data, for systems with messages on the way |
+| `components/` | 3D bodies as data, and the same bodies as a flat drawing for browsers without WebGL |
+| `<subject>/` | `models.ts` (calculations, no React), `scenes.tsx` (drawings), `index.ts` (texts, parts, settings, tour) |
+| `catalogue.ts` | One line for each, its topics, and which lesson shows what. The only part loaded at the start |
+
+A model is one of four kinds: `still` (depends on settings only), `frames` (a process with countable moments, both directions), `clock` (a formula with time in it) and `live` (the learner steers it).
+
+- **Add one:** a row in `catalogue.ts`, and a definition in the subject's `index.ts`. To show it in a lesson, add its id to `inLessons`. The section then appears by itself.
+- **A system diagram** needs no drawing code: a plan with boxes and lines, and `tell([...])` with moments such as `'amber sensor>adc: 0.74 V'`.
+- **A 3D model** is a list of boxes, discs and rings in `components/bodies.ts`. The flat drawing is made from the same list.
+- `visualizations.test.ts` draws every one with every setting at both ends, and checks that each explained part can be chosen, each stop of a tour is valid, and no number breaks. `models.test.ts` compares the calculations with results worked out another way.
+
+## The Engineering Lab
+
+Ten laboratories at `/lab`, 79 experiments, and an open bench in each. Everything is in `src/labs/`. The engines are plain TypeScript without React, so they can be tested alone.
+
+| Folder | What it holds |
+|---|---|
+| `engine/` | Boards as plain data (`board.ts`), the board editor, the inspector, undo, and `Workbench.tsx`, which saves, exports and restores |
+| `circuit-simulator/` | Modified nodal analysis with Newton's method, and a damped trapezoidal rule for time |
+| `electronics/`, `instruments/` | Parts and symbols; multimeter, oscilloscope, waveforms and measurements |
+| `digital-logic/` | Gates and clocked parts that settle after every change |
+| `cpu-simulator/` | S16, a 16-bit teaching processor, with its assembler. `ops` in `cpu.ts` is the instruction set and its documentation |
+| `microcontroller/` | `language.ts` compiles a small part of Arduino-style C++ to instructions, `machine.ts` runs them, `micro.ts` joins the pins to the circuit simulator |
+| `networking/` | Frames, ARP, IP, ICMP, UDP, TCP, DHCP, DNS, NAT, VLANs and firewall rules, followed step by step |
+| `wireless/`, `hardware-security/` | Formulas and checks in `model.ts`, scenes and their settings in `scenes.ts` |
+| `iot/`, `robotics/` | MQTT-style messages over a drawn system; a two-wheeled robot with the same language as the microcontroller |
+| `experiments/` | `rooms.ts` (the ten labs), `catalogue.ts` (one line per experiment), `texts/` (one file per lab, loaded when opened), `play.ts` (works through an experiment without a screen) |
+| `code-editor/`, `persistence/` | CodeMirror with our own compilers behind it; saving, and checking of files |
+
+- **An experiment** is data. Each step has a `when` that looks at what the simulation reports, so a step ticks itself when it is really done.
+- **Add one:** a line in `catalogue.ts`, an entry in `texts/<lab>.ts`, and a short script in `experiments.test.ts` that works through it. The tests refuse an experiment whose steps cannot be finished.
+- **Code typed by the learner never reaches JavaScript.** There is no `eval` and no `Function`. Programs are compiled to a fixed list of instructions for a virtual machine that has its own clock, stack and limits, and stops after a set amount of work in each frame.
+- **Files and saved work are checked** part by part before they are used (`persistence/files.ts`).
+- **Saved work** lies in this browser under the key `substrate-lab`, apart from the rest. `persistence/storage.ts` is the one place to change if a server should keep it one day.
+
+What each simulation leaves out is said on every lab and experiment page. In short: no heat or tolerances in circuits, no gate delays, no caches or pipelines, no interrupts or exact timing in the microcontroller, no congestion or checksums in the network, and estimates instead of measurements in radio.
+
 ## How a lesson is built
 
-Twelve sections, always in this order, under the same names: Introduction, The simple version, The fundamentals, How it works inside, Going deeper, In the real world, Part by part, How it fits together, Security and failure, Key takeaways, Check yourself, What's next.
+Up to thirteen sections, always in this order, under the same names: Introduction, The simple version, The fundamentals, How it works inside, See it work (made from the visualizations), Going deeper, In the real world, Part by part, How it fits together, Security and failure, Key takeaways, Check yourself, What's next.
 
 A section is a list of blocks. A plain string is a paragraph. Wrap blocks in `simply(...)` or `technically(...)` to show them in one mode only. Everything else appears in both.
 
@@ -124,6 +172,7 @@ Each lesson's text is its own file and loads only when it is opened, so hundreds
 - 964 of 979 lessons are plans: a title, an objective and a time, marked "Planned". Times are estimates.
 - Device interiors are representative layouts, not teardowns of real products. 3D models are built from the drawings: positions are as drawn, thickness is simplified.
 - The drone, earbuds and smart bulb have a drawing only, because they are not flat.
-- Lab models are simplified, and each one says how under its picture.
+- Visualizations explain; they do not measure. Each one says what it leaves out, on its own page.
+- Lab models are simplified, and each one says how. The microcontroller lab is not a full Arduino or ESP32.
 
-Notes, bookmarks and progress live in this browser's local storage under the key `substrate`. Clearing site data removes them.
+Notes, bookmarks and progress live in this browser's local storage under the key `substrate`, and lab work under `substrate-lab`. Clearing site data removes both.

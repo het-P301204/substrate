@@ -1,5 +1,7 @@
 import { useLocation, useParams } from 'react-router'
 import { abbreviations, devicesTeaching, domain, formatMinutes, getSubject, getTopic, labs, lessonsOf, levels, pathsWith, shortFormsIn, stages, topic, topicHref, unlocks, type Topic } from '@/content'
+import { experimentHref, experimentsOn } from '@/labs/experiments'
+import { visualizationHref, visualsOn } from '@/visualizations'
 import { usePage } from '@/lib/hooks'
 import { useStore, type TopicStatus } from '@/lib/store'
 import { StatusMark, TopicStatusMark } from '@/components/curriculum/TopicRow'
@@ -37,6 +39,9 @@ function Page({ t }: { t: Topic }) {
   const next = unlocks(t.id)
   const through = pathsWith(t.id)
   const inside = devicesTeaching(t.id)
+  // The experiment that is mainly about this topic comes first.
+  const tries = experimentsOn(t.id).sort((a, b) => a.topics.indexOf(t.id) - b.topics.indexOf(t.id))
+  const seen = visualsOn(t.id)
   const forms = shortFormsIn(JSON.stringify([t.name, t.summary, t.application, t.security, t.completion, t.prerequisites.map((p) => p.why), lessonsOf(t).map((l) => [l.title, l.objectives])])).filter((f) => abbreviations[f])
   return (
     <div data-tone={d.stratum}>
@@ -46,7 +51,9 @@ function Page({ t }: { t: Topic }) {
         <div className={c.buttons}>
           {written && <ButtonLink variant="primary" to={`/learn/${written.content}`}>Read: {written.title}</ButtonLink>}
           {lab && <ButtonLink variant={written ? 'secondary' : 'primary'} to={`/lab/${lab.id}`}>Try it: {lab.name}</ButtonLink>}
-          <ButtonLink variant={written || lab ? 'quiet' : 'secondary'} to={`/atlas?topic=${t.id}`}>See it in the atlas</ButtonLink>
+          {!lab && tries[0] && <ButtonLink variant={written ? 'secondary' : 'primary'} to={experimentHref(tries[0])}>Try it: {tries[0].title}</ButtonLink>}
+          {seen[0] && <ButtonLink variant={written || lab || tries.length ? 'secondary' : 'primary'} to={visualizationHref(seen[0])}>See it work</ButtonLink>}
+          <ButtonLink variant={written || lab || seen.length || tries.length ? 'quiet' : 'secondary'} to={`/atlas?topic=${t.id}`}>See it in the atlas</ButtonLink>
         </div>
       </header>
       <div className={`wrap ${s.body}`}>
@@ -86,6 +93,8 @@ function Page({ t }: { t: Topic }) {
       </div>
       <section className={`wrap ${c.section} ${s.foot}`}>
         {t.related.length > 0 && <div><h2>Related</h2><ul>{t.related.map((id) => <li key={id}><Go className="link" to={topicHref(topic(id))}>{topic(id).name}</Go></li>)}</ul></div>}
+        {seen.length > 0 && <div><h2>Visualizations</h2><ul>{seen.map((v) => <li key={v.id}><Go className="link" to={visualizationHref(v)}>{v.title}</Go></li>)}</ul></div>}
+        {tries.length > 0 && <div><h2>Experiments</h2><ul>{tries.map((e) => <li key={e.id}><Go className="link" to={experimentHref(e)}>{e.title}</Go></li>)}</ul></div>}
         {inside.length > 0 && <div><h2>See it in a device</h2><ul>{inside.map((x) => <li key={x.id}><Go className="link" to={`/how-things-work/${x.id}`}>{x.name}</Go></li>)}</ul></div>}
         {through.length > 0 && <div><h2>On these paths</h2><ul>{through.map((p) => <li key={p.id}><Go className="link" to={`/paths?path=${p.id}&module=${p.modules.find((m) => m.topics.includes(t.id))!.id}`}>{p.name}</Go></li>)}</ul></div>}
         {forms.length > 0 && <div><h2>Short forms used here</h2><dl>{forms.map((f) => <div key={f}><dt>{f}</dt><dd>{abbreviations[f]}</dd></div>)}</dl></div>}

@@ -8,6 +8,7 @@ import { Blocks } from '@/components/lesson/Blocks'
 import { Check } from '@/components/lesson/Check'
 import { Contents, useReading } from '@/components/lesson/Reading'
 import { References } from '@/components/lesson/References'
+import { LessonVisuals } from '@/visualizations/engine/Embed'
 import { HeaderTools } from '@/components/shell/Shell'
 import { Dialog, Expand, Meter, toast } from '@/components/ui/blocks'
 import { Button, Segmented } from '@/components/ui/controls'
@@ -73,6 +74,7 @@ function Section({ section, lesson, summary, mode }: { section: LessonSection; l
     <section id={section.id} data-section={section.id} className={s.section} aria-labelledby={`${section.id}-title`}>
       <h2 id={`${section.id}-title`}>{section.title}</h2>
       {section.id === 'intro' ? <Intro intro={lesson.intro} />
+        : section.id === 'visual' ? <LessonVisuals lesson={lesson.id} />
         : section.id === 'takeaways' ? <ul className={s.takeaways}>{lesson.takeaways.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
           : section.id === 'check' ? <Check lesson={lesson.id} questions={lesson.check.questions} />
             : section.id === 'next' ? <Next lesson={lesson} summary={summary} />

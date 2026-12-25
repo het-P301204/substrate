@@ -39,11 +39,4 @@ export const labs: Lab[] = [
   },
 ]
 
-/** Named here so the bench can show what is coming without a dead link. */
-export const plannedLabs = [
-  { name: 'Breadboard', summary: 'Place parts and wires freely, then power them up.' },
-  { name: 'Filter designer', summary: 'Combine resistors and capacitors to shape a signal.' },
-  { name: 'Bus analyser', summary: 'Read I²C and SPI traffic one bit at a time.' },
-]
-
 export const getLab = (id: string) => labs.find((lab) => lab.id === id)

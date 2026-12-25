@@ -1,0 +1,28 @@
+.symbol { stroke: var(--text); stroke-width: 2.2; }
+.symbol circle { fill: var(--surface); }
+.symbol text { font-family: var(--font-ui); font-size: 17px; stroke: none; fill: var(--text); }
+.meter, .body { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.8; }
+.spot { fill: var(--amber); stroke: var(--surface); stroke-width: 2; }
+.track { fill: var(--sunken); stroke: var(--line-strong) !important; stroke-width: 1.2; }
+.level { fill: color-mix(in srgb, var(--mint) 55%, transparent); stroke: none; }
+.dot { fill: var(--text); stroke: none; }
+.pin { fill: var(--violet); stroke: none; }
+.copper { fill: color-mix(in srgb, var(--amber) 9%, var(--surface)); stroke: color-mix(in srgb, var(--amber) 45%, var(--line-strong)); }
+.atom circle { stroke: var(--text-3); stroke-width: 1.2; }
+.atom text { font-family: var(--font-ui); font-size: 12px; fill: var(--text-3); }
+.electron { fill: var(--cyan); stroke: none; }
+.hole { fill: var(--surface); stroke: var(--violet); stroke-width: 2.2; }
+.plus { fill: var(--amber) !important; stroke: none; }
+.minus { fill: var(--cyan) !important; stroke: none; }
+.field { stroke: var(--violet); stroke-width: 1.8; stroke-dasharray: 5 5; }
+.glow { stroke: var(--amber); }
+.shine { fill: var(--rose); stroke: none; }
+.ptype { fill: color-mix(in srgb, var(--violet) 13%, var(--surface)); stroke: color-mix(in srgb, var(--violet) 60%, var(--line-strong)); }
+.ntype { fill: color-mix(in srgb, var(--cyan) 13%, var(--surface)); stroke: color-mix(in srgb, var(--cyan) 60%, var(--line-strong)); }
+.zone { fill: var(--sunken); stroke: var(--line-strong); stroke-dasharray: 4 4; }
+.fixed text { font-family: var(--font-ui); font-size: 16px; fill: var(--text-3); }
+.cover { fill: var(--surface); stroke: none; }
+.oxide { fill: var(--text-3); stroke: none; }
+.gate { fill: var(--amber); stroke: var(--amber); }
+.channel { fill: var(--cyan); stroke: none; }
+.live { stroke: var(--mint); stroke-width: 3; }

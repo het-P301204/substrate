@@ -1,10 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { useParams } from 'react-router'
 import { domain, getLab, labs, type Lab, type LabId } from '@/content'
+import { getRoom } from '@/labs/experiments'
 import { usePage } from '@/lib/hooks'
 import { Loading } from '@/components/ui/blocks'
 import { Go } from '@/components/ui/Go'
 import { NotFound } from './Fallback'
+import { RoomPage } from './LabRoom'
 import c from './common.module.css'
 import s from './lab.module.css'
 
@@ -19,7 +21,7 @@ const benches: Record<LabId, ReturnType<typeof lazy>> = {
 
 function Page({ lab }: { lab: Lab }) {
   const d = domain(lab.domain)
-  usePage(lab.name, [{ label: 'Interactive lab', to: '/lab' }, { label: lab.name }], { href: `/lab/${lab.id}`, title: lab.name, type: 'lab' }, d.stratum)
+  usePage(lab.name, [{ label: 'Engineering Lab', to: '/lab' }, { label: lab.name }], { href: `/lab/${lab.id}`, title: lab.name, type: 'lab' }, d.stratum)
   const Bench = benches[lab.id]
   const next = labs[(labs.indexOf(lab) + 1) % labs.length]
   return (
@@ -41,7 +43,9 @@ function Page({ lab }: { lab: Lab }) {
   )
 }
 
+/** The ten laboratories and the six quick instruments share this address. */
 export function Component() {
-  const lab = getLab(useParams().id!)
+  const id = useParams().id!, lab = getLab(id), room = getRoom(id)
+  if (room) return <RoomPage key={id} room={room} />
   return lab ? <Page key={lab.id} lab={lab} /> : <NotFound />
 }

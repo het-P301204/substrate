@@ -57,6 +57,23 @@ Flat devices get their model from their drawing (`three/Assembly.tsx`): case, ba
 Five kinds, each with its own shape and word: filled mint dot *Published*, half amber *Maker’s claim*, cyan ring *General principle*, dashed ring *Representative*, short line *Not published*. Use `EvidenceBadge`.
 In scenarios, a mint square means the stage works without the internet, and a cyan dot means it needs it.
 
+## Visualizations
+
+- One frame for all: Guided or Explore at the top left, labels and zoom at the top right, playback under the drawing, the tour and the settings beside it. On a phone the drawing stays in sight while the text scrolls below it.
+- Ink: amber is energy, cyan a signal on its way, mint settled or on, violet you, a control or an address, rose trouble. Set `data-ink` and use `var(--ink)`.
+- During a tour, what is being talked about keeps its full strength and the rest steps back to 60%. In 3D the chosen part glows.
+- Text in drawings is 12.5 px or larger at the size it was drawn. Narrow screens scroll the drawing sideways, they do not shrink it below 600 px.
+- Moving dashes are current or a 1, faster means more. A label travelling along a line is one message. With reduced motion everything stands at its end, and Play still works.
+
+## The lab
+
+- A bench has a wide work area and a column of 340 px: first the steps, then the selected part, then readings. On a phone the steps come first.
+- Wires: grey at rest, amber with moving dashes for current (faster means more), mint for a logical 1, cyan for a message, rose for one that is lost. Every wire also says its value in its title, and every part in the inspector.
+- Terminals are rings. A probe fills its ring with its own colour: rose, text colour, `--series-1`, `--series-2`.
+- What the bench noticed appears below the board as a sentence, in rose (it would break), amber (look at this) or cyan (a hint).
+- Nothing moves that was not calculated. With reduced motion, dashes and travelling dots stand still, and the numbers stay.
+- A step ticks itself when the simulation shows it. It can also be ticked by hand.
+
 ## Voice
 
 Plain, warm, exact. Short sentences, sentence case. Headings ask or state something ("What fits inside a watch?"). Say what a simplified model leaves out.
@@ -75,6 +92,8 @@ Three states that differ in shape and word, not only in colour: a dashed ring fo
 | Lesson | Blocks, DiagramView, Explorer, Walk, FormulaExplorer, Compare, Check, Mermaid, References, and the drawings in `visuals/` |
 | Curriculum | TopicList, TopicRow, TopicIndex, StatusMark, TopicStatusMark |
 | Devices | Viewer, Anatomy, Flows, Software, Connections (ExchangeView), Security, Electronics, ScenarioPlayer, EvidenceBadge, DeviceCard, in `src/devices/device-explorer/` |
+| Visualizations | Player, Viewport, Visual, LessonVisuals, SystemDiagram, IsoDrawing, and the kit (Part, Box, Wire, Traveller, Plot, Cells, Lamp, Toggle), in `src/visualizations/` |
+| Lab | Workbench, BoardEditor, Inspector, Steps, Multimeter, Oscilloscope, TimeChart, CodeEditor, SceneFrame, in `src/labs/` |
 | Text motion | RisingText, ReadingText, CipherText (adapted from React Bits) |
 | Shell | Sidebar, Drawer, Header with breadcrumbs, HeaderTools, QuickNote, CommandPalette, SearchPanel |
 | Diagrams | ScrollStory, ScaleZoom, WaveField, FrameJourney, PathLossChart, Canvas2D, Stage3D |

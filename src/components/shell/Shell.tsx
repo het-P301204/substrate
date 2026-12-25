@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Bookmark, BookOpen, Boxes, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass } from 'lucide-react'
+import { Bookmark, BookOpen, Boxes, ChartNetwork, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { strata } from '@/content'
@@ -16,7 +16,8 @@ const nav = [
   { to: '/', label: 'Home', icon: House },
   { to: '/explore', label: 'Explore', icon: Compass },
   { to: '/paths', label: 'Learning paths', icon: Route },
-  { to: '/lab', label: 'Interactive lab', icon: FlaskConical },
+  { to: '/visualizations', label: 'Visualizations', icon: ChartNetwork },
+  { to: '/lab', label: 'Engineering Lab', icon: FlaskConical },
   { to: '/how-things-work', label: 'How things work', icon: Boxes },
   { to: '/atlas', label: 'Technology atlas', icon: Waypoints },
   { to: '/library', label: 'Library', icon: BookOpen },

@@ -1,0 +1,17 @@
+.gate { stroke: var(--text); stroke-width: 1.8; }
+.gate[data-on='true'] { --tone: var(--mint); stroke: var(--mint); }
+.digit rect { fill: var(--surface); stroke: var(--line-strong); }
+.digit[data-on='true'] rect { fill: color-mix(in srgb, var(--ink) 18%, var(--surface)); stroke: var(--ink); }
+.digit text { font-family: var(--font-mono); font-size: 21px; fill: var(--text); }
+.carry rect { fill: color-mix(in srgb, var(--amber) 22%, var(--surface)); stroke: var(--amber); }
+.carry text { font-family: var(--font-mono); font-size: 16px; fill: var(--text); }
+.column { fill: color-mix(in srgb, var(--violet) 10%, transparent); stroke: var(--violet); stroke-width: 1.5; }
+.body { fill: color-mix(in srgb, var(--violet) 7%, var(--surface)); stroke: var(--text-2); stroke-width: 1.8; }
+.path { stroke: var(--text-3); stroke-width: 4; }
+.path[data-on='true'] { stroke: var(--mint); }
+.wave { stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: miter; }
+.edge { stroke: var(--line); stroke-dasharray: 2 5; }
+.edge[data-past='true'] { stroke: color-mix(in srgb, var(--amber) 55%, transparent); }
+.here { stroke: var(--text-3); }
+.bus path { fill: color-mix(in srgb, var(--ink) 15%, var(--surface)); stroke: var(--ink); stroke-width: 1.6; }
+.bus text { font-family: var(--font-mono); font-size: 14px; fill: var(--text); }

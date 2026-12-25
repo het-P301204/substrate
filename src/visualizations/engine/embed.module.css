@@ -1,0 +1,14 @@
+.visual { min-width: 0; }
+/* About as tall as it will be, so that the text below does not jump. */
+.visual[data-waiting='true'] { min-height: 1000px; }
+.links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); font-size: var(--t-small); }
+.lesson { display: grid; gap: var(--s5); min-width: 0; }
+.how { max-width: var(--measure); font-size: 1.05rem; color: var(--text-2); }
+.title { color: var(--text-2); }
+.title strong { color: var(--text); font-weight: 600; }
+.choose { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--s2) var(--s4); }
+.choose button { display: grid; gap: 2px; align-content: start; width: 100%; height: 100%; padding: var(--s3) 0; border-top: 2px solid var(--line-strong); transition: border-color var(--d-quick); }
+.choose button:hover { border-color: var(--text-2); }
+.choose button[aria-pressed='true'] { border-color: var(--violet); }
+.choose strong { font-weight: 600; }
+.choose span { color: var(--text-2); font-size: var(--t-small); }

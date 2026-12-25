@@ -36,8 +36,8 @@ export type Mode = 'simple' | 'technical'
    Text supports [[term-id]] / [[term-id|label]], **strong** and `code`.
    A bare string is a paragraph. A block with `in` appears in that mode only; the rest appear in both. */
 
-/** The twelve parts of a lesson, always in this order. */
-export type SectionId = 'intro' | 'simple' | 'fundamentals' | 'inside' | 'deep' | 'world' | 'parts' | 'system' | 'security' | 'takeaways' | 'check' | 'next'
+/** The parts of a lesson, always in this order. `visual` is there when a visualization explains something about it. */
+export type SectionId = 'intro' | 'simple' | 'fundamentals' | 'inside' | 'visual' | 'deep' | 'world' | 'parts' | 'system' | 'security' | 'takeaways' | 'check' | 'next'
 
 /** A new word, explained before it is used. */
 export interface Concept { name: string; body: string; term?: string }

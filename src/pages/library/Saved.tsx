@@ -6,7 +6,7 @@ import { ButtonLink, IconButton } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
 import s from './library.module.css'
 
-export const typeLabel: Record<ItemType, string> = { lesson: 'Lessons', domain: 'Domains', topic: 'Topics', device: 'Devices', lab: 'Labs', term: 'Words', diagram: 'Diagrams', path: 'Paths' }
+export const typeLabel: Record<ItemType, string> = { lesson: 'Lessons', domain: 'Domains', topic: 'Topics', device: 'Devices', lab: 'Labs', term: 'Words', diagram: 'Diagrams', path: 'Paths', visualization: 'Visualizations' }
 
 export function Component() {
   usePage('Saved', [{ label: 'Library', to: '/library' }, { label: 'Saved' }])

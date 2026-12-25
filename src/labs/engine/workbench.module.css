@@ -1,0 +1,16 @@
+.workbench { display: grid; gap: var(--s3); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.tools button { min-height: 36px; font-size: var(--t-small); padding-inline: 10px; }
+.kept { margin-right: auto; font-size: var(--t-small); color: var(--text-2); }
+.saves li { display: flex; align-items: center; border-top: 1px solid var(--line); min-height: 56px; }
+.saves li:first-child { border-top: 0; }
+.saves form { flex: 1; }
+.saves input, .name input { width: 100%; height: 42px; padding: 0 var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--sunken); }
+.open { flex: 1; min-width: 0; display: grid; padding: var(--s2) 0; }
+.open strong { font-weight: 550; overflow-wrap: anywhere; }
+.open:hover strong { color: var(--violet); }
+.open span { font-size: var(--t-small); color: var(--text-2); }
+.name { display: grid; gap: var(--s4); justify-items: start; }
+.name label { display: grid; gap: 6px; width: 100%; font-size: var(--t-small); color: var(--text-2); }
+.name input { font-size: 1rem; color: var(--text); }
+@media (max-width: 700px) { .kept { width: 100%; } .tools button { padding-inline: 8px; } }

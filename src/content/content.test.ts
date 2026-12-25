@@ -3,7 +3,7 @@ import { abbreviations, allBefore, comparisons, getComparison, getDevice, getLab
 import { catalogue } from './lessons/catalogue'
 import { readLink } from '@/components/lesson/links'
 import { adcCode, averageCurrent, drainCurrent, tmp36 } from '@/lib/physics'
-import { upgradeLessons } from '@/lib/store'
+import { upgradeLessons, upgradeVisuals } from '@/lib/store'
 import { si } from '@/lib/units'
 
 const texts: Lesson[] = []
@@ -37,7 +37,7 @@ describe('lessons', () => {
       const ids = sectionsOf(l).map((s) => s.id)
       expect(ids, l.id).toEqual(getLesson(l.id)!.sections)
       expect(ids, l.id).toEqual(order.filter((id) => ids.includes(id as never)))
-      for (const s of sectionsOf(l)) if (!['intro', 'takeaways', 'check', 'next'].includes(s.id)) expect(s.blocks.length, `${l.id} ${s.id}`).toBeGreaterThan(0)
+      for (const s of sectionsOf(l)) if (!['intro', 'visual', 'takeaways', 'check', 'next'].includes(s.id)) expect(s.blocks.length, `${l.id} ${s.id}`).toBeGreaterThan(0)
       for (const answer of Object.values(l.intro)) expect(answer.length, l.id).toBeGreaterThan(80)
       expect(l.takeaways.length, l.id).toBeGreaterThanOrEqual(4)
     }
@@ -166,6 +166,10 @@ describe('saved progress', () => {
     const now = upgradeLessons({ theme: 'dark', lessons: { 'how-wifi-works': { at: 'how', seen: ['idea', 'see-it', 'how', 'words', 'deep'], updated: 5 } }, answers: { s1: 1 } })
     expect(now.lessons['how-wifi-works']).toEqual({ at: 'inside', seen: ['simple', 'fundamentals', 'inside', 'deep'], updated: 5 })
     expect(now).toMatchObject({ theme: 'dark', answers: {} })
+  })
+  it('keeps a lesson read that was read to the end before visualizations came in', () => {
+    const all = ['intro', 'simple', 'fundamentals', 'inside', 'deep', 'world', 'system', 'takeaways', 'check', 'next'], now = upgradeVisuals({ answers: { q: 1 }, lessons: { a: { at: 'next', seen: all, updated: 1 }, b: { at: 'deep', seen: ['intro', 'deep'], updated: 1 } } })
+    expect(now.lessons.a.seen).toContain('visual'); expect(now.lessons.b.seen).toEqual(['intro', 'deep']); expect(now).toMatchObject({ answers: { q: 1 } })
   })
   it('knows the topic behind every lesson', () => { for (const l of lessons) expect(topic(l.topic).domain).toBe(l.domain) })
 })

@@ -1,0 +1,20 @@
+.head { padding-block: clamp(28px, 4.4vw, 64px) var(--s6); }
+.head > div { display: grid; gap: var(--s4); }
+.head > svg { max-width: 460px; justify-self: center; }
+.question { font-family: var(--font-display); font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.9rem); line-height: 1.25; letter-spacing: -0.015em; color: var(--tone); }
+.main { display: grid; grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr); gap: var(--s8); align-items: start; padding-block: var(--s5); }
+.list { display: grid; gap: var(--s4); }
+.list h2 { font-size: 1.9rem; }
+.side { display: grid; gap: var(--s6); }
+.side h3 { font-size: 1rem; font-weight: 600; letter-spacing: 0; margin-bottom: var(--s2); }
+.side p, .side ul:not(.links) li { color: var(--text-2); }
+.side ul:not(.links) { display: grid; gap: 4px; }
+.side ul:not(.links) li { position: relative; padding-left: 26px; }
+.side ul:not(.links) li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 14px; height: 7px; background: var(--tone); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.links a { display: flex; justify-content: space-between; gap: var(--s3); padding: 9px 0; border-top: 1px solid var(--line); font-weight: 550; }
+.links a:hover { color: var(--violet); }
+.links span { font-weight: 400; font-size: var(--t-small); color: var(--text-2); white-space: nowrap; }
+.after { display: grid; padding-top: var(--s6); }
+.after a { font-family: var(--font-display); font-size: 1.9rem; letter-spacing: -0.02em; line-height: 1.2; width: fit-content; }
+.after a:hover { color: var(--violet); }
+@media (max-width: 1000px) { .main { grid-template-columns: minmax(0, 1fr); gap: var(--s7); } .head > svg { display: none; } }

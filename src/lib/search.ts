@@ -1,8 +1,10 @@
 import { abbreviations, caseStudies, devices, domains, glossary, labs, lessonsOf, lessons, paths, scenarios, shortFormsIn, subjects, topic, topicHref, topics, type StratumId, domain as findDomain } from '@/content'
 import { deviceComparisons } from '@/devices/device-comparisons'
+import { experimentHref, experiments, room, rooms } from '@/labs/experiments'
+import { visualizationHref, visualizations, visualSubjects } from '@/visualizations'
 import { normalise } from './text'
 
-export type SearchKind = 'Lesson' | 'Domain' | 'Subject' | 'Topic' | 'Planned lesson' | 'Device' | 'Story' | 'Case study' | 'Comparison' | 'Lab' | 'Path' | 'Term' | 'Component' | 'Protocol' | 'Language' | 'Page'
+export type SearchKind = 'Lesson' | 'Domain' | 'Subject' | 'Topic' | 'Planned lesson' | 'Device' | 'Story' | 'Case study' | 'Comparison' | 'Lab' | 'Experiment' | 'Visualization' | 'Path' | 'Term' | 'Component' | 'Protocol' | 'Language' | 'Page'
 
 export interface SearchEntry {
   id: string
@@ -32,9 +34,13 @@ export const searchIndex: SearchEntry[] = [
   ...caseStudies.map((x) => ({ id: `case-${x.id}`, title: x.name, kind: 'Case study' as const, detail: x.summary, href: `/how-things-work/case-studies/${x.id}` })),
   ...deviceComparisons.map((x) => ({ id: `compare-${x.id}`, title: x.title, kind: 'Comparison' as const, detail: `${x.rows[0][0]}: ${x.rows[0][1]}, or ${x.rows[0][2].toLowerCase()}.`, href: `/how-things-work/compare?pair=${x.id}` })),
   ...labs.map((l) => ({ id: `lab-${l.id}`, title: l.name, kind: 'Lab' as const, detail: l.summary, href: `/lab/${l.id}`, tone: findDomain(l.domain).stratum })),
+  ...rooms.map((r) => ({ id: `lab-${r.id}`, title: `${r.name} lab`, kind: 'Lab' as const, detail: `${r.question} ${r.intro}`, href: `/lab/${r.id}`, tone: findDomain(r.domain).stratum })),
+  ...experiments.map((e) => ({ id: `experiment-${e.id}`, title: e.title, kind: 'Experiment' as const, detail: `${e.question} ${e.summary}`, href: experimentHref(e), tone: findDomain(room(e.lab).domain).stratum, keywords: e.topics.map((id) => topic(id).name).join(' ') })),
+  ...visualizations.map((v) => ({ id: `visual-${v.id}`, title: v.title, kind: 'Visualization' as const, detail: `${v.question} ${v.summary}`, href: visualizationHref(v), tone: findDomain(visualSubjects.find((x) => x.id === v.subject)!.domain as never).stratum, keywords: `${v.kind === 'model' ? '3D model ' : 'diagram '}${v.topics.map((id) => topic(id).name).join(' ')}` })),
   ...paths.map((p) => ({ id: `path-${p.id}`, title: p.name, kind: 'Path' as const, detail: p.promise, href: `/paths?path=${p.id}`, tone: p.tone })),
   ...glossary.map((t) => ({ id: `term-${t.id}`, title: t.name, kind: termKind[t.kind], detail: t.definition, href: `/library/glossary?term=${t.id}`, tone: findDomain(t.domain).stratum })),
   { id: 'page-atlas', title: 'Technology atlas', kind: 'Page', detail: 'How every domain connects to the others.', href: '/atlas' },
+  { id: 'page-visualizations', title: 'Visualizations', kind: 'Page', detail: 'Drawings and 3D models that explain how things work.', href: '/visualizations' },
   { id: 'page-notes', title: 'Your notes', kind: 'Page', detail: 'Everything you have written down.', href: '/library/notes' },
 ]
 
@@ -53,14 +59,14 @@ function score(query: string, item: (typeof prepared)[number]): number {
 }
 
 /** Things to open rank above things to look up when the match is equally good. */
-const weight: Record<SearchKind, number> = { Lesson: 9, Domain: 8, Device: 7, Lab: 6, Story: 5.8, 'Case study': 5.2, Comparison: 4.5, Topic: 5.5, Path: 5, Subject: 4, Page: 3, Protocol: 2, Component: 2, Language: 2, Term: 1, 'Planned lesson': 0 }
+const weight: Record<SearchKind, number> = { Lesson: 9, Domain: 8, Device: 7, Lab: 6, Experiment: 5.7, Visualization: 4.8, Story: 5.8, 'Case study': 5.2, Comparison: 4.5, Topic: 5.5, Path: 5, Subject: 4, Page: 3, Protocol: 2, Component: 2, Language: 2, Term: 1, 'Planned lesson': 0 }
 
 /** “How does a CPU work” is a question about the CPU. */
 const filler = new Set('a an the how what why when where which who is are was do does did can could should i my me you we it its of to in on for with work works working mean means happen happens explain'.split(' '))
 const askedAbout = (query: string) => query.split(' ').filter((word) => !filler.has(word)).join(' ')
 
 /** Something you can read now beats a near match on a name. Plans come last. */
-const reach: Partial<Record<SearchKind, number>> = { Lesson: 1.25, 'Planned lesson': 0.4 }
+const reach: Partial<Record<SearchKind, number>> = { Lesson: 1.25, Visualization: 0.9, 'Planned lesson': 0.4 }
 
 export function search(raw: string, kind?: SearchKind): SearchEntry[] {
   const query = normalise(raw)

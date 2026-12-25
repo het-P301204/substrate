@@ -40,3 +40,6 @@
 @media (max-width: 1000px) { .main, .neighbours, .foot { grid-template-columns: minmax(0, 1fr); } .here { order: -1; max-width: 360px; } .devices { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 1000px) { .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); } }
 @media (max-width: 520px) { .questions { grid-template-columns: minmax(0, 1fr); } .concepts button { flex-wrap: wrap; } .concepts button small { order: 3; width: 100%; margin-top: calc(var(--s3) * -1); } }
+.lab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); }
+.lab p { color: var(--text-2); max-width: 70ch; }
+.lab strong { color: var(--text); font-weight: 550; }

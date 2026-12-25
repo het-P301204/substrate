@@ -3,7 +3,9 @@ import { Plus } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Navigate, useParams, useSearchParams } from 'react-router'
 import { devicesUsing, domain, formatHours, formerDomains, getDomain, glossary, labs, lessons, lessonsOf, paths, stages, stratum, subjectsIn, topicHref, topicsIn, topicsInPath, topicsOf, type Domain, type Relation, type Stage } from '@/content'
+import { experimentsIn, rooms } from '@/labs/experiments'
 import { relationsOf } from '@/lib/atlas'
+import { visualizations, visualSubjects } from '@/visualizations'
 import { usePage } from '@/lib/hooks'
 import { useStore } from '@/lib/store'
 import { TopicList } from '@/components/curriculum/TopicRow'
@@ -78,6 +80,7 @@ function Neighbours({ d }: { d: Domain }) {
   )
 }
 
+const count = (n: number) => (n === 1 ? 'One' : String(n))
 function Page({ d }: { d: Domain }) {
   usePage(d.name, [{ label: 'Explore', to: '/explore' }, { label: stratum(d.stratum).name, to: `/explore#${d.stratum}` }, { label: d.name }], { href: `/explore/${d.id}`, title: d.name, type: 'domain' }, d.stratum)
   const progress = useStore((state) => state.topics)
@@ -104,6 +107,8 @@ function Page({ d }: { d: Domain }) {
         </div>
         <DomainArt id={d.id} />
       </header>
+      {rooms.filter((r) => r.domain === d.id).map((r) => <div key={r.id} className={`wrap ${s.lab}`}><p><strong>{r.name} lab.</strong> {r.question} {experimentsIn(r.id).length} experiments.</p><ButtonLink to={`/lab/${r.id}`}>Open the lab</ButtonLink></div>)}
+      {visualSubjects.filter((x) => x.domain === d.id).map((x) => <div key={x.id} className={`wrap ${s.lab}`}><p><strong>Visualizations.</strong> {x.about} {count(visualizations.filter((v) => v.subject === x.id).length)} to look at and change.</p><ButtonLink to={`/visualizations#${x.id}`}>See them</ButtonLink></div>)}
       {d.note && <div className="wrap"><Panel title={d.note.title}><p>{d.note.text}</p></Panel></div>}
       <section className={`wrap ${s.main}`}>
         <div className={s.intro}>

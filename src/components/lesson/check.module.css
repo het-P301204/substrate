@@ -1,0 +1,15 @@
+.check { display: grid; gap: var(--s7); max-width: var(--measure); }
+.item { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: var(--s2); }
+.item legend, .item h3 { font-size: 1.2rem; font-weight: 550; line-height: 1.35; padding: 0 0 var(--s3); letter-spacing: 0; }
+.kind { display: block; font-size: var(--t-small); font-weight: 400; color: var(--tone); padding-bottom: 2px; }
+.item label { display: flex; align-items: center; gap: var(--s3); min-height: 50px; padding: var(--s3) var(--s4); border: 1px solid var(--line-strong); border-radius: var(--r-sm); cursor: pointer; transition: border-color var(--d-quick), background var(--d-quick); }
+.item label:hover { background: var(--hover); }
+.item label:has(:focus-visible) { outline: 2px solid var(--violet); outline-offset: 2px; }
+.item input { accent-color: var(--violet); width: 18px; height: 18px; margin: 0; flex: none; }
+.item label[data-state='right'] { border-color: var(--mint); background: color-mix(in srgb, var(--mint) 12%, transparent); }
+.item label[data-state='right'] input { accent-color: var(--mint); }
+.item label[data-state='wrong'] { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 10%, transparent); }
+.item label[data-state='wrong'] input { accent-color: var(--amber); }
+.why { min-height: 3.2em; color: var(--text-2); padding-top: var(--s1); }
+.why strong { color: var(--text); }
+.model { display: grid; gap: var(--s2); justify-items: start; padding-left: var(--s4); border-left: 2px solid var(--mint); color: var(--text-2); }

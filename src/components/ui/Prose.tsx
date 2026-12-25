@@ -1,5 +1,5 @@
 import { Fragment, useRef, type ReactNode } from 'react'
-import { domain, getTerm, inSentence } from '@/content'
+import { getTerm, inSentence, lessonsIn, topic, topicHref } from '@/content'
 import { Go } from './Go'
 import s from './ui.module.css'
 
@@ -10,6 +10,8 @@ export function TermLink({ id, children }: { id: string; children?: ReactNode })
   const card = useRef<HTMLSpanElement>(null)
   const timer = useRef(0)
   if (!term) return <>{children ?? id}</>
+  const taught = topic(term.topic)
+  const lesson = lessonsIn(term.topic)[0]
 
   const show = () => {
     clearTimeout(timer.current)
@@ -33,7 +35,7 @@ export function TermLink({ id, children }: { id: string; children?: ReactNode })
       <span ref={card} popover="auto" className={s.termCard} onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={(e) => e.pointerType === 'mouse' && hideSoon()}>
         <strong>{term.name}</strong>
         <span>{term.definition}</span>
-        <Go to={`/explore/${term.domain}`} className="link">{domain(term.domain).name}</Go>
+        {lesson ? <Go to={`/learn/${lesson.id}`} className="link">Lesson: {lesson.title}</Go> : <Go to={topicHref(taught)} className="link">Topic: {taught.name}</Go>}
       </span>
     </>
   )
@@ -46,7 +48,7 @@ export function Rich({ text }: { text: string }) {
       const [id, label] = piece.slice(2, -2).split('|')
       return <TermLink key={i} id={id}>{label}</TermLink>
     }
-    if (piece.startsWith('**')) return <strong key={i}>{piece.slice(2, -2)}</strong>
+    if (piece.startsWith('**')) return <strong key={i}><Rich text={piece.slice(2, -2)} /></strong>
     if (piece.startsWith('`')) return <code key={i}>{piece.slice(1, -1)}</code>
     return <Fragment key={i}>{piece}</Fragment>
   })

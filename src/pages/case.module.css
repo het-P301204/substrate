@@ -1,0 +1,15 @@
+.facts { display: grid; gap: var(--s6); max-width: 980px; }
+.facts h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: var(--s2); }
+.facts dl > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr) 10rem; gap: var(--s4); padding: 11px 0; border-top: 1px solid var(--line); }
+.facts dt { color: var(--text-2); }
+.facts dd { margin: 0; }
+.facts dd small { display: block; color: var(--text-2); font-size: var(--t-small); margin-top: 2px; }
+.facts sup { margin-left: 4px; font-size: 0.72rem; }
+.unknown { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--s5) var(--s7); max-width: 980px; }
+.unknown li { padding-top: var(--s3); border-top: 1px dashed var(--line-strong); }
+.unknown strong { font-weight: 600; }
+.unknown p { color: var(--text-2); }
+.sources ul { counter-reset: source; }
+.sources li { counter-increment: source; }
+.sources li::before { content: counter(source) '. '; color: var(--text-3); }
+@media (max-width: 760px) { .facts dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }

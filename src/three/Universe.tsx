@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Html, Line } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { Color, Object3D, type Group, type InstancedMesh } from 'three'
-import { domains, domainsIn, relations, strata, type DomainId, type StratumId } from '@/content'
+import { domains, domainsIn, relations, strata, subjectsIn, type DomainId, type StratumId } from '@/content'
 import { useReducedMotion, useTokens } from '@/lib/hooks'
 import s from './universe.module.css'
 import { Studio, pickable } from './Studio'
@@ -11,20 +11,20 @@ import type { SceneProps } from './types'
 const toneToken = { matter: 'amber', logic: 'violet', code: 'blue', connection: 'cyan', machines: 'mint' } as const satisfies Record<StratumId, string>
 type Point = [number, number, number]
 
-/** Strata are stacked rings; each subject sits on its ring, with its concepts in orbit. */
+/** Strata are stacked rings; each domain sits on its ring, with its subjects in orbit. */
 const place = new Map<DomainId, Point>(
   strata.flatMap((layer, level) => {
     const members = domainsIn(layer.id)
-    const radius = [1.7, 1.45, 1.95, 2.35, 2.5][level]
+    const radius = members.length > 1 ? [1.7, 1.45, 1.95, 2.35, 2.5][level] : 0
     return members.map((d, i) => {
       const angle = (i / members.length) * Math.PI * 2 + level * 0.8
       return [d.id, [Math.cos(angle) * radius, (level - 2) * 0.95, Math.sin(angle) * radius] as Point] as const
     })
   }),
 )
-const orbiting = domains.flatMap((d) => d.concepts.map((_, i) => ({ id: d.id, angle: (i / d.concepts.length) * Math.PI * 2, tilt: i % 2 ? 0.5 : -0.35 })))
+const orbiting = domains.flatMap((d) => subjectsIn(d.id).map((_, i, all) => ({ id: d.id, angle: (i / all.length) * Math.PI * 2, tilt: i % 2 ? 0.5 : -0.35 })))
 
-function Concepts({ focus }: { focus?: string }) {
+function Subjects({ focus }: { focus?: string }) {
   const c = useTokens(['amber', 'violet', 'blue', 'cyan', 'mint'])
   const ref = useRef<InstancedMesh>(null)
   const dummy = useMemo(() => new Object3D(), [])
@@ -67,7 +67,7 @@ function Galaxy({ selected, onSelect, known = [], active }: SceneProps) {
         const lit = r.from === focus || r.to === focus
         return <Line key={r.from + r.to} points={[place.get(r.from)!, place.get(r.to)!]} color={lit ? c.violet : c['text-3']} lineWidth={lit ? 2 : 1} transparent opacity={lit ? 1 : focus ? 0.08 : 0.26} />
       })}
-      <Concepts focus={focus} />
+      <Subjects focus={focus} />
       {domains.map((d) => {
         const color = c[toneToken[d.stratum]]
         const lit = d.id === focus

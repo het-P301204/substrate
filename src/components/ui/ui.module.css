@@ -1,5 +1,6 @@
 /* Buttons */
 .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 42px; padding: 0 var(--s4); border-radius: var(--r-sm); font-weight: 550; font-size: 0.95rem; white-space: nowrap; transition: background var(--d-quick), color var(--d-quick), border-color var(--d-quick), scale var(--d-instant); }
+@media (max-width: 560px) { .button { white-space: normal; padding-block: 8px; line-height: 1.3; text-align: center; } }
 .button:active { scale: 0.98; }
 .button:disabled { opacity: 0.45; }
 .primary { background: var(--violet); color: var(--on-accent); }

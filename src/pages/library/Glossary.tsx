@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { domain, glossary, kindLabel, type TermKind } from '@/content'
+import { glossary, kindLabel, lessonsIn, topic, topicHref, type TermKind } from '@/content'
 import { usePage } from '@/lib/hooks'
 import { useStore } from '@/lib/store'
 import { Segmented } from '@/components/ui/controls'
@@ -38,7 +38,7 @@ export function Component() {
       {groups.map(([letter, terms]) => (
         <section key={letter} className={s.letter}>
           <h2>{letter}</h2>
-          <dl>{terms!.map((t) => <div key={t.id} id={`term-${t.id}`} data-target={t.id === target}><dt>{t.name}</dt><dd>{t.definition} <Go to={`/explore/${t.domain}`} className="link">{domain(t.domain).name}</Go></dd></div>)}</dl>
+          <dl>{terms!.map((t) => <div key={t.id} id={`term-${t.id}`} data-target={t.id === target}><dt>{t.name}</dt><dd>{t.definition} <Go to={lessonsIn(t.topic)[0] ? `/learn/${lessonsIn(t.topic)[0].id}` : topicHref(topic(t.topic))} className="link">{lessonsIn(t.topic)[0]?.title ?? topic(t.topic).name}</Go></dd></div>)}</dl>
         </section>
       ))}
       {!groups.length && <p className={s.nothing}>No word matches “{query}”.</p>}

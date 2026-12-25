@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Mode } from '@/content'
+import type { Mode, SectionId } from '@/content'
+import { formerDomains, getDomain } from '@/curriculum/domains'
 
-export type ItemType = 'lesson' | 'domain' | 'concept' | 'device' | 'lab' | 'term' | 'diagram' | 'path'
+export type ItemType = 'lesson' | 'domain' | 'topic' | 'device' | 'lab' | 'term' | 'diagram' | 'path'
 
 /** Anything that can be bookmarked, noted or remembered. `href` is its identity. */
 export interface Item {
@@ -16,13 +17,16 @@ export interface Note {
   updated: number
   about?: Item
 }
-export type ModuleStatus = 'started' | 'done'
+/** A topic you are working on, or already understand. Only the learner sets this. */
+export type TopicStatus = 'started' | 'done'
 export type ThemeChoice = 'dark' | 'light' | 'system'
 export interface LessonProgress {
   /** Section to return to. */
   at: string
   seen: string[]
   updated: number
+  /** When the learner finished it. */
+  done?: number
 }
 
 interface State {
@@ -32,7 +36,7 @@ interface State {
   bookmarks: Item[]
   notes: Note[]
   history: (Item & { at: number })[]
-  modules: Record<string, ModuleStatus>
+  topics: Record<string, TopicStatus>
   lessons: Record<string, LessonProgress>
   answers: Record<string, number>
 
@@ -44,10 +48,56 @@ interface State {
   clearHistory: () => void
   saveNote: (note: { id?: string; body: string; about?: Item }) => string
   deleteNote: (id: string) => void
-  setModule: (id: string, status?: ModuleStatus) => void
+  setTopic: (id: string, status?: TopicStatus) => void
   seeSection: (lesson: string, section: string) => void
-  answer: (question: string, option: number) => void
+  finishLesson: (lesson: string, topic: string, done: boolean) => void
+  answer: (question: string, option?: number) => void
 }
+
+/** The note dialog, which the header and any page can open. */
+export const useNoting = create<{ open: boolean; show: () => void; hide: () => void }>((set) => ({ open: false, show: () => set({ open: true }), hide: () => set({ open: false }) }))
+
+/** Before the curriculum, progress was kept on fifteen path modules. Each becomes the topic it was mostly about. */
+const moduleTopic: Record<string, string> = {
+  charge: 'voltage-current-resistance', switch: 'diodes-transistors', waves: 'frequency-wavelength', decisions: 'combinational-circuits', processor: 'fetch-decode-execute',
+  microcontroller: 'gpio', 'machine-code': 'source-to-machine-code', kernel: 'kernel-architecture', packets: 'networking-fundamentals', wifi: 'wifi-communication',
+  cloud: 'data-centres', trust: 'cryptography-basics', 'connected-sensor': 'iot-power', feedback: 'control-systems', perception: 'computer-vision',
+}
+type SavedItem = Omit<Item, 'type'> & { type: ItemType | 'concept' }
+interface SavedV1 {
+  modules?: Record<string, TopicStatus>
+  bookmarks?: SavedItem[]
+  history?: (SavedItem & { at: number })[]
+  notes?: (Omit<Note, 'about'> & { about?: SavedItem })[]
+}
+
+/** Points a saved link to a former subject or concept at the domain that now holds it. */
+function moveItem<T extends SavedItem>(item: T): T & Item {
+  const [, id] = item.href.match(/^\/explore\/([^/?]+)/) ?? []
+  const home = id && getDomain(formerDomains[id] ?? id)
+  return (home ? { ...item, href: `/explore/${home.id}`, title: home.name, type: 'domain' } : item) as T & Item
+}
+const oncePerPage = <T extends Item>(items: T[]) => items.filter((item, i) => items.findIndex((x) => x.href === item.href) === i)
+
+export function upgrade({ modules = {}, bookmarks = [], history = [], notes = [], ...rest }: SavedV1) {
+  return {
+    ...rest,
+    topics: Object.fromEntries(Object.entries(modules).flatMap(([id, status]) => (moduleTopic[id] ? [[moduleTopic[id], status]] : []))),
+    bookmarks: oncePerPage(bookmarks.map(moveItem)),
+    history: oncePerPage(history.map(moveItem)),
+    notes: notes.map((n) => ({ ...n, about: n.about && moveItem(n.about) })),
+  }
+}
+
+/** Until Phase 3 there was one lesson, with section names of its own. */
+const formerSections: Record<string, SectionId> = { idea: 'simple', 'see-it': 'fundamentals', parts: 'parts', how: 'inside', everyday: 'world', deep: 'deep', words: 'deep', security: 'security', check: 'check', next: 'next' }
+interface SavedV2 { lessons?: Record<string, LessonProgress>; answers?: Record<string, number> }
+export const upgradeLessons = <T extends SavedV2>({ lessons = {}, ...rest }: T) => ({
+  ...rest,
+  lessons: Object.fromEntries(Object.entries(lessons).map(([id, l]) => [id, { ...l, at: formerSections[l.at] ?? 'intro', seen: [...new Set(l.seen.flatMap((x) => formerSections[x] ?? []))] }])),
+  // The questions were rewritten, so old answers no longer match them.
+  answers: {},
+})
 
 export const useStore = create<State>()(
   persist(
@@ -58,7 +108,7 @@ export const useStore = create<State>()(
       bookmarks: [],
       notes: [],
       history: [],
-      modules: {},
+      topics: {},
       lessons: {},
       answers: {},
 
@@ -85,12 +135,12 @@ export const useStore = create<State>()(
         return id
       },
       deleteNote: (id) => set((s) => ({ notes: s.notes.filter((n) => n.id !== id) })),
-      setModule: (id, status) =>
+      setTopic: (id, status) =>
         set((s) => {
-          const modules = { ...s.modules }
-          if (status) modules[id] = status
-          else delete modules[id]
-          return { modules }
+          const topics = { ...s.topics }
+          if (status) topics[id] = status
+          else delete topics[id]
+          return { topics }
         }),
       seeSection: (lesson, section) =>
         set((s) => {
@@ -98,12 +148,27 @@ export const useStore = create<State>()(
           return {
             lessons: {
               ...s.lessons,
-              [lesson]: { at: section, seen: seen.includes(section) ? seen : [...seen, section], updated: Date.now() },
+              [lesson]: { ...s.lessons[lesson], at: section, seen: seen.includes(section) ? seen : [...seen, section], updated: Date.now() },
             },
           }
         }),
-      answer: (question, option) => set((s) => ({ answers: { ...s.answers, [question]: option } })),
+      finishLesson: (lesson, topic, done) =>
+        set((s) => ({
+          lessons: { ...s.lessons, [lesson]: { ...(s.lessons[lesson] ?? { at: 'next', seen: [] }), updated: Date.now(), done: done ? Date.now() : undefined } },
+          // One finished lesson starts a topic. Only the learner can say that a topic is understood.
+          topics: done && !s.topics[topic] ? { ...s.topics, [topic]: 'started' } : s.topics,
+        })),
+      answer: (question, option) =>
+        set((s) => {
+          const answers = { ...s.answers }
+          if (option === undefined) delete answers[question]
+          else answers[question] = option
+          return { answers }
+        }),
     }),
-    { name: 'substrate', version: 1 },
+    { name: 'substrate', version: 3, migrate: (saved, version) => {
+      const topics = version < 2 ? upgrade(saved as SavedV1) : saved
+      return (version < 3 ? upgradeLessons(topics as SavedV2) : topics) as State
+    } },
   ),
 )

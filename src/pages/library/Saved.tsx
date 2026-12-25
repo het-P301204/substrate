@@ -6,13 +6,13 @@ import { ButtonLink, IconButton } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
 import s from './library.module.css'
 
-export const typeLabel: Record<ItemType, string> = { lesson: 'Lessons', domain: 'Subjects', concept: 'Concepts', device: 'Devices', lab: 'Labs', term: 'Words', diagram: 'Diagrams', path: 'Paths' }
+export const typeLabel: Record<ItemType, string> = { lesson: 'Lessons', domain: 'Domains', topic: 'Topics', device: 'Devices', lab: 'Labs', term: 'Words', diagram: 'Diagrams', path: 'Paths' }
 
 export function Component() {
   usePage('Saved', [{ label: 'Library', to: '/library' }, { label: 'Saved' }])
   const { bookmarks, toggleBookmark } = useStore()
   if (!bookmarks.length)
-    return <Empty title="Nothing saved yet" action={<ButtonLink variant="primary" to="/explore">Find something to save</ButtonLink>}>Use the bookmark at the top of any lesson, subject, device or lab, and it will be here when you come back.</Empty>
+    return <Empty title="Nothing saved yet" action={<ButtonLink variant="primary" to="/explore">Find something to save</ButtonLink>}>Use the bookmark at the top of any lesson, topic, device or lab, and it will be here when you come back.</Empty>
   const types = (Object.keys(typeLabel) as ItemType[]).filter((t) => bookmarks.some((b) => b.type === t))
   return (
     <div className={s.groups}>

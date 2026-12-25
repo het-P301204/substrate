@@ -1,45 +1,8 @@
-/** Content is plain data. Phase 2 adds entries here; no component has to change. */
+/** Content is plain data. The curriculum has its own folder and types, in `src/curriculum`. */
 
-export type StratumId = 'matter' | 'logic' | 'code' | 'connection' | 'machines'
+import type { DomainId, StratumId } from '@/curriculum'
 
-export interface Stratum {
-  id: StratumId
-  name: string
-  summary: string
-}
-
-export type DomainId =
-  | 'physics' | 'electricity' | 'semiconductors'
-  | 'digital-logic' | 'computer-architecture'
-  | 'programming' | 'embedded' | 'operating-systems'
-  | 'networking' | 'wireless' | 'data-centres' | 'security'
-  | 'smart-devices' | 'iot' | 'robotics' | 'ai-systems'
-
-export interface Concept {
-  id: string
-  name: string
-  summary: string
-}
-
-export interface Domain {
-  id: DomainId
-  name: string
-  stratum: StratumId
-  /** One line, plain language. */
-  summary: string
-  /** The question that makes someone want to open this. */
-  question: string
-  intro: string
-  concepts: Concept[]
-  prerequisites: DomainId[]
-}
-
-/** Reads as a sentence: "{from} {verb} {to}". */
-export interface Relation {
-  from: DomainId
-  to: DomainId
-  verb: string
-}
+export type * from '@/curriculum/types'
 
 export type TermKind = 'term' | 'component' | 'protocol' | 'language'
 
@@ -49,57 +12,10 @@ export interface Term {
   kind: TermKind
   domain: DomainId
   definition: string
+  /** Curriculum topic that teaches it. The card links there, or to its lesson once one is written. */
+  topic: string
 }
-
-export type PartKind =
-  | 'chip' | 'board' | 'battery' | 'coil' | 'lens' | 'motor' | 'antenna'
-  | 'speaker' | 'display' | 'sensor' | 'fan' | 'led' | 'port'
-
-export interface Part {
-  id: string
-  name: string
-  kind: PartKind
-  role: string
-  domain: DomainId
-  /** Centre and size on the device's 320 x 320 drawing. */
-  x: number
-  y: number
-  w: number
-  h: number
-}
-
-export interface Device {
-  id: string
-  name: string
-  question: string
-  summary: string
-  /** What happens inside, start to finish, for one everyday action. */
-  action: string
-  steps: { title: string; body: string; parts: string[] }[]
-  parts: Part[]
-  scene?: 'smartwatch' | 'robot'
-}
-
-export interface PathModule {
-  id: string
-  title: string
-  domain: DomainId
-  outcome: string
-  /** Planning estimate, in minutes. */
-  minutes: number
-  requires: string[]
-  col: number
-  row: number
-  lesson?: string
-}
-
-export interface LearningPath {
-  id: string
-  name: string
-  tone: StratumId
-  promise: string
-  modules: string[]
-}
+export type TechnicalTerm = Term
 
 export type LabId = 'logic' | 'circuit' | 'signal' | 'cpu' | 'packet' | 'motherboard'
 
@@ -109,54 +25,135 @@ export interface Lab {
   question: string
   summary: string
   domain: DomainId
+  /** The curriculum topic it lets you practise. */
+  topic: string
   tryThis: string[]
 }
 
 export type Mode = 'simple' | 'technical'
 
-/** Prose supports [[term-id]] / [[term-id|label]], **strong** and `code`. */
-export type Block =
+/* ---- Lessons ----
+   Text supports [[term-id]] / [[term-id|label]], **strong** and `code`.
+   A bare string is a paragraph. A block with `in` appears in that mode only; the rest appear in both. */
+
+/** The twelve parts of a lesson, always in this order. */
+export type SectionId = 'intro' | 'simple' | 'fundamentals' | 'inside' | 'deep' | 'world' | 'parts' | 'system' | 'security' | 'takeaways' | 'check' | 'next'
+
+/** A new word, explained before it is used. */
+export interface Concept { name: string; body: string; term?: string }
+/** Where the idea turns up in real life. */
+export interface Example { title: string; body: string; to?: string }
+
+/** Boxes on a grid, joined by links. One drawing can be explored, or walked through step by step. */
+export interface Diagram {
+  /** What the drawing shows, for people who cannot see it. */
+  label: string
+  /** id: [name, column, row, layer that gives its colour] */
+  nodes: Record<string, [name: string, column: number, row: number, tone?: StratumId]>
+  /** 'a>b' flows one way, 'a<>b' both ways. Add ': label' to name what travels. */
+  links: string[]
+  /** An outline around several boxes, from one grid cell to another. */
+  frames?: { name: string; from: [column: number, row: number]; to: [column: number, row: number] }[]
+}
+/** One step of a process, and the boxes that take part in it. */
+export interface WalkStep { title: string; body: string; technical?: string; at: string[] }
+
+/** One part of a system. Its id matches a box in the diagram. */
+export interface ComponentDetail {
+  id: string
+  name: string
+  purpose: string
+  how: string
+  technical?: string
+  inputs: string
+  outputs: string
+  connects: string
+  common?: string
+  /** Curriculum topic to read next. */
+  topic?: string
+  /** Devices also answer these two. */
+  what?: string
+  fails?: string
+}
+
+export interface FormulaInput { symbol: string; name: string; unit: string; min: number; max: number; value: number; step?: number; /** Spread the slider over powers of ten. */ log?: boolean }
+export interface Formula {
+  tex: string
+  inputs: FormulaInput[]
+  result: { symbol: string; name: string; unit: string; of: (v: Record<string, number>) => number }
+  /** Says what the numbers mean. */
+  say?: (v: Record<string, number>, result: number) => string
+}
+
+export interface Comparison {
+  id: string
+  title: string
+  names: [string, string]
+  rows: [aspect: string, first: string, second: string][]
+  /** Situations to decide between them. */
+  cases: { need: string; pick: 0 | 1 | 'both'; why: string }[]
+}
+
+export type LessonVisual = 'wave-field' | 'electron-wire' | 'lattice' | 'mosfet' | 'logic' | 'binary' | 'cpu' | 'dram' | 'adc' | 'radio-duty'
+
+export type Block = string | ({ in?: Mode } & (
   | { type: 'prose'; text: string }
   | { type: 'statement'; text: string }
   | { type: 'note'; title: string; text: string }
+  | { type: 'concepts'; items: Concept[] }
+  | { type: 'examples'; items: Example[] }
+  | { type: 'explorer'; diagram: Diagram; components: ComponentDetail[] }
+  | { type: 'walk'; title: string; diagram: Diagram; steps: WalkStep[] }
+  | { type: 'mermaid'; code: string; label: string; caption: string }
   | { type: 'visual'; visual: LessonVisual; caption: string }
-  | { type: 'parts'; items: { name: string; body: string; term?: string }[] }
   | { type: 'story'; visual: 'frame-journey'; steps: { title: string; body: string }[] }
-  | { type: 'examples'; items: { title: string; body: string }[] }
   | { type: 'equation'; tex: string; where: { symbol: string; meaning: string }[] }
+  | ({ type: 'formula' } & Formula)
+  | { type: 'compare'; id: string }
   | { type: 'chart'; chart: 'path-loss'; caption: string }
   | { type: 'code'; language: string; title: string; code: string; notes: { line: number; text: string }[] }
   | { type: 'expand'; title: string; text: string }
   | { type: 'terms'; ids: string[] }
-  | { type: 'quiz'; questions: Question[] }
-  | { type: 'related' }
+))
 
-export type LessonVisual = 'wave-field'
+export interface LessonSection { id: SectionId; title: string; blocks: Block[] }
 
-export interface Question {
-  id: string
-  prompt: string
-  options: string[]
-  answer: number
-  why: string
-}
+/** `why` explains the answer whether it is right or wrong. */
+export interface Answer { text: string; why: string; right?: true }
+export type QuestionKind = 'choice' | 'concept' | 'scenario' | 'practice'
+/** Pick from `answers`, or think first and compare with a `model` answer. */
+export type Question = { id: string; kind: QuestionKind; prompt: string } & ({ answers: Answer[] } | { model: string })
+export interface KnowledgeCheck { questions: Question[] }
 
-export interface LessonSection {
-  id: string
-  title: string
-  /** Blocks shown in both modes go in `shared`, after the mode-specific ones. */
-  simple: Block[]
-  technical: Block[]
-  shared?: Block[]
-}
+/** `supports` says which claim the source backs. */
+export interface Reference { title: string; publisher: string; url: string; supports: string }
+export interface RelatedLesson { label: string; to: string; why: string }
 
+/** The body of a lesson. Title, time, topic and prerequisites come from its plan in the curriculum. */
 export interface Lesson {
+  id: string
+  intro: { what: string; why: string; problem: string; where: string; engineer: string }
+  simple: Block[]
+  fundamentals: Block[]
+  inside: Block[]
+  deep: Block[]
+  world: Block[]
+  parts?: Block[]
+  system: Block[]
+  security?: Block[]
+  takeaways: string[]
+  check: KnowledgeCheck
+  related: RelatedLesson[]
+  references: Reference[]
+}
+
+/** What the rest of the app needs to know about a lesson, without loading its text. */
+export interface LessonSummary {
   id: string
   title: string
   domain: DomainId
-  summary: string
+  topic: string
   minutes: number
-  representative: boolean
-  sections: LessonSection[]
-  related: { label: string; to: string; why: string }[]
+  summary: string
+  sections: SectionId[]
 }

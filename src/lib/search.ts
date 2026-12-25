@@ -1,6 +1,8 @@
-import { devices, domains, glossary, labs, lessons, paths, type StratumId, domain as findDomain } from '@/content'
+import { abbreviations, caseStudies, devices, domains, glossary, labs, lessonsOf, lessons, paths, scenarios, shortFormsIn, subjects, topic, topicHref, topics, type StratumId, domain as findDomain } from '@/content'
+import { deviceComparisons } from '@/devices/device-comparisons'
+import { normalise } from './text'
 
-export type SearchKind = 'Lesson' | 'Subject' | 'Concept' | 'Device' | 'Lab' | 'Path' | 'Term' | 'Component' | 'Protocol' | 'Language' | 'Page'
+export type SearchKind = 'Lesson' | 'Domain' | 'Subject' | 'Topic' | 'Planned lesson' | 'Device' | 'Story' | 'Case study' | 'Comparison' | 'Lab' | 'Path' | 'Term' | 'Component' | 'Protocol' | 'Language' | 'Page'
 
 export interface SearchEntry {
   id: string
@@ -9,47 +11,69 @@ export interface SearchEntry {
   detail: string
   href: string
   tone?: StratumId
+  /** Other words people may type. Matched, not shown. */
+  keywords?: string
 }
 
 const termKind = { term: 'Term', component: 'Component', protocol: 'Protocol', language: 'Language' } as const
 
 export const searchIndex: SearchEntry[] = [
-  ...lessons.map((l) => ({ id: `lesson-${l.id}`, title: l.title, kind: 'Lesson' as const, detail: l.summary, href: `/learn/${l.id}`, tone: findDomain(l.domain).stratum })),
-  ...domains.map((d) => ({ id: `domain-${d.id}`, title: d.name, kind: 'Subject' as const, detail: d.summary, href: `/explore/${d.id}`, tone: d.stratum })),
-  ...domains.flatMap((d) => d.concepts.map((c) => ({ id: `concept-${d.id}-${c.id}`, title: c.name, kind: 'Concept' as const, detail: c.summary, href: `/explore/${d.id}?concept=${c.id}`, tone: d.stratum }))),
-  ...devices.map((d) => ({ id: `device-${d.id}`, title: d.name, kind: 'Device' as const, detail: d.summary, href: `/how-things-work/${d.id}` })),
+  ...lessons.map((l) => ({ id: `lesson-${l.id}`, title: l.title, kind: 'Lesson' as const, detail: l.summary, href: `/learn/${l.id}`, tone: findDomain(l.domain).stratum, keywords: topic(l.topic).keywords.join(' ') })),
+  ...domains.map((d) => ({ id: `domain-${d.id}`, title: d.name, kind: 'Domain' as const, detail: d.summary, href: `/explore/${d.id}`, tone: d.stratum })),
+  ...subjects.map((x) => ({ id: `subject-${x.id}`, title: x.name, kind: 'Subject' as const, detail: x.summary, href: `/explore/${x.domain}?subject=${x.id}`, tone: findDomain(x.domain).stratum })),
+  ...topics.map((t) => ({
+    id: `topic-${t.id}`, title: t.name, kind: 'Topic' as const, detail: t.summary, href: topicHref(t), tone: findDomain(t.domain).stratum,
+    keywords: [...t.keywords, ...shortFormsIn(t.name).map((form) => abbreviations[form] ?? '')].join(' '),
+  })),
+  // Written lessons are listed above. These lead to the topic that will hold them.
+  ...topics.flatMap((t) => lessonsOf(t).filter((l) => l.status === 'planned').map((l) => ({ id: `plan-${l.id}`, title: l.title, kind: 'Planned lesson' as const, detail: `${l.objectives[0]}. Part of ${t.name}, not written yet.`, href: `${topicHref(t)}#${l.id}`, tone: findDomain(t.domain).stratum }))),
+  ...devices.map((d) => ({ id: `device-${d.id}`, title: d.name, kind: 'Device' as const, detail: d.summary, href: `/how-things-work/${d.id}`, keywords: d.keywords })),
+  ...scenarios.map((x) => ({ id: `scenario-${x.id}`, title: x.title, kind: 'Story' as const, detail: x.summary, href: `/how-things-work/scenarios/${x.id}`, keywords: x.question })),
+  ...caseStudies.map((x) => ({ id: `case-${x.id}`, title: x.name, kind: 'Case study' as const, detail: x.summary, href: `/how-things-work/case-studies/${x.id}` })),
+  ...deviceComparisons.map((x) => ({ id: `compare-${x.id}`, title: x.title, kind: 'Comparison' as const, detail: `${x.rows[0][0]}: ${x.rows[0][1]}, or ${x.rows[0][2].toLowerCase()}.`, href: `/how-things-work/compare?pair=${x.id}` })),
   ...labs.map((l) => ({ id: `lab-${l.id}`, title: l.name, kind: 'Lab' as const, detail: l.summary, href: `/lab/${l.id}`, tone: findDomain(l.domain).stratum })),
   ...paths.map((p) => ({ id: `path-${p.id}`, title: p.name, kind: 'Path' as const, detail: p.promise, href: `/paths?path=${p.id}`, tone: p.tone })),
   ...glossary.map((t) => ({ id: `term-${t.id}`, title: t.name, kind: termKind[t.kind], detail: t.definition, href: `/library/glossary?term=${t.id}`, tone: findDomain(t.domain).stratum })),
-  { id: 'page-atlas', title: 'Technology atlas', kind: 'Page', detail: 'How every subject connects to the others.', href: '/atlas' },
+  { id: 'page-atlas', title: 'Technology atlas', kind: 'Page', detail: 'How every domain connects to the others.', href: '/atlas' },
   { id: 'page-notes', title: 'Your notes', kind: 'Page', detail: 'Everything you have written down.', href: '/library/notes' },
 ]
 
-const normalise = (text: string) =>
-  text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\-’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
-
-const prepared = searchIndex.map((entry) => ({ entry, title: normalise(entry.title), squashed: normalise(entry.title).replaceAll(' ', ''), detail: normalise(entry.detail) }))
+const prepared = searchIndex.map((entry) => ({ entry, title: normalise(entry.title), squashed: normalise(entry.title).replaceAll(' ', ''), detail: normalise(entry.detail), keywords: normalise(entry.keywords ?? '') }))
 
 function score(query: string, item: (typeof prepared)[number]): number {
   const squashedQuery = query.replaceAll(' ', '')
   if (item.title === query || item.squashed === squashedQuery) return 100
   if (item.title.startsWith(query) || item.squashed.startsWith(squashedQuery)) return 80
   if (item.title.split(' ').some((word) => word.startsWith(query))) return 65
+  if (` ${item.keywords}`.includes(` ${query}`)) return 55
   const words = query.split(' ')
   if (words.every((word) => item.title.includes(word))) return 50
-  if (words.every((word) => word.length > 1 && (item.title.includes(word) || item.detail.includes(word)))) return 25
+  if (words.every((word) => word.length > 1 && (item.title.includes(word) || item.detail.includes(word) || item.keywords.includes(word)))) return 25
   return 0
 }
 
 /** Things to open rank above things to look up when the match is equally good. */
-const weight: Record<SearchKind, number> = { Lesson: 9, Subject: 8, Device: 7, Lab: 6, Path: 5, Concept: 4, Page: 3, Protocol: 2, Component: 2, Language: 2, Term: 1 }
+const weight: Record<SearchKind, number> = { Lesson: 9, Domain: 8, Device: 7, Lab: 6, Story: 5.8, 'Case study': 5.2, Comparison: 4.5, Topic: 5.5, Path: 5, Subject: 4, Page: 3, Protocol: 2, Component: 2, Language: 2, Term: 1, 'Planned lesson': 0 }
+
+/** “How does a CPU work” is a question about the CPU. */
+const filler = new Set('a an the how what why when where which who is are was do does did can could should i my me you we it its of to in on for with work works working mean means happen happens explain'.split(' '))
+const askedAbout = (query: string) => query.split(' ').filter((word) => !filler.has(word)).join(' ')
+
+/** Something you can read now beats a near match on a name. Plans come last. */
+const reach: Partial<Record<SearchKind, number>> = { Lesson: 1.25, 'Planned lesson': 0.4 }
 
 export function search(raw: string, kind?: SearchKind): SearchEntry[] {
   const query = normalise(raw)
+  const found = lookUp(query, kind)
+  const about = askedAbout(query)
+  // Exact matches first, then everything about the same thing.
+  return !about || about === query ? found : [...new Set([...found, ...lookUp(about, kind)])]
+}
+function lookUp(query: string, kind?: SearchKind): SearchEntry[] {
   const pool = kind ? prepared.filter((item) => item.entry.kind === kind) : prepared
   if (!query) return kind ? pool.map((item) => item.entry) : []
   return pool
-    .map((item) => ({ entry: item.entry, points: score(query, item) }))
+    .map((item) => ({ entry: item.entry, points: score(query, item) * (reach[item.entry.kind] ?? 1) }))
     .filter((hit) => hit.points > 0)
     .sort((a, b) => b.points - a.points || weight[b.entry.kind] - weight[a.entry.kind] || a.entry.title.localeCompare(b.entry.title))
     .map((hit) => hit.entry)

@@ -50,9 +50,20 @@ Use space and hairlines first. A filled surface is for things you operate or tha
 
 Every scene goes through `Stage3D`: loaded when near, paused off screen, replaced by a drawing when WebGL is missing. Labels are HTML. Dragging turns the model, and the wheel and vertical swipes still scroll the page.
 
+Flat devices get their model from their drawing (`three/Assembly.tsx`): case, battery, board, components, display, stacked and pulled apart.
+
+## How a fact is known
+
+Five kinds, each with its own shape and word: filled mint dot *Published*, half amber *Maker’s claim*, cyan ring *General principle*, dashed ring *Representative*, short line *Not published*. Use `EvidenceBadge`.
+In scenarios, a mint square means the stage works without the internet, and a cyan dot means it needs it.
+
 ## Voice
 
 Plain, warm, exact. Short sentences, sentence case. Headings ask or state something ("What fits inside a watch?"). Say what a simplified model leaves out.
+
+## Planned, available, completed
+
+Three states that differ in shape and word, not only in colour: a dashed ring for *Planned*, a cyan ring for *Ready to read* (or "1 of 5 ready"), a mint tick for *Understood*. Use `StatusMark` for a lesson and `TopicStatusMark` for a topic.
 
 ## Components
 
@@ -61,6 +72,9 @@ Plain, warm, exact. Short sentences, sentence case. Headings ask or state someth
 | Controls | Button, ButtonLink, IconButton, Segmented, Slider, Switch |
 | Content | Expand, Tabs, Panel, Figure, Meter, Status, CodeBlock, Equation, TermLink, Rich |
 | Feedback | Dialog, toast, Empty, Loading |
+| Lesson | Blocks, DiagramView, Explorer, Walk, FormulaExplorer, Compare, Check, Mermaid, References, and the drawings in `visuals/` |
+| Curriculum | TopicList, TopicRow, TopicIndex, StatusMark, TopicStatusMark |
+| Devices | Viewer, Anatomy, Flows, Software, Connections (ExchangeView), Security, Electronics, ScenarioPlayer, EvidenceBadge, DeviceCard, in `src/devices/device-explorer/` |
 | Text motion | RisingText, ReadingText, CipherText (adapted from React Bits) |
 | Shell | Sidebar, Drawer, Header with breadcrumbs, HeaderTools, QuickNote, CommandPalette, SearchPanel |
 | Diagrams | ScrollStory, ScaleZoom, WaveField, FrameJourney, PathLossChart, Canvas2D, Stage3D |

@@ -9,7 +9,7 @@ export function NotFound() {
   const search = usePalette((p) => p.show)
   return (
     <div className="wrap">
-      <Empty title="There is nothing at this address" action={<div style={{ display: 'flex', gap: 8 }}><Button variant="primary" onClick={search}>Search</Button><ButtonLink to="/explore">Browse subjects</ButtonLink></div>}>
+      <Empty title="There is nothing at this address" action={<div style={{ display: 'flex', gap: 8 }}><Button variant="primary" onClick={search}>Search</Button><ButtonLink to="/explore">Browse domains</ButtonLink></div>}>
         The link may be mistyped, or it may point to something that has not been written yet.
       </Empty>
     </div>

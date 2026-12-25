@@ -68,5 +68,6 @@ function Arm({ joints = [0, 0, 0, 0, 0.5], selected, onSelect }: SceneProps) {
 }
 
 export default function RobotArm(props: SceneProps) {
-  return <Studio active={props.active} camera={[3.4, 2, 7]} fit={[5.6, 5.4]} target={[0, 0.2, 0]} fov={30} refresh={[props.joints, props.selected]}><Arm {...props} /></Studio>
+  const zoom = props.zoom ?? 1
+  return <Studio active={props.active} camera={[3.4, 2, 7]} fit={[5.6 / zoom, 5.4 / zoom]} target={[0, 0.2, 0]} fov={30} refresh={[props.joints, props.selected]}><Arm {...props} /></Studio>
 }

@@ -16,6 +16,7 @@
 .edgeDim path { opacity: 0.25; }
 .edgeOn path { stroke: var(--cyan) !important; stroke-width: 2.2 !important; }
 .panel { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s6) var(--s5); border-left: 1px solid var(--line); overflow-y: auto; align-items: flex-start; }
+.panel > * { flex-shrink: 0; }
 .panel h2 { font-size: 1.9rem; }
 .panelHead { display: flex; justify-content: space-between; align-items: start; gap: var(--s3); width: 100%; }
 .links { width: 100%; }
@@ -32,6 +33,8 @@
 .chain p strong { font-weight: 500; }
 .finder { margin-top: auto; padding-top: var(--s5); width: 100%; display: grid; gap: var(--s3); border-top: 1px solid var(--line); }
 .finder h3 { font-size: 1.05rem; }
+.threads button { padding: 5px 0; color: var(--text-2); }
+.threads button:hover, .threads button[aria-pressed='true'] { color: var(--violet); }
 .finder label { display: grid; grid-template-columns: 3.4rem 1fr; align-items: center; color: var(--text-2); font-size: var(--t-small); }
 .finder select { height: 40px; padding: 0 var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: 0.95rem; width: 100%; min-width: 0; }
 @media (max-width: 1000px) { .page { grid-template-columns: minmax(0, 1fr); height: auto; } .canvas { height: 62dvh; min-height: 420px; } .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; } }

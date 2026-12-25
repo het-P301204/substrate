@@ -36,7 +36,7 @@ function Layer({ y, children }: { y: number; children: ReactNode }) {
   return <group ref={ref} position-y={y}>{children}</group>
 }
 
-function Watch({ explode = 0, selected, onSelect }: SceneProps) {
+function Watch({ explode = 0, selected, onSelect, bare, labels = true }: SceneProps) {
   const c = useTokens(['violet', 'cyan', 'mint', 'amber'])
   const light = useTheme() === 'light'
   const face = useFace(c.violet, c.cyan)
@@ -46,7 +46,7 @@ function Watch({ explode = 0, selected, onSelect }: SceneProps) {
   const metal = light ? '#a9b1c4' : '#8b95ad'
   const lit = (id: string, base = 0) => ({ emissive: selected === id ? c.violet : '#000', emissiveIntensity: selected === id ? 0.75 : base })
   const pick = (id: string) => pickable(id, onSelect)
-  const apart = explode > 0.45
+  const apart = labels && explode > 0.45
   const flat: [number, number, number] = [-Math.PI / 2, 0, 0]
   return (
     <group rotation-y={0.5}>
@@ -57,10 +57,10 @@ function Watch({ explode = 0, selected, onSelect }: SceneProps) {
         </group>
         <Label beside={1.75} title="Display and touch" visible={apart} />
       </Layer>
-      <Layer y={-0.12 + explode * 0.62}>
+      {!bare && <Layer y={-0.12 + explode * 0.62}>
         <mesh rotation={flat}><extrudeGeometry args={[ring, { depth: 0.38, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.04, bevelSegments: 4, curveSegments: 24 }]} /><meshStandardMaterial color={metal} metalness={1} roughness={0.28} /></mesh>
         <mesh position={[1.22, 0.2, -0.45]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.13, 0.13, 0.16, 28]} /><meshStandardMaterial color={metal} metalness={1} roughness={0.35} /></mesh>
-      </Layer>
+      </Layer>}
       <Layer y={0.13 + explode * 0.12}>
         <RoundedBox args={[1.72, 0.05, 1.1]} radius={0.02} position={[0, 0, -0.5]}><meshStandardMaterial color={light ? '#3f3a86' : '#2c2b60'} roughness={0.6} /></RoundedBox>
         <group {...pick('soc')}><RoundedBox args={[0.62, 0.1, 0.62]} radius={0.02} position={[-0.42, 0.07, -0.5]}><meshStandardMaterial color="#1a2036" roughness={0.4} metalness={0.4} {...lit('soc')} /></RoundedBox></group>
@@ -74,7 +74,7 @@ function Watch({ explode = 0, selected, onSelect }: SceneProps) {
         <Label beside={1.75} title="Battery" visible={apart} />
       </Layer>
       <Layer y={-0.2 - explode * 1.1}>
-        <mesh rotation={flat}><extrudeGeometry args={[back, { depth: 0.06, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 20 }]} /><meshStandardMaterial color={light ? '#7d869c' : '#4a556f'} metalness={0.8} roughness={0.4} /></mesh>
+        {!bare && <mesh rotation={flat}><extrudeGeometry args={[back, { depth: 0.06, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 20 }]} /><meshStandardMaterial color={light ? '#7d869c' : '#4a556f'} metalness={0.8} roughness={0.4} /></mesh>}
         <group {...pick('heart')}>
           <mesh position-y={0.11}><cylinderGeometry args={[0.52, 0.56, 0.06, 48]} /><meshStandardMaterial color="#10162a" roughness={0.15} metalness={0.5} {...lit('heart')} /></mesh>
           {[0, 1, 2, 3].map((i) => <mesh key={i} position={[Math.cos(i * 1.571) * 0.27, 0.15, Math.sin(i * 1.571) * 0.27]}><cylinderGeometry args={[0.07, 0.07, 0.02, 20]} /><meshStandardMaterial color={c.mint} emissive={c.mint} emissiveIntensity={1} /></mesh>)}
@@ -85,6 +85,6 @@ function Watch({ explode = 0, selected, onSelect }: SceneProps) {
   )
 }
 
-export default function Smartwatch(props: SceneProps) {
-  return <Studio active={props.active} camera={[0, 3.6, 7.4]} fit={[5.7, 5]} shift={0.95} fov={28} refresh={[props.explode, props.selected]}><Watch {...props} /></Studio>
+export default function Smartwatch({ zoom = 1, ...props }: SceneProps) {
+  return <Studio active={props.active} camera={[0, 3.6, 7.4]} fit={[5.7 / zoom, 5 / zoom]} shift={0.95} fov={28} refresh={[props.explode, props.selected, props.bare, props.labels]}><Watch {...props} /></Studio>
 }

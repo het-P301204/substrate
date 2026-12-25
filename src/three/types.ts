@@ -1,3 +1,5 @@
+import type { Plan } from '@/content'
+
 export interface SceneProps {
   /** False while off screen; the scene then stops rendering. */
   active: boolean
@@ -9,4 +11,14 @@ export interface SceneProps {
   joints?: number[]
   /** Ids to draw as already explored. */
   known?: string[]
+  /** 1 shows the whole model, 2 comes twice as close. */
+  zoom?: number
+  /** Leaves the outer case away. */
+  bare?: boolean
+  /** Names beside the layers. On unless told otherwise. */
+  labels?: boolean
+  /** What to build, for the scene that makes a model from a drawing. */
+  plan?: Plan
+  /** Show one layer alone. */
+  only?: string
 }

@@ -1,182 +1,127 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUpDown, Check } from 'lucide-react'
-import { useParams } from 'react-router'
-import { domain, getLesson, getTerm, modules, type Block, type Lesson, type LessonSection, type LessonVisual, type Mode, type Question } from '@/content'
+import { useCallback, useMemo, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpDown, Check as Tick, NotebookPen } from 'lucide-react'
+import { useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { abbreviations, domain, getLesson, lessons, lessonsIn, loadLesson, sectionsOf, shortFormsIn, topic, topicHref, unlocks, type Lesson, type LessonSection, type LessonSummary, type Mode, type Topic } from '@/content'
 import { usePage } from '@/lib/hooks'
-import { useStore } from '@/lib/store'
-import { FrameJourney } from '@/components/diagrams/FrameJourney'
-import { ScrollStory } from '@/components/diagrams/ScrollStory'
-import { WaveField } from '@/components/diagrams/WaveField'
+import { useNoting, useStore } from '@/lib/store'
+import { Blocks } from '@/components/lesson/Blocks'
+import { Check } from '@/components/lesson/Check'
+import { Contents, useReading } from '@/components/lesson/Reading'
+import { References } from '@/components/lesson/References'
 import { HeaderTools } from '@/components/shell/Shell'
-import { Dialog, Expand, Figure, Loading, Panel, Status, toast } from '@/components/ui/blocks'
+import { Dialog, Expand, Meter, toast } from '@/components/ui/blocks'
 import { Button, Segmented } from '@/components/ui/controls'
-import { CodeBlock } from '@/components/ui/CodeBlock'
 import { Go } from '@/components/ui/Go'
-import { Rich, TermLink } from '@/components/ui/Prose'
-import { ReadingText, RisingText } from '@/components/ui/TextMotion'
+import { Rich } from '@/components/ui/Prose'
+import { RisingText } from '@/components/ui/TextMotion'
 import { NotFound } from './Fallback'
+import c from './common.module.css'
 import s from './lesson.module.css'
 
-const Equation = lazy(() => import('@/components/ui/Equation'))
-const PathLossChart = lazy(() => import('@/components/diagrams/PathLossChart'))
-const visuals: Record<LessonVisual, () => React.JSX.Element> = { 'wave-field': WaveField }
+/** The text of a lesson is fetched before the page opens. */
+export const loader = ({ params }: LoaderFunctionArgs) => loadLesson(params.id!)
 
-function Quiz({ questions }: { questions: Question[] }) {
-  const { answers, answer } = useStore()
+const questions = { what: 'What is it?', why: 'Why does it exist?', problem: 'What problem does it solve?', where: 'Where is it used?', engineer: 'Why should an engineer understand it?' }
+
+function Intro({ intro }: { intro: Lesson['intro'] }) {
+  return <dl className={s.intro}>{(Object.keys(questions) as (keyof typeof questions)[]).map((k) => <div key={k}><dt>{questions[k]}</dt><dd><Rich text={intro[k]} /></dd></div>)}</dl>
+}
+
+/** A topic you can go to, by way of its lesson when one is written. */
+function TopicLink({ t, why }: { t: Topic; why?: string }) {
+  const lesson = lessonsIn(t.id)[0]
+  return <li data-tone={domain(t.domain).stratum}><Go to={lesson ? `/learn/${lesson.id}` : topicHref(t)}><strong>{lesson?.title ?? t.name}</strong><span>{why ? `because ${why}` : t.summary}{!lesson && ' (Planned, with an outline to read)'}</span></Go></li>
+}
+
+function Next({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
+  const t = topic(summary.topic)
+  const { lessons: progress, finishLesson, notes } = useStore()
+  const note = useNoting((x) => x.show)
+  const done = !!progress[lesson.id]?.done
+  const at = lessons.indexOf(summary)
+  const before = lessons[at - 1], after = lessons[at + 1]
+  const mine = notes.filter((n) => n.about?.href === `/learn/${lesson.id}`)
+  const opens = unlocks(t.id)
+  const forms = useMemo(() => shortFormsIn(JSON.stringify(lesson)).filter((f) => abbreviations[f]), [lesson])
   return (
-    <div className={s.quiz}>
-      {questions.map((q) => {
-        const given = answers[q.id]
-        const answered = given !== undefined
-        return (
-          <fieldset key={q.id}>
-            <legend>{q.prompt}</legend>
-            {q.options.map((option, i) => (
-              <label key={option} data-state={answered && i === given ? (i === q.answer ? 'right' : 'wrong') : undefined}>
-                <input type="radio" name={q.id} checked={given === i} onChange={() => answer(q.id, i)} />
-                <span>{option}</span>
-              </label>
-            ))}
-            <p className={s.why} aria-live="polite">{answered && <><strong>{given === q.answer ? 'Yes.' : 'Not quite.'}</strong> {given === q.answer ? q.why : 'Think it through again, or change your answer to see why.'}</>}</p>
-          </fieldset>
-        )
-      })}
+    <div className={s.next}>
+      <div className={s.finish}>
+        <Button variant={done ? 'secondary' : 'primary'} onClick={() => { finishLesson(lesson.id, t.id, !done); toast(done ? 'Marked as unfinished' : 'Lesson finished') }}>
+          {done && <Tick size={17} />}{done ? 'Lesson finished' : 'Finish this lesson'}
+        </Button>
+        <Button variant="quiet" onClick={note}><NotebookPen size={17} strokeWidth={1.75} />Write a note</Button>
+        {mine.length > 0 && <Go to={`/library/notes?note=${mine[0].id}`} className="link small">{mine.length === 1 ? 'Your note on this lesson' : `Your ${mine.length} notes on this lesson`}</Go>}
+      </div>
+      <ul className={s.related}>{lesson.related.map((r) => <li key={r.to}><Go to={r.to}><strong>{r.label}</strong><span>{r.why}</span></Go></li>)}</ul>
+      <div className={s.topics}>
+        {t.prerequisites.length > 0 && <div><h3>This built on</h3><ul>{t.prerequisites.map((p) => <TopicLink key={p.topic} t={topic(p.topic)} why={p.why} />)}</ul></div>}
+        {opens.length > 0 && <div><h3>It opens up</h3><ul>{opens.slice(0, 4).map((x) => <TopicLink key={x.id} t={x} />)}</ul></div>}
+      </div>
+      <p><Go to={topicHref(t)} className="link">See everything planned for {t.name}</Go></p>
+      {forms.length > 0 && <Expand title="Short forms used in this lesson"><dl className={s.forms}>{forms.map((f) => <div key={f}><dt>{f}</dt><dd>{abbreviations[f]}</dd></div>)}</dl></Expand>}
+      <Expand title="Sources"><References list={lesson.references} /></Expand>
+      <nav className={s.turn} aria-label="Previous and next lesson">
+        {before && <Go to={`/learn/${before.id}`} data-tone={domain(before.domain).stratum}><span><ArrowLeft size={16} strokeWidth={1.75} />Previous lesson</span><strong>{before.title}</strong></Go>}
+        {after && <Go to={`/learn/${after.id}`} data-tone={domain(after.domain).stratum}><span>Next lesson<ArrowRight size={16} strokeWidth={1.75} /></span><strong>{after.title}</strong></Go>}
+      </nav>
     </div>
   )
 }
 
-function Related({ lesson }: { lesson: Lesson }) {
-  const { modules: status, setModule } = useStore()
-  const module = modules.find((m) => m.lesson === lesson.id)
-  const done = module && status[module.id] === 'done'
-  return (
-    <>
-      <ul className={s.related}>{lesson.related.map((r) => <li key={r.to}><Go to={r.to}><strong>{r.label}</strong><span>{r.why}</span></Go></li>)}</ul>
-      {module && (
-        <div className={s.finish}>
-          <Button variant={done ? 'secondary' : 'primary'} onClick={() => { setModule(module.id, done ? undefined : 'done'); toast(done ? 'Marked as not finished' : 'Marked as understood') }}>
-            {done && <Check size={17} />}{done ? 'Understood' : 'Mark as understood'}
-          </Button>
-          <Go to="/paths?path=through-the-air" className="link">See where this sits on its path</Go>
-        </div>
-      )}
-    </>
-  )
-}
-
-function BlockView({ block, lesson }: { block: Block; lesson: Lesson }) {
-  switch (block.type) {
-    case 'prose': return <p className={s.prose}><Rich text={block.text} /></p>
-    case 'statement': return <ReadingText className={s.statement}>{block.text}</ReadingText>
-    case 'note': return <Panel title={block.title}><p><Rich text={block.text} /></p></Panel>
-    case 'visual': { const Visual = visuals[block.visual]; return <div className={s.wide}><Figure caption={block.caption}><Visual /></Figure></div> }
-    case 'parts': return (
-      <dl className={s.parts}>{block.items.map((item) => <div key={item.name}><dt>{item.name}</dt><dd>{item.body} {item.term && <TermLink id={item.term}>{getTerm(item.term)?.name}</TermLink>}</dd></div>)}</dl>
-    )
-    case 'story': return <div className={s.full}><ScrollStory compact steps={block.steps}>{(step) => <FrameJourney step={step} />}</ScrollStory></div>
-    case 'examples': return <div className={s.examples}>{block.items.map((item) => <div key={item.title}><h3>{item.title}</h3><p>{item.body}</p></div>)}</div>
-    case 'equation': return (
-      <div className={s.equation}><Suspense fallback={<Loading />}><Equation tex={block.tex} /></Suspense><dl>{block.where.map((w) => <div key={w.symbol}><dt>{w.symbol}</dt><dd>{w.meaning}</dd></div>)}</dl></div>
-    )
-    case 'chart': return <div className={s.wide}><Figure caption={block.caption}><Suspense fallback={<Loading label="Drawing the chart" />}><PathLossChart /></Suspense></Figure></div>
-    case 'code': return <div className={s.wide}><CodeBlock {...block} /></div>
-    case 'expand': return <Expand title={block.title}><p>{block.text}</p></Expand>
-    case 'terms': return <dl className={s.terms}>{block.ids.map((id) => { const t = getTerm(id)!; return <div key={id}><dt>{t.name}</dt><dd>{t.definition}</dd></div> })}</dl>
-    case 'quiz': return <Quiz questions={block.questions} />
-    case 'related': return <Related lesson={lesson} />
-  }
-}
-
-function Section({ section, lesson, mode }: { section: LessonSection; lesson: Lesson; mode: Mode }) {
+function Section({ section, lesson, summary, mode }: { section: LessonSection; lesson: Lesson; summary: LessonSummary; mode: Mode }) {
   return (
     <section id={section.id} data-section={section.id} className={s.section} aria-labelledby={`${section.id}-title`}>
       <h2 id={`${section.id}-title`}>{section.title}</h2>
-      <div key={mode} className={s.blocks}>{section[mode].map((block, i) => <BlockView key={i} block={block} lesson={lesson} />)}</div>
-      {section.shared && <div className={s.blocks}>{section.shared.map((block, i) => <BlockView key={i} block={block} lesson={lesson} />)}</div>}
+      {section.id === 'intro' ? <Intro intro={lesson.intro} />
+        : section.id === 'takeaways' ? <ul className={s.takeaways}>{lesson.takeaways.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
+          : section.id === 'check' ? <Check lesson={lesson.id} questions={lesson.check.questions} />
+            : section.id === 'next' ? <Next lesson={lesson} summary={summary} />
+              : <Blocks blocks={section.blocks} mode={mode} />}
     </section>
   )
 }
 
-/** Tracks the section being read, and keeps it in place when the mode changes its length. */
-function useReading(lesson: Lesson) {
-  const { mode, setMode, seeSection } = useStore()
-  const [current, setCurrent] = useState(lesson.sections[0].id)
-  const anchor = useRef<{ id: string; top: number } | null>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        const id = (entry.target as HTMLElement).dataset.section!
-        setCurrent(id)
-        seeSection(lesson.id, id)
-      }
-    }, { rootMargin: '-35% 0px -64% 0px' })
-    document.querySelectorAll('[data-section]').forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
-  }, [lesson.id, seeSection])
-
-  const change = useCallback((next: Mode) => {
-    const el = document.getElementById(current)
-    anchor.current = el && { id: current, top: el.getBoundingClientRect().top }
-    setMode(next)
-  }, [current, setMode])
-
-  useLayoutEffect(() => {
-    const held = anchor.current
-    if (!held) return
-    anchor.current = null
-    const box = document.getElementById(held.id)!.getBoundingClientRect()
-    // Hold the heading where it was, unless the new version is too short to reach that far down.
-    const top = Math.max(held.top, Math.min(0, innerHeight * 0.45 - box.height))
-    scrollBy({ top: box.top - top, behavior: 'instant' })
-  }, [mode])
-
-  return { mode, change, current }
-}
-
-function Contents({ lesson, current, onPick }: { lesson: Lesson; current: string; onPick?: () => void }) {
-  const seen = useStore((state) => state.lessons[lesson.id]?.seen) ?? []
-  return (
-    <ol className={s.contents}>
-      {lesson.sections.map((section) => (
-        <li key={section.id} data-seen={seen.includes(section.id)}>
-          <a href={`#${section.id}`} aria-current={section.id === current ? 'true' : undefined}
-            onClick={(e) => { e.preventDefault(); onPick?.(); document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth' }); history.replaceState(history.state, '', `#${section.id}`) }}>{section.title}</a>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-function Page({ lesson }: { lesson: Lesson }) {
-  const d = domain(lesson.domain)
-  usePage(lesson.title, [{ label: d.name, to: `/explore/${d.id}` }, { label: lesson.title }], { href: `/learn/${lesson.id}`, title: lesson.title, type: 'lesson' }, d.stratum)
-  const { mode, change, current } = useReading(lesson)
+function Page({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
+  const d = domain(summary.domain)
+  const t = topic(summary.topic)
+  const sections = useMemo(() => sectionsOf(lesson), [lesson])
+  usePage(summary.title, [{ label: d.name, to: `/explore/${d.id}` }, { label: t.name, to: topicHref(t) }, { label: summary.title }], { href: `/learn/${lesson.id}`, title: summary.title, type: 'lesson' }, d.stratum)
+  const seeSection = useStore((state) => state.seeSection)
+  const { mode, change, current } = useReading(sections, useCallback((section) => seeSection(lesson.id, section), [seeSection, lesson.id]))
+  const progress = useStore((state) => state.lessons[lesson.id])
   const [contents, setContents] = useState(false)
   const switcher = <Segmented label="Explanation level" value={mode} onChange={change} options={[{ value: 'simple', label: 'Simple' }, { value: 'technical', label: 'Technical' }]} />
-  const index = lesson.sections.findIndex((x) => x.id === current)
+  const index = sections.findIndex((x) => x.id === current)
+  const seen = sections.filter((x) => progress?.seen.includes(x.id)).length
+  const left = Math.max(1, Math.round(summary.minutes * (1 - seen / sections.length)))
+  const meter = <div className={s.progress}><Meter label="Sections read" steps={sections.map((x) => (progress?.seen.includes(x.id) ? 'done' : 'todo'))} /><span>{progress?.done ? 'Finished' : seen === sections.length ? 'All read' : `About ${left} min left`}</span></div>
   return (
     <article data-tone={d.stratum}>
       <HeaderTools><div className={s.headerSwitch}>{switcher}</div></HeaderTools>
       <header className={`wrap ${s.head}`}>
-        <RisingText>{lesson.title}</RisingText>
-        <p className="lead">{lesson.summary}</p>
-        <p className={s.meta}>About {lesson.minutes} minutes{lesson.representative && <Status>Sample lesson, showing the template</Status>}</p>
+        <RisingText>{summary.title}</RisingText>
+        <p className="lead">{summary.summary}</p>
+        <div className={s.meta}>
+          <span>About {summary.minutes} minutes</span>
+          {t.prerequisites.length > 0 && <span>Helps to know: {t.prerequisites.map((p, i) => { const other = topic(p.topic); const first = lessonsIn(other.id)[0]; return <span key={p.topic}>{i > 0 && ', '}<Go className="link" to={first ? `/learn/${first.id}` : topicHref(other)}>{other.name}</Go></span> })}</span>}
+        </div>
       </header>
       <div className={`wrap ${s.body}`}>
-        <nav className={s.rail} aria-label="In this lesson"><Contents lesson={lesson} current={current} /></nav>
-        <div className={s.sections}>{lesson.sections.map((section) => <Section key={section.id} section={section} lesson={lesson} mode={mode} />)}</div>
+        <nav className={s.rail} aria-label="In this lesson">{meter}<Contents sections={sections} seen={progress?.seen} current={current} /></nav>
+        <div className={s.sections}>{sections.map((section) => <Section key={section.id} section={section} lesson={lesson} summary={summary} mode={mode} />)}</div>
       </div>
       <div className={s.float}>
-        <button type="button" onClick={() => setContents(true)} aria-label={`Section ${index + 1} of ${lesson.sections.length}: ${lesson.sections[index].title}. Show all sections.`}><ArrowUpDown size={16} strokeWidth={1.75} /><span>{lesson.sections[index].title}</span></button>
+        <button type="button" onClick={() => setContents(true)} aria-label={`Section ${index + 1} of ${sections.length}: ${sections[index].title}. Show all sections.`}><ArrowUpDown size={16} strokeWidth={1.75} /><span>{sections[index].title}</span></button>
         {switcher}
       </div>
-      <Dialog title="In this lesson" open={contents} onClose={() => setContents(false)}><Contents lesson={lesson} current={current} onPick={() => setContents(false)} /></Dialog>
+      <Dialog title="In this lesson" open={contents} onClose={() => setContents(false)}>{meter}<Contents sections={sections} seen={progress?.seen} current={current} onPick={() => setContents(false)} /></Dialog>
+      <div className={c.end} />
     </article>
   )
 }
 
 export function Component() {
-  const lesson = getLesson(useParams().id!)
-  return lesson ? <Page key={lesson.id} lesson={lesson} /> : <NotFound />
+  const lesson = useLoaderData<typeof loader>()
+  const summary = lesson && getLesson(lesson.id)
+  return summary ? <Page key={lesson.id} lesson={lesson} summary={summary} /> : <NotFound />
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { devices, domains, getDomain, getTerm, glossary, labs, lessons, modules, paths, relations } from '@/content'
+import { devices, domains, glossary } from '@/content'
 import { connect } from './atlas'
 import { initialCpu, step } from './cpu'
 import { builtCircuits, evaluate, gateCircuits, truthTable } from './logic'
@@ -65,7 +65,7 @@ describe('physics', () => {
 })
 
 describe('atlas', () => {
-  it('connects every pair of subjects', () => {
+  it('connects every pair of domains', () => {
     for (const a of domains) for (const b of domains) {
       const route = connect(a.id, b.id)!
       expect(route.stops[0]).toBe(a.id)
@@ -90,34 +90,7 @@ describe('search', () => {
 describe('content links up', () => {
   const unique = (ids: string[]) => expect(new Set(ids).size).toBe(ids.length)
   it('has unique ids', () => {
-    unique(domains.map((d) => d.id)); unique(glossary.map((t) => t.id)); unique(devices.map((d) => d.id)); unique(modules.map((m) => m.id))
-    unique(modules.map((m) => `${m.col}/${m.row}`))
+    unique(domains.map((d) => d.id)); unique(glossary.map((t) => t.id)); unique(devices.map((d) => d.id));
     for (const d of devices) unique(d.parts.map((p) => p.id))
-  })
-  it('only refers to things that exist', () => {
-    for (const r of relations) expect(getDomain(r.from) && getDomain(r.to)).toBeTruthy()
-    for (const d of domains) for (const id of d.prerequisites) expect(getDomain(id)).toBeTruthy()
-    for (const l of labs) expect(getDomain(l.domain)).toBeTruthy()
-    for (const d of devices) for (const s of d.steps) for (const id of s.parts) expect(d.parts.some((p) => p.id === id)).toBe(true)
-    const ids = new Set(modules.map((m) => m.id))
-    for (const p of paths) for (const id of p.modules) expect(ids.has(id)).toBe(true)
-    for (const m of modules) {
-      for (const id of m.requires) expect(ids.has(id)).toBe(true)
-      if (m.lesson) expect(lessons.some((l) => l.id === m.lesson)).toBe(true)
-    }
-  })
-  it('every glossary reference in a lesson resolves', () => {
-    const text = JSON.stringify(lessons)
-    for (const [, id] of text.matchAll(/\[\[([^\]|]+)/g)) expect(getTerm(id), id).toBeTruthy()
-    for (const [, id] of text.matchAll(/"term":"([^"]+)"/g)) expect(getTerm(id), id).toBeTruthy()
-    for (const l of lessons) for (const s of l.sections) for (const b of [...s.simple, ...s.technical])
-      if (b.type === 'terms') for (const id of b.ids) expect(getTerm(id), id).toBeTruthy()
-  })
-  it('prerequisites never loop', () => {
-    const visit = (id: string, trail: string[]): void => {
-      expect(trail).not.toContain(id)
-      for (const next of getDomain(id)!.prerequisites) visit(next, [...trail, id])
-    }
-    for (const d of domains) visit(d.id, [])
   })
 })

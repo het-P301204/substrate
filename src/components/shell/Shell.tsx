@@ -5,7 +5,7 @@ import { MotionConfig, motion } from 'motion/react'
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { strata } from '@/content'
 import { usePageState, useTheme } from '@/lib/hooks'
-import { useStore, type ThemeChoice } from '@/lib/store'
+import { useNoting, useStore, type ThemeChoice } from '@/lib/store'
 import { Dialog, Toasts, toast } from '../ui/blocks'
 import { Button, IconButton } from '../ui/controls'
 import { Go } from '../ui/Go'
@@ -126,7 +126,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
   const { crumbs, item } = usePageState()
   const { bookmarks, toggleBookmark } = useStore()
   const openPalette = usePalette((p) => p.show)
-  const [noting, setNoting] = useState(false)
+  const { open: noting, show: writeNote, hide: closeNote } = useNoting()
   const [scrolled, setScrolled] = useState(false)
   const saved = !!item && bookmarks.some((b) => b.href === item.href)
 
@@ -154,14 +154,14 @@ function Header({ onMenu }: { onMenu: () => void }) {
         <button type="button" className={s.searchButton} onClick={openPalette} aria-label="Search" aria-keyshortcuts="Control+K">
           <Search size={17} strokeWidth={1.75} aria-hidden /><span>Search anything</span><kbd>Ctrl K</kbd>
         </button>
-        <IconButton label="Write a note" onClick={() => setNoting(true)}><NotebookPen size={18} strokeWidth={1.6} /></IconButton>
+        <IconButton label="Write a note" onClick={writeNote}><NotebookPen size={18} strokeWidth={1.6} /></IconButton>
         {item && (
           <IconButton label={saved ? 'Remove from library' : 'Save to library'} aria-pressed={saved} onClick={() => { toggleBookmark(item); toast(saved ? 'Removed from library' : 'Saved to library') }}>
             <Bookmark size={18} strokeWidth={1.6} />
           </IconButton>
         )}
       </div>
-      <QuickNote open={noting} onClose={() => setNoting(false)} />
+      <QuickNote open={noting} onClose={closeNote} />
     </header>
   )
 }

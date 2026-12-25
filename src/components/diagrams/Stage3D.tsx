@@ -11,6 +11,7 @@ const scenes = {
   smartwatch: lazy(() => import('@/three/Smartwatch')),
   robot: lazy(() => import('@/three/RobotArm')),
   motherboard: lazy(() => import('@/three/Motherboard')),
+  assembly: lazy(() => import('@/three/Assembly')),
 }
 export type SceneName = keyof typeof scenes
 

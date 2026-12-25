@@ -33,12 +33,12 @@ export function useTokens<K extends string>(names: readonly K[]): Record<K, stri
   return tokens
 }
 
-/** True while the element is on screen (or within `margin` of it). */
+/** True while the element is on screen (or within `margin` of it). A quick scroll can deliver several entries at once: the last one is current. */
 export function useOnScreen(ref: RefObject<Element | null>, margin = '0px') {
   const [visible, setVisible] = useState(false)
   useEffect(() => {
     if (!ref.current) return
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: margin })
+    const observer = new IntersectionObserver((entries) => setVisible(entries.at(-1)!.isIntersecting), { rootMargin: margin })
     observer.observe(ref.current)
     return () => observer.disconnect()
   }, [ref, margin])
@@ -78,10 +78,21 @@ export function usePage(title: string, crumbs: Crumb[], item?: Item, stratum?: S
   }, [key])
 }
 
+/** Scrolls to something that has just opened. Opening changes the page height, and scroll stories then measure again, which would cancel a glide started too early. */
+export const glideTo = (find: () => Element | null | undefined, block: ScrollLogicalPosition) =>
+  setTimeout(() => find()?.scrollIntoView({ block, behavior: 'smooth' }), 160)
+
 export function timeAgo(then: number) {
   const minutes = Math.round((Date.now() - then) / 60000)
   if (minutes < 1) return 'just now'
   if (minutes < 60) return `${minutes} min ago`
   if (minutes < 60 * 24) return `${Math.round(minutes / 60)} h ago`
   return new Date(then).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+}
+
+/** Text typed into a box and also kept in the address. The box leads: the address follows a moment later, and would move the cursor. */
+export function useTyped(inAddress: string, send: (text: string) => void) {
+  const [text, setText] = useState(inAddress)
+  useEffect(() => { if (!inAddress) setText('') }, [inAddress])
+  return [text, (next: string) => { setText(next); send(next) }] as const
 }

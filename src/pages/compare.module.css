@@ -1,0 +1,20 @@
+.page { display: grid; gap: var(--s8); }
+.pickers { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s3); align-items: center; max-width: 760px; }
+.pickers select { width: 100%; height: 46px; padding: 0 var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: 1rem; }
+.table { width: 100%; max-width: 1080px; border-collapse: collapse; }
+.table :is(th, td) { text-align: left; vertical-align: top; font-weight: 400; padding: 12px var(--s5) 12px 0; border-bottom: 1px solid var(--line); }
+.table thead th { width: 41%; font-family: var(--font-display); font-size: 1.5rem; }
+.table thead svg { max-width: 170px; margin-bottom: var(--s2); }
+.table thead a:hover { color: var(--violet); }
+.table tbody th { color: var(--text-2); font-size: 0.95rem; }
+@media (max-width: 720px) {
+  .table :is(tbody, tr, thead) { display: grid; }
+  .table { display: grid; }
+  .table thead tr { grid-template-columns: 1fr 1fr; gap: var(--s4); }
+  .table thead td { display: none; }
+  .table thead th { width: auto; font-size: 1.2rem; padding-right: 0; }
+  .table tbody tr { padding: 12px 0; border-bottom: 1px solid var(--line); gap: 6px; }
+  .table tbody :is(th, td) { border: 0; padding: 0; }
+  .table tbody th { font-weight: 600; color: var(--text); }
+  .table td::before { content: attr(data-name) ': '; color: var(--text-2); }
+}

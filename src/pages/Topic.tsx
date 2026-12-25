@@ -1,0 +1,102 @@
+import { useLocation, useParams } from 'react-router'
+import { abbreviations, devicesTeaching, domain, formatMinutes, getSubject, getTopic, labs, lessonsOf, levels, pathsWith, shortFormsIn, stages, topic, topicHref, unlocks, type Topic } from '@/content'
+import { usePage } from '@/lib/hooks'
+import { useStore, type TopicStatus } from '@/lib/store'
+import { StatusMark, TopicStatusMark } from '@/components/curriculum/TopicRow'
+import { ButtonLink, Segmented } from '@/components/ui/controls'
+import { Go } from '@/components/ui/Go'
+import { RisingText } from '@/components/ui/TextMotion'
+import { NotFound } from './Fallback'
+import c from './common.module.css'
+import s from './topic.module.css'
+
+function Lessons({ t }: { t: Topic }) {
+  const read = useStore((state) => state.lessons)
+  const target = useLocation().hash.slice(1)
+  return (
+    <ol className={s.lessons}>
+      {lessonsOf(t).map((lesson) => (
+        <li key={lesson.id} id={lesson.id} data-target={lesson.id === target}>
+          <p className={s.stage}>{stages[lesson.stage].question}</p>
+          <h3>{lesson.content ? <Go to={`/learn/${lesson.content}`}>{lesson.title}</Go> : lesson.title}</h3>
+          <p>{lesson.objectives[0]}.</p>
+          <p className={s.facts}><span>{lesson.minutes} min</span><StatusMark state={lesson.content && read[lesson.content]?.done ? 'completed' : lesson.status} label={lesson.content && read[lesson.content]?.done ? 'Finished' : undefined} /></p>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Page({ t }: { t: Topic }) {
+  const d = domain(t.domain)
+  const subject = getSubject(t.subject)!
+  usePage(t.name, [{ label: d.name, to: `/explore/${d.id}` }, { label: subject.name, to: `/explore/${d.id}?subject=${subject.id}` }, { label: t.name }], { href: topicHref(t), title: t.name, type: 'topic' }, d.stratum)
+  const { topics: progress, setTopic } = useStore()
+  const written = lessonsOf(t).find((l) => l.content)
+  const lab = labs.find((l) => l.topic === t.id)
+  const next = unlocks(t.id)
+  const through = pathsWith(t.id)
+  const inside = devicesTeaching(t.id)
+  const forms = shortFormsIn(JSON.stringify([t.name, t.summary, t.application, t.security, t.completion, t.prerequisites.map((p) => p.why), lessonsOf(t).map((l) => [l.title, l.objectives])])).filter((f) => abbreviations[f])
+  return (
+    <div data-tone={d.stratum}>
+      <header className={`wrap ${c.head}`}>
+        <RisingText>{t.name}</RisingText>
+        <p className="lead">{t.summary}</p>
+        <div className={c.buttons}>
+          {written && <ButtonLink variant="primary" to={`/learn/${written.content}`}>Read: {written.title}</ButtonLink>}
+          {lab && <ButtonLink variant={written ? 'secondary' : 'primary'} to={`/lab/${lab.id}`}>Try it: {lab.name}</ButtonLink>}
+          <ButtonLink variant={written || lab ? 'quiet' : 'secondary'} to={`/atlas?topic=${t.id}`}>See it in the atlas</ButtonLink>
+        </div>
+      </header>
+      <div className={`wrap ${s.body}`}>
+        <div className={s.main}>
+          <section>
+            <h2>What you will learn</h2>
+            {!written && <p className={s.note}>These lessons are planned and not written yet. The plan shows what each one will teach, so you can already see where the topic leads.</p>}
+            <Lessons t={t} />
+          </section>
+          <section className={s.pair}>
+            <div><h2>Where it is used</h2><p>{t.application}</p></div>
+            <div><h2>How it can go wrong</h2><p>{t.security}</p></div>
+          </section>
+          <section className={s.check}><h2>You have finished when you can</h2><p>{t.completion}</p></section>
+        </div>
+        <aside className={s.side}>
+          <dl>
+            <dt>Level</dt><dd>{levels[t.level].name}<small>{levels[t.level].meaning}</small></dd>
+            <dt>Time</dt><dd>About {formatMinutes(t.minutes)}</dd>
+            <dt>Status</dt><dd><TopicStatusMark topic={t} /></dd>
+          </dl>
+          <Segmented<TopicStatus | 'todo'> label={`Progress on ${t.name}`} value={progress[t.id] ?? 'todo'} onChange={(v) => setTopic(t.id, v === 'todo' ? undefined : v)}
+            options={[{ value: 'todo', label: 'Not yet' }, { value: 'started', label: 'Started' }, { value: 'done', label: 'Understood' }]} />
+          <section>
+            <h2>Learn first</h2>
+            {t.prerequisites.length
+              ? <ul>{t.prerequisites.map((p) => { const other = topic(p.topic); return <li key={p.topic} data-tone={domain(other.domain).stratum} data-done={progress[p.topic] === 'done'}><Go to={topicHref(other)}><strong>{other.name}</strong><span>because {p.why}</span></Go></li> })}</ul>
+              : <p className="muted">Nothing. You can start here.</p>}
+          </section>
+          <section>
+            <h2>What it opens up</h2>
+            {next.length
+              ? <ul>{next.map((other) => <li key={other.id} data-tone={domain(other.domain).stratum} data-done={progress[other.id] === 'done'}><Go to={topicHref(other)}><strong>{other.name}</strong></Go></li>)}</ul>
+              : <p className="muted">This is the end of a line. From here you can build.</p>}
+          </section>
+        </aside>
+      </div>
+      <section className={`wrap ${c.section} ${s.foot}`}>
+        {t.related.length > 0 && <div><h2>Related</h2><ul>{t.related.map((id) => <li key={id}><Go className="link" to={topicHref(topic(id))}>{topic(id).name}</Go></li>)}</ul></div>}
+        {inside.length > 0 && <div><h2>See it in a device</h2><ul>{inside.map((x) => <li key={x.id}><Go className="link" to={`/how-things-work/${x.id}`}>{x.name}</Go></li>)}</ul></div>}
+        {through.length > 0 && <div><h2>On these paths</h2><ul>{through.map((p) => <li key={p.id}><Go className="link" to={`/paths?path=${p.id}&module=${p.modules.find((m) => m.topics.includes(t.id))!.id}`}>{p.name}</Go></li>)}</ul></div>}
+        {forms.length > 0 && <div><h2>Short forms used here</h2><dl>{forms.map((f) => <div key={f}><dt>{f}</dt><dd>{abbreviations[f]}</dd></div>)}</dl></div>}
+      </section>
+      <div className={c.end} />
+    </div>
+  )
+}
+
+export function Component() {
+  const params = useParams()
+  const t = getTopic(params.id!)
+  return t && t.domain === params.domain ? <Page key={t.id} t={t} /> : <NotFound />
+}

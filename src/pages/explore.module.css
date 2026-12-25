@@ -28,3 +28,5 @@
   .name p { max-width: 48ch; }
 }
 @media (max-width: 760px) { .entries, .lead { grid-template-columns: minmax(0, 1fr); } .entries { gap: var(--s7); } }
+.topics { display: grid; gap: var(--s4); padding-block: var(--s8); scroll-margin-top: var(--header); }
+.topics > p { margin-bottom: var(--s4); }

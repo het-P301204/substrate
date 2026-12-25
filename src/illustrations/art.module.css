@@ -3,6 +3,7 @@
 .device[data-xray-mode='off'] .inside { opacity: 0; }
 .device[data-xray-mode='hover'] .inside { opacity: 0.3; }
 .device[data-xray-mode='on'] .shell { opacity: 0.38; }
+.device[data-xray-mode='bare'] .shell { opacity: 0; }
 :is([data-xray]:hover, [data-xray]:focus-visible) .device[data-xray-mode='hover'] .shell { opacity: 0.3; }
 :is([data-xray]:hover, [data-xray]:focus-visible) .device[data-xray-mode='hover'] .inside { opacity: 1; }
 @media (hover: none) {

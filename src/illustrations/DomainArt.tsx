@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { domain, type DomainId } from '@/content'
+import { domain, type ArtId, type DomainId } from '@/content'
 import { GateShape } from './Gate'
 import s from './art.module.css'
 
@@ -13,7 +13,7 @@ const net = [[60, 70], [150, 40], [130, 150], [220, 110], [90, 225], [230, 215],
 const netLinks = [[0, 1], [0, 2], [1, 3], [2, 3], [2, 4], [4, 5], [3, 5], [3, 6], [6, 7], [5, 7], [1, 6]]
 const layers = [[70, [70, 140, 210]], [170, [45, 105, 165, 235]], [270, [70, 140, 210]], [345, [140]]] as [number, number[]][]
 
-const art: Record<DomainId, ReactNode> = {
+const drawings: Record<ArtId, ReactNode> = {
   physics: <>
     {[-105, -62, -28, 28, 62, 105].map((b) => <path key={b} className={Math.abs(b) < 40 ? 'tone flow' : 'tone faint'} d={`M118 140C160 ${140 + b * 1.35} 240 ${140 + b * 1.35} 282 140`} />)}
     <path className="tone flow" d="M118 140h164" />
@@ -110,10 +110,11 @@ const art: Record<DomainId, ReactNode> = {
   </>,
 }
 
-export function DomainArt({ id, className = '' }: { id: DomainId; className?: string }) {
+/** A domain shows its own drawing unless another is named. */
+export function DomainArt({ id, art, className = '' }: { id: DomainId; art?: ArtId; className?: string }) {
   return (
     <svg viewBox="0 0 400 280" className={`art ${s.domain} ${className}`} data-tone={domain(id).stratum} aria-hidden>
-      {art[id]}
+      {drawings[art ?? domain(id).art]}
     </svg>
   )
 }

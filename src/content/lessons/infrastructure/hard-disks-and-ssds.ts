@@ -1,0 +1,168 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'hard-disks-and-ssds',
+  intro: {
+    what: 'A hard disk writes magnetic marks on spinning discs. A solid-state drive traps electric charge in the cells of memory chips. To the computer, both look the same: a long row of numbered places that keep their contents without power.',
+    why: 'Memory forgets everything when the power goes. Whatever should still be there tomorrow has to lie on a drive, and the kind of drive decides how long you wait for it, how it wears out, and how you get rid of the data again.',
+    problem: 'A disk is slow because something has to move. Flash is quick, but cannot overwrite what it holds and wears out with every erasure. Each kind hides its weakness behind a small computer of its own, and that hiding has consequences.',
+    where: 'SSDs sit in nearly every laptop and phone. Hard disks fill the shelves of data centres, the boxes that keep a family’s photographs, and the recorders of cameras.',
+    engineer: 'Many slow systems are slow because of the pattern in which they reach their drive, and not because of the drive itself. Whoever can estimate the time of one access finds this in a minute, on paper.',
+  },
+  simple: [
+    { type: 'statement', text: 'A hard disk is a record player that must find its song. An SSD is a wall of small lockers with a very busy caretaker.' },
+    'Think of the record player first. The disc turns all the time. If you want a certain bar of music, the arm has to swing to the right groove, and then you wait until the right spot comes round. After that the music simply flows. **Finding is slow, and playing on is quick.** A hard disk works in the same way, with an arm that moves a hundred times a second.',
+    'Now the wall of lockers. Nothing moves, so any locker can be reached at once. But there is a strange rule in this building. You may put something into an **empty** locker at any time, and you may not replace what is inside. And lockers can only be emptied in whole rows, never one alone.',
+    'So the caretaker has a trick. If you bring a new version of a letter, he puts it into some other empty locker and changes his list: “the letter is now in number 812”. The old version stays where it was, and nobody asks for it any more. When the empty lockers run short, he chooses a row with many old letters, carries the few good ones elsewhere, and empties the whole row.',
+    'You never notice any of this. That is an SSD. The caretaker is a chip called the **controller**.',
+    'One thing follows that surprises many people. If you tell the caretaker to replace your letter by a blank sheet, he puts the blank sheet into another locker. **The old letter is still there** until its row is emptied. How to get rid of it for certain is a question for the section on safety.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Platter', body: 'A stiff disc of glass or metal with a very thin magnetic layer. A drive has one or several on one axle.' },
+      { name: 'Head', body: 'A tiny part at the end of an arm that reads and writes magnetic marks. It floats some nanometres above the platter.' },
+      { name: 'Track and sector', body: 'A track is one circle on a platter. A sector is a piece of it, usually 4,096 bytes, and the smallest amount that is read or written.' },
+      { name: 'Seek', body: 'Moving the arm to another track.' },
+      { name: 'Flash cell', body: 'A transistor that keeps a trapped charge, even without power. The amount of charge stands for one or more bits.', term: 'flash' },
+      { name: 'Page and block', body: 'A page is what flash can write at once, often 16 KB. A block is what it can erase at once: some hundred pages or more.' },
+      { name: 'Controller', body: 'The small computer inside each drive. It receives requests, finds the place, checks for errors and repairs small ones.' },
+    ] },
+    'Two measures describe a drive, and they are easily confused. **[[latency|Latency]]** is the time until the first byte arrives. **[[throughput|Throughput]]** is how many bytes a second follow after that. A large film needs throughput. Starting a computer needs thousands of small files, and for that latency counts.',
+    'A hard disk is good at throughput and bad at latency. An SSD is good at both. That is why an old laptop feels new with an SSD, and why a hard disk is still a sound choice for a shelf full of backups.',
+    { type: 'note', title: 'The shape is not the language', text: '**SATA** and **NVMe** are languages in which computer and drive talk. **M.2** is only a shape of card and socket. There are M.2 drives that speak SATA and others that speak NVMe, and a socket may accept only one of the two. Look it up before you buy.' },
+  ],
+  inside: [
+    'We follow one small read on a hard disk. The numbers are for a drive that turns 7,200 times a minute, which is common for large disks.',
+    { type: 'walk', title: 'One piece of four kilobytes', diagram: {
+      label: 'A computer gives an order to the controller of a hard disk. The controller moves the arm through a coil, a motor turns the platters, the heads read, and the data passes through a buffer.',
+      nodes: { host: ['Computer', 0, 0, 'machines'], ctl: ['Controller of the drive', 1, 0, 'logic'], buf: ['Buffer memory', 2, 0, 'logic'], coil: ['Coil that moves the arm', 0, 1, 'matter'], head: ['Heads on the arm', 1, 1, 'matter'], plat: ['Platters', 2, 1, 'matter'], motor: ['Motor', 3, 1, 'matter'] },
+      links: ['host<>ctl: SATA or SAS', 'ctl<>buf', 'ctl>coil: current', 'coil>head: moves', 'head<>plat: magnetism', 'head<>ctl: signal', 'motor>plat: turns'],
+    }, steps: [
+      { title: 'A number arrives', body: 'The computer asks for place 5,000,000. It neither knows nor cares on which platter that is.', technical: 'The logical block address. The controller translates it into cylinder, head and sector, and knows which bad sectors were replaced by spare ones.', at: ['host', 'ctl'] },
+      { title: 'Is it there already?', body: 'The drive has some memory of its own. If the piece was read a moment ago, it is sent at once and nothing has to move.', technical: 'The data sheet cited below gives 512 MB for a large disk.', at: ['ctl', 'buf'] },
+      { title: 'The arm swings', body: 'If not, a current through a coil pushes the arm to the right track. This is the seek, and takes several thousandths of a second.', technical: 'Accelerate, coast, brake, settle. Settling alone may take 0.5 to 2 ms, because the head has to be exactly above the track. The average seek is quoted by makers; 9 ms is a published value for an older desktop drive.', at: ['ctl', 'coil', 'head'] },
+      { title: 'Waiting for the spot', body: 'The arm is there, and the piece is somewhere on the circle. On average, half a turn has to pass. At 7,200 turns a minute, that is 4.2 thousandths of a second.', technical: 'A turn takes 60 s / 7,200 = 8.33 ms, half of it 4.17 ms. Only a faster motor shortens this.', at: ['motor', 'plat', 'head'] },
+      { title: 'Reading', body: 'The spot passes under the head. The reading itself takes about a fiftieth of a thousandth of a second. It is almost nothing.', technical: '4,096 bytes at 200 MB/s take 0.02 ms. Signal processing turns the weak and noisy waveform into bits, and an error-correcting code repairs what was misread.', at: ['plat', 'head', 'ctl'] },
+      { title: 'Off to the computer', body: 'The piece goes into the buffer and from there to the computer. Often the drive keeps what follows on the same track, in case you want it next.', at: ['ctl', 'buf', 'host'] },
+    ] },
+    '**Now add it up.** 9 ms for the arm, 4.17 ms of waiting and 0.02 ms of reading make 13.2 ms. So the drive manages about 76 such pieces in a second. That is only 0.3 MB/s, from a machine that delivers 200 MB/s when it can read in a row. It spends more than 99.8% of its time on finding.',
+    { type: 'formula', tex: 'T = t_{seek} + \\frac{30{,}000}{n} + \\frac{s}{r}', inputs: [
+      { symbol: 't', name: 'average seek, tₛₑₑₖ', unit: 'ms', min: 0, max: 15, value: 9, step: 0.5 },
+      { symbol: 'n', name: 'turns a minute', unit: '1/min', min: 5400, max: 15000, value: 7200, step: 100 },
+      { symbol: 's', name: 'size of the piece', unit: 'KB', min: 4, max: 100000, value: 4, log: true },
+      { symbol: 'r', name: 'reading in a row', unit: 'MB/s', min: 50, max: 300, value: 200, step: 5 },
+    ], result: { symbol: 'T', name: 'time for one piece', unit: 'ms', of: (v) => v.t + 30000 / v.n + v.s / v.r }, say: (v, r) => `About ${Math.round(1000 / r).toLocaleString('en-GB')} pieces a second, or ${(v.s / r).toFixed(v.s / r < 10 ? 2 : 0)} MB/s. Make the piece larger, and the finding hardly counts any more.` },
+    '30,000 is half a minute in milliseconds, and so the middle term is the time of half a turn. An SSD has neither of the first two terms. Reading a page from the flash takes in the order of 0.1 ms. For 10,000 scattered pieces, one after the other, the disk needs 132 seconds, and the SSD about one.',
+  ],
+  deep: [
+    ...simply(
+      '**How a cell remembers.** A flash cell is a switch with a small, well insulated island inside. Electrons can be pushed onto the island by a high voltage, and there they stay for years. Whether many or few of them are there changes how easily the switch opens. That can be measured, and it is the stored bit.',
+      '**More bits for each cell.** If you tell apart only “full” and “empty”, a cell holds one bit. With eight levels it holds three, and with sixteen levels four. This makes large drives cheap. The levels then lie closely together, so writing has to be more careful and slower, and a worn cell is misread sooner.',
+      '**Why cells wear out.** Each time electrons are forced through the insulation, it suffers a little. After some hundred to some thousand rounds, depending on the type, a cell no longer holds its charge reliably. The controller therefore spreads the work, so that no block grows old before the others. This is called **wear levelling**. In ordinary use that takes many years.',
+      '**Cleaning up.** Old versions take up room. The controller looks for blocks with much rubbish in them, copies the rest elsewhere and erases the whole block. This is **garbage collection**. It works better when there is free space. A drive that is full to the brim has to carry many good pages around to win a few free ones, and becomes slower and wears faster. So leave some room.',
+      '**The computer has to say what is rubbish.** When you delete a file, the file system only crosses it out in its own books. The drive does not know, and would go on carrying the dead file about. So the system sends a message: these places are no longer needed. The message is called **trim**, and modern systems send it by themselves.',
+      '**Two roads to the drive.** SATA was made for hard disks. It carries about 550 MB/s, which an ordinary disk cannot fill and every good SSD can. It has a single queue of requests, enough for one arm. NVMe uses the fast lanes that graphics cards use as well, and lets each processor core have its own queue. An SSD consists of many chips that can work side by side, and only a long list of waiting requests keeps them all busy.',
+    ),
+    ...technically(
+      '**Cells and levels.** Charge in the insulated gate or trap layer shifts the threshold voltage of the transistor. One bit needs two distributions of this voltage, three bits eight, four bits sixteen. For raw chips with three bits in a cell, a textbook gives about 75 µs for reading a page, 900 to 1,350 µs for writing it and 4.5 ms for erasing a block. The figures are older, but the proportions still hold.',
+      '**The flash translation layer.** The controller maps each logical page to a physical one. An erase sets all bits of a block to 1, and programming can only turn 1 into 0, so an update always goes to a fresh page and the mapping changes. At 4 bytes for each 4 KB page, the map of a 1 TB drive takes about 1 GB. That is why many drives carry their own DRAM.',
+      '**Garbage collection has a price.** To win space, the controller takes a block of which a share *u* is still valid, copies that part, and erases the block. Every page of new data then costs more than one page of writing. The ratio is the **write amplification**:',
+      { type: 'formula', tex: 'W = \\frac{1}{1-u}', inputs: [
+        { symbol: 'u', name: 'share of the block that is still valid', unit: '', min: 0, max: 0.95, value: 0.75, step: 0.05 },
+      ], result: { symbol: 'W', name: 'pages written to flash for each page from the computer', unit: '', of: (v) => 1 / (1 - v.u) }, say: (v, r) => `In a block of 256 pages, ${Math.round(256 * v.u)} are copied to win ${Math.round(256 * (1 - v.u))}. The flash wears ${r.toFixed(1)} times as fast as the computer writes.` },
+      'This is the simplest model, where every cleaned block is equally full. Spare room lowers *u*: drives hold back part of their flash (**overprovisioning**), and trim tells them which logical blocks are dead. Long-lived data has to be moved now and then as well, or its blocks would never take their share of the wear.',
+      '**Endurance on a data sheet** is given as drive writes per day over the warranty, or as terabytes written. An example from a published sheet: 7.68 TB, 0.8 drive writes per day, five years. That is 7.68 × 0.8 × 365 × 5, or about 11,200 TB written by the host. The same model is sold with 6.4 TB and 2.0 drive writes a day: less room for you, more in reserve.',
+      '**SATA against NVMe.** SATA runs at 6 Gb/s. Each byte travels as 10 bits, which leaves 600 MB/s before the protocol takes its share. Native command queuing allows 32 outstanding commands in one queue, so that a disk can choose the best order for its arm. NVMe works over PCI Express. Commands of 64 bytes lie in ring buffers in the memory of the host, in pairs of submission and completion queue, usually one pair for each core so that no lock is needed. The specification allows about 65,000 queues with as many commands each. An early recommendation of the consortium was 16 to 128 queues for servers and 2 to 8 for clients.',
+      '**A write that is confirmed is not always written.** Drives acknowledge from volatile memory unless the host sends a flush or a write with forced unit access. A file system with a [[journal]] relies on these commands. Drives for data centres carry capacitors that supply enough energy to save the buffer in a power cut, and may answer a flush at once.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A laptop that starts in seconds', body: 'Starting up means reading thousands of small files from all over the drive. This is the worst case for an arm and an easy one for flash.', to: '/how-things-work/laptop' },
+      { title: 'Storage for a company', body: 'Both kinds stand side by side: flash for databases, disks for what is large and seldom read.', to: '/how-things-work/storage-array' },
+      { title: 'A single-board computer', body: 'Many run from a memory card with a simple controller. Programs that write to it every second wear it out.', to: '/learn/embedded-linux' },
+    ] },
+    { type: 'compare', id: 'hdd-ssd' },
+    '**How they announce their end.** A disk often warns: strange noises, sectors that take several attempts, a growing number of replaced sectors. An SSD counts its own wear and can tell you how much is left, but it can also vanish from one second to the next when its controller fails. Neither is a place for the only copy of anything. And flash is no archive for a drawer: without power, the charge slowly leaks away.',
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'A computer, the connector, the controller of an SSD, its working memory, two groups of flash chips and capacitors for power cuts.',
+      nodes: { host: ['Computer', 0, 0, 'machines'], port: ['Connector', 1, 0, 'connection'], ctl: ['Controller', 2, 0, 'logic'], ram: ['Working memory', 3, 0, 'logic'], f1: ['Flash chips, first channel', 1, 1, 'matter'], f2: ['Flash chips, second channel', 2, 1, 'matter'], cap: ['Capacitors', 3, 1, 'matter'] },
+      links: ['host<>port', 'port<>ctl', 'ctl<>ram', 'ctl<>f1', 'ctl<>f2', 'cap>ctl', 'cap>ram: power cut'],
+    }, components: [
+      { id: 'host', name: 'Computer', purpose: 'Asks for numbered places.', how: 'The driver writes requests into a queue and is told when they are done. It also says which places are no longer needed.', inputs: 'Files of the programs', outputs: 'Requests to read, write and trim', connects: 'Connector', topic: 'storage-systems' },
+      { id: 'port', name: 'Connector', purpose: 'Joins drive and computer.', how: 'A cable for SATA, a small slot or a drive bay for NVMe.', technical: 'SATA at 6 Gb/s, or up to four PCI Express lanes. At version 4.0 four lanes carry almost 8 GB/s.', inputs: 'Requests, power', outputs: 'Data', connects: 'Computer and controller', common: 'SATA, M.2, U.2', topic: 'nvme' },
+      { id: 'ctl', name: 'Controller', purpose: 'Decides where everything goes.', how: 'It keeps the list of places, spreads the wear, cleans up, repairs misread bits, and often encrypts everything.', inputs: 'Requests with logical addresses', outputs: 'Orders to the flash chips', connects: 'All other parts', fails: 'If it dies or its firmware is confused, the drive disappears, although the chips still hold the data.', topic: 'storage-controllers' },
+      { id: 'ram', name: 'Working memory', purpose: 'Holds the list of places and waiting data.', how: 'A look into the list has to be quick, because every request needs it.', inputs: 'List and data', outputs: 'The same', connects: 'Controller', common: 'About 1 GB for each TB, or none in cheap drives', fails: 'What was only here is lost in a power cut, unless something supplies energy for a few more milliseconds.', topic: 'ram-rom' },
+      { id: 'f1', name: 'Flash chips, first channel', purpose: 'Keep the data.', how: 'Pages are written one by one and erased in blocks. While one chip is busy, the controller speaks to the next.', inputs: 'Read, program, erase', outputs: 'Pages with check bits', connects: 'Controller', fails: 'Worn blocks are taken out of use and replaced from the reserve.', topic: 'nand-flash' },
+      { id: 'f2', name: 'Flash chips, second channel', purpose: 'Double the speed.', how: 'Data is spread over the channels, so that a large file is read from several chips at once.', technical: 'More channels mean more throughput, not less latency. This is why small drives are often slower than large ones of the same model.', inputs: 'Read, program, erase', outputs: 'Pages with check bits', connects: 'Controller', topic: 'nand-flash' },
+      { id: 'cap', name: 'Capacitors', purpose: 'Bridge the moment when the power fails.', how: 'They store enough energy to write the buffer into the flash.', technical: 'Found in drives for servers. Consumer drives usually lack them and depend on the flush commands of the file system.', inputs: 'Charge during normal work', outputs: 'Energy for some milliseconds', connects: 'Controller and working memory', topic: 'capacitors-inductors' },
+    ] },
+  ],
+  system: [
+    'A worked question. Somebody says: “Our server needs an hour to go through its two million small files. We should buy a faster network.” Before spending money, look at what kind of drive it is.',
+    { type: 'code', language: 'bash', title: 'What kind of drive is this? A command that only looks', code: '$ lsblk -d -o NAME,ROTA,SIZE,TRAN\nNAME     ROTA   SIZE TRAN\nsda         1  21.8T sata\nnvme0n1     0   1.7T nvme', notes: [
+      { line: 1, text: '`-d` lists only whole drives. The output is an example.' },
+      { line: 3, text: '`ROTA` 1 means that it turns. The label said 24 TB: makers count in powers of 1,000, this command in powers of 1,024.' },
+      { line: 4, text: '`ROTA` 0: nothing turns. Inside a virtual machine this column says only what the host reports.' },
+    ] },
+    'The files lie on sda, the disk. Two million accesses of 13.2 ms would take 26,400 seconds, more than seven hours. It takes one hour, so memory and neighbouring files already help. The network is not the reason. Moving the files to the SSD helps, and so does packing them into fewer large ones. On Windows, `Get-PhysicalDisk` in PowerShell shows the kind of drive and the way it is connected.',
+    'How the books above the drive are kept is told in [the lesson on file systems](/learn/how-file-systems-work). How several drives stand in for each other is told in [the lesson on RAID](/learn/raid).',
+  ],
+  security: [
+    'A discarded drive is a box of documents. Deleting files or formatting quickly only crosses out entries in the books. The NIST publication SP 800-88, in its second revision of September 2025, orders the methods into three groups:',
+    { type: 'concepts', items: [
+      { name: 'Clear', body: 'Replace the data through the ordinary interface, for example by overwriting everything once. It protects against somebody who simply reads the drive. The drive can be used again.' },
+      { name: 'Purge', body: 'Commands of the drive itself, or destroying the key of an encrypted drive. Even a laboratory should then find nothing. The drive can usually be used again. NIST prefers this to clearing where it is possible.' },
+      { name: 'Destroy', body: 'Nothing readable is left, and no drive either. Bending it or drilling a hole is not enough, because large pieces remain readable.' },
+    ] },
+    '**For a hard disk**, overwriting once is a recognised way of clearing. The old advice to do it three, seven or more times is obsolete, and the publication says so. **For an SSD, overwriting is the wrong tool.** The controller puts the new data elsewhere, and old pages remain in the reserve, where you cannot reach them. Use the erase command of the drive. A strong magnet does nothing to flash at all.',
+    '**The best moment to think of this is the first day.** If a drive is encrypted from the beginning, erasing it means destroying one key, and that takes a second. This holds only if nothing was stored on it unencrypted before, if the encryption is sound, and if no copy of the key is left elsewhere, for example in a backup.',
+    ...technically(
+      '**The commands.** NVMe drives may offer *sanitize* with block erase, cryptographic erase or overwrite. It works on the whole drive including the reserve, and goes on in the background after the command has returned, so the state has to be checked before the drive is given away. SATA drives have corresponding commands. SP 800-88 leaves the details for each kind of drive to IEEE 2883 and asks for more than a finished command: somebody checks that it reported no error, that the method fitted the medium, and that the result is recorded. You have to trust the maker that the command does what it says.',
+      '**Self-encrypting drives** always encrypt. Without a password, the key is simply handed out at power-on. Such a drive can be erased quickly, but does not protect against theft until locking is set up.',
+    ),
+  ],
+  takeaways: [
+    'A hard disk spends its time on moving the arm and waiting for half a turn. At 7,200 turns a minute the wait is 4.17 ms on average.',
+    'Flash has no moving parts. It writes pages, erases only whole blocks, and never overwrites in place.',
+    'The controller of an SSD keeps a list of places, spreads the wear, and copies valid pages to free whole blocks.',
+    'SATA has one queue and about 550 MB/s. NVMe has many queues and direct lanes to the processor.',
+    'Free space and trim make an SSD faster and let it live longer.',
+    'Overwrite a disk once. Erase an SSD with its own command. Encrypt both from the first day.',
+  ],
+  check: { questions: [
+    ask('scattered', 'choice', 'Why does a hard disk need so long for ten thousand scattered small files?',
+      wrong('Its magnetic layer reads small files more slowly than large ones', 'The bits pass the head at the same speed, whatever they belong to.'),
+      right('Before each file, the arm moves and the platter has to turn to the right spot', 'About 13 ms go by for each file, and almost nothing of that is reading.'),
+      wrong('The cable can carry only one file at a time', 'The cable is idle most of the time. It waits for the mechanics.')),
+    ask('list', 'concept', 'What happens in an SSD when a program changes 4 KB in the middle of a file?',
+      wrong('The controller erases these 4 KB and writes them again in the same place', 'Flash can erase only a whole block, and that would destroy the neighbours.'),
+      wrong('The whole file is moved to an empty block', 'The controller does not know about files at all. It deals with pages.'),
+      right('The new content goes to a free page, and the list of places is changed', 'The old page stays behind as waste until its block is cleaned up.')),
+    ask('retire', 'scenario', 'A company gives away twenty laptops with SSDs. They were encrypted from the first day, and the recovery keys are stored in a central directory. What is the best way?',
+      right('Start the erase command of each drive, check that it succeeded, and delete the stored recovery keys', 'The command reaches the reserve as well. A key that still exists somewhere would open whatever was left.'),
+      wrong('Overwrite each drive seven times with random data', 'This wears the flash and still does not reach pages in the reserve.'),
+      wrong('Format the drives quickly, since they were encrypted', 'The ciphertext is still there, and the keys lie in the directory. Whoever gets both can read everything.')),
+    ponder('faster', 'concept', 'Two hard disks turn at 5,400 and at 15,000 times a minute. By how much does the average wait for the right spot differ, and why is the faster disk still far slower than an SSD?', 'Half a turn takes 30,000 / 5,400 = 5.6 ms in the first case and 30,000 / 15,000 = 2 ms in the second. The difference is 3.6 ms for each access. But the arm still has to move, and that takes some milliseconds more. An SSD has neither of the two and answers in about 0.1 ms.'),
+    ponder('look', 'practice', 'Find out what kind of drive your own computer has and how it is connected. Then name one task for which the other kind would be better.', 'On Windows, `Get-PhysicalDisk | Select-Object FriendlyName, MediaType, BusType, Size` shows it, or the page Performance in Task Manager. On Linux it is `lsblk -d -o NAME,ROTA,SIZE,TRAN`. Most laptops have an SSD over NVMe. A hard disk would be better for a second copy of many terabytes that is written once a week and seldom read: this happens in a row, where the disk is quick enough, and each terabyte costs less.'),
+  ] },
+  related: [
+    { label: 'Hard disk, SSD and NVMe', to: '/visualizations/storage-drives', why: 'Watch the arm move, and compare the times.' },
+    { label: 'How an SSD writes', to: '/visualizations/flash-blocks', why: 'Pages, old copies and cleaning up, step by step.' },
+    { label: 'RAID: living through a dead drive', to: '/learn/raid', why: 'What to do so that the death of one drive does not matter.' },
+    { label: 'How file systems work', to: '/learn/how-file-systems-work', why: 'The books that are kept on top of the drive.' },
+    { label: 'Hashes and passwords', to: '/learn/hashing-and-passwords', why: 'How a password becomes the key that protects a drive.' },
+  ],
+  references: [
+    cite('ostepDisks', 'Seek, rotation and transfer, with the calculation for two real disks.'),
+    cite('ostepSsd', 'Pages, blocks, mapping, garbage collection, wear levelling and raw timings of flash.'),
+    cite('nistSanitize', 'Clear, purge and destroy, why overwriting does not suit flash, and the conditions for cryptographic erase.'),
+    cite('nvmeExplained', 'Queue pairs, their limits and the recommended numbers, as described by the consortium in its early days.'),
+    cite('seagateExosX24', 'A maker’s data for a 24 TB disk: 7,200 turns a minute and 512 MB of buffer.'),
+    cite('wdSn640', 'A maker’s data for a server SSD: endurance, capacity versions, and SATA’s limit of about 550 MB/s.'),
+  ],
+} satisfies Lesson

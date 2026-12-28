@@ -6,7 +6,7 @@
 .table thead th { width: 41%; font-family: var(--font-display); font-size: 1.5rem; }
 .table thead svg { max-width: 170px; margin-bottom: var(--s2); }
 .table thead a:hover { color: var(--violet); }
-.table tbody th { color: var(--text-2); font-size: 0.95rem; }
+.table tbody th { color: var(--text-2); font-size: var(--t-dense); }
 @media (max-width: 720px) {
   .table :is(tbody, tr, thead) { display: grid; }
   .table { display: grid; }

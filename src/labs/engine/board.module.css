@@ -20,7 +20,7 @@
 
 .part { position: relative; border-radius: var(--r-sm); cursor: grab; }
 .part svg { overflow: visible; }
-.part[data-selected='true']::before { content: ''; position: absolute; inset: -7px; border: 1.5px solid var(--violet); border-radius: 9px; background: color-mix(in srgb, var(--violet) 9%, transparent); pointer-events: none; }
+.part[data-selected='true']::before { content: ''; position: absolute; inset: -7px; border: 1.5px solid var(--violet); border-radius: var(--r-md); background: color-mix(in srgb, var(--violet) 9%, transparent); pointer-events: none; }
 .label { position: absolute; left: 50%; top: calc(100% + 1px); translate: -50% 0; font-size: 11px; line-height: 1.2; white-space: nowrap; color: var(--text-2); font-variant-numeric: tabular-nums; pointer-events: none; }
 .label[data-side='r'] { left: calc(100% + 8px); top: 50%; translate: 0 -50%; }
 .label[data-side='l'] { left: auto; right: calc(100% + 3px); top: 50%; translate: 0 -50%; }
@@ -59,7 +59,7 @@
 .canvas :global(.react-flow__attribution) { background: none; color: var(--text-3); font-size: 10px; padding: 4px 8px; }
 .canvas :global(.react-flow__attribution a) { color: inherit; }
 .canvas :global(.react-flow__connection-path) { stroke: var(--violet); stroke-width: 2.5; stroke-dasharray: 6 5; }
-.canvas :global(.react-flow__node:focus-visible) { outline: 2px solid var(--violet); outline-offset: 9px; border-radius: 4px; }
+.canvas :global(.react-flow__node:focus-visible) { outline: 2px solid var(--violet); outline-offset: 9px; border-radius: var(--r-xs); }
 .canvas :global(.react-flow__edge:focus-visible) { outline: none; }
 .canvas :global(.react-flow__edge:focus-visible) .wire { stroke: var(--violet); stroke-width: 4; }
 
@@ -70,9 +70,9 @@
 .about { color: var(--text-2); font-size: var(--t-small); }
 .fields { display: grid; gap: var(--s4); }
 .field { display: grid; gap: 5px; font-size: var(--t-small); color: var(--text-2); min-width: 0; }
-.field input:not([type='range'], [type='checkbox']), .field select, .field textarea { width: 100%; min-width: 0; min-height: 38px; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-xs); background: var(--sunken); color: var(--text); font-size: 0.92rem; font-family: var(--font-mono); }
+.field input:not([type='range'], [type='checkbox']), .field select, .field textarea { width: 100%; min-width: 0; min-height: 38px; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-xs); background: var(--sunken); color: var(--text); font-size: var(--t-dense); font-family: var(--font-mono); }
 .field select { font-family: var(--font-ui); }
-.field textarea { resize: vertical; line-height: 1.5; font-size: 0.82rem; }
+.field textarea { resize: vertical; line-height: 1.5; font-size: var(--t-small); }
 .field [aria-invalid='true'] { border-color: var(--amber); }
 .field em { font-style: normal; color: var(--amber); }
 .quantity { display: grid; grid-template-columns: minmax(0, 1fr) 7.6em; gap: var(--s2); align-items: center; }

@@ -34,7 +34,7 @@ export function CodeBlock({ title, language, code, notes }: { title: string; lan
       </div>
       <Highlight code={code} language={language} theme={theme}>
         {({ tokens, getTokenProps }) => (
-          <div className={s.codeBody} role="group" aria-label={title}>
+          <div className={s.codeBody} tabIndex={0} role="group" aria-label={title}>
             {tokens.map((line, i) => {
               const number = i + 1
               const content = <><span>{number}</span><span>{line.map((token, key) => <span key={key} {...getTokenProps({ token })} />)}</span></>

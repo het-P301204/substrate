@@ -13,7 +13,7 @@
 .word[data-seen='true'] text { fill: var(--text); }
 .word[data-line='true'] rect { stroke: var(--amber); fill: color-mix(in srgb, var(--amber) 20%, var(--surface)); }
 .word[data-now='true'] rect { stroke: var(--violet); stroke-width: 2.6; }
-.table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--t-dense); }
 .table caption { text-align: left; color: var(--text-2); font-size: var(--t-small); padding-bottom: var(--s2); }
 .table :is(th, td) { text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); font-weight: 400; }
 .table th { color: var(--text-2); font-size: var(--t-small); }

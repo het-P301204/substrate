@@ -36,7 +36,7 @@ export default {
     { type: 'walk', title: 'Forward, half speed, stop', diagram: {
       label: 'A microcontroller sends pulses to a driver. Four switches connect the motor to the battery or to ground. An encoder on the shaft reports back.',
       nodes: { mcu: ['Microcontroller', 0, 1, 'code'], logic: ['Driver logic', 0, 2, 'logic'], hl: ['Upper left switch', 1, 1, 'matter'], hr: ['Upper right switch', 3, 1, 'matter'], motor: ['Motor', 2, 2, 'machines'], ll: ['Lower left switch', 1, 3, 'matter'], lr: ['Lower right switch', 3, 3, 'matter'], battery: ['Battery', 2, 0, 'matter'], encoder: ['Encoder', 0, 0, 'machines'] },
-      links: ['mcu>logic: pulses', 'battery>hl', 'battery>hr', 'logic>hl', 'logic>ll', 'hl>motor: current in', 'motor>lr: and out', 'motor>ll', 'hr>motor', 'encoder>mcu: ticks'],
+      links: ['mcu>logic: pulses', 'battery>hl', 'battery>hr', 'logic>hl', 'logic>ll', 'logic>hr', 'logic>lr', 'hl>motor: current in', 'motor>lr: and out', 'motor>ll', 'hr>motor', 'encoder>mcu: ticks'],
     }, steps: [
       { title: 'The order', body: 'The program sets one pin to pulses and the other to low. That means: forward, half of the time.', technical: 'A hardware timer makes the pulses, often at about 20 kHz, which is above what people can hear.', at: ['mcu', 'logic'] },
       { title: 'A path opens', body: 'The upper left and the lower right switch close. Current flows from the battery through the motor to ground.', technical: 'The switches are MOSFETs. In a DRV8833, the pair in the path has about 0.36 ohms in total, so 1 A costs 0.36 V and warms the chip by 0.36 W.', at: ['battery', 'hl', 'motor', 'lr'] },

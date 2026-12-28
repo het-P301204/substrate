@@ -1,0 +1,4 @@
+.rising > span { display: inline-block; white-space: pre-wrap; max-width: 100%; }
+/* Words that are still to come stay readable: at least 3 to 1 for this large text, in both themes. */
+.reading > span { transition: opacity 280ms linear; }
+.reading > span[data-dim='true'] { opacity: 0.5; }

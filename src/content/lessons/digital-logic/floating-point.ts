@@ -72,7 +72,7 @@ export default {
         { line: 6, text: 'Compare with a tolerance. Near zero, a relative one is useless: give an absolute one too.' },
         { line: 10, text: 'fsum keeps track of the lost digits and rounds only once, at the end.' },
       ] },
-      '**NaN** is not equal to anything, not even to itself. Comparisons with it are false, and one NaN in a long calculation spreads to the end. That is on purpose, so that nobody mistakes the result for a number. **Infinity** behaves as you would expect: 1 ÷ 0 gives it, and 1 ÷ infinity is 0.',
+      '**NaN** is not equal to anything, not even to itself. Comparisons with it are false, except “not equal”, which is always true, and one NaN in a long calculation spreads to the end. That is on purpose, so that nobody mistakes the result for a number. **Infinity** behaves as you would expect: 1 ÷ 0 gives it, and 1 ÷ infinity is 0.',
       'Neural networks need range more than precision, so smaller formats have become common. **Half precision** has 5 bits of exponent and 10 of fraction, and ends at 65,504. **bfloat16** keeps the 8 exponent bits of single precision with only 7 of fraction: the same range, about two decimal digits. Half the bits mean half the memory traffic, and often that is what counts.',
     ),
   ],
@@ -137,7 +137,7 @@ export default {
       wrong('Use more decimals in the display', 'That only shows the error more clearly.'),
       wrong('Switch to 32 bits', 'That makes each error about 500 million times larger.'),
       right('Store prices as whole cents', 'Whole numbers are added without any rounding. Decide separately how to round taxes and discounts.')),
-    ponder('nan', 'concept', 'Why is it sensible that NaN is not even equal to itself?', 'NaN says “there is no answer here”. Two missing answers are not the same answer: 0 ÷ 0 and the square root of −1 have nothing to do with each other. If NaN were equal to NaN, a program could conclude that two failed calculations agree. As it is, every comparison fails, and that is a sign that something went wrong earlier. It also gives a simple test: a value that differs from itself is NaN.'),
+    ponder('nan', 'concept', 'Why is it sensible that NaN is not even equal to itself?', 'NaN says “there is no answer here”. Two missing answers are not the same answer: 0 ÷ 0 and the square root of −1 have nothing to do with each other. If NaN were equal to NaN, a program could conclude that two failed calculations agree. As it is, no comparison ever finds it equal, larger or smaller, and that is a sign that something went wrong earlier. It also gives a simple test: a value that differs from itself is NaN.'),
     ponder('try-it', 'practice', 'Open the console of a browser and type 0.1 + 0.2, then 0.5 + 0.25, then 1e16 + 1. Explain all three results.', '0.30000000000000004: neither 0.1 nor 0.2 is exact, and the sum is rounded once more. 0.75: a half and a quarter are powers of two, so everything is exact. 10000000000000000: at this size, neighbouring numbers in double precision are 2 apart, so the 1 falls exactly between two of them and is rounded away.'),
   ] },
   related: [

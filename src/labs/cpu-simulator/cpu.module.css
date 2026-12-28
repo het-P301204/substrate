@@ -15,17 +15,17 @@
 .link path { stroke: var(--line-strong); stroke-width: 2.5; }
 .link path[data-on='true'] { stroke: var(--cyan); stroke-dasharray: 6 6; animation: go 0.6s linear infinite; }
 @keyframes go { to { stroke-dashoffset: -24; } }
-.says { padding: var(--s3) var(--s4); min-height: 5.4em; border-top: 1px solid var(--line); font-size: 0.97rem; }
+.says { padding: var(--s3) var(--s4); min-height: 5.4em; border-top: 1px solid var(--line); font-size: var(--t-dense); }
 .says[data-state='ok'] { background: color-mix(in srgb, var(--mint) 10%, var(--surface)); }
 .says[data-state='bad'] { background: color-mix(in srgb, var(--rose) 12%, var(--surface)); }
-.grid { display: grid; gap: 1px; margin-top: var(--s3); font-family: var(--font-mono); font-size: 0.82rem; }
+.grid { display: grid; gap: 1px; margin-top: var(--s3); font-family: var(--font-mono); font-size: var(--t-small); }
 .grid > div { display: grid; grid-template-columns: 2.2em repeat(4, minmax(0, 1fr)); gap: 2px; align-items: center; }
 .grid span { padding: 3px 4px; border-radius: 3px; text-align: center; color: var(--text-3); }
 .grid [role='rowheader'] { font-size: 0.74rem; }
 .grid [data-used='true'] { color: var(--text); }
 .grid [data-now='true'] { background: color-mix(in srgb, var(--violet) 34%, transparent); }
 .grid [data-touched='true'] { background: color-mix(in srgb, var(--cyan) 34%, transparent); }
-.history li { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: var(--s2); padding: 5px 0; border-top: 1px solid var(--line); font-size: 0.84rem; }
+.history li { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: var(--s2); padding: 5px 0; border-top: 1px solid var(--line); font-size: var(--t-small); }
 .history li:first-child { border-top: 0; }
 .history span { font-family: var(--font-mono); color: var(--text-3); }
 .history em { font-style: normal; color: var(--text-2); text-align: right; }

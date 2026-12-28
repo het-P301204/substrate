@@ -155,7 +155,7 @@ function PlanForm({ r, today, onClose }: { r: Records; today: Day; onClose: () =
   return (
     <form className={s.form} onSubmit={save} noValidate>
       <p className="small muted">{path ? <>The sessions follow “{path.name}”. How far each one gets is an estimate.</> : <>You follow no path at the moment, so the sessions are simply called Study. <Go to="/learning/paths" className="link">Choose a path</Go></>}</p>
-      <fieldset className={own.group}><legend>Days that suit you</legend><div className={s.chips}>{weekdays.map((d) => <button key={d.day} type="button" className={s.chip} style={{ minHeight: 40 }} aria-pressed={days.includes(d.day)} aria-label={d.long} onClick={() => setDays(days.includes(d.day) ? days.filter((y) => y !== d.day) : [...days, d.day])}>{d.short}</button>)}</div></fieldset>
+      <fieldset className={own.group}><legend>Days that suit you</legend><div className={s.chips}>{weekdays.map((d) => <button key={d.day} type="button" className={s.chip} style={{ minHeight: 40 }} aria-pressed={days.includes(d.day)} onClick={() => setDays(days.includes(d.day) ? days.filter((y) => y !== d.day) : [...days, d.day])}><span aria-hidden>{d.short}</span><span className="sr-only">{d.long}</span></button>)}</div></fieldset>
       <div className={s.fields}>
         <Field label="Minutes each" type="number" inputMode="numeric" min={5} max={600} step={5} value={minutes} onChange={(e) => setMinutes(e.target.value)} error={okMinutes ? undefined : 'From 5 to 600.'} />
         <Field label="Weeks" type="number" inputMode="numeric" min={1} max={12} value={weeks} onChange={(e) => setWeeks(e.target.value)} error={okWeeks ? undefined : 'From 1 to 12.'} />

@@ -136,7 +136,7 @@ export interface DeviceProfile {
     first: string[]
     further: string[]
     security: string[]
-    /** Labs, models and lessons with something to try. */
+    /** Experiments, drawings and lessons chosen for this device, each with its reason. */
     see: { label: string; to: string; why: string }[]
     terms: string[]
   }

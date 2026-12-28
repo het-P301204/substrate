@@ -29,7 +29,7 @@ export default {
       { name: 'Noise', body: 'Small random jumps that are different each time.' },
       { name: 'Drift', body: 'A slow change over months or with temperature.' },
     ] },
-    'A real example shows how far apart these can be. The TMP117, a very good temperature sensor, reports in steps of 0.0078 °C. Its maker promises an error of at most 0.1 °C between −20 and 50 °C. So the promised error is about thirteen steps wide. The last digits are useful to see a **change**, not to know the **value**.',
+    'A real example shows how far apart these can be. The TMP117, a very good temperature sensor, reports in steps of 0.0078 °C. Its maker promises an error of at most 0.1 °C between −20 and 50 °C. So the reading may be off by about thirteen steps in either direction. The last digits are useful to see a **change**, not to know the **value**.',
     'A cheaper sensor for the weather, the BME280, gives humidity with a tolerance of ±3 per cent. If two of them in the same room show 45 and 50, both may be telling the truth as well as they can.',
   ],
   inside: [

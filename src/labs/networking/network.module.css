@@ -7,7 +7,7 @@
 .packet section { padding: var(--s3); border: 1.5px solid color-mix(in srgb, var(--tone) 60%, transparent); border-radius: var(--r-sm); background: color-mix(in srgb, var(--tone) 6%, transparent); }
 .packet h4 { font-size: var(--t-micro); font-weight: 500; color: var(--text-2); margin-bottom: 6px; }
 .packet dl { display: grid; gap: 4px; margin: 0; }
-.packet dl > div { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: var(--s2); font-size: 0.86rem; border-radius: 3px; }
+.packet dl > div { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: var(--s2); font-size: var(--t-small); border-radius: 3px; }
 .packet dt { color: var(--text-2); }
 .packet dd { margin: 0; font-family: var(--font-mono); overflow-wrap: anywhere; }
 .packet [data-changed='true'] { background: color-mix(in srgb, var(--amber) 24%, transparent); }

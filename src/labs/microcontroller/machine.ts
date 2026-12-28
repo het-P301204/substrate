@@ -15,7 +15,7 @@ export function print(value: Val, type: Type, digits?: number): string {
   return String(value)
 }
 
-interface Frame { fn: number; back: number; slots: Val[]; /** Height of the stack when the function began. */ base: number }
+interface Frame { fn: number; back: number; slots: Val[]; /** Height of the stack when the function began. */ base: number; cells?: number }
 export interface Seen { name: string; type: Type; value: Val }
 
 /** Runs a compiled program a little at a time. It has its own clock, its own stack, and no way out except the functions the board gives it. */
@@ -27,6 +27,8 @@ export class Machine implements Running {
   private pc = 0
   private stack: Val[] = []
   private frames: Frame[] = []
+  /** Cells of all lists of functions that are still running. */
+  private cells = 0
   private globals: Val[] = []
   private wake = 0
 
@@ -93,7 +95,11 @@ export class Machine implements Running {
       case 'storeAt': { const value = stack.pop() as number, at = stack.pop() as number; this.list(op, at)[at] = value; stack.push(value); break }
       case 'step': { const slots = this.slots(op.global), was = slots[op.slot] as number, now = fit(was + op.by, op.type, bits); slots[op.slot] = now; stack.push(op.after ? was : now); break }
       case 'stepAt': { const at = stack.pop() as number, list = this.list(op, at), was = list[at]; list[at] = fit(was + op.by, op.type, bits); stack.push(op.after ? was : list[at]); break }
-      case 'array': { const given = op.given ? stack.splice(-op.given) : []; this.slots(op.global)[op.slot] = Array.from({ length: op.size }, (_, n) => given[n] ?? (op.type === 'string' ? '' : 0)); break }
+      case 'array': {
+        const given = op.given ? stack.splice(-op.given) : [], frame = this.frames.at(-1)
+        if (!op.global && frame && !Array.isArray(frame.slots[op.slot])) { frame.cells = (frame.cells ?? 0) + op.size; this.cells += op.size; if (this.cells > 200000) this.fail('These lists need far more memory than any microcontroller has.') }
+        this.slots(op.global)[op.slot] = Array.from({ length: op.size }, (_, n) => given[n] ?? (op.type === 'string' ? '' : 0)); break
+      }
       case 'cast': { const v = stack.pop(); stack.push(op.to === 'string' ? print(v, op.from) : fit(v as number, op.to, bits)); break }
       case 'un': {
         const v = stack.pop() as number
@@ -112,7 +118,7 @@ export class Machine implements Running {
         this.pc = fn.start
         break
       }
-      case 'return': { const frame = this.frames.pop()!, value = stack.pop(); stack.length = frame.base; stack.push(value); this.pc = frame.back; break }
+      case 'return': { const frame = this.frames.pop()!; this.cells -= frame.cells ?? 0; const value = stack.pop(); stack.length = frame.base; stack.push(value); this.pc = frame.back; break }
       case 'make': { const args = op.count ? stack.splice(-op.count) : []; stack.push(this.program.library.classes[op.name].make(args as never[])); break }
       case 'native': {
         const args = op.count ? stack.splice(-op.count) : []

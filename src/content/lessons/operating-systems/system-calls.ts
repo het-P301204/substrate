@@ -52,7 +52,7 @@ export default {
     ...simply(
       'How do the walls hold? The processor has a small switch inside that says “program” or “kernel”. While it stands at “program”, many instructions do nothing but raise an alarm. A program cannot turn the switch itself. It can only use the special instruction, and that always ends at the kernel’s front door. There, the kernel is already in control.',
       'Going through the door costs time. Not much: some hundred billionths of a second. But a program that writes a file letter by letter goes through it once for every letter. That is why libraries collect first and send later.',
-      { type: 'formula', tex: 't = \\frac{n}{b} \\cdot c', inputs: [
+      { type: 'formula', tex: 't = \\left\\lceil \\frac{n}{b} \\right\\rceil \\cdot c', inputs: [
         { symbol: 'n', name: 'bytes to write', unit: 'B', min: 1000, max: 1e8, value: 1e6, log: true },
         { symbol: 'b', name: 'bytes in each call', unit: 'B', min: 1, max: 65536, value: 1, log: true },
         { symbol: 'c', name: 'cost of one call', unit: 's', min: 1e-7, max: 2e-6, value: 3e-7, log: true },

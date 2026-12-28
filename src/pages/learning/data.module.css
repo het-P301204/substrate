@@ -26,3 +26,7 @@
 .list { display: grid; gap: var(--s2); color: var(--text-2); font-size: var(--t-small); }
 .list li { padding-left: var(--s4); text-indent: calc(-1 * var(--s4)); }
 .list li::before { content: '–'; display: inline-block; width: var(--s4); text-indent: 0; }
+.faults { list-style: none; display: grid; gap: var(--s3); font-size: var(--t-small); max-height: 320px; overflow: auto; }
+.faults li { display: grid; gap: var(--s1); }
+.faults span { color: var(--text-2); }
+.faults code { font-family: var(--font-mono); overflow-wrap: anywhere; }

@@ -48,7 +48,7 @@ export default {
     ...simply(
       'Is a faster clock always better? No. The clock says how often the CPU takes a step, not how much gets done in each. A newer CPU at 3 GHz can easily beat an older one at 4 GHz by finishing more instructions in every tick.',
       'And the CPU often has nothing to do but wait. Main memory is far slower than the registers. In the time it takes to bring one number from memory, the CPU could have done hundreds of additions. That is why so much of a modern chip is [[cache]]: small, fast memory that keeps likely ingredients on the worktop.',
-      { type: 'expand', title: 'Why not just make the clock faster?', text: 'Every tick moves charge, and moving charge makes heat. Around the early 2000s, chips reached the point where a faster clock would need more cooling than a computer could reasonably have. Makers changed direction. They added more cores and did more in each tick.' },
+      { type: 'expand', title: 'Why not just make the clock faster?', text: 'Every tick moves charge, and moving charge makes heat. Around 2005, chips reached the point where a faster clock would need more cooling than a computer could reasonably have. Makers changed direction. They added more cores and did more in each tick.' },
     ),
     ...technically(
       'The time a program takes has exactly three factors, sometimes called the iron law of performance:',
@@ -74,8 +74,8 @@ export default {
   parts: [
     { type: 'explorer', diagram: {
       label: 'The main blocks of a processor core, with memory outside it.',
-      nodes: { control: ['Control unit', 1, 0, 'code'], pc: ['Program counter', 0, 0, 'code'], registers: ['Registers', 0, 1, 'logic'], alu: ['ALU', 1, 1, 'logic'], cache: ['Cache', 2, 0, 'logic'], clock: ['Clock', 2, 1, 'matter'], memory: ['Main memory', 3, 0, 'connection'] },
-      links: ['pc>control', 'cache>control', 'control>alu', 'registers<>alu', 'clock>alu', 'memory<>cache'],
+      nodes: { control: ['Control unit', 1, 0, 'code'], pc: ['Program counter', 0, 0, 'code'], registers: ['Registers', 1, 1, 'logic'], alu: ['ALU', 0, 1, 'logic'], cache: ['Cache', 2, 0, 'logic'], clock: ['Clock', 2, 1, 'matter'], memory: ['Main memory', 3, 0, 'connection'] },
+      links: ['pc>control', 'cache>control', 'control>alu', 'registers<>alu', 'clock>registers', 'cache<>registers', 'memory<>cache'],
       frames: [{ name: 'Processor', from: [0, 0], to: [2, 1] }],
     }, components: [
       { id: 'pc', name: 'Program counter', purpose: 'Remembers the place in the recipe.', how: 'A register that holds the address of the next instruction. It moves on by one step each time, unless an instruction says to jump.', technical: 'With 4-byte instructions it normally increases by 4. Whoever controls this register controls the machine, so protecting it is a central aim of security.', inputs: 'The next address', outputs: 'An address to fetch from', connects: 'Control unit and cache', common: 'Called PC, or the instruction pointer on x86', topic: 'cpu-registers' },

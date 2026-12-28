@@ -186,7 +186,7 @@ export default {
       flow('local', 'You print from the phone', steps(
         ['Same network', 'The phone sees from the printer’s address that it is close by, and speaks to it directly.', ['phone', 'radio'], 'It compares the network part of both addresses, then asks for the printer’s MAC address with ARP.'],
         ['Straight through the switch', 'No routing, no translation, no internet.', ['radio', 'switch', 'printer']])),
-      flow('page', '', [
+      flow('page', 'Somebody opens a web page', [
       { title: 'Out of the air', body: 'The antennas pick up a faint wave. The radio turns it into data, and the encryption is taken off.', at: ['antennas', 'radio', 'encryption'] },
       { title: 'Inside, or outside?', body: 'The router looks at the destination. A printer at home would be a job for the switch. A website is outside, so it is a job for routing.', technical: 'Frames addressed to the router’s own MAC address go up to the IP layer. All others are switched directly.', at: ['radio', 'switching', 'routing'] },
       { title: 'Rewrite the sender', body: 'The phone’s private address means nothing on the internet. The router puts its own in its place, and notes who asked.', technical: 'A new entry in the connection table maps the inside address and port to an outside port.', at: ['routing', 'nat', 'processor', 'ram'] },
@@ -198,7 +198,7 @@ export default {
   specs: { processor: '2 to 4 Arm or MIPS cores with a packet engine', memory: '256 MB to 1 GB', storage: '16 to 256 MB of flash', power: '12 V adapter', energy: '5 to 15 W, day and night', system: 'Linux, adapted by the maker', links: 'Wi-Fi, Ethernet, and a line to the provider', offline: 'The home network carries on', updates: 'Automatic at best. Support ends after some years' },
   learn: {
     first: ['networking-fundamentals', 'modems-routers', 'ip-addressing'], further: ['nat', 'routing-switching', 'dhcp', 'wifi-communication'], security: ['firewalls', 'wireless-security', 'network-hardware-security'],
-    see: [see('Packet journey', '/lab/packet', 'Send a message and see what each stop on the way can read.'), see('How Wi-Fi works', '/learn/how-wifi-works', 'Move a sender and watch the waves spread.'), see('How your phone connects to the internet', '/learn/connecting-to-the-internet', 'The router’s part, from the phone’s side.')],
+    see: [see('Packet journey', '/lab/packet', 'Send a message and see what each stop on the way can read.'), see('How Wi-Fi works', '/learn/how-wifi-works', 'Move a sender and watch the waves spread.'), see('How your phone connects to the internet', '/learn/connecting-to-the-internet', 'The router’s part, from the phone’s side.'), see('Share one address with NAT', '/lab/networking/nat-gateway', 'Watch the router rewrite addresses and keep its list.'), see('A home router, opened up', '/visualizations/router-model', 'Look at the parts of a router in space.'), see('Inside a home network', '/learn/home-network', 'How the box and everything behind it fit together.')],
     terms: ['router', 'nat', 'dhcp', 'dns', 'arp', 'mac-address', 'gateway', 'packet', 'wpa3'],
   },
   references: [cite('nistRouter', 'Recommended security requirements for home routers.'), cite('nat', 'How address translation works.'), cite('dhcp', 'How addresses are lent.'), cite('wpa3', 'What WPA3 improves.'), cite('ciscoRf', 'Bands, channels and antennas.')],

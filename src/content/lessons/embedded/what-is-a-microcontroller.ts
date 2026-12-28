@@ -32,8 +32,8 @@ export default {
     'Follow a press of a button on a bicycle light, from finger to light.',
     { type: 'walk', title: 'A button press', diagram: {
       label: 'A button on an input pin raises an interrupt. The processor runs code from flash with data in RAM, sets a timer, and the timer drives an output pin and an LED.',
-      nodes: { button: ['Button', 0, 0, 'machines'], input: ['Input pin', 1, 0, 'matter'], irq: ['Interrupt controller', 2, 0, 'code'], cpu: ['Processor', 2, 1, 'logic'], flash: ['Flash, the program', 1, 1, 'connection'], ram: ['RAM', 0, 1, 'connection'], timer: ['Timer', 2, 2, 'code'], output: ['Output pin', 1, 2, 'matter'], led: ['LED', 0, 2, 'machines'] },
-      links: ['button>input: a voltage', 'input>irq: it changed', 'irq>cpu: wake up', 'flash>cpu: code', 'ram<>flash', 'cpu>timer: 40% on', 'timer>output: pulses', 'output>led'],
+      nodes: { button: ['Button', 0, 0, 'machines'], input: ['Input pin', 1, 0, 'matter'], irq: ['Interrupt controller', 2, 0, 'code'], cpu: ['Processor', 2, 1, 'logic'], flash: ['Flash, the program', 1, 1, 'connection'], ram: ['RAM', 3, 1, 'connection'], timer: ['Timer', 2, 2, 'code'], output: ['Output pin', 1, 2, 'matter'], led: ['LED', 0, 2, 'machines'] },
+      links: ['button>input: a voltage', 'input>irq: it changed', 'irq>cpu: wake up', 'flash>cpu: code', 'cpu<>ram', 'cpu>timer: 40% on', 'timer>output: pulses', 'output>led'],
     }, steps: [
       { title: 'Asleep', body: 'The light is off, and the processor’s clock is stopped. Only a tiny circuit is awake, watching the button’s pin.', technical: 'In a deep sleep mode, main clocks and most of the chip are off. RAM keeps its contents. The current is measured in microamps or less.', at: ['input', 'irq'] },
       { title: 'A change on a pin', body: 'Your finger joins two contacts, and the voltage on the pin changes.', technical: 'A pull-up resistor holds the pin high, and the button connects it to ground. The contacts bounce for a few milliseconds, so the firmware ignores further changes for a short time.', at: ['button', 'input'] },
@@ -52,11 +52,12 @@ export default {
     ),
     ...technically(
       'Software controls hardware through **memory-mapped registers**: certain addresses are not memory at all, but switches and gauges inside a peripheral. This is what sits beneath a friendly call such as `digitalWrite`:',
-      { type: 'code', language: 'c', title: 'Blinking a light on an ATmega328P', code: '#include <avr/io.h>\n#include <util/delay.h>\n\nint main(void) {\n    DDRB |= (1 << PB5);       // pin PB5 is an output\n    while (1) {\n        PORTB ^= (1 << PB5);  // flip it\n        _delay_ms(500);\n    }\n}', notes: [
-        { line: 5, text: 'DDRB is the data direction register for port B. Setting bit 5 makes that pin an output. No function call, just a write to a special address.' },
-        { line: 6, text: 'Firmware never returns from main. There is no operating system to return to.' },
-        { line: 7, text: 'PORTB holds the output levels. XOR with a single bit flips one pin and leaves the other seven alone.' },
-        { line: 8, text: 'This wait burns energy by counting. A battery-powered product would sleep and let a timer wake it.' },
+      { type: 'code', language: 'c', title: 'Blinking a light on an ATmega328P', code: '#define F_CPU 16000000UL      // clock of the board, in Hz\n#include <avr/io.h>\n#include <util/delay.h>\n\nint main(void) {\n    DDRB |= (1 << PB5);       // pin PB5 is an output\n    while (1) {\n        PORTB ^= (1 << PB5);  // flip it\n        _delay_ms(500);\n    }\n}', notes: [
+        { line: 1, text: 'The delay function needs to know the clock. Without this line it assumes 1 MHz, and the light blinks sixteen times too fast.' },
+        { line: 6, text: 'DDRB is the data direction register for port B. Setting bit 5 makes that pin an output. No function call, just a write to a special address.' },
+        { line: 7, text: 'Firmware never returns from main. There is no operating system to return to.' },
+        { line: 8, text: 'PORTB holds the output levels. XOR with a single bit flips one pin and leaves the other seven alone.' },
+        { line: 9, text: 'This wait burns energy by counting. A battery-powered product would sleep and let a timer wake it.' },
       ] },
       'Battery life is set by the **average** current. For a device that wakes for t seconds in every T:',
       { type: 'formula', tex: 'I_{avg} = I_{on}\\frac{t}{T} + I_{sleep}\\left(1 - \\frac{t}{T}\\right)', inputs: [

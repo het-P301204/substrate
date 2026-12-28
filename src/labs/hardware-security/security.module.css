@@ -3,7 +3,7 @@
 .chain li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: var(--s4); padding-bottom: var(--s5); }
 .chain li:last-child { padding-bottom: 0; }
 .chain li:not(:last-child)::before { content: ''; position: absolute; left: 16px; top: 34px; bottom: 0; border-left: 2px solid var(--line-strong); }
-.chain li > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 2px solid var(--tone); color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); }
+.chain li > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-md); border: 2px solid var(--tone); color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); }
 .chain [data-state='good'] { --tone: var(--mint); }
 .chain [data-state='bad'] { --tone: var(--rose); }
 .chain [data-state='blind'] { --tone: var(--amber); }
@@ -15,34 +15,34 @@
 .verdict[data-ok='true'] { background: color-mix(in srgb, var(--mint) 13%, var(--surface)); }
 .verdict[data-ok='false'] { background: color-mix(in srgb, var(--rose) 13%, var(--surface)); }
 .edit { display: grid; gap: 6px; font-size: var(--t-small); color: var(--text-2); }
-.edit textarea { padding: var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--sunken); color: var(--text); font-family: var(--font-mono); font-size: 0.95rem; resize: vertical; }
+.edit textarea { padding: var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--sunken); color: var(--text); font-family: var(--font-mono); font-size: var(--t-dense); resize: vertical; }
 .hashes { display: grid; gap: var(--s2); }
 .hash { display: grid; gap: 2px; padding: var(--s3); border-radius: var(--r-sm); background: var(--sunken); }
 .hash span { font-size: var(--t-small); color: var(--text-2); }
-.hash code { overflow-wrap: anywhere; font-size: 0.85rem; }
+.hash code { overflow-wrap: anywhere; font-size: var(--t-small); }
 .hash[data-bad='true'] code { color: var(--rose); }
 .talk { display: grid; gap: var(--s2); }
 .talk p { display: grid; width: fit-content; max-width: min(100%, 34rem); padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--sunken); overflow-wrap: anywhere; }
 .talk p span { font-size: var(--t-micro); color: var(--text-2); }
 .talk [data-side='device'] { justify-self: end; background: color-mix(in srgb, var(--violet) 16%, var(--surface)); }
-.talk code { font-size: 0.82rem; }
+.talk code { font-size: var(--t-small); }
 .registers { display: grid; gap: var(--s2); }
 .registers li { display: grid; gap: 2px; padding-left: var(--s4); border-left: 2px solid var(--violet); }
 .registers span { font-size: var(--t-small); color: var(--text-2); }
-.registers code { overflow-wrap: anywhere; font-size: 0.82rem; }
+.registers code { overflow-wrap: anywhere; font-size: var(--t-small); }
 .threats li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--s4); align-items: center; padding: var(--s3) 0; border-top: 1px solid var(--line); }
 .threats li:first-child { border-top: 0; }
 .threats strong { display: block; font-weight: 550; }
 .threats span { font-size: var(--t-small); color: var(--text-2); }
 .risk { position: relative; display: grid; gap: 5px; }
-.risk i { display: block; height: 8px; border-radius: 4px; background: var(--tone); transition: width var(--d-steady) var(--ease-out); }
+.risk i { display: block; height: 8px; border-radius: var(--r-xs); background: var(--tone); transition: width var(--d-steady) var(--ease-out); }
 .risk[data-level='high'] { --tone: var(--rose); }
 .risk[data-level='mid'] { --tone: var(--amber); }
 .risk[data-level='low'] { --tone: var(--mint); }
-.risk output { font-family: var(--font-mono); font-size: 0.88rem; }
+.risk output { font-family: var(--font-mono); font-size: var(--t-small); }
 .risk small { color: var(--text-2); }
 .measures { display: grid; gap: var(--s2); }
-.measures label { align-items: flex-start; font-size: 0.95rem; }
+.measures label { align-items: flex-start; font-size: var(--t-dense); }
 .measures strong { font-weight: 550; }
 .measures em { font-style: normal; color: var(--text-2); }
 .measures small { display: block; color: var(--text-2); }

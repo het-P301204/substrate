@@ -1,12 +1,12 @@
 /** What to do next, and why. Nothing is recommended whose prerequisites are open, unless the learner chose to skip them. */
 import { getLesson, getTopic, lessons, lessonsIn, topicHref, topics, unlocks, type LessonSummary, type Topic } from '@/content'
-import { builtIn, domainOfExperiment, experiments, experimentsWith, getBuiltIn, itemOf } from './catalogue'
+import { builtIn, domainOfExperiment, experiments, experimentsWith, itemOf } from './catalogue'
 import { dayOf } from './days'
 import { goalNow } from './goals'
 import { nextItems, type PathItem } from './paths'
 import { getSkill } from './skills'
 import { blocking, covered, finished, lessonStates, projectBegun, projectDone, weakTopics, type Records } from './progress'
-import { isDue, queue } from './revision'
+import { queue } from './revision'
 import type { Recommendation } from './types'
 
 const names = (list: string[]) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`)
@@ -94,5 +94,3 @@ export function knowledgeGaps(r: Records): { topic: Topic; for: Topic[] }[] {
   for (const t of wanted) for (const p of t.prerequisites) { const q = getTopic(p.topic)!; if (!covered(q, r)) all.set(q.id, [...(all.get(q.id) ?? []), t]) }
   return [...all].map(([id, list]) => ({ topic: getTopic(id)!, for: list })).sort((a, b) => b.for.length - a.for.length || a.topic.level - b.topic.level)
 }
-export const dueCards = (r: Records) => r.cards.filter((c) => isDue(c))
-export const titleOfProject = (id: string) => getBuiltIn(id)?.title

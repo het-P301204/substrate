@@ -12,7 +12,7 @@ export default build('wireless', [
         check: 'Order six kinds of electromagnetic wave by wavelength and name a use for each.',
         keywords: ['electromagnetic spectrum', 'light', 'radio wave', 'physics', 'field'],
         lessons: [
-          ['invisible-ripples', 1, 'Invisible ripples', 12, 'Describe a wave without using mathematics'],
+          ['invisible-ripples', 1, 'What a radio wave is', 25, 'Describe a wave without using mathematics', 'radio-waves'],
           ['two-fields', 3, 'Two fields, one wave', 12, 'Name the two parts of an electromagnetic wave'],
           ['shaking-charge', 4, 'Shake a charge, make a wave', 14, 'Explain how moving charge creates a wave'],
           ['one-family', 5, 'From radio to X-rays', 12, 'Place everyday examples on the spectrum'],
@@ -59,7 +59,7 @@ export default build('wireless', [
           ['fading', 2, 'Weaker with distance', 14, 'Explain why strength falls so quickly'],
           ['obstacles', 4, 'Walls, water and people', 14, 'Predict which materials block a signal'],
           ['whole-link', 6, 'Antenna, room and receiver together', 14, 'Explain how the parts of a link affect each other'],
-          ['link-budget', 7, 'Will it reach?', 18, 'Add up gains and losses for a link'],
+          ['link-budget', 7, 'Will it reach? Antennas and range', 25, 'Add up gains and losses for a link', 'antennas-and-range'],
           ['further-than-you-think', 8, 'Further than you think', 10, 'Explain why range is not protection'],
         ],
       },
@@ -206,7 +206,7 @@ export default build('wireless', [
         check: 'Explain how a card with no battery can answer.',
         keywords: ['near-field communication', 'contactless', 'tag', 'reader', 'antenna coil'],
         lessons: [
-          ['no-battery', 1, 'A card with no battery', 12, 'Explain how a tag gets its power'],
+          ['no-battery', 1, 'A card with no battery: NFC and RFID', 25, 'Explain how a tag gets its power', 'nfc-and-rfid'],
           ['answering', 4, 'Answering by changing the load', 16, 'Describe how a tag replies'],
           ['in-use', 5, 'Doors, buses and shops', 12, 'Compare three uses and their range'],
           ['phone-as-card', 6, 'When a phone acts as a card', 14, 'Describe how a phone, a reader and a bank work together'],
@@ -240,7 +240,7 @@ export default build('wireless', [
         check: 'Trace an incoming call from the core network to a phone in motion.',
         keywords: ['base station', 'core network', 'handover', 'gNB', 'small cell'],
         lessons: [
-          ['parts', 3, 'Phone, mast, core', 14, 'Name the main parts of a mobile network'],
+          ['parts', 3, 'How a mobile network works', 25, 'Name the main parts of a mobile network', 'how-mobile-networks-work'],
           ['handover', 4, 'Changing mast mid-sentence', 16, 'Describe a handover'],
           ['capacity', 7, 'A full stadium', 16, 'Explain how capacity is added'],
           ['false-masts', 8, 'A mast that lies', 12, 'Explain why the network must identify itself'],

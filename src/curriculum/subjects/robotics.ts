@@ -13,7 +13,7 @@ export default build('robotics', [
         keywords: ['robot', 'sense plan act', 'autonomy'],
         lessons: [
           ['what-counts', 1, 'What counts as a robot?', 12, 'Give a working definition of a robot'],
-          ['the-loop', 2, 'Sense, plan, act', 12, 'Describe a robot’s behaviour as a loop'],
+          ['the-loop', 2, 'Sense, plan, act: how a robot works', 25, 'Describe a robot’s behaviour as a loop', 'how-robots-work'],
           ['where-they-work', 5, 'Where robots work', 10, 'Explain which jobs suit robots and which do not'],
           ['safety-first', 8, 'Safe around people', 12, 'List three ways a robot is kept from harming people'],
         ],
@@ -155,7 +155,7 @@ export default build('robotics', [
         check: 'Find the joint angles that put a two-link arm at a given point, and say why there may be two answers.',
         keywords: ['forward kinematics', 'inverse kinematics', 'workspace', 'singularity'],
         lessons: [
-          ['angles-to-place', 2, 'From angles to a place', 18, 'Calculate the position of a two-link arm'],
+          ['angles-to-place', 2, 'From angles to a place: arms and wheels', 25, 'Calculate the position of a two-link arm', 'robot-arms-and-wheels'],
           ['place-to-angles', 4, 'From a place to angles', 22, 'Explain why the reverse is harder'],
           ['reach', 7, 'Reach and awkward poses', 16, 'Describe a workspace and a singularity'],
         ],
@@ -288,7 +288,7 @@ export default build('robotics', [
         keywords: ['programmable logic controller', 'ladder logic', 'scan cycle', 'Modbus'],
         lessons: [
           ['rugged', 1, 'A computer for harsh places', 10, 'Explain why factories do not use ordinary computers'],
-          ['scan', 4, 'Read, solve, write, repeat', 14, 'Describe the scan cycle'],
+          ['scan', 4, 'PLCs: the computers that run factories', 25, 'Describe the scan cycle', 'plc-and-factories'],
           ['ladder', 5, 'Reading ladder logic', 20, 'Read and write a simple rung'],
           ['guarded', 8, 'Keeping controllers out of reach', 14, 'Explain why controllers are isolated'],
         ],

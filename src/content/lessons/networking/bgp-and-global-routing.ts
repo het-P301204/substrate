@@ -108,7 +108,7 @@ export default {
   security: [
     'BGP is from a time when all operators knew each other. It contains no proof that an announcement is true. Protection is added around it, and works better the more networks take part.',
     { type: 'concepts', items: [
-      { name: 'Hijack', body: 'Somebody announces addresses of another. Noticed by services that watch announcements from many places and raise an alarm for your prefixes. Limited by networks that drop invalid origins. Limited by networks that drop invalid origins, which works only if you publish a ROA. That stops most mistakes, and not an attacker who puts your number at the end of the path.' },
+      { name: 'Hijack', body: 'Somebody announces addresses of another. Noticed by services that watch announcements from many places and raise an alarm for your prefixes. Limited by networks that drop invalid origins, which works only if you publish a ROA. That stops most mistakes, and not an attacker who puts your number at the end of the path.' },
       { name: 'Leak', body: 'True routes in the wrong direction. Noticed by a sudden rise in prefixes and traffic. Limited by a maximum number of prefixes. Prevented by filters on both sides.' },
       { name: 'Attack on the session', body: 'Somebody tries to break off the conversation between two routers. Limited by authentication and by a TTL check that accepts only packets from the direct neighbour.' },
       { name: 'Encryption above it', body: 'A hijacker can receive your traffic. With TLS they still cannot read it or pretend to be the server, unless they also obtain a certificate.' },

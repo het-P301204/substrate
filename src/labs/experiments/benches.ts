@@ -16,4 +16,5 @@ export const benches: Record<LabRoomId, Configs[keyof Configs]> = {
   robotics: { code: 'void setup() {\n}\n\nvoid loop() {\n  if (robot.distance() < 25) {\n    robot.drive(-90, 90);   // turn left on the spot\n    delay(400);\n  } else {\n    robot.drive(130, 130);\n  }\n  delay(20);\n}\n', world: 'boxes', balance: 100, knobs: {} },
   'hardware-security': { scene: 'boot', set: {} },
   defence: { scene: 'hashes', set: {} },
+  'memory-scheduling': { scene: 'walk', set: {} },
 }

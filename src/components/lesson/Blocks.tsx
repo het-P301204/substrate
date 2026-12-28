@@ -66,7 +66,7 @@ function BlockView({ block }: { block: Exclude<Block, string> }) {
         : <div className={s.wide}><Figure caption={<Rich text={block.caption} />}>{inside}</Figure></div>
     }
     case 'story': return <div className={s.full}><ScrollStory compact steps={block.steps}>{(step) => <FrameJourney step={step} />}</ScrollStory></div>
-    case 'equation': return <div className={s.equation}><Suspense fallback={<Loading />}><Equation tex={block.tex} /></Suspense><dl>{block.where.map((w) => <div key={w.symbol}><dt>{w.symbol}</dt><dd>{w.meaning}</dd></div>)}</dl></div>
+    case 'equation': return <div className={s.equation} tabIndex={0} role="group" aria-label="Equation"><Suspense fallback={<Loading />}><Equation tex={block.tex} /></Suspense><dl>{block.where.map((w) => <div key={w.symbol}><dt>{w.symbol}</dt><dd>{w.meaning}</dd></div>)}</dl></div>
     case 'formula': return <div className={s.wide}><FormulaExplorer {...block} /></div>
     case 'table': return <div className={s.full}><CompareTable id={block.id} /></div>
     case 'compare': return <div className={s.wide}><Compare id={block.id} /></div>

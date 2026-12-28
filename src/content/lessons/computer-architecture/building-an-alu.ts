@@ -82,9 +82,9 @@ export default {
   ],
   parts: [
     { type: 'explorer', diagram: {
-      label: 'The ALU between the register file and the control unit, with its flags.',
+      label: 'The ALU between the register file and the control unit, with its flags. The way of the result back to the register file is not drawn, to keep the picture clear.',
       nodes: { regs: ['Register file', 0, 0, 'logic'], pick: ['Input selector', 1, 0, 'logic'], alu: ['ALU', 2, 0, 'logic'], flags: ['Status flags', 2, 1, 'logic'], control: ['Control unit', 1, 1, 'code'], ir: ['Instruction', 0, 1, 'code'] },
-      links: ['regs>pick', 'pick>alu: A and B', 'ir>control', 'control>pick', 'alu>flags', 'flags>control: decide'],
+      links: ['regs>pick', 'pick>alu: A and B', 'ir>control', 'control>pick', 'control>alu: which operation', 'alu>flags', 'flags>control: decide'],
     }, components: [
       { id: 'regs', name: 'Register file', purpose: 'Supplies two numbers and takes the result.', how: 'It can be read in two places at once, so both operands come in the same moment.', inputs: 'Register numbers', outputs: 'Their values', connects: 'Input selector', topic: 'cpu-registers' },
       { id: 'pick', name: 'Input selector', purpose: 'Decides where B comes from.', how: 'From a second register, or from a constant inside the instruction. One multiplexer makes both kinds of instruction possible.', inputs: 'A register, a constant, a control wire', outputs: 'Operand B', connects: 'The ALU', topic: 'multiplexers' },

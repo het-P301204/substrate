@@ -32,7 +32,7 @@ function Memory({ cpu, from, to, mark }: { cpu: Riscv; from: number; to: number;
 function Stack({ cpu }: { cpu: Riscv }) {
   const sp = cpu.regs[2] >>> 0, m = cpu.last?.memory, lowest = Math.max(cpu.deepest, DATA), words = Math.min(300, Math.max(0, (TOP - lowest) >> 2))
   if (!words) return <p className={b.note}>Empty. The stack pointer sp stands at {address(TOP)}, just above the end of memory.</p>
-  return <ol className={`${b.scroll} ${s.stack}`}>{Array.from({ length: words }, (_, k) => { const at = lowest + 4 * k; return <li key={at} data-gone={at < sp} data-touched={m && m.at >= at && m.at < at + 4}><span>{hex(at, 4)}</span><code>{wordAt(cpu, at)}</code><em>{at === sp ? 'sp' : at < sp ? 'given back' : ''}</em></li> })}</ol>
+  return <ol tabIndex={0} aria-label="Stack" className={`${b.scroll} ${s.stack}`}>{Array.from({ length: words }, (_, k) => { const at = lowest + 4 * k; return <li key={at} data-gone={at < sp} data-touched={m && m.at >= at && m.at < at + 4}><span>{hex(at, 4)}</span><code>{wordAt(cpu, at)}</code><em>{at === sp ? 'sp' : at < sp ? 'given back' : ''}</em></li> })}</ol>
 }
 
 export default function RiscvBench({ config, onChange, undo, redo, report, guide }: BenchProps<'riscv'>) {
@@ -80,7 +80,7 @@ export default function RiscvBench({ config, onChange, undo, redo, report, guide
       </section>
       <section className={b.panel}>
         <h3>What it did</h3>
-        {cpu.history.length ? <ol className={`${b.scroll} ${s.history}`}>{[...cpu.history].reverse().map((h, n) => <li key={cpu.steps - n}><code>{h.text}</code><em>{h.effect}</em></li>)}</ol> : <p className={b.note}>Every finished instruction is listed here.</p>}
+        {cpu.history.length ? <ol tabIndex={0} aria-label="Finished instructions" className={`${b.scroll} ${s.history}`}>{[...cpu.history].reverse().map((h, n) => <li key={cpu.steps - n}><code>{h.text}</code><em>{h.effect}</em></li>)}</ol> : <p className={b.note}>Every finished instruction is listed here.</p>}
       </section>
     </>}>
       <section className={c.stage}>
@@ -107,7 +107,7 @@ export default function RiscvBench({ config, onChange, undo, redo, report, guide
       </section>
       <Expand title="The program as machine code">
         <p>Each instruction is a word of 32 bits. One line of assembly can become two of them.</p>
-        <div className={b.scroll}><table className={b.table} style={{ marginTop: 12 }}><thead><tr><th scope="col">Address</th><th scope="col">Word</th><th scope="col">Instruction</th><th scope="col">Line</th></tr></thead><tbody>{built.rows.map((r) => <tr key={r.at} data-here={r.at === cpu.pc && !cpu.halted}><td>{hex(r.at, 4)}</td><td>{hex(r.word)}</td><td>{show(r.word, r.at)}</td><td>{r.first ? r.line : ''}</td></tr>)}</tbody></table></div>
+        <div className={b.scroll} tabIndex={0} role="region" aria-label="Machine code"><table className={b.table} style={{ marginTop: 12 }}><thead><tr><th scope="col">Address</th><th scope="col">Word</th><th scope="col">Instruction</th><th scope="col">Line</th></tr></thead><tbody>{built.rows.map((r) => <tr key={r.at} data-here={r.at === cpu.pc && !cpu.halted}><td>{hex(r.at, 4)}</td><td>{hex(r.word)}</td><td>{show(r.word, r.at)}</td><td>{r.first ? r.line : ''}</td></tr>)}</tbody></table></div>
       </Expand>
       <Expand title="All instructions, shorthands and system calls">
         <p>These are the real names and meanings of RISC-V, for a processor with 32 bits. A program written here also assembles with ordinary tools.</p>

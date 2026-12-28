@@ -544,9 +544,9 @@ export default build('networking', [
         ],
       },
       {
-        id: 'data-centres', name: 'Data centres', level: 2,
+        id: 'data-centres', name: 'Data centres', level: 3,
         summary: 'Buildings full of servers, and the network that joins them to each other and to you.',
-        needs: [['servers', 'a data centre exists to house them'], ['fiber-optics', 'its links are mostly fibre']],
+        needs: [['servers', 'a data centre exists to house them'], ['fiber-optics', 'its links are mostly fibre'], ['routing-switching', 'racks are joined by routed links'], ['subnetting', 'each rack has a range of its own']],
         related: ['data-centre-architecture', 'cooling-power'],
         use: 'Where your photos, searches and films are kept.',
         risk: 'So much in one place makes physical security as important as passwords.',

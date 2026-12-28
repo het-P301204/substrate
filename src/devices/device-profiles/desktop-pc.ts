@@ -100,7 +100,7 @@ export default {
   specs: { processor: '6 to 24 cores, 65 to 250 W', memory: '16 to 64 GB in modules', storage: 'SSD, often with a hard disk', power: 'Mains', energy: '40 to 80 W idle, 300 to 700 W in games', system: 'Windows or Linux', links: 'Ethernet, USB, often Wi-Fi', offline: 'Everything installed on it', updates: 'System by itself, firmware by hand' },
   learn: {
     first: ['what-is-a-computer', 'power-energy'], further: ['motherboards-chipsets', 'gpu-architecture', 'bus-architecture', 'cooling-power'], security: ['uefi-security', 'tpm'],
-    see: [see('Motherboard explorer', '/lab/motherboard', 'The board of a desktop PC in 3D.'), see('Inside a processor', '/lab/cpu', 'Step through a tiny program.'), see('How a computer boots', '/learn/how-a-computer-boots', 'From power button to login.')],
+    see: [see('Motherboard explorer', '/lab/motherboard', 'The board of a desktop PC in 3D.'), see('Inside a processor', '/lab/cpu', 'Step through a tiny program.'), see('How a computer boots', '/learn/how-a-computer-boots', 'From power button to login.'), see('Run a program', '/lab/computer-architecture/run-a-program', 'Follow six instructions through a small processor.'), see('Hard disk, SSD and NVMe', '/visualizations/storage-drives', 'A turning disk and a chip, side by side.')],
     terms: ['bus', 'cache', 'clock', 'uefi', 'interrupt', 'ram'],
   },
   references: [cite('eightyPlus', 'What the efficiency label measures.'), cite('nvme', 'The interface of fast drives.'), cite('msSecureBoot', 'What secure boot checks.'), cite('ddr5', 'Voltages and refresh of current memory.')],

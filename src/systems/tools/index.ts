@@ -148,5 +148,3 @@ export const tools: SystemTool[] = [
     reference: cite('msSysinternals', 'The collection, and where to get it.'),
   },
 ]
-const byId = new Map(tools.map((t) => [t.id, t]))
-export const getTool = (id: string) => byId.get(id)

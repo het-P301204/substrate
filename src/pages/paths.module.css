@@ -4,7 +4,7 @@
 .choices { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .choices button { display: flex; align-items: center; gap: var(--s3); height: 46px; padding: 0 var(--s4); border-radius: var(--r-sm); border: 1px solid var(--line); color: var(--text-2); font-weight: 550; transition: color var(--d-quick), border-color var(--d-quick), background var(--d-quick); }
 .choices i { width: 22px; height: 5px; border-radius: 3px; background: var(--tone); }
-.choices small { font-family: var(--font-mono); font-weight: 400; color: var(--text-3); }
+.choices small { font-family: var(--font-mono); font-weight: 400; color: var(--text-2); }
 .choices button:hover { color: var(--text); border-color: var(--line-strong); }
 .choices button[aria-pressed='true'] { color: var(--text); border-color: var(--tone); background: color-mix(in srgb, var(--tone) 10%, transparent); }
 .mapScroll { overflow-x: auto; max-width: 1500px; margin: auto; }

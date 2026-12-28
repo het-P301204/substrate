@@ -23,7 +23,9 @@ const exact = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
  *  So a stray backtick cannot hide a link: what counts is what would be shown. */
 export function checkLinks(text: string): { text: string; dropped: number } {
   let dropped = 0
-  const clean = (part: string) => part
+  // Nobody writes a line this long with links in it. Its marks are taken apart, and the patterns below never see it.
+  const clean = (part: string) => part.split('\n').map((l) => (l.length > 5000 ? l.replaceAll('](', '] (').replaceAll('://', ': ') : tidied(l))).join('\n')
+  const tidied = (part: string) => part
     // Pictures would be fetched from wherever the answer says.
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, (_, alt: string) => { dropped++; return alt })
     .replace(/\[([^\]]+)\]\(\s*<?([^)\s>]+)>?[^)]*\)/g, (_, words: string, href: string) => { if (isPage(href)) return `[${words}](${tidy(href)})`; dropped++; return words })

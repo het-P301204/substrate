@@ -1,0 +1,9 @@
+.body { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--s7); }
+.body > nav { position: sticky; top: calc(var(--header) + var(--s5)); align-self: start; }
+.body > nav a { display: block; padding-block: 7px; color: var(--text-2); font-size: var(--t-small); }
+.body > nav a:hover { color: var(--text); }
+.body section { max-width: 72ch; padding-bottom: var(--s7); display: grid; gap: var(--s4); }
+.body section h2 { font-size: var(--t-section); }
+.body section li { position: relative; padding: var(--s2) 0 var(--s2) var(--s5); }
+.body section li::before { content: ''; position: absolute; left: 0; top: 1.15em; width: 10px; height: 1.5px; background: var(--violet); }
+@media (max-width: 860px) { .body { grid-template-columns: minmax(0, 1fr); gap: var(--s5); } .body > nav { position: static; } .body > nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--s4); } }

@@ -41,7 +41,7 @@ export function Component() {
       {groups.map(([letter, terms]) => (
         <section key={letter} className={s.letter}>
           <h2>{letter}</h2>
-          <dl>{terms!.map((t) => <div key={t.id} id={`term-${t.id}`} data-target={t.id === target}><dt>{t.name}</dt><dd>{t.definition} <Go to={lessonsIn(t.topic)[0] ? `/learn/${lessonsIn(t.topic)[0].id}` : topicHref(topic(t.topic))} className="link">{lessonsIn(t.topic)[0]?.title ?? topic(t.topic).name}</Go> <button type="button" className={s.keepWord} disabled={kept.has(`term:${t.id}`)} onClick={() => { learn([termCard(t.id)!]); toast(`“${t.name}” comes back in your revision`) }} aria-label={`Keep ${t.name} for revision`}>{kept.has(`term:${t.id}`) ? 'In your revision' : 'Keep for revision'}</button></dd></div>)}</dl>
+          <dl>{terms!.map((t) => <div key={t.id} id={`term-${t.id}`} data-target={t.id === target}><dt>{t.name}</dt><dd>{t.definition} <Go to={lessonsIn(t.topic)[0] ? `/learn/${lessonsIn(t.topic)[0].id}` : topicHref(topic(t.topic))} className="link">{lessonsIn(t.topic)[0]?.title ?? topic(t.topic).name}</Go> <button type="button" className={s.keepWord} disabled={kept.has(`term:${t.id}`)} onClick={() => { learn([termCard(t.id)!]); toast(`“${t.name}” comes back in your revision`) }} aria-label={`${kept.has(`term:${t.id}`) ? 'In your revision' : 'Keep for revision'}: ${t.name}`}>{kept.has(`term:${t.id}`) ? 'In your revision' : 'Keep for revision'}</button></dd></div>)}</dl>
         </section>
       ))}
       {!groups.length && <p className={s.nothing}>No word matches “{query}”.</p>}

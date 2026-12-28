@@ -82,7 +82,7 @@ export default {
     { type: 'explorer', diagram: {
       label: 'Next-state logic, state register and output logic in a loop, driven by a clock and a reset.',
       nodes: { inputs: ['Inputs', 0, 0, 'machines'], next: ['Next-state logic', 1, 0, 'logic'], register: ['State register', 2, 0, 'logic'], output: ['Output logic', 3, 0, 'logic'], clock: ['Clock', 2, 1, 'matter'], reset: ['Reset', 3, 1, 'matter'] },
-      links: ['inputs>next', 'next>register', 'register>output', 'clock>register: when', 'reset>register: beginning'],
+      links: ['inputs>next', 'next<>register: next, present', 'register>output', 'clock>register: when', 'reset>register: beginning'],
     }, components: [
       { id: 'inputs', name: 'Inputs', purpose: 'Tell the machine what has happened.', how: 'Buttons, sensors, or signals from other circuits. If they come from outside, they pass two flip-flops first.', inputs: 'The world', outputs: 'Clean bits, in step with the clock', connects: 'Next-state logic', topic: 'finite-state-machines' },
       { id: 'next', name: 'Next-state logic', purpose: 'Works out where to go.', how: 'Gates without memory. They look at the present state and the inputs, and give the number of the next state.', technical: 'The present state is fed back from the register. For a counter, this block is simply “plus one”.', inputs: 'Present state and inputs', outputs: 'Next state', connects: 'State register', topic: 'combinational-circuits' },

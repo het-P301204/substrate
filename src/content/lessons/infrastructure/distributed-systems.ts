@@ -64,7 +64,7 @@ export default {
     ),
     ...technically(
       '**Quorums by arithmetic.** With N copies, writes that wait for W and reads that ask R of them, every read meets the newest write if R + W is greater than N. The paper on Dynamo describes this and the values an application can choose:',
-      { type: 'formula', tex: 'o = R + W - N', inputs: [
+      { type: 'formula', tex: 'o = \\min(R,N) + \\min(W,N) - N', inputs: [
         { symbol: 'N', name: 'copies', unit: '', min: 1, max: 9, value: 3, step: 1 },
         { symbol: 'W', name: 'confirmations for a write', unit: '', min: 1, max: 9, value: 2, step: 1 },
         { symbol: 'R', name: 'copies asked by a read', unit: '', min: 1, max: 9, value: 2, step: 1 },

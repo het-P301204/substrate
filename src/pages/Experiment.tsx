@@ -101,7 +101,7 @@ function Page({ e, summary }: { e: Experiment; summary: ExperimentSummary }) {
       <section className={`wrap ${s.why}`}>
         <div className={s.explain}>
           <h2>Why it happened</h2>
-          {e.explanation.map((x, i) => typeof x === 'string' ? <p key={i}><Rich text={x} /></p> : <div key={i} className={s.formula}><Suspense fallback={<Loading />}><Equation tex={x.tex} /></Suspense><dl>{x.where.map(([symbol, meaning]) => <div key={symbol}><dt><Suspense><Equation tex={symbol} /></Suspense></dt><dd>{meaning}</dd></div>)}</dl></div>)}
+          {e.explanation.map((x, i) => typeof x === 'string' ? <p key={i}><Rich text={x} /></p> : <div key={i} className={s.formula} tabIndex={0} role="group" aria-label="Formula"><Suspense fallback={<Loading />}><Equation tex={x.tex} /></Suspense><dl>{x.where.map(([symbol, meaning]) => <div key={symbol}><dt><Suspense><Equation tex={symbol} /></Suspense></dt><dd>{meaning}</dd></div>)}</dl></div>)}
           <aside className={s.simple}><h3>What the simulation leaves out</h3><p><Rich text={e.simplified} /></p></aside>
         </div>
         <div className={s.further}><Steps free title="Go further" list={e.challenges as never} done={tried} onTick={tick('tried')} />{steps.length < e.steps.length && <p className="small muted">The bench recognises these once the steps above are done.</p>}</div>

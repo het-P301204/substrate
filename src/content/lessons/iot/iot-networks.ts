@@ -25,7 +25,7 @@ export default {
       { name: 'Duty cycle', body: 'The share of time in which a device may send, or does send. In some radio bands the law limits it to 1%.', term: 'duty-cycle' },
       { name: 'Mesh', body: 'Devices with a power supply pass on the messages of others. If one fails, another way is found.' },
       { name: 'Star', body: 'Every device speaks directly to a central point.' },
-      { name: 'Gateway', body: 'Translates between two kinds of network, and often stores and decides as well.', term: 'gateway' },
+      { name: 'Gateway', body: 'Translates between two kinds of network, and often stores and decides as well.' },
       { name: 'Border router', body: 'The gateway of a Thread network. It passes IPv6 packets on and need not understand them.', term: 'border-router' },
       { name: 'Broker', body: 'The post office of MQTT. It takes messages for a topic and gives them to everyone who subscribed.', term: 'broker' },
       { name: 'Provisioning', body: 'Giving a new device its network, its keys and its owner.' },
@@ -49,7 +49,7 @@ export default {
     ] },
     { type: 'code', language: 'text', title: 'A message of the same kind, from the kitchen, byte by byte (MQTT 5)', code: '32 1A                      PUBLISH, confirm once; 26 bytes follow\n00 11                      the topic has 17 bytes\n68 6F 6D 65 2F 6B 69 74    home/kit\n63 68 65 6E 2F 74 65 6D    chen/tem\n70                         p\n00 0A                      message number 10\n00                         no properties\n32 31 2E 35                21.5', notes: [
       { line: 1, text: 'The first half byte, 3, means PUBLISH. The second, 2, sets the delivery level 1: at least once.' },
-      { line: 6, text: 'The broker answers with PUBACK and this number. If the answer is missing, the message is sent again, so it may arrive twice.' },
+      { line: 6, text: 'The broker answers with PUBACK and this number. If the answer is missing, the message is sent again, in version 5 after the next connection, so it may arrive twice.' },
       { line: 7, text: 'New in version 5. Here could stand, for example, how long the message stays valid.' },
       { line: 8, text: 'Four letters of text. In all 28 bytes. TCP, IP and Ethernet add at least 54 more, and TLS some on top.' },
     ] },
@@ -74,7 +74,7 @@ export default {
       'Its shape is a star of stars. A device does not belong to one gateway: all gateways in reach pass the message on to a **network server**, which removes the copies and chooses one gateway for the answer. In the basic class A, a device listens only in two short windows after it has sent. So the server can speak only when it has been spoken to.',
       '**NB-IoT** occupies 180 kHz, a small slice inside a mobile network or at its edge. In its power saving mode, the device tells the network how long it will be out of reach, and sleeps without losing its registration.',
       '**CoAP or MQTT?** MQTT keeps a TCP connection open and pushes messages through a broker. CoAP sends a request in one UDP packet with a header of four bytes, and gets an answer like HTTP. For a device that sleeps for hours, keeping a connection open makes no sense. RFC 8376 names another cost: the headers of IPv6 and UDP alone are 48 bytes, so on such links they are compressed to a few.',
-      '**Device identity.** A good device leaves the factory with a private key of its own and a certificate from its maker, best in a protected part of the chip. When it is added, the owner’s system checks the certificate and gives it a second one for this home. In LoRaWAN each device has its own root key, from which two session keys are made: one for the network and one for the application. The operator of the network cannot read the content only if somebody else keeps the root key and the application key. A key that all devices of a series share is the classic mistake: whoever opens one has opened all.',
+      '**Device identity.** A good device leaves the factory with a private key of its own and a certificate from its maker, best in a protected part of the chip. When it is added, the owner’s system checks the certificate and gives it a second one for this home. In LoRaWAN 1.0 each device has its own root key, from which two session keys are made: one for the network and one for the application. Version 1.1 uses two root keys, so that the two are separate from the start. The operator of the network cannot read the content only if somebody else keeps the root key and the application key. A key that all devices of a series share is the classic mistake: whoever opens one has opened all.',
     ),
   ],
   world: [

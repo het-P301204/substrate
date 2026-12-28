@@ -38,5 +38,5 @@ export interface Problem { level: 'error' | 'warn' | 'info'; at?: string; text: 
 
 /* ---- Experiments ---- */
 
-export type LabRoomId = 'electronics' | 'circuit-design' | 'digital-logic' | 'computer-architecture' | 'assembly' | 'microcontroller' | 'networking' | 'internet' | 'wireless' | 'iot' | 'robotics' | 'hardware-security' | 'defence'
-export type SimId = 'circuit' | 'micro' | 'logic' | 'cpu' | 'riscv' | 'network' | 'internet' | 'wireless' | 'iot' | 'robot' | 'security' | 'defence'
+export type LabRoomId = 'electronics' | 'circuit-design' | 'digital-logic' | 'computer-architecture' | 'assembly' | 'microcontroller' | 'networking' | 'internet' | 'wireless' | 'iot' | 'robotics' | 'hardware-security' | 'defence' | 'memory-scheduling'
+export type SimId = 'circuit' | 'micro' | 'logic' | 'cpu' | 'riscv' | 'network' | 'internet' | 'wireless' | 'iot' | 'robot' | 'security' | 'defence' | 'system'

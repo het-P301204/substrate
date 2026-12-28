@@ -2,8 +2,10 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { abbreviations, casesOf, caseIds, caseStudies, categories, devices, devicesIn, getCase, getComparison, getDevice, getLab, getLesson, getTerm, getTopic, loadCase, loadProfile, loadScenario, profileIds, scenarioIds, scenarios, shortFormsIn, type Block, type CaseStudy, type DeviceProfile, type DeviceScenario, type Diagram, type Plan } from '@/content'
 import { readLink } from '@/components/lesson/links'
 import { hasShell } from '@/illustrations/DeviceArt'
+import { getExperiment } from '@/labs/experiments'
 import { search } from '@/lib/search'
 import { layersOf } from '@/three/layers'
+import { getVisualization } from '@/visualizations'
 import { deviceComparisons } from './device-comparisons'
 import { play } from './device-explorer/play'
 import { recommend } from './device-explorer/recommend'
@@ -23,6 +25,13 @@ const blocks = (): { at: string; b: Full }[] => [
   ...stories.flatMap((s) => full([...s.intro, ...s.after.flatMap((x) => x.blocks)]).map((b) => ({ at: s.id, b }))),
   ...studies.flatMap((s) => full([...s.intro, ...s.lessons.flatMap((x) => x.blocks)]).map((b) => ({ at: s.id, b }))),
 ]
+
+/** What a link of a device leads to, or nothing. */
+function target(to: string) {
+  const [, kind, id, sub] = to.split('/')
+  if (kind === 'lab') return sub ? getExperiment(sub)?.lab === id : getLab(id)
+  return kind === 'learn' ? getLesson(id) : kind === 'visualizations' ? getVisualization(id) : kind === 'how-things-work' && getDevice(id)
+}
 
 /** Boxes exist, do not share a place, and no line runs behind a box it has nothing to do with. */
 function faults(d: Diagram, where: string): string[] {
@@ -74,7 +83,7 @@ describe('the device library', () => {
       for (const m of p.exchange.messages) expect(Math.max(m.from, m.to), `${at}: ${m.text}`).toBeLessThan(p.exchange.between.length)
       expect(p.cloud.local.length, at).toBeGreaterThan(0)
       expect(p.security.features.length, at).toBeGreaterThanOrEqual(4)
-      expect(p.system.flows.length, at).toBeGreaterThanOrEqual(2)
+      expect(p.system.flows.length, at).toBeGreaterThanOrEqual(2); for (const f of p.system.flows) expect(f.title.trim(), `${at}, ${f.id}`).not.toBe('')
       expect(p.references.length, at).toBeGreaterThanOrEqual(2)
       for (const text of [p.electronics.text, p.computing.text]) for (const mode of ['simple', 'technical']) expect(full(text).some((b) => b.in === mode), `${at} ${mode}`).toBe(true)
     }
@@ -185,10 +194,18 @@ describe('links and words', () => {
     for (const p of profiles) {
       for (const id of p.learn.terms) expect(getTerm(id), `${p.id}: ${id}`).toBeTruthy()
       for (const id of [...p.learn.first, ...p.learn.further, ...p.learn.security]) expect(getTopic(id), `${p.id}: ${id}`).toBeTruthy()
-      for (const x of p.learn.see) { const [, kind, id] = x.to.split('/'); expect(kind === 'lab' ? getLab(id) : kind === 'learn' ? getLesson(id) : getDevice(id), `${p.id}: ${x.to}`).toBeTruthy() }
+      for (const x of p.learn.see) expect(target(x.to), `${p.id}: ${x.to}`).toBeTruthy()
     }
     for (const { at, b } of blocks()) if (b.type === 'compare') expect(getComparison(b.id), at).toBeTruthy()
     for (const c of deviceComparisons) for (const id of c.devices) expect(getDevice(id), c.id).toBeTruthy()
+  })
+  it('lead from every device to a lesson, an experiment and a drawing, and never back to itself', () => {
+    for (const p of profiles) {
+      const to = p.learn.see.map((x) => x.to)
+      expect(new Set(to).size, p.id).toBe(to.length)
+      expect(to, p.id).not.toContain(`/how-things-work/${p.id}`)
+      for (const kind of [/^\/learn\/./, /^\/lab\/[^/]+\/./, /^\/visualizations\/./]) expect(to.some((x) => kind.test(x)), `${p.id}: ${kind}`).toBe(true)
+    }
   })
   it('uses no short form that is not explained', () => {
     const shown = JSON.stringify([profiles, stories, studies, deviceComparisons, devices, scenarios, caseStudies], (k, v) => (['id', 'code', 'tex', 'url', 'topic', 'term', 'to', 'symbol', 'references', 'unit', 'learn', 'explains', 'related', 'keywords'].includes(k) ? undefined : v)).replace(/`[^`]+`/g, '')

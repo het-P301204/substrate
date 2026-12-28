@@ -81,7 +81,7 @@ export function DiagramView({ diagram, lit, selected, onPick }: { diagram: Diagr
           return (
             <g key={id} transform={`translate(${x} ${y})`} className={s.node} data-tone={tone} data-pick={!!onPick} data-on={selected === id || !!lit?.includes(id)} data-dim={!!lit && !lit.includes(id)} {...pick}>
               <rect x={-BOX.w / 2} y={-BOX.h / 2} width={BOX.w} height={BOX.h} rx="9" />
-              {words.map((line, i) => <text key={i} y={(i - (words.length - 1) / 2) * 17 + 5} textAnchor="middle">{line}</text>)}
+              {words.map((line, i) => <text key={i} y={(i - (words.length - 1) / 2) * 17 + 5} textAnchor="middle">{i ? ` ${line}` : line}</text>)}
             </g>
           )
         })}

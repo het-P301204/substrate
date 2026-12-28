@@ -26,6 +26,7 @@ export interface Configs {
   robot: RobotSetup
   security: { scene: string; set: Settings }
   defence: { scene: string; set: Settings }
+  system: { scene: string; set: Settings }
 }
 /** What each kind of bench reports while it runs. Steps look at this to see whether they are done. */
 export interface Readings {
@@ -41,6 +42,7 @@ export interface Readings {
   robot: RobotReading & { running: boolean; best: { laps: number; bumps: number } }
   security: Record<string, number | string | boolean>
   defence: Record<string, number | string | boolean>
+  system: Record<string, number | string | boolean>
 }
 
 export interface Step<S extends SimId = SimId> {

@@ -31,7 +31,7 @@ function Create({ open, onClose }: { open: boolean; onClose: () => void }) {
 const statusName: Record<PersonalPath['status'], string> = { active: 'Active', paused: 'Paused', finished: 'Finished', archived: 'Put away' }
 
 export function Component() {
-  usePage('Learning paths', [{ label: 'My learning', to: '/learning' }, { label: 'Paths' }], { href: '/learning/paths', title: 'My learning paths', type: 'learning' })
+  usePage('My learning paths', [{ label: 'My learning', to: '/learning' }, { label: 'Paths' }], { href: '/learning/paths', title: 'My learning paths', type: 'learning' })
   const r = useRecords(), [making, setMaking] = useState(false), liked = r.preferences.paths
   const mine = [...r.paths].sort((a, b) => Number(b.id === r.current) - Number(a.id === r.current) || b.created - a.created), open = mine.filter((x) => x.status !== 'archived'), away = mine.filter((x) => x.status === 'archived')
   const row = (x: PersonalPath) => { const g = progress(x, r), share = g.must.total ? g.must : g.all; return <li key={x.id}><Go to={`/learning/paths/${x.id}`} className={p.mine}><span><strong>{x.name}</strong><span>{x.id === r.current ? 'You follow this one. ' : ''}{statusName[x.status]}{g.left > 0 ? `, about ${hours(g.left)} left` : ''}{x.target ? `, until ${nameOf(x.target)}` : ''}</span></span><Share name="Steps done" share={share} /></Go></li> }

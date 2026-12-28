@@ -51,7 +51,7 @@ export default {
     { type: 'code', language: 'text', title: 'The TCP header, 20 bytes without options', code: 'bytes 0-1    source port\nbytes 2-3    destination port\nbytes 4-7    sequence number\nbytes 8-11   acknowledgement number\nbyte  12     length of the header, in units of 4 bytes\nbyte  13     flags: CWR ECE URG ACK PSH RST SYN FIN\nbytes 14-15  window\nbytes 16-17  checksum\nbytes 18-19  urgent pointer\nthen         options, up to 40 bytes', notes: [
       { line: 3, text: '32 bits. After 4,294,967,296 bytes the count begins again at 0, and a fast line gets there within seconds.' },
       { line: 5, text: 'Four bits. The largest value is 15, so a header has at most 60 bytes.' },
-      { line: 6, text: 'Two of them, CWR and ECE, let routers report congestion before they drop anything.' },
+      { line: 6, text: 'Two of them, CWR and ECE, belong to a method in which routers mark packets in the IP header instead of dropping them. The receiver reports the mark with ECE, and the sender answers with CWR that it has slowed down.' },
       { line: 7, text: '16 bits, so at most 65,535. A factor agreed in the handshake makes more possible.' },
       { line: 8, text: 'Covers header, data and also the two IP addresses.' },
     ] },

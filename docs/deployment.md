@@ -1,0 +1,65 @@
+# Deployment, copies and recovery
+
+[Back to the overview](../README.md)
+
+The app runs entirely on your own computer. Putting it on a server is optional, needs nothing that costs money, and changes nothing about where the data is kept.
+
+## On this computer
+
+```powershell
+npm ci
+```
+```powershell
+npm run build
+```
+```powershell
+npm run preview -- --port 4173
+```
+
+Then open `http://localhost:4173`. The address matters: the browser keeps data for each address and port, so always use the same one. Installing it as an app (Chrome and Edge: the symbol in the address bar) gives it a window of its own.
+
+## On a server
+
+`npm run build` writes everything:
+
+| Output | For |
+|---|---|
+| `dist/` | The files to serve, with `index.html`, `sw.js`, `robots.txt` and the fingerprinted files in `assets/` |
+| `dist/_headers`, `dist/_redirects` | Hosts that read them, such as Netlify and Cloudflare Pages |
+| `dist-server/nginx.conf`, `dist-server/Caddyfile` | Your own server. Copy them, and set the folder and the name |
+
+A server has to do four things. The files above do them already:
+
+1. **HTTPS.** Without it, the service worker and the cryptography workshop do not run. `localhost` is the only exception. Caddy fetches a certificate by itself.
+2. **Answer unknown addresses with `index.html`,** but not those under `/assets/`.
+3. **Send the security headers.** They are written by `src/deploy/headers.ts`. The fingerprint in the content policy changes when the script in `index.html` changes, so copy the settings again after every build.
+4. **Keep `/assets/` for a year, and ask again for everything else.** Otherwise new versions do not arrive.
+
+The app must stand at the root of its address, not in a folder.
+
+**Checked:** the preview server sends the same headers, and all tests run against it. The settings for nginx, Caddy, Netlify and Cloudflare were written from their documentation and **not tried on a real server**. After the first upload, look at the headers, open a lesson address directly, and try it without a connection.
+
+**Search engines:** `robots.txt` asks them to stay away, because this is a personal site. Change `public/robots.txt` if that should be different.
+
+**Logs and monitoring:** there is nothing to run, so there is nothing to watch except the web server. The app keeps its technical log in the browser and sends it nowhere. To learn about faults, look at Your data, “If something goes wrong”.
+
+## A new version
+
+1. `npm test`, `npm run typecheck`, `npm run build`, then `npm run test:e2e`.
+2. Upload `dist/` completely. Leave the old files in `assets/` for a while: open windows still need them.
+3. Open windows show that a new version is ready. Data is brought forward by the app itself (see [Data model](data-model.md)).
+
+**Back to the old one:** upload the old `dist/`. Data that the newer version has already changed to a newer shape is put aside by an older one, so restore the copy from before the update.
+
+**Reproducible:** `npm ci` installs exactly what `package-lock.json` says. Two builds of the same files give the same files.
+
+## Copies and recovery
+
+**The data exists only in the browser.** Clearing its data, another profile, another computer or another address all begin empty.
+
+- **Make a copy:** My learning, Your data, Save a copy. One file with everything, pictures if wanted, never the key of the tutor. Once a week is a good habit. The app does not remind you of it.
+- **Restore:** Your data, Open a copy. You see what is inside first, and choose between adding and replacing. The state from before is kept, so you can go back.
+- **Another device:** save there, open here. Adding joins both and loses nothing.
+- **To read without the app:** Markdown for everything, CSV for tables, `.ics` for the calendar.
+- **If the app says that data could not be read:** it is put aside, not deleted. Save it as a file on Your data before removing it.
+- **The program itself** is in the git repository. Keep a copy of it on another disk or on a private host: at present there is only one.

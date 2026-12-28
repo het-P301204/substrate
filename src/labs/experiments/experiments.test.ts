@@ -11,9 +11,9 @@ const texts = new Map<string, Experiment>()
 beforeAll(async () => { for (const r of rooms) for (const e of await loadExperiments(r.id)) texts.set(e.id, e) })
 const text = (id: string) => texts.get(id)!
 
-describe('the thirteen laboratories', () => {
+describe('the fourteen laboratories', () => {
   it('all exist, each with experiments, an open bench and a word about its limits', () => {
-    expect(rooms).toHaveLength(13)
+    expect(rooms).toHaveLength(14)
     for (const r of rooms) {
       expect(domains.some((d) => d.id === r.domain), r.id).toBe(true); expect(experimentsIn(r.id).length, r.id).toBeGreaterThanOrEqual(4); expect(r.model.length, r.id).toBeGreaterThan(120); expect(r.objectives.length).toBe(3)
       expect(checkConfig(r.sim, benches[r.id]), r.id).toBeUndefined()
@@ -355,6 +355,25 @@ describe('hardware security, step by step', () => {
   it('debug-ports', () => finished(scene('debug-ports').set({ encrypted: true }).set({ port: 'closed', encrypted: false }).set({ encrypted: true }).set({ port: 'password' }), 0))
   it('firmware-update', () => finished(scene('firmware-update').set({ attack: 'changed' }).set({ signed: true }).set({ attack: 'fake' }).set({ attack: 'old' }).set({ rollback: true }).set({ attack: 'power' }).set({ twoSlots: true }).set({ attack: 'none' }).set({ rollback: false, attack: 'old' }), 0))
   it('threat-model', () => finished(scene('threat-model').set({ chosen: 'challenge' }).set({ chosen: 'challenge,unique,twofactor,warning' }).set({ chosen: 'challenge,closed,twofactor,signed' }).set({ chosen: 'challenge,unique,twofactor,warning,closed,signed,screen' }), 0, 1))
+})
+
+describe('memory and scheduling, step by step', () => {
+  it('cache-hits', () => { const p = scene('cache-hits'); for (let i = 1; i <= 4; i++) p.set({ at: i }); p.set({ at: 64 }).set({ order: 'column' }).set({ lines: '8' }).set({ order: 'row', words: '8' }); finished(p); p.set({ order: 'column' }).set({ order: 'row', words: '1' }); finished(p, 0, 1) })
+  it('cache-conflicts', () => { const p = scene('cache-conflicts').set({ at: 1 }).set({ at: 2 }).set({ at: 8 }).set({ spacing: 36 }).set({ spacing: 32, ways: '2' }).set({ count: 4, at: 16 }).set({ ways: '4' }); finished(p); p.set({ ways: '1', count: 12, spacing: 4, at: 48 }).set({ ways: '8' }); finished(p, 0, 1) })
+  it('address-translation', () => { const p = scene('address-translation').set({ asks: '4100r', at: 1 }); for (let i = 2; i <= 4; i++) p.set({ at: i }); p.set({ asks: '4100r 4200r', at: 7 }).set({ asks: '4100r 4200r 16400r', at: 12 }).set({ asks: '4100r 4200r 16400r 100w', at: 16 }).set({ asks: '4100r 4200r 16400r 100w 24000r', at: 20 }); finished(p); p.set({ asks: '12296r', at: 4 }).set({ asks: '0r 4096r 12288r 0r 4096r 12288r', at: 24 }); finished(p, 0, 1) })
+  it('page-replacement', () => { const p = scene('page-replacement').set({ at: 4 }).set({ at: 12 }).set({ frames: 4 }).set({ rule: 'lru', frames: 3 }).set({ frames: 4 }).set({ rule: 'best', frames: 3 }); finished(p); p.set({ rule: 'lru', pages: '1 2 3 4 1 2 3 4', at: 8 }).set({ rule: 'fifo', pages: '3 2 1 0 3 2 4 3 2 1 0 4' }); finished(p, 0, 1) })
+  it('cpu-scheduling-lab', () => {
+    const late = (at: number) => ({ 'B-arrives': at, 'C-arrives': at, 'D-arrives': at })
+    const p = scene('cpu-scheduling-lab').set({ at: 20 }).set({ rule: 'sjf' }).set(late(1)).set({ ...late(0), rule: 'rr' }).set({ slice: 1, cost: 1, at: 340 }).set({ slice: 3 }).set({ rule: 'priority', 'B-arrives': 4, 'B-rank': 1 }); finished(p)
+    p.set({ 'B-needs': 20 }).set({ rule: 'rr', slice: 20 }); finished(p, 0, 1)
+  })
+  it('memory-hierarchy-times', () => { const p = scene('memory-hierarchy-times'); for (let i = 1; i <= 24; i++) p.set({ at: i }); p.set({ pattern: 'order', at: 13 }).set({ pattern: 'random' }).set({ last: '32' }); finished(p); for (let i = 0; i <= 24; i++) p.set({ at: i }); finished(p, 0, 1) })
+  it('does not trip over settings from a file', () => {
+    const p = scene('cpu-scheduling-lab').set({ at: 999.6, slice: 2.4, 'A-needs': 1e9, rule: 'chance' }); expect(p.last).toMatchObject({ rule: 'fcfs', slice: 2, ended: true, total: 20 })
+    expect(scene('address-translation').set({ asks: '99999r <b> 12x 4100', at: 500 }).last).toMatchObject({ asked: 1, end: 'found', real: 5 * 4096 + 12 })
+    expect(scene('page-replacement').set({ pages: '__proto__', frames: 3.2, at: 12 }).last).toMatchObject({ textbook: true, faults: 9 })
+    expect(checkConfig('system', { scene: 'walk', set: { at: [1] } })).toBeDefined(); expect(checkConfig('system', { scene: 'walk' })).toBeDefined()
+  })
 })
 
 describe('files from outside', () => {

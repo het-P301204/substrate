@@ -1,7 +1,7 @@
 /** A visualization is data and a drawing. The model that decides what the drawing shows is plain code, kept apart and tested. */
 import type { ComponentType } from 'react'
 
-export type SubjectId = 'electronics' | 'digital-logic' | 'computer-architecture' | 'operating-systems' | 'embedded-systems' | 'networking' | 'wireless' | 'iot' | 'robotics' | 'infrastructure' | 'security'
+export type SubjectId = 'electronics' | 'digital-logic' | 'computer-architecture' | 'operating-systems' | 'embedded-systems' | 'networking' | 'wireless' | 'iot' | 'robotics' | 'infrastructure' | 'security' | 'emerging'
 
 /** Amber is energy, cyan is a signal on its way, mint is settled or on, violet is you or a control, rose is trouble. */
 export type Tone = 'amber' | 'cyan' | 'mint' | 'violet' | 'rose' | 'plain'

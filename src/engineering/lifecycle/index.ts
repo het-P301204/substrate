@@ -65,4 +65,3 @@ export const stages14: Stage14[] = [
     'Fifty pilot devices go to fifty cellars. The test adapter measures supply, current asleep, sensor and radio in 20 seconds. Updates are promised for five winters.', 'Believing that the thousandth will be as good as the prototype you built yourself.', [['Testing hardware and firmware', '/learn/testing-hardware'], ['Topic: life of a device', '/explore/iot/iot-lifecycle'], ['Topic: updates over the air', '/explore/iot/ota-updates']], { to: 'pcb', when: 'The pilot series shows a weakness in how it is made.' }),
 ]
 export const getStage = (id: string | null) => stages14.find((x) => x.id === id)
-export const stageHref = (x: Pick<Stage14, 'id'>) => `/engineering/lifecycle?stage=${x.id}`

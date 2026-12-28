@@ -68,15 +68,15 @@ export default {
     { type: 'examples', items: [
       { title: 'Laptop charging', body: 'A laptop needs far more power than a phone. Pushing a large current through a thin cable would heat it, so the charger and laptop agree on a higher voltage, up to 20 V or more, and keep the current modest.', to: '/how-things-work/laptop' },
       { title: 'Smartphone battery', body: 'The phone never measures “percent full” directly. It measures voltage and current, adds up the charge that has gone in and out, and estimates the rest.', to: '/how-things-work/smartphone' },
-      { title: 'Industrial sensors', body: 'Many factory sensors report by current, from 4 to 20 mA, instead of voltage. Current is the same all along a loop, so a long cable does not spoil the reading. And 0 mA can only mean a broken wire.' },
+      { title: 'Industrial sensors', body: 'Many factory sensors report by current, from 4 to 20 mA, instead of voltage. Current is the same all along a loop, so a long cable does not spoil the reading. And 0 mA can only mean a fault, such as a broken wire.' },
       { title: 'Robot motors', body: 'A motor that is stuck draws several times its normal current. Robots watch the current to notice that they have hit something.', to: '/how-things-work/robot' },
     ] },
   ],
   parts: [
     { type: 'explorer', diagram: {
       label: 'A supply, a resistor and an LED in a loop, with a meter measuring across and through them.',
-      nodes: { supply: ['Supply', 0, 0, 'matter'], resistor: ['Resistor', 1, 0, 'matter'], led: ['LED', 2, 0, 'machines'], ammeter: ['Ammeter, in the loop', 2, 1, 'connection'], ground: ['Ground', 0, 1, 'matter'], voltmeter: ['Voltmeter, across', 1, 1, 'connection'] },
-      links: ['supply>resistor', 'resistor>led', 'led>ammeter', 'voltmeter<>resistor', 'voltmeter<>ground'],
+      nodes: { voltmeter: ['Voltmeter, across', 1, 0, 'connection'], supply: ['Supply', 0, 1, 'matter'], resistor: ['Resistor', 1, 1, 'matter'], led: ['LED', 2, 1, 'machines'], ammeter: ['Ammeter, in the loop', 2, 2, 'connection'], ground: ['Ground', 0, 2, 'matter'] },
+      links: ['supply>resistor', 'resistor>led', 'led>ammeter', 'ammeter>ground', 'ground>supply', 'voltmeter<>resistor: across'],
     }, components: [
       { id: 'supply', name: 'Supply', purpose: 'Sets the voltage.', how: 'A battery or power adapter. It offers a push, and the circuit takes as much current as it needs.', technical: 'A “5 V, 3 A” adapter holds 5 V and can deliver up to 3 A. It does not force 3 A into anything.', inputs: 'Mains or chemical energy', outputs: 'A fixed voltage', connects: 'The top and bottom of the loop', common: 'USB adapters, batteries, bench supplies', topic: 'power-regulation' },
       { id: 'resistor', name: 'Resistor', purpose: 'Sets the current.', how: 'A small part with a chosen resistance. It wastes a little energy as heat in return for keeping other parts safe.', technical: 'Usually a thin film of carbon or metal. The value is marked with coloured bands or digits, with a tolerance of 1% or 5%.', inputs: 'Current, and voltage across it', outputs: 'The same current, less voltage, some heat', connects: 'In line with the part it protects', common: '100 Ω to 1 MΩ, quarter watt', topic: 'resistors-potentiometers' },

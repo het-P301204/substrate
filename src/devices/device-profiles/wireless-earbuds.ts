@@ -61,6 +61,7 @@ export default {
     text: [
       ...simply('One part of the chip can afford to think: it unpacks music that will be played a tenth of a second from now. Another part has no time at all, because it works against sound that is already on its way.'),
       ...technically('The codec runs on a signal processor in blocks of 7.5 to 10 ms. The cancelling path cannot work in blocks. It is a hard-wired filter that handles every sample as it arrives, while software only adjusts its coefficients in the background.'),
+      'Memory is tiny here: a few megabytes at most. Flash, in the audio chip or beside it, keeps the firmware and the keys of paired phones. The working memory holds only a moment of sound. Songs stay on the phone.',
     ],
     units: units(['Radio core', 'Keeps the Bluetooth link'], ['Signal processor', 'Unpacks sound, cleans up your voice'], ['Cancelling filters', 'Fixed circuits with the shortest possible delay'], ['Always-on part', 'Waits for touch, a word or the lid']),
   },
@@ -90,6 +91,6 @@ export default {
     ],
   },
   specs: { processor: 'Bluetooth audio chip with a signal processor, one in each bud', memory: 'A few megabytes at most', storage: 'A few megabytes of flash', power: 'A tiny lithium-ion cell in each bud and a larger one in the case', energy: 'About 10 to 30 mW', system: 'A small real-time system', links: 'Bluetooth', offline: 'Everything', updates: 'Through the phone' },
-  learn: { first: ['frequency-wavelength', 'bluetooth'], further: ['bluetooth-communication', 'analog-digital-signals', 'adc-dac'], security: ['wireless-security'], see: [see('Signal scope', '/lab/signal', 'Add noise to a wave, and sample it.'), see('How sensors work', '/learn/how-sensors-work', 'From a moving membrane to a number.')], terms: ['frequency', 'sampling', 'mems', 'bluetooth-le', 'pairing', 'latency'] },
+  learn: { first: ['frequency-wavelength', 'bluetooth'], further: ['bluetooth-communication', 'analog-digital-signals', 'adc-dac'], security: ['wireless-security'], see: [see('Signal scope', '/lab/signal', 'Add noise to a wave, and sample it.'), see('How sensors work', '/learn/how-sensors-work', 'From a moving membrane to a number.'), see('Hop with Bluetooth', '/lab/wireless/bluetooth-hopping', 'How music survives beside Wi-Fi.'), see('Charging a lithium cell', '/visualizations/battery-charging', 'What happens to a bud in its case, and why the last part is slow.'), see('How a smartwatch communicates with a smartphone', '/learn/smartwatch-and-smartphone', 'Pairing, keys and radio meetings, explained in full.'), see('What a radio wave is', '/learn/radio-waves', 'What travels between the phone and your ear.')], terms: ['frequency', 'sampling', 'mems', 'bluetooth-le', 'pairing', 'latency'] },
   references: [cite('noiseCancelling', 'Feedforward, feedback and hybrid designs.'), cite('leAudio', 'The newer codec, broadcasts and hearing aids.'), cite('bleSecurity', 'Pairing and private addresses.')],
 } satisfies DeviceProfile

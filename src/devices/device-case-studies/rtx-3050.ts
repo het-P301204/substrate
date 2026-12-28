@@ -12,6 +12,7 @@ export default {
     { title: 'Desktop card with 8 GB', list: [
       { name: 'CUDA cores', value: '2,560', evidence: 'verified', source: 1 }, { name: 'Clock', value: '1.55 GHz base, 1.78 GHz boost', evidence: 'verified', source: 1 },
       { name: 'Memory', value: '8 GB GDDR6, 128 bits wide', evidence: 'verified', source: 1 }, { name: 'Power', value: '130 W, with one 8-pin plug', evidence: 'verified', source: 1 },
+      { name: 'Version sold only to PC makers', value: '2,304 cores, 1.51 GHz base, 1.76 GHz boost', evidence: 'verified', source: 1, note: 'It stands in a footnote. The card in a finished PC may be this one.' },
     ] },
     { title: 'Desktop card with 6 GB', list: [
       { name: 'CUDA cores', value: '2,304', evidence: 'verified', source: 1 }, { name: 'Clock', value: '1.04 GHz base, 1.47 GHz boost', evidence: 'verified', source: 1 },

@@ -55,8 +55,8 @@ export const paths: LearningPath[] = [
       m('addresses', 'Names and addresses', 'networking', 'Explain how a device gets an address and looks up a name', ['ip-addressing', 'ipv4-ipv6', 'dhcp', 'dns']),
       m('delivery', 'Finding the way', 'networking', 'Follow a packet across several routers', ['ethernet', 'mac-addresses', 'arp', 'routing-switching', 'tcp-udp', 'nat', 'firewalls']),
       m('private', 'A private conversation', 'security', 'Explain how two strangers agree on a secret in public', ['cryptography-basics', 'http-https', 'tls']),
-      m('places', 'Where the answers live', 'networking', 'Describe what happens to a request at its destination', ['servers', 'fiber-optics', 'data-centres', 'cdn']),
-      m('whole', 'The whole journey', 'networking', 'Tell the complete story of one click', ['subnetting', 'vlans', 'network-architecture', 'internet-backbone', 'data-across-internet']),
+      m('places', 'Where the answers live', 'networking', 'Describe what happens to a request at its destination', ['servers', 'fiber-optics', 'subnetting', 'data-centres', 'cdn']),
+      m('whole', 'The whole journey', 'networking', 'Tell the complete story of one click', ['vlans', 'network-architecture', 'internet-backbone', 'data-across-internet']),
     ],
   },
   {
@@ -141,7 +141,7 @@ export const paths: LearningPath[] = [
       m('answer', 'Computers that answer', 'networking', 'Explain what a server does', ['tcp-udp', 'servers']),
       m('storage', 'Where data rests', 'infrastructure', 'Compare drives and ways to combine them', ['hdd-ssd', 'cache-memory', 'storage-controllers', 'raid', 'file-systems', 'nas-san']),
       m('machine', 'Inside a server', 'infrastructure', 'Explain what makes a server different', ['server-hardware', 'parallel-processing', 'server-cpu-memory']),
-      m('network', 'Joining thousands of machines', 'networking', 'Explain how data centres are connected', ['fiber-optics', 'data-centres', 'routing-switching', 'subnetting', 'vlans', 'firewalls', 'network-architecture']),
+      m('network', 'Joining thousands of machines', 'networking', 'Explain how data centres are connected', ['fiber-optics', 'routing-switching', 'subnetting', 'data-centres', 'vlans', 'firewalls', 'network-architecture']),
       m('building', 'The building', 'infrastructure', 'Follow power in and heat out', ['data-centre-architecture', 'cooling-power']),
       m('sharing', 'Many computers in one', 'infrastructure', 'Compare virtual machines and containers', ['virtual-memory', 'virtualization', 'hypervisors']),
       m('staying-up', 'Staying up', 'infrastructure', 'Design a service that survives a failure', ['redundancy', 'high-availability', 'cloud-infrastructure']),
@@ -300,7 +300,6 @@ export const paths: LearningPath[] = [
   },
 ]
 
-export const getPath = (id: string) => paths.find((p) => p.id === id)
 export const topicsInPath = (path: LearningPath) => path.modules.flatMap((mod) => mod.topics)
 export const pathsWith = (topicId: string) => paths.filter((p) => topicsInPath(p).includes(topicId))
 export const minutesOf = (ids: string[]) => ids.reduce((sum, id) => sum + topic(id).minutes, 0)

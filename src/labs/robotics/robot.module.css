@@ -6,6 +6,6 @@
 .eyes i { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: color-mix(in srgb, var(--amber) calc(var(--d) * 100%), var(--sunken)); }
 .commands { display: grid; gap: var(--s2); }
 .commands div { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: var(--s4); }
-.commands dt { font-family: var(--font-mono); font-size: 0.85rem; color: var(--text); }
+.commands dt { font-family: var(--font-mono); font-size: var(--t-small); color: var(--text); }
 .commands dd { margin: 0; }
 @media (max-width: 700px) { .commands div { grid-template-columns: minmax(0, 1fr); gap: 0; } }

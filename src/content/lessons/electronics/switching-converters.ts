@@ -84,7 +84,7 @@ export default {
   ],
   parts: [
     { type: 'explorer', diagram: {
-      label: 'The parts of a buck converter: controller, two transistors, coil, input and output capacitors, feedback divider and snubber.',
+      label: 'The parts of a buck converter: controller, two transistors, coil, input and output capacitors, feedback divider and bootstrap capacitor.',
       nodes: { cin: ['Input capacitors', 0, 0, 'matter'], fets: ['Two transistors', 1, 0, 'code'], coil: ['Coil', 2, 0, 'matter'], cout: ['Output capacitors', 2, 1, 'matter'], control: ['Controller', 1, 1, 'logic'], divider: ['Feedback divider', 1, 2, 'connection'], boot: ['Bootstrap capacitor', 0, 1, 'matter'], load: ['Load', 2, 2, 'machines'] },
       links: ['cin>fets: pulses', 'fets>coil', 'coil>cout', 'cout>load', 'control>fets: on, off', 'boot>control', 'cout>divider', 'divider>control'],
       frames: [{ name: 'Often one chip', from: [1, 0], to: [1, 1] }],

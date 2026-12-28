@@ -17,7 +17,7 @@ export function Walk({ title, diagram, steps }: { title: string; diagram: Diagra
       <div className={s.walk}>
         <DiagramView diagram={diagram} lit={steps[at].at} />
         <div className={s.say}>
-          <h4>{title}</h4>
+          <h3>{title}</h3>
           <ol className={s.steps} aria-live="polite">
             {steps.map((step, i) => <li key={step.title} data-here={i === at}><h5>{step.title}</h5><p><Rich text={(mode === 'technical' && step.technical) || step.body} /></p></li>)}
           </ol>

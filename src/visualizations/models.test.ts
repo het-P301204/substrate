@@ -8,6 +8,7 @@ import { amplifier, cmos, junction, LOAD, ohm, pair, response, SERIES, SUPPLY, T
 import { chain as measure, measureChain, pulses, reaction, send } from './embedded-systems/models'
 import { watchStory } from './iot/models'
 import { addressing, forward, guard, handshake, homeRun, journey, lanRun, table } from './networking/models'
+import { learn, LOST } from './emerging/models'
 import { control, echo, encoder, motor, park, reach, roll, simulate } from './robotics/models'
 import { chain as boot } from './security'
 import { drive, link, nearby, share, TIMES, wave } from './wireless/models'
@@ -120,6 +121,11 @@ describe('robots', () => {
   it('the encoder counts forwards and backwards', () => { expect(encoder(0.5, 2).count).toBe(48); expect(encoder(-0.5, 2).count).toBe(-48); /* When A rises, B is still off going forwards, and already on going backwards. */ const other = (speed: number) => { let before = encoder(speed, 0.001); for (let t = 0.002; t < 2; t += 0.001) { const now = encoder(speed, t); if (now.a && !before.a) return now.b; before = now } }; expect(other(0.2)).toBe(false); expect(other(-0.2)).toBe(true) })
   it('an echo gives the distance, and cold air a wrong one', () => { expect(echo(120, 20, 0, 0).read).toBeCloseTo(120, 0); expect(echo(120, -20, 0, 0).read).toBeCloseTo(129, 0); expect(echo(120, 20, 35, 0).read).toBeUndefined() })
   it('the rover drives straight, turns, and stops in time', () => { let s = park(); for (let n = 0; n < 50; n++) s = roll(s, { go: 20, turn: 0, guard: true }, 0.02); expect(s.y - park().y).toBeCloseTo(20, 1); expect(s.ticks[0]).toBeCloseTo(80); for (let n = 0; n < 1000; n++) s = roll(s, { go: 30, turn: 0, guard: true }, 0.02); expect(s.bumped).toBe(false); expect(s.held).toBe(true) })
+})
+
+describe('a line that learns', () => {
+  it('goes through the steps that the lesson calculates by hand', () => { const f = learn(0.05); expect(f.slice(0, 3).map((x) => [x.w, x.b, x.loss].map((v) => Number(v.toFixed(2))))).toEqual([[1, 1, 17], [1.9, 1.4, 3.25], [2.27, 1.58, 0.85]]) })
+  it('arrives below the limit of 0.17, and leaves the picture above it', () => { const end = (rate: number) => learn(rate).at(-1)!.loss; expect(end(0.17)).toBeLessThan(17); expect(end(0.18)).toBeGreaterThan(17); expect(end(0.2)).toBeGreaterThanOrEqual(LOST); expect(Math.max(...end(0.05) < 1 ? learn(0.05).at(-1)!.errors.map(Math.abs) : [9])).toBeLessThan(0.6) })
 })
 
 describe('stories', () => {

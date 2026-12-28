@@ -612,6 +612,32 @@ Object.assign(abbreviations, {
   XMSS: 'extended Merkle signature scheme',
   DFU: 'device firmware upgrade',
   DICOM: 'Digital Imaging and Communications in Medicine',
+  ReLU: 'rectified linear unit',
+  FP32: 'floating-point number of 32 bits',
+  FP16: 'floating-point number of 16 bits',
+  BF16: 'bfloat16, a floating-point number of 16 bits with a wide range',
+  FP8: 'floating-point number of 8 bits',
+  INT8: 'whole number (integer) of 8 bits',
+  FLOPS: 'floating-point operations per second',
+  TOPS: 'trillion operations per second',
+  BMC: 'baseboard management controller',
+  NSA: 'National Security Agency of the United States',
+  DMTF: 'Distributed Management Task Force, which publishes Redfish',
+  OASIS: 'Organization for the Advancement of Structured Information Standards',
+  PASE: 'passcode-authenticated session establishment',
+  CASE: 'certificate-authenticated session establishment',
+  HMI: 'human-machine interface, the screens and buttons of a machine',
+  '3G': 'third generation (of mobile networks)',
+  EIRP: 'equivalent isotropic radiated power',
+  ERP: 'effective radiated power',
+  HF: 'high frequency, 3 to 30 MHz',
+  VHF: 'very high frequency, 30 to 300 MHz',
+  SHF: 'super high frequency, 3 to 30 GHz',
+  ICNIRP: 'International Commission on Non-Ionizing Radiation Protection',
+  IMSI: 'International Mobile Subscriber Identity',
+  SUPI: 'Subscription Permanent Identifier',
+  SUCI: 'Subscription Concealed Identifier',
+  LUT: 'lookup table',
 })
 
 /** Words that look like short forms and are not: product names, instructions, values and logic operators. */
@@ -634,6 +660,9 @@ const names = new Set([
   'MZ',
   'SquashFS', '8259A', 'J1', 'J2', 'TP1', 'TP2', 'TP5', 'U1', 'U2', 'U3', 'U4', 'U5', 'U7', 'DOS', 'MS', 'DevKitC', 'V4',
   'A1', 'TP4', 'TP8',
+  'H100', 'E5M2', 'NVLink', 'TPU7x', 'ZFS', 'SPAKE2',
+  'GS1', 'Gen2', 'EMVCo', 'DESFire', 'EV3', 'SX1276',
+  '35T', 'FCC0', 'HX1K', 'LP', 'UltraScale',
 ])
 
 /** Short forms found in some text, without repeats. */

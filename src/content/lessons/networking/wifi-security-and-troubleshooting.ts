@@ -70,7 +70,7 @@ export default {
       '**Transition mode** offers WPA2 and WPA3 under one name, for old devices. It is practical, but the password is then only as well protected as with WPA2, since a listener simply waits for an old device.',
       '**Protected management frames** (802.11w) are required by WPA3. They end the cheapest disturbance of all: forged messages that tell every device to leave. They cannot stop somebody who simply jams the channel. **Enhanced Open** encrypts an open network without a password. It stops people at the next table from listening, and proves nothing about who runs the network.',
       '**Reading the numbers.** Three of them tell most of the story: signal, retries, and channel use. Weak signal and many retries mean distance. Strong signal and many retries mean interference. Strong signal, few retries and a channel that is busy 80% of the time mean too many devices, or neighbours.',
-      { type: 'code', language: 'bash', title: 'Commands that only look', code: '# Windows\nnetsh wlan show interfaces\nnetsh wlan show networks mode=bssid\n# Linux\niw dev wlan0 link\niw dev wlan0 station dump\n# Both: the router, once a second\nping 192.168.1.1', notes: [
+      { type: 'code', language: 'bash', title: 'Commands that only look', code: '# Windows\nnetsh wlan show interfaces\nnetsh wlan show networks mode=bssid\n# Linux\niw dev wlan0 link\niw dev wlan0 station dump\n# Both: the router, once a second (on Windows add -t to go on)\nping 192.168.1.1', notes: [
         { line: 3, text: 'All networks around you with channel and strength. Count how many share your channel.' },
         { line: 6, text: 'Shows signal, rates and “tx retries”. Compare the retries with the packets sent: a few percent are normal, a third is not.' },
         { line: 8, text: 'Replace the address by your router’s. Even times of a few milliseconds are healthy. Jumps to several hundred show that packets wait for the air.' },
@@ -94,8 +94,8 @@ export default {
   parts: [
     { type: 'explorer', diagram: {
       label: 'Where a Wi-Fi link can fail, from the device over the air to the access point, the address service, the router and the line.',
-      nodes: { device: ['Device', 0, 0, 'machines'], air: ['The air', 1, 0, 'connection'], ap: ['Access point', 2, 0, 'connection'], noise: ['Neighbours, ovens', 1, 1, 'matter'], keys: ['Password and mode', 2, 1, 'logic'], dhcp: ['Address service', 3, 1, 'connection'], router: ['Router', 3, 0, 'connection'], line: ['Provider’s line', 3, 2, 'connection'] },
-      links: ['device<>air', 'air<>ap', 'noise>air: disturb', 'keys>ap', 'ap<>router', 'dhcp<>router', 'line<>dhcp'],
+      nodes: { device: ['Device', 0, 0, 'machines'], air: ['The air', 1, 0, 'connection'], ap: ['Access point', 2, 0, 'connection'], noise: ['Neighbours, ovens', 0, 1, 'matter'], keys: ['Password and mode', 1, 1, 'logic'], dhcp: ['Address service', 2, 1, 'connection'], router: ['Router', 3, 0, 'connection'], line: ['Provider’s line', 3, 1, 'connection'] },
+      links: ['device<>air', 'air<>ap', 'noise>air: disturb', 'keys>ap', 'ap<>router', 'dhcp<>router', 'line<>router'],
     }, components: [
       { id: 'device', name: 'Device', purpose: 'Begins every connection.', how: 'It picks a network that it knows, often the strongest, and sometimes one that it should leave.', technical: 'Drivers matter. If one device is slow and its neighbour on the same table is not, look here first.', inputs: 'A saved list of networks', outputs: 'Requests to join', connects: 'The air', topic: 'wifi-communication' },
       { id: 'air', name: 'The air', purpose: 'Carries every frame, one after the other.', how: 'Shared by all on the same channel, including people you have never met.', inputs: 'Signals', outputs: 'Signals, weaker', connects: 'Device and access point', topic: 'signal-propagation', fails: 'Distance shows as weak signal, crowding as long and uneven delay.' },

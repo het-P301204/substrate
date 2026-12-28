@@ -87,7 +87,7 @@ export default {
     { type: 'explorer', diagram: {
       label: 'One node on the bus: program, controller, transceiver, protection, and the twisted pair with its terminating resistors.',
       nodes: { app: ['Program', 0, 0, 'code'], ctrl: ['CAN controller', 1, 0, 'logic'], filter: ['Filters and mailboxes', 2, 0, 'logic'], trx: ['Transceiver', 1, 1, 'matter'], esd: ['Protection', 2, 1, 'matter'], pair: ['Twisted pair', 1, 2, 'connection'], term: ['Termination', 0, 2, 'matter'], stub: ['Branch to a node', 2, 2, 'connection'] },
-      links: ['app<>ctrl', 'ctrl<>filter', 'ctrl<>trx: TXD, RXD', 'trx<>pair', 'esd<>stub', 'pair<>term', 'pair<>stub'],
+      links: ['app<>ctrl', 'ctrl<>filter', 'ctrl<>trx: TXD, RXD', 'trx<>esd', 'esd<>stub', 'pair<>stub', 'pair<>term'],
     }, components: [
       { id: 'app', name: 'Program', purpose: 'Decides what is sent and what the numbers mean.', how: 'It puts messages into the controller and reacts to those it was waiting for.', technical: 'Send important values in a fixed rhythm. A receiver can then notice when they stop.', inputs: 'Received messages', outputs: 'Messages to send', connects: 'The controller', common: 'A new value every 10 to 100 ms', topic: 'firmware-architecture' },
       { id: 'ctrl', name: 'CAN controller', purpose: 'Knows the rules of the bus.', how: 'It does the contest, the checksum, the confirmation and the repeats without the program.', technical: 'Two counters for errors decide its state: active, passive, or bus-off. Leaving bus-off should be a deliberate act, not an endless loop.', inputs: 'Messages and bits', outputs: 'Bits and messages', connects: 'Program and transceiver', common: 'Built into many microcontrollers', topic: 'can-bus' },

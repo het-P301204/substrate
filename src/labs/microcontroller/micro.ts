@@ -190,7 +190,7 @@ export class Micro implements Talker {
     if (!this.machine || this.fault) return false
     let paused = false
     const until = this.machine.micros + seconds * 1e6, began = performance.now()
-    for (let left = 200; left > 0 && !paused && !this.machine.fault; left--) if (this.machine.run(until, 200, stopAt && ((line) => (paused = stopAt(line)))) || performance.now() - began > patience) break
+    for (let left = 2000; left > 0 && !paused && !this.machine.fault; left--) if (this.machine.run(until, 20, stopAt && ((line) => (paused = stopAt(line)))) || performance.now() - began > patience) break
     this.move(seconds)
     return paused
   }

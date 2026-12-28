@@ -206,7 +206,7 @@ export default build('iot', [
         keywords: ['publish', 'subscribe', 'broker', 'topic', 'QoS'],
         lessons: [
           ['notice-board', 1, 'A notice board for machines', 12, 'Explain publish and subscribe'],
-          ['inside-a-message', 3, 'Topic, payload, broker', 12, 'Name the parts of an MQTT exchange'],
+          ['inside-a-message', 3, 'MQTT: a notice board for machines', 25, 'Name the parts of an MQTT exchange', 'mqtt'],
           ['delivery', 4, 'Once, at least once, exactly once', 16, 'Choose a delivery level for a message'],
           ['topics', 7, 'Naming topics well', 14, 'Design a topic structure that will grow'],
           ['open-brokers', 8, 'The broker anyone can read', 12, 'List the protections a broker needs'],
@@ -237,7 +237,7 @@ export default build('iot', [
         check: 'Explain what Matter does, what Thread does, and why people confuse them.',
         keywords: ['smart home standard', 'commissioning', 'fabric', 'interoperability'],
         lessons: [
-          ['common-language', 1, 'One language for many brands', 12, 'Explain the problem Matter solves'],
+          ['common-language', 1, 'Smart homes, Matter and Thread', 25, 'Explain the problem Matter solves', 'smart-home-and-matter'],
           ['matter-and-thread', 6, 'Matter is not Thread', 12, 'Tell the two apart'],
           ['commissioning', 4, 'Joining the home', 16, 'Describe how a new device is added'],
           ['certificates', 8, 'Proof of being genuine', 14, 'Explain what a device certificate proves'],
@@ -306,7 +306,7 @@ export default build('iot', [
         keywords: ['latency', 'gateway', 'local processing', 'bandwidth'],
         lessons: [
           ['closer', 1, 'Closer is sometimes better', 12, 'Give three reasons to process data locally'],
-          ['splitting', 7, 'Splitting the work', 16, 'Divide a task between device and cloud'],
+          ['splitting', 7, 'Near or far: edge computing', 25, 'Divide a task between device and cloud', 'edge-computing'],
           ['offline', 6, 'When the link is down', 12, 'Plan what happens while offline'],
           ['in-reach', 8, 'Valuable things within reach', 12, 'Explain the risks of putting logic on the device'],
         ],

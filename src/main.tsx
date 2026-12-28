@@ -9,9 +9,11 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import { startPreferences } from './learning/apply'
 import { startTabs } from './learning/tabs'
+import { startDiagnostics } from './lib/diagnostics'
 import { startOffline } from './offline/offline'
 import { router } from './router'
 
+startDiagnostics()
 startPreferences()
 startTabs()
 startOffline()

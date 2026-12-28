@@ -97,7 +97,7 @@ export default {
     { type: 'explorer', diagram: {
       label: 'Sources of measurements on the left, collection in the middle, and use on the right.',
       nodes: { counters: ['Counters', 0, 0, 'matter'], flows: ['Flow records', 0, 1, 'connection'], events: ['Messages', 0, 2, 'code'], capture: ['Packet capture', 0, 3, 'connection'], store: ['Time series store', 1, 0, 'logic'], search: ['Log store', 1, 2, 'logic'], base: ['Baseline', 2, 0, 'code'], alert: ['Alarm rules', 2, 1, 'code'], siem: ['SIEM', 2, 2, 'code'], map: ['Network map', 1, 1, 'connection'] },
-      links: ['counters>store', 'flows>map', 'events>search', 'store>base', 'base>alert', 'search>siem', 'siem>alert', 'capture>events'],
+      links: ['counters>store', 'flows>store', 'events>search', 'store>base', 'base>alert', 'search>siem', 'siem>alert'],
     }, components: [
       { id: 'counters', name: 'Counters', purpose: 'Say how much.', how: 'Bytes, packets, errors and dropped packets for each port, read by SNMP or sent by the device.', inputs: 'Traffic', outputs: 'Numbers', connects: 'Store', common: 'The cheapest source and the first one to set up', topic: 'network-operations' },
       { id: 'flows', name: 'Flow records', purpose: 'Say who with whom.', how: 'One record for each conversation, or an estimate from samples.', inputs: 'Packets at a router', outputs: 'Records', connects: 'Collector', common: 'NetFlow, IPFIX, sFlow', topic: 'network-operations' },

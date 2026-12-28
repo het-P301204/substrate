@@ -6,7 +6,7 @@ export default {
   id: 'multicore-and-coherence',
   intro: {
     what: 'A modern processor holds several cores, and each has [[cache|caches]] of its own. **Cache [[coherence]]** is the set of rules that makes sure they still agree on what is in memory.',
-    why: 'Around 2004, clocks stopped getting faster, because the heat became too much. More transistors kept coming, so makers used them for more cores. Since then, a program becomes faster mainly by doing several things at once.',
+    why: 'Around 2005, clocks stopped getting faster, because the heat became too much. More transistors kept coming, so makers used them for more cores. Since then, a program becomes faster mainly by doing several things at once.',
     problem: 'Private copies are fast, and they can disagree. If core A changes a number while core B still reads its own old copy, a lock that says “occupied” would look free to somebody else.',
     where: 'In every phone, laptop and server. Even many microcontrollers now have two cores.',
     engineer: 'It explains why a program does not become eight times faster on eight cores, why two threads that never share a variable can still slow each other down, and why large servers care on which side of the board your data lies.',

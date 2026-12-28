@@ -8,7 +8,7 @@ export default {
     what: 'A [[transistor]] is a switch worked by electricity instead of a finger. It has three connections. A small signal on one of them decides how much current passes between the other two.',
     why: 'Before it, electronic switches were glowing glass tubes or clicking metal contacts. Both wore out, and both were slow and large. In December 1947 a team at Bell Labs showed that a small crystal could do the job.',
     problem: 'To build something that computes, you need switches that can **control other switches**, quickly, cheaply and without wearing out. A transistor’s output is an electrical signal, exactly what the next transistor needs as its input.',
-    where: 'Everywhere. A phone’s main chip has billions. In 1971 the first commercial microprocessor had about 2,300, and by 2020 Apple’s M1 laptop chip had 16 billion. Larger single ones drive motors, dim lamps, charge batteries and amplify sound.',
+    where: 'Everywhere. A phone’s main chip has billions. In 1971 the first commercial microprocessor had about 2,250, and by 2020 Apple’s M1 laptop chip had 16 billion. Larger single ones drive motors, dim lamps, charge batteries and amplify sound.',
     engineer: 'It does two jobs that nothing else does as well: switching and amplifying. Every digital circuit is the first, and most analog circuits are the second.',
   },
   simple: [

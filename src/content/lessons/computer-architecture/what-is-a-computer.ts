@@ -86,7 +86,7 @@ export default {
     { type: 'explorer', diagram: {
       label: 'The five parts of a computer, joined by buses.',
       nodes: { control: ['Control unit', 0, 0, 'logic'], alu: ['Arithmetic unit', 0, 1, 'logic'], memory: ['Memory', 1, 0, 'logic'], input: ['Input', 2, 0, 'machines'], output: ['Output and storage', 1, 1, 'machines'] },
-      links: ['memory>control: instructions', 'control>alu: orders', 'alu>output: results', 'input>memory: data'],
+      links: ['memory<>control: instructions, data', 'control<>alu: orders, results', 'memory<>output: results', 'input>memory: data'],
       frames: [{ name: 'Processor', from: [0, 0], to: [0, 1] }],
     }, components: [
       { id: 'control', name: 'Control unit', purpose: 'Reads instructions and gives orders.', how: 'It fetches the next instruction, works out what it means, and tells the others what to do.', technical: 'Together with the arithmetic unit and the registers it forms the central processing unit.', inputs: 'Instructions from memory', outputs: 'Control signals', connects: 'Every other part', common: 'One in each core', topic: 'alu-control-unit' },

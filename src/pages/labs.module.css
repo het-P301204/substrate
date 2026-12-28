@@ -2,7 +2,7 @@
 .liveInner { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--s7); align-items: center; padding-block: var(--s6); }
 .liveInner > div { display: grid; gap: var(--s4); }
 .sum { font-family: var(--font-mono); font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
-.sum small { display: block; font-size: 0.95rem; color: var(--text-2); }
+.sum small { display: block; font-size: var(--t-dense); color: var(--text-2); }
 .instruments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7) var(--s6); }
 .instruments a { display: grid; gap: var(--s2); border-radius: var(--r-md); }
 .screen { background: var(--surface); border-radius: var(--r-md); padding: var(--s5); margin-bottom: var(--s2); border: 1px solid var(--line); transition: border-color var(--d-quick), background var(--d-quick); }

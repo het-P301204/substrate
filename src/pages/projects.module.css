@@ -1,0 +1,13 @@
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s4); max-width: 760px; margin-bottom: var(--s4); }
+.hub { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: var(--s6); padding-block: var(--s6); }
+.hub > div { position: sticky; top: calc(var(--header) + var(--s5)); align-self: start; display: grid; gap: var(--s2); justify-items: start; }
+.hub h2 { font-size: var(--t-title); }
+.hub p { color: var(--text-2); font-size: var(--t-small); }
+.hub li { border-top: 1px solid var(--line); }
+.hub li:last-child { border-bottom: 1px solid var(--line); }
+.hub li a { display: grid; gap: 2px; padding-block: var(--s4); }
+.hub strong { font-weight: 500; }
+.hub li a:hover strong { color: var(--violet); }
+.hub li span { color: var(--text-2); max-width: 70ch; }
+.hub em { font-style: normal; color: var(--text-3); font-size: var(--t-small); }
+@media (max-width: 860px) { .hub { grid-template-columns: minmax(0, 1fr); gap: var(--s3); } .hub > div { position: static; } }

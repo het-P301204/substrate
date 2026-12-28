@@ -20,7 +20,8 @@ export default {
       { name: 'Free for you', value: 'One lane of PCI Express 2.0, two camera or display connectors, 40 pins', evidence: 'verified', source: 1 },
     ] },
     { title: 'Power and start', list: [
-      { name: 'Supply', value: '5 volts and 5 amps by USB-C', evidence: 'verified', source: 1, note: 'With a 3 amp supply it works too, but USB devices then get only 600 mA in all.' },
+      { name: 'Supply', value: '5 volts and 5 amps by USB-C', evidence: 'verified', source: 1 },
+      { name: 'With a 3 amp supply', value: 'It works, but USB devices get only 600 mA in all', evidence: 'verified', source: 3 },
       { name: 'Typical use of the bare board', value: '800 mA, about 4 W', evidence: 'verified', source: 3 },
       { name: 'Power chip', value: 'Present, but not named in the documentation that was checked', evidence: 'unknown', note: 'A part number circulates on the internet. It could not be confirmed.' },
       { name: 'Start', value: 'Code in the chip, then a bootloader in a small flash chip, then the system', evidence: 'verified', source: 3 },

@@ -81,17 +81,22 @@ export function inline(s: string, depth = 0): Inline[] {
 }
 
 interface Line { s: string; n: number }
-const ITEM = /^(\s*)([-*+]|\d{1,9}[.)])(\s+|$)(.*)$/, FENCE = /^\s{0,3}(`{3,}|~{3,})\s*([^`]*)$/, RULE = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/, HEAD = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/, SPLIT = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
+const ITEM = /^(\s*)([-*+]|\d{1,9}[.)])(\s+|$)(.*)$/, FENCE = /^\s{0,3}(`{3,}|~{3,})\s*([^`]*)$/, RULE = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/, HEAD = /^\s{0,3}(#{1,6})\s+(\S.*)$/, SPLIT = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
 const cells = (s: string) => { const out: string[] = []; let now = '', code = false; const t = s.trim().replace(/^\|/, ''); for (let i = 0; i < t.length; i++) { if (t[i] === '\\' && t[i + 1] === '|') { now += '|'; i++ } else if (t[i] === '|' && !code) { out.push(now); now = '' } else { if (t[i] === '`') code = !code; now += t[i] } } if (now.trim() || !out.length) out.push(now); return out.map((x) => x.trim()) }
+/** A line this long is no formatting that somebody wrote. It is shown as it is, because the patterns above would need very long for it. */
+const LONG = 5000
+/** Signs that close a heading, as in `## Title ##`, are no part of it. */
+const closed = (s: string) => { let end = s.trimEnd().length; while (end > 0 && s[end - 1] === '#') end--; return end && /\s/.test(s[end - 1]) ? s.slice(0, end).trimEnd() : s.trimEnd() }
 const lead = (s: string) => s.length - s.trimStart().length
 /** Does this line end a paragraph? */
-const starts = (l: Line[], i: number) => FENCE.test(l[i].s) || HEAD.test(l[i].s) || RULE.test(l[i].s) || /^\s{0,3}>/.test(l[i].s) || /^\s*\$\$/.test(l[i].s) || (ITEM.test(l[i].s) && !/^\s*\d+[.)]\s*$/.test(l[i].s)) || (l[i].s.includes('|') && !!l[i + 1] && l[i + 1].s.includes('-') && l[i + 1].s.includes('|') && SPLIT.test(l[i + 1].s))
+const starts = (l: Line[], i: number) => l[i].s.length > LONG || FENCE.test(l[i].s) || HEAD.test(l[i].s) || RULE.test(l[i].s) || /^\s{0,3}>/.test(l[i].s) || /^\s*\$\$/.test(l[i].s) || (ITEM.test(l[i].s) && !/^\s*\d+[.)]\s*$/.test(l[i].s)) || (l[i].s.includes('|') && !!l[i + 1] && l[i + 1].s.includes('-') && l[i + 1].s.includes('|') && l[i + 1].s.length <= LONG && SPLIT.test(l[i + 1].s))
 
 function blocks(l: Line[], depth: number): Block[] {
   const out: Block[] = []
   for (let i = 0; i < l.length;) {
     const s = l[i].s
     if (!s.trim()) { i++; continue }
+    if (s.length > LONG) { out.push({ t: 'p', c: [{ t: 'text', v: s }] }); i++; continue }
     const fence = FENCE.exec(s)
     if (fence) {
       const mark = fence[1], own: string[] = [], pad = lead(s); i++
@@ -106,7 +111,7 @@ function blocks(l: Line[], depth: number): Block[] {
       if (i < l.length) { own.push(l[i].s.trimEnd().slice(0, -2)); i++ }
       out.push({ t: 'math', v: own.join('\n').trim() }); continue
     }
-    const head = HEAD.exec(s); if (head) { out.push({ t: 'heading', level: head[1].length, c: inline(head[2]) }); i++; continue }
+    const head = HEAD.exec(s); if (head) { out.push({ t: 'heading', level: head[1].length, c: inline(closed(head[2])) }); i++; continue }
     if (RULE.test(s)) { out.push({ t: 'rule' }); i++; continue }
     if (depth < DEEP && /^\s{0,3}>/.test(s)) { const own: Line[] = []; while (i < l.length && /^\s{0,3}>/.test(l[i].s)) { own.push({ s: l[i].s.replace(/^\s{0,3}>\s?/, ''), n: l[i].n }); i++ } out.push({ t: 'quote', c: blocks(own, depth + 1) }); continue }
     const item = depth < DEEP ? ITEM.exec(s) : null
@@ -128,7 +133,7 @@ function blocks(l: Line[], depth: number): Block[] {
       }
       out.push({ t: 'list', ordered, start: ordered ? Number.parseInt(item[2], 10) : 1, items }); continue
     }
-    if (starts(l, i) && s.includes('|') && l[i + 1] && SPLIT.test(l[i + 1].s)) {
+    if (starts(l, i) && s.includes('|') && l[i + 1] && l[i + 1].s.length <= LONG && SPLIT.test(l[i + 1].s)) {
       const top = cells(s), align = cells(l[i + 1].s).map((x): Align => (/^:.*:$/.test(x) ? 'center' : x.endsWith(':') ? 'right' : x.startsWith(':') ? 'left' : undefined))
       if (top.length === align.length) {
         const rows: Inline[][][] = []; i += 2
@@ -157,6 +162,7 @@ const PLAIN = /@\{\s*(?:shape|label|animate|animation|curve)\s*:\s*(?:"[^"\\]*"|
 /** Diagram text that cannot fetch anything. Lines that only make links are left out. Undefined when the text could bring in a picture, a style sheet or settings of its own:
  *  the drawing program loads those while it measures, so it is too late to take them out of the finished drawing. */
 export function safeDiagram(code: string): string | undefined {
+  if (code.length > 50000 || code.split('\n').some((l) => l.length > 2000)) return
   const lines = code.replace(/\r\n?/g, '\n').split('\n').filter((l) => !/^\s*(?:click\s+\S+\s|callback\s+\S+\s|link\s+\S+\s+"|links?\s+[^:]+:.*(?:@|\/\/|\{))/i.test(l)), text = lines.join('\n').trim()
   if (!KINDS.test(lines.find((l) => l.trim() && !/^\s*%%(?!\{)/.test(l))?.trim() ?? '')) return
   if (/%%\s*\{/.test(text) || text.replace(PLAIN, '').includes('@{')) return

@@ -182,7 +182,7 @@ export default {
         ['A server answers', 'Text comes first, then the list of everything else the page needs.', ['net', 'server', 'router', 'wifi', 'app']],
         ['The browser builds it', 'It works out where each piece goes, and runs the page’s own programs.', ['app', 'os', 'cpu', 'ram']],
         ['You see it', 'The graphics processor assembles the layers.', ['app', 'gpu', 'screen']])),
-      flow('game', '', [
+      flow('game', 'You start a game', [
       { title: 'The lid opens', body: 'A magnet moves away from a sensor. A tiny controller that never sleeps wakes the machine. RAM was kept powered, so it carries on where it left off.', at: ['uefi', 'chipset', 'board', 'ram', 'cpu'] },
       { title: 'The game loads', body: 'Gigabytes flow from the SSD into RAM, and pictures go on to the graphics.', technical: 'NVMe queues let many reads run in parallel over PCI Express. The kernel maps files into memory and brings pages in as they are touched.', at: ['ssd', 'board', 'cpu', 'ram', 'gpu', 'os', 'drivers'] },
       { title: 'Full speed', body: 'For the first moments everything runs flat out. The battery is asked for far more than usual.', technical: 'Boost power may be two or three times the sustained rating, until the package or the case reaches its temperature limit.', at: ['cpu', 'gpu', 'battery', 'power'] },
@@ -194,7 +194,7 @@ export default {
   specs: { processor: '4 to 16 cores, 15 to 45 W', memory: '8 to 64 GB', storage: '256 GB to 4 TB SSD', power: 'Battery of 40 to 100 Wh and a USB-C charger', energy: '5 to 10 W when idle, 60 W or more at full load', system: 'Windows, macOS or Linux', links: 'Wi-Fi, Bluetooth, USB, HDMI', offline: 'Everything installed on it', updates: 'Monthly for the system, now and then for the firmware' },
   learn: {
     first: ['what-is-a-computer', 'cpu-architecture', 'ram-rom'], further: ['motherboards-chipsets', 'boot-sequence', 'power-regulation', 'cache-memory'], security: ['uefi-security', 'tpm', 'secure-boot'],
-    see: [see('Motherboard explorer', '/lab/motherboard', 'A larger, desktop board to turn in your hands.'), see('How a computer boots', '/learn/how-a-computer-boots', 'The start-up sequence, stage by stage.'), see('What is RAM?', '/learn/what-is-ram', 'Watch memory cells leak and be refreshed.')],
+    see: [see('Motherboard explorer', '/lab/motherboard', 'A larger, desktop board to turn in your hands.'), see('How a computer boots', '/learn/how-a-computer-boots', 'The start-up sequence, stage by stage.'), see('What is RAM?', '/learn/what-is-ram', 'Watch memory cells leak and be refreshed.'), see('Lock a key to the software', '/lab/hardware-security/tpm-sealing', 'Why the disk key is given only to an unaltered system.'), see('Start a computer', '/visualizations/boot-process', 'Every handover from the button to the login.')],
     terms: ['bus', 'cache', 'clock', 'interrupt', 'uefi', 'bootloader', 'kernel', 'secure-boot'],
   },
   references: [cite('usbPd', 'Power delivery up to 240 W.'), cite('nvme', 'The interface of fast solid-state drives.'), cite('flashWear', 'Flash cells wear out after a limited number of writes.'), cite('ddr5', 'Laptop memory and its refresh.'), cite('msSecureBoot', 'What secure boot checks.'), cite('lithium', 'Safe charging of lithium-ion cells.')],

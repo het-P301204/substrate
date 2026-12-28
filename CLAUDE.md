@@ -4,7 +4,7 @@
 ## Project
 
 **Type:** Development  
-**Status:** Active. Phases 1 (interface), 2 (curriculum), 3 (lesson engine), 4 (visualization engine; built after 6), 5 (device explorer: 33 devices, now 9 scenarios and 20 case studies), 6 (Engineering Lab: now 13 labs, 117 experiments), 7 (hardware engineering: 20 projects, 67 handbook entries, 8 design exercises), 8 (computers and systems: 15 projects, RISC-V bench, 12 tables, 19 tools), 9 (networks and internet: 22 projects, 53 protocols, 27 tables, 18 tools, 9 faults, address calculator), 10 (security: 28 projects, 32 tables, 46 tools, 11 flaws, 9 incidents, 6 case studies, four workspaces) and 11 (personal learning at `/learning`: 15 paths, knowledge graph, revision, 565 questions, notes, goals, calendar, 32 skills, portfolio, analytics, optional tutor, backup, offline) done. In all 164 lessons and 132 visualizations. Phase 12 needs explicit instruction  
+**Status:** Version 1.0.0. All twelve phases are done: 1 interface, 2 curriculum, 3 lesson engine, 4 visualizations (133), 5 device explorer (33 devices), 6 Engineering Lab (14 labs, 123 experiments), 7 hardware engineering, 8 computers and systems, 9 networks and internet, 10 security, 11 personal learning (636 questions, 32 skills), 12 integration, tests, reports. 181 of 1,193 lessons are written, the others are plans. State of everything, known limits and next steps: `docs/reports/phase-12/`. No further phase is planned: new work needs explicit instruction  
 
 ## Project-Specific Rules
 
@@ -12,7 +12,7 @@
 - Curriculum structure is typed data in `src/curriculum/`, lessons in `src/content/`, everything about devices in `src/devices/`. Do not put text in components.
 - Curriculum ids are permanent: progress, bookmarks and links use them. Change titles, not ids.
 - A lesson is "available" only when its text exists. Never show a planned lesson as finished.
-- Lessons follow the sections in `README.md`, in Simple and Technical. Both must be true. Cite sources from `src/content/sources.ts`, and open a page before adding it.
+- Lessons follow the sections in `docs/curriculum.md`, in Simple and Technical. Both must be true. Cite sources from `src/content/sources.ts`, and open a page before adding it.
 - Do not invent device specifications. Device pages describe typical devices. Facts about real products belong in a case study, each with its evidence (`verified` only if a published specification was opened) and source. Mark unfinished things with `<Status>`.
 - Every line in a device diagram must be a real connection, never one drawn to fill the grid.
 - A visualization (`src/visualizations/`) keeps model, drawing and texts in separate files. Nothing moves that its model did not calculate. Every part that can be chosen is explained, every tour stop is valid, and `limits` says what is left out.
@@ -27,16 +27,20 @@
 - Commands shown to the learner only look. Anything that changes a system belongs in a virtual machine that can be thrown away, and says so.
 - Project code is compiled before it is published, and `checked` says exactly what was done. Never claim a test on real hardware. Values of real parts come from a datasheet that was opened, and carry its source.
 - One learner: no accounts, social features, points or rankings. The user asked in Phase 11 for a revision streak and a few achievements: they stay quiet, never ask for a daily visit, and nothing is lost by a break.
-- My learning (`src/learning/`): every fact has one home, listed in `README.md`. What can be worked out is never stored. Read through `useRecords()`. Anything from storage or a file passes `read.ts`. A change to stored data needs a new version and a migration.
+- My learning (`src/learning/`): every fact has one home, listed in `docs/data-model.md`. What can be worked out is never stored. Read through `useRecords()`. Anything from storage or a file passes `read.ts`. A change to stored data needs a new version and a migration.
 - Finishing is not mastering, a guess never counts, and a skill is never set by hand. Recorded time and estimates are never mixed. Recommendations respect prerequisites and say why.
 - The tutor stays optional. No key in the code, in a copy, in an error or in a log. Its answers are labelled, and links are checked. For code that calls Claude, read the current documentation first.
-- Before finishing: `npm test`, `npm run typecheck`, `npm run build`.
+- Nothing goes to another address except to a tutor the learner set up. A test fails on any other request. A new library must work under the content policy in `src/deploy/headers.ts`.
+- Say what was checked and how. Never call a text validated: no human expert has read them. Numbers in reports are measured, with the environment.
+- Before finishing: `npm test`, `npm run typecheck`, `npm run build`. After changes to pages also `npm run test:e2e -- --project=desktop` and `--project=phone`.
 
 ## Notes
 
 - Mermaid is used for flowcharts, sequences and state diagrams in lessons, and loads only when one is near. The code editor in the lab is CodeMirror, not Monaco: it works on phones and is a fraction of the size. It loads only with a lab that has code.
 - There is no Linux on this computer. Linux programs are compiled with zig (`python -m ziglang cc -target x86_64-linux-musl`) and are marked as not run.
 - The ESP32 programs are compiled with version 4.0 of the Arduino core. It replaced the Bluetooth library (`BLE.h`) and removed old mbedTLS calls (use `psa/crypto.h`). A global called `link` clashes with a system function.
+- End-to-end tests run against `dist/`, so build first. With the preview server on 5191 running, set `PW_PORT=5191`. Playwright's Firefox does not start on this computer. `e2e/shots.mjs` takes pictures, `e2e/measure.mjs` measures, `e2e/crawl.mjs` follows all links.
+- Git Bash turns arguments such as `/learn/x` into Windows paths. Set `MSYS_NO_PATHCONV=1` for the scripts in `e2e/`.
 - The THREE.Clock console warning comes from React Three Fiber, not this code.
 - React Flow is version 13: changes are applied with `changes.applyTo(nodes)`, and `fitView` needs measured nodes. The lab boards share `src/labs/engine/BoardEditor.tsx`.
 - drei `Html` labels need the `portal` set in `Studio.tsx`. Without it the first label disappears.

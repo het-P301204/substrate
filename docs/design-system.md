@@ -32,7 +32,7 @@ All text and accent colours meet WCAG AA (4.5:1) on every surface in both themes
 | Interface | Instrument Sans | Everything you read or press |
 | Mono | IBM Plex Mono | Values, code, addresses. Never decoration |
 
-Sizes are fluid: `--t-hero`, `--t-page`, `--t-section`, `--t-title`, `--t-lead`, `--t-body`, `--t-small`, `--t-micro`. Reading width is `--measure` (66 characters).
+Sizes are fluid: `--t-hero`, `--t-page`, `--t-section`, `--t-title`, `--t-lead`, `--t-body` (1 rem), `--t-dense` (0.95, lists, forms and tables), `--t-small` (0.875), `--t-micro` (0.78). Large numbers and headings inside cards may stand between them, small text may not. Sizes in px exist only inside drawings, where they follow the drawing. Reading width is `--measure` (66 characters).
 
 ## Space and shape
 
@@ -43,12 +43,12 @@ Use space and hairlines first. A filled surface is for things you operate or tha
 
 - 120, 220, 420 and 800 ms. `--ease-out` for arrivals.
 - Movement explains something: current flows, a packet travels, layers separate. If it explains nothing, leave it out.
-- One arrival per page: the main heading rises. The rest is already there.
+- One arrival per page: the main heading rises (`RisingText`, with the browser's own animations). The rest is already there.
 - With reduced motion, CSS animation, page transitions, auto-rotation and scroll scrubbing stop, and everything stays readable.
 
 ## 3D
 
-Every scene goes through `Stage3D`: loaded when near, paused off screen, replaced by a drawing when WebGL is missing. Labels are HTML. Dragging turns the model, and the wheel and vertical swipes still scroll the page.
+Every scene goes through `Stage3D`: loaded when near and when the page has settled, paused off screen, replaced by a drawing when WebGL is missing. Labels are HTML. Dragging turns the model, and the wheel and vertical swipes still scroll the page.
 
 Flat devices get their model from their drawing (`three/Assembly.tsx`): case, battery, board, components, display, stacked and pulled apart.
 
@@ -116,6 +116,18 @@ In scenarios, a mint square means the stage works without the internet, and a cy
 - Nothing moves that was not calculated. With reduced motion, dashes and travelling dots stand still, and the numbers stay.
 - Things that are chosen in the picture itself (files, borders, arrows) are rows with a box, and say their state in words.
 - A step ticks itself when the simulation shows it. It can also be ticked by hand.
+
+## The sidebar
+
+- Fourteen places in five groups: yours, Learn, Engineering fields, Build, Look up. The names of the groups are small and quiet. Collapsed, a hairline stands between them.
+- Everything else is one step deeper, on the hub it belongs to. A new page gets a link from its hub and an entry in the search, and only rarely a place here.
+- On a low window the five layers at the foot give way first. On a phone the same list is a drawer.
+
+## Empty, loading, failed
+
+- `Empty` says what will be here and offers the first step. With `page` it carries the heading of the page.
+- `Loading` appears only where something takes noticeable time, such as a 3D model.
+- A failure says what happened in one sentence, what is safe, and what to do. The technical message goes to the log on Your data, not onto the page.
 
 ## Voice
 

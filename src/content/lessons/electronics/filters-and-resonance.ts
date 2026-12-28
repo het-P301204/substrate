@@ -8,7 +8,7 @@ export default {
     what: 'A filter lets some frequencies pass and holds others back. It takes only a resistor and a capacitor. Put a coil and a capacitor together and something new appears: a circuit that prefers **one** frequency, and rings when you strike it.',
     why: 'No signal arrives alone. The slow voltage of a temperature sensor carries the hum of the mains, the hiss of a switching supply and a local radio station. You want one of them and not the rest.',
     problem: 'You cannot separate mixed signals by looking at how large they are. But they differ in how **fast** they change, and capacitors and coils treat fast and slow changes differently. That difference is a sieve.',
-    where: 'In front of every analog-to-digital converter, in every loudspeaker, in every power supply, and in every radio. The clock of every processor is a resonance that is never allowed to die.',
+    where: 'In front of every analog-to-digital converter, in every loudspeaker, in every power supply, and in every radio. The clock of nearly every computer begins with a resonance that is never allowed to die.',
     engineer: 'Filters appear whether you want them or not. Every trace has capacitance, and every wire has inductance. If you understand them, you can explain why an edge is rounded, why a supply rings, and why a sensor is slow.',
   },
   simple: [
@@ -60,7 +60,7 @@ export default {
         { symbol: 'R', name: 'resistor', unit: 'Ω', min: 10, max: 1e6, value: 1000, log: true },
         { symbol: 'C', name: 'capacitor', unit: 'F', min: 1e-12, max: 1e-4, value: 1e-7, log: true },
       ], result: { symbol: 'share', name: 'voltage that gets through', unit: '%', of: (v) => 100 / Math.sqrt(1 + (2 * Math.PI * v.f * v.R * v.C) ** 2) }, say: (v, s) => { const fc = 1 / (2 * Math.PI * v.R * v.C); return `The cutoff is at ${fc >= 1000 ? `${(fc / 1000).toPrecision(3)} kHz` : `${fc.toPrecision(3)} Hz`}. Your signal is ${v.f < fc ? 'below it and passes' : 'above it and fades'}, at ${(20 * Math.log10(s / 100)).toFixed(1)} dB.` } },
-      'Swap R and C for a high-pass, with the same cutoff. For a coil and a resistor, the cutoff is R / (2πL), and the time constant L/R. One pole gives −20 dB per decade, and n poles −20n. Two RC stages in a row load each other, so an operational amplifier is put between them or inside them. Such **active filters** come in families: Butterworth for a flat passband, Bessel for clean edges, and Chebyshev for the steepest slope with some ripple.',
+      'Swap R and C for a high-pass, with the same cutoff. For a coil and a resistor, the cutoff is R / (2πL), and the time constant L/R. One pole gives −20 dB per decade, and n poles −20n. Two RC stages in a row load each other, so an operational amplifier is put between them or inside them. Such **active filters** come in families: Butterworth for a flat passband, Bessel for clean edges, and Chebyshev for a steeper slope with some ripple.',
       'With a coil and a capacitor, the impedances have opposite signs. At one frequency they cancel:',
       { type: 'formula', tex: 'f_0 = \\frac{1}{2\\pi\\sqrt{LC}}', inputs: [
         { symbol: 'L', name: 'coil', unit: 'H', min: 1e-9, max: 0.1, value: 1e-4, log: true },

@@ -13,7 +13,7 @@ export function FormulaExplorer({ tex, inputs, result, say }: Formula) {
   const answer = result.of(values)
   return (
     <div className={s.formula}>
-      <Suspense fallback={<Loading />}><Equation tex={tex} /></Suspense>
+      <div tabIndex={0} role="group" aria-label="Formula"><Suspense fallback={<Loading />}><Equation tex={tex} /></Suspense></div>
       <div className={s.knobs}>
         {inputs.map((x) => {
           const scale = x.log ? Math.log10 : (n: number) => n

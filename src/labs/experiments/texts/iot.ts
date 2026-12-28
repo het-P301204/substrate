@@ -75,7 +75,7 @@ export default [
     ],
     explanation: [
       'Topics are not set up anywhere. They come into being when somebody publishes to them. That makes it easy to begin, and easy to make a mess. A good order, such as place/room/quantity, lets one subscription cover many devices.',
-      'With QoS 1 the receiver has to confirm. If the confirmation gets lost, the message is sent again although it had arrived, and so it may arrive twice. That does no harm for a temperature. For “add one” it would be a mistake. MQTT also knows QoS 2, exactly once, which costs more messages.',
+      'With QoS 1 the receiver has to confirm. If the confirmation gets lost, the message is sent again although it had arrived, and so it may arrive twice. That does no harm for a temperature. For “add one” it would be a mistake. MQTT also knows QoS 2, exactly once, which costs more messages. The bench repeats a message after a short wait, as many programs for version 3.1.1 do. Version 5 allows that only after a new connection.',
       'The broker remembers the latest value of a topic if the sender asks for it. A new subscriber then does not have to wait for the next measurement. Select the hub, and you will see this list.',
     ],
     simplified: 'Both kinds of delivery are shown on the radio link, where losses happen. The broker keeps the latest value of every topic, as if every message were marked “retain”, but does not send it to new subscribers by itself. In real MQTT, delivery is agreed between device and broker and between broker and app, on top of TCP.',

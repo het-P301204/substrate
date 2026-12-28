@@ -1,4 +1,5 @@
 import { domain, domainsIn, strata, subjectsIn, topics, topicsIn, type Domain } from '@/content'
+import { fields } from '@/content/fields'
 import { usePage } from '@/lib/hooks'
 import { TopicIndex } from '@/components/curriculum/TopicIndex'
 import { ButtonLink } from '@/components/ui/controls'
@@ -35,6 +36,10 @@ export function Component() {
         <p className="lead">Twelve domains, in the order nature and engineers built them. Read upwards from matter if you like foundations, or start with a machine that interests you and follow it down.</p>
         <div className={c.buttons}><ButtonLink to="/explore#topics">Find one of {topics.length} topics</ButtonLink><ButtonLink variant="quiet" to="/paths">Follow a learning path</ButtonLink></div>
       </header>
+      <section className={`wrap ${s.fields}`} aria-labelledby="fields-name">
+        <h2 id="fields-name">Look for a field</h2>
+        <ul>{fields.map((f) => <li key={f.name}><Go to={f.to}><strong>{f.name}</strong><span>{f.about}</span></Go>{f.also && <p>{f.also.map((x) => <Go key={x.to} to={x.to} className="link" aria-label={`${f.name}: ${x.label}`}>{x.label}</Go>)}</p>}</li>)}</ul>
+      </section>
       {strata.map((layer) => (
         <section key={layer.id} id={layer.id} className={s.stratum} data-tone={layer.id} aria-labelledby={`${layer.id}-name`}>
           <div className={`wrap ${s.inner}`}>

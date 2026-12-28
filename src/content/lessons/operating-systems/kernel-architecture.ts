@@ -58,7 +58,7 @@ export default {
       'There is also a middle way, and you use it without noticing. Big systems move single risky things out of the kernel: parts of the graphics driver, printer drivers, many USB devices. If those fail, the screen goes black for a second and comes back.',
     ),
     ...technically(
-      'The weakness of a monolithic kernel can be put into a number. Linux has on the order of 20 million lines of source code, seL4 on the order of ten thousand. Not all of Linux is loaded on one machine, but the difference remains a factor of hundreds. Everything that runs with full rights belongs to the **trusted computing base**: if any of it is wrong, no other protection helps.',
+      'The weakness of a monolithic kernel can be put into a number. Linux has around 40 million lines of source text, comments included, seL4 on the order of ten thousand lines of code. Not all of Linux is loaded on one machine, but the difference remains a factor of hundreds. Everything that runs with full rights belongs to the **trusted computing base**: if any of it is wrong, no other protection helps.',
       'The weakness of a microkernel is the cost of crossing borders. Reading a file in a monolithic kernel takes one entry and one exit. With servers in user space, the request goes to the file server, from there to the driver, and back again. Count the crossings:',
       { type: 'formula', tex: 't = n \\cdot 2c + w', inputs: [
         { symbol: 'n', name: 'calls and messages for one request', unit: '', min: 1, max: 12, value: 4, step: 1 },
@@ -66,7 +66,7 @@ export default {
         { symbol: 'w', name: 'the work itself', unit: 's', min: 1e-7, max: 1e-3, value: 5e-6, log: true },
       ], result: { symbol: 't', name: 'time for the request', unit: 's', of: ({ n, c, w }) => n * 2 * c + w }, say: ({ n, c, w }) => `${Math.round((100 * n * 2 * c) / (n * 2 * c + w))}% of the time is spent on crossing. With slow devices, where the work takes much longer, the difference between the designs disappears.` },
       'The values are examples for a desktop processor. The formula shows why the argument was so heated for fast operations and so irrelevant for slow ones. It also shows the cure: make c small. The seL4 team gives around 720 cycles for a message there and back, and calls its kernel the fastest of its kind.',
-      'Small size has a second use. The code of seL4 was **proved** correct against its specification, with a mathematical proof checked by a computer. With ten thousand lines that is an enormous effort. With twenty million it is out of reach.',
+      'Small size has a second use. The code of seL4 was **proved** correct against its specification, with a mathematical proof checked by a computer. With ten thousand lines that is an enormous effort. With forty million it is out of reach.',
       '**Kernel modules** soften the monolithic design without changing it. A module is an object file that the kernel links into itself while running. From then on it is part of the kernel, with all rights and no wall. You can list them, and see how much is really there:',
       { type: 'code', language: 'bash', title: 'Which modules are loaded? (example output, shortened)', code: '$ lsmod | head -4\nModule                  Size  Used by\nnvme                   65536  2\nnvme_core             245760  3 nvme\nsnd_hda_intel          69632  5\n\n$ modinfo -F description nvme\nNVMe host PCI Express driver', notes: [
         { line: 3, text: 'The driver of the SSD, in use twice. It cannot be removed while something depends on it.' },
@@ -156,5 +156,6 @@ export default {
     cite('kernelSelfProtection', 'How the Linux kernel protects itself.'),
     cite('kernelRust', 'Rust in the Linux kernel.'),
     cite('qnx', 'The structure of a system built around a microkernel.'),
+    cite('linuxSize', 'The number of lines in the Linux source.'),
   ],
 } satisfies Lesson

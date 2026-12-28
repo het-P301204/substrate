@@ -1,4 +1,4 @@
-import { availableIn, domains, getSubject, labs, missing, topicsIn, type DomainId, type Level, type Topic } from '@/content'
+import { availableIn, domains, getSubject, missing, topicsIn, type DomainId, type Level, type Topic } from '@/content'
 import { normalise } from './text'
 import type { TopicStatus } from './store'
 
@@ -10,7 +10,6 @@ export const availability = (t: Topic, progress: Progress): Availability =>
   progress[t.id] === 'done' ? 'completed' : availableIn(t).length ? 'available' : 'planned'
 
 export const isReady = (t: Topic, progress: Progress) => progress[t.id] !== 'done' && !missing(t, (id) => progress[id] === 'done').length
-export const labFor = (t: Topic) => labs.find((l) => l.topic === t.id)
 
 export const lengths = {
   short: { label: 'Under 45 min', test: (m: number) => m < 45 },

@@ -104,7 +104,7 @@ export default {
   ],
   security: [
     'Each inode carries the answer to the question “who may do what?”. On Linux and macOS the basic form is short: three rights for three groups of people.',
-    { type: 'code', language: 'bash', title: 'Reading permissions (example output)', code: '$ ls -l\n-rw-r-----  1 anna  family   2048 Dec 25 10:12 budget.txt\n-rwxr-xr-x  1 anna  family  16312 Dec 20 18:40 backup\ndrwx------  2 anna  family   4096 Dec 24 09:00 private', notes: [
+    { type: 'code', language: 'bash', title: 'Reading permissions (example output, shortened)', code: '$ ls -l\n-rw-r-----  1 anna  family   2048 Dec 25 10:12 budget.txt\n-rwxr-xr-x  1 anna  family  16312 Dec 20 18:40 backup\ndrwx------  2 anna  family   4096 Dec 24 09:00 private', notes: [
       { line: 2, text: 'Anna may read and write (rw-), members of “family” may read (r--), all others nothing (---). As a number: 640.' },
       { line: 3, text: 'x means: may be run as a program. Everyone may run this one, but only Anna may change it. 755.' },
       { line: 4, text: 'For a directory, x means: may go through it. Nobody but Anna gets in, so the rights of the files inside do not even matter. 700.' },

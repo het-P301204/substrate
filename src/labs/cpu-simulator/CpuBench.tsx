@@ -81,7 +81,7 @@ export default function CpuBench({ config, onChange, undo, redo, report, guide }
       </section>
       <section className={b.panel}>
         <h3>What it did</h3>
-        {cpu.history.length ? <ol className={`${b.scroll} ${s.history}`} style={{ maxHeight: 220 }}>{[...cpu.history].reverse().map((h, n) => <li key={cpu.history.length - n}><span>{cell(h.at)}</span><code>{h.text}</code><em>{h.effect}</em></li>)}</ol> : <p className={b.note}>Every finished instruction is listed here.</p>}
+        {cpu.history.length ? <ol tabIndex={0} aria-label="Finished instructions" className={`${b.scroll} ${s.history}`} style={{ maxHeight: 220 }}>{[...cpu.history].reverse().map((h, n) => <li key={cpu.history.length - n}><span>{cell(h.at)}</span><code>{h.text}</code><em>{h.effect}</em></li>)}</ol> : <p className={b.note}>Every finished instruction is listed here.</p>}
       </section>
     </>}>
       <section className={s.stage}>

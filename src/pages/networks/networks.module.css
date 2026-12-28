@@ -9,13 +9,13 @@
 .how { display: grid; gap: var(--s2); counter-reset: how; }
 .how li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); }
 .how li::before { counter-increment: how; content: counter(how); color: var(--tone); font-weight: 550; }
-.parts { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.parts { width: 100%; border-collapse: collapse; font-size: var(--t-dense); }
 .parts th { width: 34%; padding: var(--s2) var(--s4) var(--s2) 0; text-align: left; font-weight: 500; vertical-align: top; }
 .parts td { padding: var(--s2) 0; color: var(--text-2); }
 .parts tr { border-top: 1px solid var(--line); }
 .about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--s4) var(--s5); }
-.about h4 { font-size: 0.95rem; margin-bottom: 4px; }
-.about p { color: var(--text-2); font-size: 0.94rem; }
+.about h4 { font-size: var(--t-dense); margin-bottom: 4px; }
+.about p { color: var(--text-2); font-size: var(--t-dense); }
 .links { font-size: var(--t-small); color: var(--text-2); display: flex; flex-wrap: wrap; gap: 2px var(--s4); }
 .search { width: min(100%, 320px); padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--sunken); color: var(--text); font: inherit; }
 
@@ -35,7 +35,7 @@
 .tests button[aria-pressed='true'] { border-color: var(--violet); }
 .tests small { color: var(--text-2); }
 .result { display: grid; gap: var(--s3); min-width: 0; }
-.result pre { margin: 0; padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: var(--sunken); font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.55; overflow-x: auto; }
+.result pre { margin: 0; padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: var(--sunken); font-family: var(--font-mono); font-size: var(--t-small); line-height: 1.55; overflow-x: auto; }
 .result pre b { color: var(--violet); font-weight: 600; }
 .causes { display: grid; gap: var(--s3); max-width: 820px; }
 .causes button { width: 100%; padding: var(--s3) var(--s4); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
@@ -57,7 +57,7 @@
 .work { display: grid; gap: 7px; min-width: 0; padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: var(--sunken); overflow-x: auto; }
 .work > div { display: grid; grid-template-columns: 6.2em auto; gap: var(--s3); align-items: baseline; font-size: var(--t-small); white-space: nowrap; }
 .work span:first-child { color: var(--text-2); }
-.work code { font-size: 0.92rem; background: none; padding: 0; }
+.work code { font-size: var(--t-dense); background: none; padding: 0; }
 .work code b { font-weight: 600; color: var(--cyan); }
 .work code i { font-style: normal; color: var(--violet); }
 .work output { font-family: var(--font-mono); font-size: 1.05rem; }
@@ -65,12 +65,12 @@
 .answer dt { font-size: var(--t-small); color: var(--text-2); }
 .answer dd { margin: 2px 0 0; font-family: var(--font-mono); font-size: 1.05rem; overflow-wrap: anywhere; }
 .strip { display: flex; height: 44px; margin-block: var(--s4); border-radius: var(--r-sm); overflow: hidden; background: var(--sunken); }
-.strip i { display: grid; place-items: center; min-width: 0; overflow: hidden; border-right: 2px solid var(--bg); font-style: normal; font-size: 0.82rem; background: color-mix(in srgb, var(--series-1) 45%, var(--surface)); }
+.strip i { display: grid; place-items: center; min-width: 0; overflow: hidden; border-right: 2px solid var(--bg); font-style: normal; font-size: var(--t-small); background: color-mix(in srgb, var(--series-1) 45%, var(--surface)); }
 .strip i:nth-child(3n + 2) { background: color-mix(in srgb, var(--series-3) 45%, var(--surface)); }
 .strip i:nth-child(3n) { background: color-mix(in srgb, var(--series-2) 45%, var(--surface)); }
-.wants { width: min(100%, 420px); min-height: 130px; font-size: 0.95rem; resize: vertical; }
+.wants { width: min(100%, 420px); min-height: 130px; font-size: var(--t-dense); resize: vertical; }
 .scroll { overflow-x: auto; }
-.nets { border-collapse: collapse; font-size: 0.92rem; }
+.nets { border-collapse: collapse; font-size: var(--t-dense); }
 .nets th, .nets td { padding: var(--s2) var(--s5) var(--s2) 0; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; }
 .nets thead th { font-weight: 500; font-size: var(--t-small); color: var(--text-2); border-top: 0; }
 .nets td { font-family: var(--font-mono); }

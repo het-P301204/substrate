@@ -2,7 +2,7 @@
 .steps h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 .steps h3 span { font-size: var(--t-small); font-weight: 400; color: var(--text-2); }
 .steps ol { display: grid; }
-.steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--s3); padding: 9px 0; font-size: 0.95rem; line-height: 1.5; }
+.steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--s3); padding: 9px 0; font-size: var(--t-dense); line-height: 1.5; }
 .steps li[data-state='later'] { color: var(--text-3); }
 .steps li[data-state='done'] { color: var(--text-2); }
 .steps li[data-state='now'] p { color: var(--text); }
@@ -14,5 +14,5 @@
 .steps li[data-state='done'] .mark { background: var(--mint); border-color: var(--mint); color: var(--on-accent); }
 .ask { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: var(--t-small); color: var(--violet); width: fit-content; }
 .ask:hover { text-decoration: underline; text-underline-offset: 3px; }
-.hint { margin-top: var(--s2); padding-left: var(--s3); border-left: 2px solid var(--violet); font-size: 0.9rem; color: var(--text-2) !important; }
-.all { padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: color-mix(in srgb, var(--mint) 13%, transparent); font-size: 0.93rem; }
+.hint { margin-top: var(--s2); padding-left: var(--s3); border-left: 2px solid var(--violet); font-size: var(--t-small); color: var(--text-2) !important; }
+.all { padding: var(--s3) var(--s4); border-radius: var(--r-sm); background: color-mix(in srgb, var(--mint) 13%, transparent); font-size: var(--t-dense); }

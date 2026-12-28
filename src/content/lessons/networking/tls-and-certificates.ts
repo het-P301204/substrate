@@ -66,7 +66,7 @@ export default {
       'And what if somebody recorded your traffic for a year and then stole the server’s key? With TLS 1.3 it is of no use. The key only signs. The secret for each connection came from fresh numbers that no longer exist. This is called [[forward-secrecy|forward secrecy]].',
     ),
     ...technically(
-      '**The key exchange in small numbers.** Public: the prime 23 and the base 5. The browser picks 6 and sends 5⁶ mod 23 = 8. The server picks 15 and sends 5¹⁵ mod 23 = 19. The browser calculates 19⁶ mod 23 = 2, and the server 8¹⁵ mod 23 = 2. A listener sees 23, 5, 8 and 19. With a prime of this size they can try all exponents. Real groups are so large that nobody can. Most connections today use elliptic curves such as X25519, where the public values are only 32 bytes long.',
+      '**The key exchange in small numbers.** Public: the prime 23 and the base 5. The browser picks 6 and sends 5⁶ mod 23 = 8. The server picks 15 and sends 5¹⁵ mod 23 = 19. The browser calculates 19⁶ mod 23 = 2, and the server 8¹⁵ mod 23 = 2. A listener sees 23, 5, 8 and 19. With a prime of this size they can try all exponents. Real groups are so large that nobody can. Elliptic curves such as X25519 have public values of only 32 bytes. Most browsers now combine X25519 with a second method, ML-KEM-768, which a future quantum computer should not be able to break either. The two values together are about 1,200 bytes long.',
       '**What each version costs.** A new connection over [[tcp|TCP]] needs one round trip for TCP, one for TLS 1.3 or two for TLS 1.2, and one for the request:',
       { type: 'formula', tex: 't = (2 + n)\\,RTT', inputs: [
         { symbol: 'n', name: 'round trips of the TLS handshake', unit: '', min: 0, max: 2, value: 1, step: 1 },
@@ -172,5 +172,6 @@ export default {
     cite('certTransparency', 'Public logs for certificates.'),
     cite('letsEncrypt', 'How control of a name is proved, and how revocation is published.'),
     cite('nistTls', 'Recommended settings, and what forward secrecy means.'),
+    cite('cloudflare2026', 'How many connections already use a key exchange that is meant to resist quantum computers.'),
   ],
 } satisfies Lesson

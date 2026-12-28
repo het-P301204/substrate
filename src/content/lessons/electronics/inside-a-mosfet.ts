@@ -36,7 +36,7 @@ export default {
     { type: 'walk', title: 'What the gate does during one switch', diagram: {
       label: 'A driver charges the gate. The gate forms the channel, the channel takes over the load current, the drain voltage falls, and the body diode sits alongside.',
       nodes: { driver: ['Driver or pin', 0, 0, 'code'], gate: ['Gate', 1, 0, 'matter'], supply: ['Supply', 2, 0, 'matter'], channel: ['Channel', 1, 1, 'connection'], load: ['Load', 2, 1, 'machines'], diode: ['Body diode', 0, 1, 'matter'], ground: ['Ground', 1, 2] },
-      links: ['driver>gate: charge', 'gate>channel: field', 'supply>load', 'load>channel: current', 'channel>ground', 'diode<>ground'],
+      links: ['driver>gate: charge', 'gate>channel: field', 'supply>load', 'load>channel: current', 'channel>ground', 'diode<>ground', 'diode<>channel: drain side'],
     }, steps: [
       { title: 'Filling up to the threshold', body: 'Charge flows onto the gate and its voltage rises. Nothing else happens yet. The load is still off.', technical: 'The driver charges the input capacitance, mostly gate to source. The time until the threshold is reached is the turn-on delay in the datasheet.', at: ['driver', 'gate'] },
       { title: 'Current begins', body: 'The channel forms, and the load current starts to flow through it. The transistor still has nearly the full supply across it, so for a moment it works hard.', technical: 'Current rises from zero to the full load current while the drain voltage has hardly moved. Voltage and current are both high, and their product is heat.', at: ['gate', 'channel', 'load', 'supply'] },
@@ -51,7 +51,7 @@ export default {
       'Now join two transistors, one of each kind, between plus and ground, with their gates tied together. A high input turns the lower one on and the upper one off, so the output is connected to ground: low. A low input does the opposite. The output is always the reverse of the input.',
       'Look at what is missing. In neither state is there a path straight from plus to ground. A chip full of these pairs uses almost no energy while nothing changes. The older way, a transistor and a resistor, burned energy half of the time just to hold a value.',
       'Put two such pairs together in a slightly different way, and you get a gate that answers a question about **two** inputs. A few of those add two bits. Thirty-two or sixty-four adders side by side make the calculating part of a processor. There is no point on the way where something new is added. It is the same pair, again and again, billions of times.',
-      { type: 'expand', title: 'If nothing flows, why does a phone get warm?', text: 'Each change of an output fills or empties the gates that follow. The charge itself is tiny. A busy chip does it billions of times a second in millions of places. At rest a chip only leaks, and leakage is why even an idle phone slowly runs flat.' },
+      { type: 'expand', title: 'If nothing flows, why does a phone get warm?', text: 'Each change of an output fills or empties the gates that follow. The charge itself is tiny. A busy chip does it billions of times a second in millions of places. At rest a chip only leaks. That is one of the reasons, beside refreshing its memory and a radio that keeps listening, why even an idle phone slowly runs flat.' },
     ),
     ...technically(
       'How fast can you switch? Charge is current times time, so the switching time is about the gate charge divided by what your driver can supply.',

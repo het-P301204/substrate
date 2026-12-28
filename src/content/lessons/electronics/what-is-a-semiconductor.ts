@@ -65,7 +65,7 @@ export default {
       { title: 'Smartphone', body: 'The main chip is doped silicon. So is the camera sensor, where light knocks electrons free and each pixel counts them. The screen’s light comes from organic semiconductors.', to: '/how-things-work/smartphone' },
       { title: 'Smartwatch', body: 'The green light on the back is a semiconductor turning current into light. The detector beside it is another, turning the reflected light back into current.', to: '/how-things-work/smartwatch' },
       { title: 'Laptop charger', body: 'Four diodes turn mains, which flows back and forth, into current that flows only one way.', to: '/how-things-work/laptop' },
-      { title: 'Solar panels', body: 'Each panel is a very large p–n junction lying in the sun.' },
+      { title: 'Solar panels', body: 'Each panel is made of dozens of cells, and each cell is a very large p–n junction lying in the sun.' },
     ] },
   ],
   parts: [

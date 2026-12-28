@@ -49,6 +49,16 @@ export function useOnScreen(ref: RefObject<Element | null>, margin = '0px') {
   return visible
 }
 
+/** True once the browser has drawn the page and has nothing more urgent to do. Heavy extras wait for it. */
+export function useSettled() {
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    if (!window.requestIdleCallback) { const id = setTimeout(() => setSettled(true), 300); return () => clearTimeout(id) }
+    const id = requestIdleCallback(() => setSettled(true), { timeout: 2000 }); return () => cancelIdleCallback(id)
+  }, [])
+  return settled
+}
+
 /** Runs `draw` every frame, only while `running`. Draws once when it stops being so. */
 export function useFrameLoop(draw: (seconds: number, delta: number) => void, running: boolean) {
   const latest = useRef(draw)

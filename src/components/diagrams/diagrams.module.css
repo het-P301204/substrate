@@ -17,7 +17,7 @@
 .story[data-side='left'] .storyStage { order: -1; }
 .storyStage { position: sticky; top: calc(var(--header) + var(--s4)); height: calc(100dvh - var(--header) - var(--s6)); display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; min-width: 0; }
 .steps { padding-block: 12vh 22vh; }
-.step { min-height: 72vh; display: grid; align-content: center; gap: var(--s3); opacity: 0.28; transition: opacity var(--d-steady); }
+.step { min-height: 72vh; display: grid; align-content: center; gap: var(--s3); opacity: 0.94; transition: opacity var(--d-steady); }
 .step[data-active='true'] { opacity: 1; }
 .step h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--t-section); letter-spacing: -0.02em; line-height: 1.08; }
 .step p { color: var(--text-2); font-size: var(--t-lead); line-height: 1.55; max-width: 38ch; }

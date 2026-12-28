@@ -54,7 +54,7 @@ function Part({ data: { item }, selected }: NodeProps<PartNode>) {
       <span className={s.label} data-side={free}><b>{item.id}</b>{note && ` ${note}`}</span>
       {kind.pins.map((pin) => {
         const at = placePin(kind, pin, turn), end = `${item.id}.${pin.id}`
-        return <Handle key={pin.id} id={pin.id} type="source" position={sides[at.side]} className={s.pin} data-mark={marks?.[end]} title={`${item.id}, ${pin.name}`} aria-label={`${item.id}, ${pin.name}`}
+        return <Handle key={pin.id} id={pin.id} type="source" position={sides[at.side]} className={s.pin} data-mark={marks?.[end]} role="img" title={`${item.id}, ${pin.name}`} aria-label={`${item.id}, ${pin.name}`}
           style={{ left: at.x, top: at.y, right: 'auto', bottom: 'auto', transform: 'translate(-50%, -50%)' }} onClickCapture={onPin && ((e) => { e.stopPropagation(); onPin(end) })} />
       })}
     </div>
@@ -187,7 +187,8 @@ function Canvas({ board, onChange, kinds, draw, live, label, palette, caption, s
             {shown.map((id) => {
               const k = kinds[id], scale = Math.min(44 / k.w, 30 / k.h, 0.62)
               return <li key={id}><button type="button" title={k.about} draggable onDragStart={(e) => { e.dataTransfer.setData('text/x-part', id); e.dataTransfer.effectAllowed = 'copy' }} onClick={() => place(id)}>
-                <svg width={k.w * scale} height={k.h * scale} viewBox={`0 0 ${k.w} ${k.h}`} className="art" aria-hidden>{draw[id]({ item: { id: '', kind: id, x: 0, y: 0 }, set: settings({ id: '', kind: id, x: 0, y: 0 }, k), live: undefined, act: () => {} })}</svg>{k.name}
+                {/* Some drawings hold a switch of their own. In the list of parts they are pictures only. */}
+                <span inert style={{ display: 'contents' }}><svg width={k.w * scale} height={k.h * scale} viewBox={`0 0 ${k.w} ${k.h}`} className="art">{draw[id]({ item: { id: '', kind: id, x: 0, y: 0 }, set: settings({ id: '', kind: id, x: 0, y: 0 }, k), live: undefined, act: () => {} })}</svg></span>{k.name}
               </button></li>
             })}
           </ul>

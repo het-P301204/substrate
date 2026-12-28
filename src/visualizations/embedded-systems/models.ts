@@ -89,7 +89,6 @@ export type Pulses = ReturnType<typeof pulses>
 
 /** Milliseconds. The main loop does three things in turn. */
 export const JOBS = [{ name: 'read sensor', ms: 30 }, { name: 'calculate', ms: 50 }, { name: 'draw', ms: 40 }]
-export const ROUND = 120
 export const HANDLER = 8
 export const SPAN = 360
 export interface Block { name: string; from: number; to: number; kind: 'job' | 'check' | 'handler' }

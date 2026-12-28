@@ -37,8 +37,8 @@ export default {
     'Ada sits in a café and opens the internal page `wiki.corp.example`. Her laptop has a tunnel to the company.',
     { type: 'walk', title: 'A packet in a packet', diagram: {
       label: 'A laptop with a tunnel interface, the café’s Wi-Fi, the internet, the company’s gateway and an internal server.',
-      nodes: { app: ['Browser', 0, 0, 'code'], tun: ['Tunnel interface', 1, 0, 'logic'], card: ['Wi-Fi card', 1, 1, 'connection'], cafe: ['Café and provider', 2, 1, 'connection'], gate: ['Company gateway', 2, 2, 'logic'], wiki: ['Wiki server', 1, 2, 'code'], names: ['Company’s name server', 0, 2, 'connection'] },
-      links: ['app<>tun', 'tun<>card', 'card<>cafe', 'cafe<>gate', 'gate<>wiki', 'wiki<>names'],
+      nodes: { app: ['Browser', 0, 0, 'code'], tun: ['Tunnel interface', 1, 0, 'logic'], card: ['Wi-Fi card', 1, 1, 'connection'], cafe: ['Café and provider', 2, 1, 'connection'], gate: ['Company gateway', 2, 2, 'logic'], wiki: ['Wiki server', 2, 3, 'code'], names: ['Company’s name server', 1, 2, 'connection'] },
+      links: ['app<>tun', 'tun<>card', 'card<>cafe', 'cafe<>gate', 'gate<>wiki', 'gate<>names'],
     }, steps: [
       { title: 'An ordinary packet', body: 'The browser wants to reach 10.20.0.8 and sends a packet as always. The routing table of the laptop says: this goes to the tunnel interface.', technical: 'The interface looks like a network card, and is only a program. The packet has source 10.99.0.7, the address inside the tunnel, and target 10.20.0.8.', at: ['app', 'tun'] },
       { title: 'Packed and sealed', body: 'The VPN program encrypts the entire packet, with addresses and all. Around it goes a new one: from the laptop in the café to the gateway.', technical: 'In WireGuard: choose the peer by the target address, encrypt with ChaCha20-Poly1305, put a 16-byte header in front, send it by UDP. The outer source is the café’s private address.', at: ['tun', 'card'] },

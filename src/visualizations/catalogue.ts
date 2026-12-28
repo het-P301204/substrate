@@ -13,6 +13,7 @@ export const subjects: { id: SubjectId; name: string; about: string; domain: str
   { id: 'robotics', name: 'Robotics', about: 'Motors, sensors and feedback.', domain: 'robotics' },
   { id: 'infrastructure', name: 'Infrastructure', about: 'Systems that must not stop.', domain: 'infrastructure' },
   { id: 'security', name: 'Security', about: 'What makes a device worth trusting.', domain: 'security' },
+  { id: 'emerging', name: 'New technologies', about: 'Machines that learn from examples.', domain: 'emerging' },
 ]
 
 /** What each written lesson shows, the most important first. */
@@ -71,7 +72,7 @@ export const inLessons: Record<string, string[]> = {
   'negative-numbers': ['twos-complement', 'number-converter'],
   'floating-point': ['floating-point-bits'],
   'text-and-byte-order': ['number-converter', 'memory-bytes'],
-  'building-an-alu': ['gates-to-alu', 'half-full-adder', 'binary-addition'],
+  'building-an-alu': ['multiplexer', 'gates-to-alu', 'half-full-adder', 'binary-addition'],
   'circuits-that-remember': ['clocked-circuits', 'transistors-to-gates'],
   'instruction-set-architecture': ['instruction-explorer', 'risc-and-cisc'],
   'assembly-language': ['instruction-explorer', 'cpu-cycle'],
@@ -181,6 +182,23 @@ export const inLessons: Record<string, string[]> = {
   'security-operations': ['company-under-attack'],
   'incident-response': ['company-under-attack'],
   'digital-forensics': ['file-system-map'],
+  'radio-waves': ['radio-wave'],
+  'antennas-and-range': ['antenna-link', 'modulation'],
+  'how-mobile-networks-work': ['cellular-handover'],
+  'nfc-and-rfid': ['nfc-and-rfid'],
+  'hard-disks-and-ssds': ['storage-drives', 'flash-blocks'],
+  'raid': ['storage-drives'],
+  'inside-a-server': ['rack-explorer', 'load-balancing'],
+  'mqtt': ['wireless-sensor-architecture', 'iot-gateway-architecture'],
+  'edge-computing': ['iot-gateway-architecture', 'smart-camera-architecture'],
+  'smart-home-and-matter': ['smart-home-network', 'smart-home-architecture', 'smart-speaker-architecture', 'smart-tv-architecture'],
+  'how-robots-work': ['mobile-robot', 'echo-distance', 'encoder', 'robot-model'],
+  'robot-arms-and-wheels': ['arm-kinematics', 'mobile-robot'],
+  'plc-and-factories': ['motor-driver'],
+  'how-machines-learn': ['learning-line'],
+  'ai-hardware': ['cpu-and-gpu', 'learning-line'],
+  'quantum-computing': ['quantum-threat'],
+  'fpga': ['logic-gates', 'clocked-circuits'],
 }
 
 type Row = [id: string, title: string, question: string, summary: string, topics: string[], more?: { experiment?: string; device?: string; kind?: 'model' }]
@@ -338,6 +356,9 @@ const rows: Record<SubjectId, Row[]> = {
     ['company-under-attack', 'A company under attack', 'What happens after somebody has clicked?', 'An invented company with zones, identities and watchers. Switch protections, and follow the intruder until somebody notices.', ['enterprise-security', 'security-operations', 'threat-intelligence', 'incident-response', 'security-assessment'], { experiment: 'security-zones' }],
     ['program-file', 'A program file, opened', 'What is in a program besides code?', 'A tiny harmless program for Linux, byte by byte: header, code, texts and the list of what it asks for.', ['software-reverse-engineering', 'malware-analysis'], { experiment: 'benign-program' }],
     ['cloud-duties', 'Who guards what?', 'The provider takes care of security. Of which?', 'Nine layers and four ways to rent. The line between their duties and yours moves, and one part always stays with you.', ['cloud-security', 'cloud-infrastructure'], { experiment: 'cloud-settings' }],
+  ],
+  emerging: [
+    ['learning-line', 'A line that learns', 'How does a program find numbers that nobody told it?', 'Two trips, one line, and small steps downhill. Change the length of the step.', ['machine-learning-basics']],
   ],
 }
 export const visualizations: VisualizationSummary[] = subjects.flatMap(({ id: subject }) => rows[subject].map(([id, title, question, summary, topics, more]) => ({ id, title, question, summary, subject, topics, lessons: Object.keys(inLessons).filter((l) => inLessons[l].includes(id)), kind: 'drawing' as const, ...more })))

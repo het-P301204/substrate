@@ -59,7 +59,7 @@ export default {
         { symbol: 'I', name: 'current', unit: 'A', min: 0.01, max: 20, value: 1, log: true },
         { symbol: 'A', name: 'area of the wire', unit: 'mm²', min: 0.1, max: 10, value: 1, log: true },
       ], result: { symbol: 'v', name: 'drift velocity in copper', unit: 'm/s', of: ({ I, A }) => I / (8.3e28 * A * 1e-6 * 1.602e-19) }, say: (_, v) => `At that speed an electron needs ${v * 3600 > 1 ? `${(1 / v / 60).toFixed(0)} minutes` : `${(1 / v / 3600).toFixed(v < 1e-5 ? 0 : 1)} hours`} to travel one metre. The signal takes a few billionths of a second.` },
-      'Here n is about 8.3 × 10²⁸ per cubic metre for copper, roughly one free electron for each atom. Compare three speeds in the same wire: random thermal motion at around a million metres per second, drift at a fraction of a millimetre per second, and the signal at perhaps two thirds of the speed of light.',
+      'Here n is about 8.3 × 10²⁸ per cubic metre for copper, roughly one free electron for each atom. Compare three speeds in the same wire: random motion at around a million metres per second, drift at a fraction of a millimetre per second, and the signal at perhaps two thirds of the speed of light.',
       'The convention that current flows from positive to negative predates the discovery of the electron. It is kept because the equations work either way, and because in batteries, salty water and p-type [[semiconductor|semiconductors]] positive carriers really do contribute.',
       { type: 'expand', title: 'Is the energy inside the wire?', text: 'Not mostly. The energy travels in the electric and magnetic fields around the wire, and the wire guides it. This sounds like a curiosity until you design a fast circuit board, where the space between a signal trace and its return path decides whether the signal arrives intact.' },
     ),
@@ -74,9 +74,9 @@ export default {
   parts: [
     'Any circuit, however large, has the same few roles to fill. Here they are in a torch.',
     { type: 'explorer', diagram: {
-      label: 'The parts of a torch and the loop they form.',
-      nodes: { battery: ['Battery', 0, 1, 'matter'], wire: ['Wires', 1, 0, 'matter'], switch: ['Switch', 2, 0, 'logic'], lamp: ['Lamp', 2, 1, 'matter'], case: ['Insulation', 1, 1, 'machines'] },
-      links: ['battery>wire', 'wire>switch', 'switch>lamp', 'lamp>case: guarded by', 'case>battery'],
+      label: 'The parts of a torch and the loop they form. The insulation surrounds the loop and is not part of it.',
+      nodes: { battery: ['Battery', 0, 1, 'matter'], wire: ['Wires', 1, 0, 'matter'], switch: ['Switch', 2, 0, 'logic'], lamp: ['Lamp', 2, 1, 'matter'], case: ['Insulation', 1, 2, 'machines'] },
+      links: ['battery>wire', 'wire>switch', 'switch>lamp', 'lamp>battery: return wire', 'case>battery: surrounds', 'case>lamp: surrounds'],
     }, components: [
       { id: 'battery', name: 'Battery', purpose: 'Gives the push.', how: 'Two different materials and a chemical between them keep moving electrons to one side. It is a pump, not a tank of electrons.', technical: 'Reactions at the two electrodes hold a fixed potential difference, set by the chemistry: about 1.5 V for an alkaline cell and 3.7 V for lithium-ion. Capacity, in amp-hours, depends on how much material there is.', inputs: 'Chemical energy', outputs: 'A steady voltage', connects: 'Both ends of the loop', common: 'Alkaline, lithium-ion, lead-acid', topic: 'power-energy' },
       { id: 'wire', name: 'Wires', purpose: 'Give the charge an easy path.', how: 'Copper has a sea of loose electrons, so a small push is enough to move them.', technical: 'Copper’s resistivity is about 1.7 × 10⁻⁸ Ω·m. A metre of 1 mm² wire therefore has only about 0.017 Ω.', inputs: 'Current from the battery', outputs: 'The same current, slightly less voltage', connects: 'Every other part', common: 'Copper, aluminium, traces on a circuit board', topic: 'conductors-insulators' },
@@ -89,7 +89,7 @@ export default {
     'The charge in your phone’s chip was set moving by a long chain of machines. At each stage the energy changes form, but the idea of a push around a loop stays the same.',
     { type: 'walk', title: 'From a power station to a chip', diagram: {
       label: 'A power station feeds the grid, the grid feeds a charger, the charger fills a battery, and the battery feeds a chip.',
-      nodes: { station: ['Power station', 0, 0, 'matter'], grid: ['Grid', 1, 0, 'connection'], charger: ['Charger', 2, 0, 'matter'], battery: ['Phone battery', 2, 1, 'matter'], regulator: ['Voltage regulator', 1, 1, 'matter'], chip: ['Chip', 0, 1, 'logic'] },
+      nodes: { station: ['Power station', 0, 0, 'matter'], grid: ['Grid', 1, 0, 'connection'], charger: ['Charger', 2, 0, 'matter'], battery: ['Phone: charging chip and battery', 2, 1, 'matter'], regulator: ['Voltage regulator', 1, 1, 'matter'], chip: ['Chip', 0, 1, 'logic'] },
       links: ['station>grid: high voltage', 'grid>charger: mains', 'charger>battery: 5 to 20 V', 'battery>regulator: 3.7 V', 'regulator>chip: about 1 V'],
     }, steps: [
       { title: 'Motion becomes a push', body: 'Steam, water or wind turns magnets past coils of wire. The moving magnetism pushes on the electrons in the coil.', at: ['station', 'grid'] },

@@ -41,7 +41,7 @@ export function run(version: string, base: string, shell: string[], assets: stri
   // Some servers move /index.html to /. A page may not be opened with an answer that was moved, so each one is kept as a plain copy.
   self.addEventListener('install', (e) => e.waitUntil((async () => {
     const c = await caches.open(own)
-    await Promise.all(shell.map(async (url) => { const r = await fetch(url, { cache: 'reload' }); if (!r.ok) throw new Error(`${url} is missing`); await c.put(url, r.redirected ? new Response(await r.blob(), { headers: r.headers }) : r) }))
+    await Promise.all(shell.map(async (url) => { const r = await fetch(url, { cache: 'reload' }); if (!r.ok || !(fits(r, url) || url === base + 'index.html')) throw new Error(`${url} is missing`); await c.put(url, r.redirected ? new Response(await r.blob(), { headers: r.headers }) : r) }))
     // The files of the new version have new names. They are fetched before it takes over, so saved lessons work at every moment.
     if (await caches.has(ALL)) try {
       const { lessons } = (await (await c.match(base + 'offline.json'))!.json()) as { lessons: [string, number][] }, visited = await caches.open(VISITED), left = lessons.map(([url]) => url)

@@ -60,7 +60,7 @@ export default {
         { line: 4, text: 'The first byte holds flags. The second is the rate: hexadecimal 48 is 72 beats per minute.' },
         { line: 7, text: 'The value 2 means “wrist” in the list that the standard defines.' },
       ] },
-      'Average radio current is set by the duty cycle. **Peripheral latency** improves on it: the watch may skip a set number of meetings when it has nothing to say, while the phone can still be answered quickly when the watch does. The interval has traditionally ranged from 7.5 milliseconds to 4 seconds. Bluetooth 6.2 allows devices that support it to go as low as 375 microseconds, for game controllers and similar uses.',
+      'Average radio current is set by the duty cycle. **Peripheral latency** improves on it: the watch may skip a set number of meetings when it has nothing to say, and can still use the very next one when it does. The price is paid in the other direction: news from the phone may have to wait until the watch listens again. The interval has traditionally ranged from 7.5 milliseconds to 4 seconds. Bluetooth 6.2 allows devices that support it to go as low as 375 microseconds, for game controllers and similar uses.',
       { type: 'formula', tex: 't = \\frac{C}{I_{base} + I_{on}\\,\\dfrac{d}{T}}', inputs: [
         { symbol: 'C', name: 'battery capacity', unit: 'Ah', min: 0.1, max: 0.6, step: 0.01, value: 0.3 },
         { symbol: 'I_base', name: 'everything else in the watch', unit: 'A', min: 0.001, max: 0.03, value: 0.008, log: true },

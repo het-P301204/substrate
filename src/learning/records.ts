@@ -10,4 +10,3 @@ export function useRecords(): Records {
   const lessons = useStore((s) => s.lessons), topics = useStore((s) => s.topics), ticks = useStore((s) => s.projects), notes = useStore((s) => s.notes)
   return useMemo(() => ({ ...learning, lessons, topics, ticks, notes, runs }), [learning, lessons, topics, ticks, notes, runs])
 }
-export const recordsNow = (): Records => { const s = useStore.getState(); return { ...useLearning.getState(), lessons: s.lessons, topics: s.topics, ticks: s.projects, notes: s.notes, runs: useLab.getState().runs } }

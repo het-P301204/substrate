@@ -1,4 +1,4 @@
-import { CELLS, cell, decode, encode, hex, power, show, signed, step, type Cpu } from '@/labs/cpu-simulator/cpu'
+import { cell, decode, encode, hex, power, show, signed, step, type Cpu } from '@/labs/cpu-simulator/cpu'
 import { dice } from '@/labs/microcontroller/basics'
 import type { DataFlow, Frame } from '../types'
 
@@ -54,7 +54,6 @@ export function cycle(sample: Sample, a: number, b: number): Frame<Cycle>[] {
   }
   return frames
 }
-export const lastCell = CELLS - 1
 
 /* ---- Pipeline ---- */
 

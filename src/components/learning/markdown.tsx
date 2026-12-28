@@ -33,7 +33,7 @@ export const Markdown = memo(function Markdown({ text, onTick }: { text: string;
       case 'rule': return <hr key={i} />
       case 'quote': return <blockquote key={i}>{b.c.map(show)}</blockquote>
       case 'math': return <div key={i} className={s.math} tabIndex={0} role="group" aria-label="Formula"><Suspense fallback={<code data-wait>{b.v}</code>}><Equation tex={b.v} /></Suspense></div>
-      case 'code': return b.lang === 'mermaid' ? <Suspense key={i} fallback={<pre data-wait>{b.v}</pre>}><NoteDiagram code={b.v} /></Suspense> : <CodeBlock key={i} title={names[b.lang] ?? (b.lang || 'Code')} language={b.lang || 'text'} code={b.v} notes={[]} />
+      case 'code': return b.lang === 'mermaid' ? <Suspense key={i} fallback={<pre data-wait>{b.v}</pre>}><NoteDiagram code={b.v} /></Suspense> : <CodeBlock key={i} title={Object.hasOwn(names, b.lang) ? names[b.lang] : b.lang || 'Code'} language={b.lang || 'text'} code={b.v} notes={[]} />
       case 'table': return <div key={i} className={s.table} tabIndex={0} role="group" aria-label="Table"><table><thead><tr>{b.head.map((c, k) => <th key={k} scope="col" style={{ textAlign: b.align[k] }}>{line(c)}</th>)}</tr></thead><tbody>{b.rows.map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j} style={{ textAlign: b.align[j] }}>{line(c)}</td>)}</tr>)}</tbody></table></div>
       case 'list': {
         const items = b.items.map((x, k) => x.task === undefined ? <li key={k}>{x.c.map(show)}</li> : (

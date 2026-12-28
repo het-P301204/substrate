@@ -62,7 +62,7 @@ export default {
     ),
     ...technically(
       'In free space, [[path-loss]] between ideal antennas depends only on distance and frequency:',
-      { type: 'formula', tex: 'L_{\\text{dB}} = 20\\log_{10}(d) + 20\\log_{10}(f) - 27.55', inputs: [
+      { type: 'formula', tex: 'L_{\\text{dB}} = 20\\log_{10}(d) + 20\\log_{10}\\!\\left(\\frac{f}{1\\,\\text{MHz}}\\right) - 27.55', inputs: [
         { symbol: 'd', name: 'distance', unit: 'm', min: 1, max: 100, value: 10, log: true },
         { symbol: 'f', name: 'frequency', unit: 'Hz', min: 2.4e9, max: 7e9, value: 2.437e9, step: 1e7 },
       ], result: { symbol: 'L', name: 'path loss', unit: 'dB', of: (v) => 20 * Math.log10(v.d) + 20 * Math.log10(v.f / 1e6) - 27.55 }, say: (_, L) => `Each extra 6 dB leaves a quarter of the power. At ${L.toFixed(0)} dB, about one part in ${Number((10 ** (L / 10)).toPrecision(1)).toLocaleString('en-GB')} of the power arrives, and a receiver can still read it.` },
@@ -135,7 +135,7 @@ export default {
     'Wi-Fi sends data by changing a radio wave in a pattern that both sides have agreed on.',
     'Everyone on a channel shares the same air, so devices listen first and take turns.',
     'Signal falls quickly with distance. A weaker signal means slower, sturdier transmission.',
-    'Every frame is checked and acknowledged. If the reply is missing, it is sent again.',
+    'Every frame is checked, and a frame for one device is acknowledged. If the reply is missing, it is sent again.',
     'Anyone can receive the waves, so privacy comes from encryption, not from walls.',
   ],
   check: { questions: [

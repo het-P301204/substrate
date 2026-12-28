@@ -83,7 +83,7 @@ export default function MicroBench({ config, onChange, undo, redo, report, palet
         : null}
       <section className={s.panel}>
         <div className={s.head}><h3>Serial monitor</h3><button type="button" className="link small" onClick={() => { micro.current!.serial = ''; show(state === 'running') }}>Clear</button></div>
-        <pre ref={log} className={s.console} data-empty="What the program prints appears here." tabIndex={0} aria-label="Serial monitor">{reading?.serial}</pre>
+        <pre ref={log} className={s.console} data-empty="What the program prints appears here." tabIndex={0} role="log" aria-live="off" aria-label="Serial monitor">{reading?.serial}</pre>
         <form className={s.row} style={{ marginTop: 8, flexWrap: 'nowrap' }} onSubmit={(e) => { e.preventDefault(); const field = e.currentTarget.elements.namedItem('text') as HTMLInputElement; micro.current!.heard += `${field.value}\n`; field.value = '' }}><input name="text" className={s.input} aria-label="Send to the board" placeholder="Send to the board" maxLength={80} /><button type="submit" className={s.pick}>Send</button></form>
       </section>
       <section className={s.panel}>

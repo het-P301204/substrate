@@ -20,7 +20,7 @@
 .you { fill: var(--violet); stroke: var(--surface); stroke-width: 2; }
 .them { fill: var(--amber); stroke: var(--surface); stroke-width: 2; }
 .them[data-same='true'] { fill: var(--mint); }
-.wrapping { font-size: 0.92rem; max-width: 760px; }
+.wrapping { font-size: var(--t-dense); max-width: 760px; }
 .wrapping div { border: 1.5px solid var(--ink); border-radius: var(--r-md); padding: var(--s2) var(--s3) var(--s3); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .wrapping div { margin-top: var(--s2); }
 .wrapping > div { border: 1.5px solid var(--ink); margin: 0; }
@@ -28,5 +28,5 @@
 .wrapping h5 { font-size: var(--t-small); font-weight: 550; color: var(--text-2); }
 .wrapping dl { display: flex; flex-wrap: wrap; gap: 2px var(--s4); margin: 0; }
 .wrapping dt { color: var(--text-2); }
-.wrapping dd { margin: 0; font-family: var(--font-mono); font-size: 0.88rem; }
+.wrapping dd { margin: 0; font-family: var(--font-mono); font-size: var(--t-small); }
 .quiet { color: var(--text-2); font-size: var(--t-small); }

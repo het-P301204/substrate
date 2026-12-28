@@ -82,7 +82,7 @@ export default {
         { symbol: 'n', name: 'logical processors (nproc)', unit: '', min: 1, max: 32, value: 8, step: 1 },
       ], result: { symbol: 'q', name: 'load for each processor', unit: '', of: (v) => v.L / v.n }, say: (v, q) => (q < 0.7 ? 'Room to spare.' : q <= 1 ? 'Well used. Short peaks will have to wait.' : `On average ${(v.L - v.n).toFixed(1)} threads are waiting. If vmstat shows a high “r”, they wait for a processor. If it shows a high “b”, they wait for a drive or a network, and more cores will not help.`) },
       '**strace** answers “why does it not find its file?” better than any guess. Here it shows only the opening of files:',
-      { type: 'code', language: 'text', title: 'strace -e trace=openat cat /etc/hostname', code: 'openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3\nopenat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3\nopenat(AT_FDCWD, "/etc/hostname", O_RDONLY) = 3\nraspberry\n+++ exited with 0 +++', notes: [
+      { type: 'code', language: 'text', title: 'strace -e trace=openat cat /etc/hostname', code: 'openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3\nopenat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3\nopenat(AT_FDCWD, "/etc/hostname", O_RDONLY) = 3\nserver1\n+++ exited with 0 +++', notes: [
         { line: 1, text: 'Example output. The name of the call, its arguments, and after the equals sign its result: here the number of the opened file.' },
         { line: 3, text: 'If the file were missing, this line would end in `= -1 ENOENT (No such file or directory)`. That is what you search for.' },
       ] },

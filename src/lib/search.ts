@@ -103,6 +103,8 @@ export const searchIndex: SearchEntry[] = [
   { id: 'page-flaws', title: 'Known flaws', kind: 'Page', detail: 'Eleven documented flaws, each on the same points.', href: '/security/flaws', keywords: 'cve spectre meltdown rowhammer vulnerability' },
   { id: 'page-lifecycle', title: 'Engineering lifecycle', kind: 'Page', detail: 'Fourteen stages from a problem to a product, with what each one delivers.', href: '/engineering/lifecycle', keywords: 'requirements components datasheets circuit pcb firmware assembly test debug optimise secure deployment process workflow' },
   { id: 'page-references', title: 'Technical references', kind: 'Page', detail: 'Datasheets, manuals and standards, each with a hint where to begin.', href: '/engineering/references' },
+  { id: 'page-projects', title: 'All projects', kind: 'Page', detail: 'Every project of the app in one list, by field, difficulty and state.', href: '/projects', keywords: 'build make projects' },
+  { id: 'page-about', title: 'About, privacy and security', kind: 'Page', detail: 'What this is, how far to trust it, and what happens with your data.', href: '/about', keywords: 'privacy policy security data trust version licence cookies' },
   { id: 'page-notes', title: 'Your notes', kind: 'Page', detail: 'Everything you have written down.', href: '/learning/notes', keywords: 'write markdown folder tag' },
   ...learningPages.map(([id, title, detail, keywords]) => ({ id: `page-learning-${id || 'today'}`, title, kind: 'Page' as const, detail, href: `/learning${id && `/${id}`}`, keywords })),
 ]
@@ -114,7 +116,8 @@ function score(query: string, item: (typeof prepared)[number]): number {
   const squashedQuery = query.replaceAll(' ', '')
   if (item.title === query || item.squashed === squashedQuery) return 100
   if (item.title.startsWith(query) || item.squashed.startsWith(squashedQuery)) return 80
-  if (item.title.split(' ').some((word) => word.startsWith(query))) return 65
+  // The words as they were typed, side by side, beat the same words scattered over a title.
+  if (` ${item.title}`.includes(` ${query}`)) return 65
   if (` ${item.keywords}`.includes(` ${query}`)) return 55
   const words = query.split(' ')
   if (words.every((word) => item.title.includes(word))) return 50
@@ -129,8 +132,8 @@ const weight: Record<SearchKind, number> = { Lesson: 9, Note: 8.5, 'My path': 8.
 const filler = new Set('a an the how what why when where which who is are was do does did can could should i my me you we it its of to in on for with work works working mean means happen happens explain'.split(' '))
 const askedAbout = (query: string) => query.split(' ').filter((word) => !filler.has(word)).join(' ')
 
-/** Something you can read now beats a near match on a name. Plans come last. */
-const reach: Partial<Record<SearchKind, number>> = { Lesson: 1.25, Visualization: 0.9, Handbook: 0.92, 'Design exercise': 0.9, Engineering: 0.8, 'Planned lesson': 0.4, Chapter: 0.7, Saved: 0.95 }
+/** Something you can read now beats a near match on a name. An exact word of the glossary stays above things that only begin with it. Plans come last. */
+const reach: Partial<Record<SearchKind, number>> = { Lesson: 1.25, Term: 0.81, Component: 0.81, Protocol: 0.81, Language: 0.81, Visualization: 0.9, Handbook: 0.92, 'Design exercise': 0.9, Engineering: 0.8, 'Planned lesson': 0.4, Chapter: 0.7, Saved: 0.95 }
 
 /** `mine` holds what belongs to the learner: notes, saved pages, own paths and projects. */
 export function search(raw: string, kind?: SearchKind, mine: SearchEntry[] = []): SearchEntry[] {

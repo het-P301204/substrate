@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Bookmark, BookOpen, Boxes, ChartNetwork, CircuitBoard, Cpu, Network, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass, ShieldCheck, GraduationCap } from 'lucide-react'
+import { Bookmark, BookOpen, Boxes, ChartNetwork, CircuitBoard, Cpu, Network, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass, ShieldCheck, GraduationCap, Hammer, Settings } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { strata } from '@/content'
@@ -17,20 +17,13 @@ import { Go } from '../ui/Go'
 import { CommandPalette, usePalette } from './Search'
 import s from './shell.module.css'
 
-const nav = [
-  { to: '/', label: 'Home', icon: House },
-  { to: '/explore', label: 'Explore', icon: Compass },
-  { to: '/learning', label: 'My learning', icon: GraduationCap },
-  { to: '/paths', label: 'Learning paths', icon: Route },
-  { to: '/engineering', label: 'Hardware engineering', icon: CircuitBoard },
-  { to: '/systems', label: 'Computers and systems', icon: Cpu },
-  { to: '/networks', label: 'Networks and internet', icon: Network },
-  { to: '/security', label: 'Security', icon: ShieldCheck },
-  { to: '/visualizations', label: 'Visualizations', icon: ChartNetwork },
-  { to: '/lab', label: 'Engineering Lab', icon: FlaskConical },
-  { to: '/how-things-work', label: 'How things work', icon: Boxes },
-  { to: '/atlas', label: 'Technology atlas', icon: Waypoints },
-  { to: '/library', label: 'Library', icon: BookOpen },
+/** Fourteen places in five groups. What lies inside them is shown on their own pages, not here. */
+const nav: { name?: string; items: { to: string; label: string; icon: typeof Sun }[] }[] = [
+  { items: [{ to: '/', label: 'Home', icon: House }, { to: '/learning', label: 'My learning', icon: GraduationCap }] },
+  { name: 'Learn', items: [{ to: '/explore', label: 'Explore', icon: Compass }, { to: '/paths', label: 'Learning paths', icon: Route }, { to: '/how-things-work', label: 'How things work', icon: Boxes }, { to: '/visualizations', label: 'Visualizations', icon: ChartNetwork }] },
+  { name: 'Engineering fields', items: [{ to: '/engineering', label: 'Hardware engineering', icon: CircuitBoard }, { to: '/systems', label: 'Computers and systems', icon: Cpu }, { to: '/networks', label: 'Networks and internet', icon: Network }, { to: '/security', label: 'Security', icon: ShieldCheck }] },
+  { name: 'Build', items: [{ to: '/lab', label: 'Engineering Lab', icon: FlaskConical }, { to: '/projects', label: 'Projects', icon: Hammer }] },
+  { name: 'Look up', items: [{ to: '/library', label: 'Library', icon: BookOpen }, { to: '/atlas', label: 'Technology atlas', icon: Waypoints }] },
 ]
 
 /** The browser took the last change. Otherwise the notice under the header says what is wrong. */
@@ -59,16 +52,21 @@ function SidebarContent({ id, onToggle }: { id: string; onToggle?: () => void })
     <div className={s.sidebarInner}>
       <Go to="/" className={s.brand} aria-label="Substrate, home"><Mark /><span className={s.label}>Substrate</span></Go>
       <nav className={s.nav} aria-label="Main">
-        {nav.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} viewTransition className={s.navItem} title={sidebarOpen ? undefined : label}>
-            {({ isActive }) => (
-              <>
-                {isActive && <motion.span layoutId={`nav-${id}`} className={s.navPill} transition={{ type: 'spring', bounce: 0.1, duration: 0.45 }} />}
-                <Icon size={19} strokeWidth={1.6} aria-hidden />
-                <span className={s.label}>{label}</span>
-              </>
-            )}
-          </NavLink>
+        {nav.map((group) => (
+          <div key={group.name ?? 'start'} role="group" aria-label={group.name}>
+            {group.name && <p className={`${s.groupName} ${s.label}`} aria-hidden>{group.name}</p>}
+            {group.items.map(({ to, label, icon: Icon }) => (
+              <NavLink key={to} to={to} end={to === '/'} viewTransition className={s.navItem} title={sidebarOpen ? undefined : label}>
+                {({ isActive }) => (
+                  <>
+                    {isActive && <motion.span layoutId={`nav-${id}`} className={s.navPill} transition={{ type: 'spring', bounce: 0.1, duration: 0.45 }} />}
+                    <Icon size={19} strokeWidth={1.6} aria-hidden />
+                    <span className={s.label}>{label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
       {/* The whole platform as five layers, with the one you are in lit up. */}
@@ -85,6 +83,7 @@ function SidebarContent({ id, onToggle }: { id: string; onToggle?: () => void })
             <IconButton key={value} label={label} aria-pressed={theme === value} onClick={() => setTheme(value)}><Icon size={18} strokeWidth={1.6} /></IconButton>
           ))}
         </div>
+        <NavLink to="/learning/preferences" viewTransition className={s.settings} aria-label="Settings" title="Settings"><Settings size={18} strokeWidth={1.6} aria-hidden /></NavLink>
         {onToggle && <IconButton label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'} aria-expanded={sidebarOpen} onClick={onToggle}><PanelLeft size={18} strokeWidth={1.6} /></IconButton>}
       </div>
     </div>
@@ -113,11 +112,17 @@ export function HeaderTools({ children }: { children: ReactNode }) {
   return target && createPortal(children, target)
 }
 
+/** What is typed but not saved survives a reload, for as long as the tab is open. */
+const DRAFT = 'substrate-draft'
+const readDraft = () => { try { return sessionStorage.getItem(DRAFT) ?? '' } catch { return '' } }
+const keepDraft = (text: string) => { try { if (text.trim()) sessionStorage.setItem(DRAFT, text); else sessionStorage.removeItem(DRAFT) } catch { /* Then it lives only in the open page. */ } }
+
 function QuickNote({ open, onClose }: { open: boolean; onClose: () => void }) {
   const item = usePageState((p) => p.item)
   const saveNote = useStore((state) => state.saveNote)
   const navigate = useNavigate()
-  const [body, setBody] = useState('')
+  const [body, setText] = useState(readDraft)
+  const setBody = (text: string) => { setText(text); keepDraft(text) }
   const save = () => {
     const id = saveNote({ body: body.trim(), about: item })
     setBody('')
@@ -166,8 +171,8 @@ function Header({ onMenu }: { onMenu: () => void }) {
       <div className={s.tools}>
         <OfflineMark />
         <div id="header-tools" className={s.slot} />
-        <button type="button" className={s.searchButton} onClick={openPalette} aria-label="Search" aria-keyshortcuts="Control+K">
-          <Search size={17} strokeWidth={1.75} aria-hidden /><span>Search anything</span><kbd>Ctrl K</kbd>
+        <button type="button" className={s.searchButton} onClick={openPalette} aria-label="Search anything" aria-keyshortcuts="Control+K">
+          <Search size={17} strokeWidth={1.75} aria-hidden /><span>Search anything</span><kbd aria-hidden data-keys="Ctrl K" />
         </button>
         <IconButton label="Write a note" onClick={writeNote}><NotebookPen size={18} strokeWidth={1.6} /></IconButton>
         {item && (
@@ -211,6 +216,7 @@ export function Shell() {
           <Header onMenu={() => setMenu(true)} />
           <UnsavedNotice />
           <main ref={main} id="main" className={s.main} tabIndex={-1}><Outlet /></main>
+          <footer className={s.foot}><Go to="/about">About, privacy and security</Go><Go to="/learning/data">Your data</Go></footer>
         </div>
         <CommandPalette />
         <Toasts />

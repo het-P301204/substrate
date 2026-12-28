@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { lessons as allLessons } from '@/content'
+import { asText, faults, forget } from '@/lib/diagnostics'
 import { usePage } from '@/lib/hooks'
 import { DAMAGED, useStore } from '@/lib/store'
 import { useLab } from '@/labs/persistence/store'
@@ -138,11 +139,27 @@ function Room() {
   )
 }
 
+function Faults() {
+  const [list, setList] = useState(faults)
+  return (
+    <Section title="If something goes wrong" id="faults">
+      <div className={d.stack}>
+        <p className={d.text}>{list.length ? `The app noted ${list.length === 1 ? 'one fault' : `${list.length} faults`}. The list stays in this browser. It holds the time, the page, the version and the technical message. If you report a fault, copy it and read it once before you send it.` : 'No fault has been noted. If a page ever fails, the time, the page and the technical message are listed here, and stay in this browser.'}</p>
+        {list.length > 0 && <>
+          <ol className={d.faults}>{list.toReversed().map((x) => <li key={`${x.at}${x.page}`}><span>{moment(x.at)}, {x.page}</span><code>{x.text}</code></li>)}</ol>
+          <div className={s.actions}><Button onClick={() => void navigator.clipboard.writeText(asText(list, navigator.userAgent)).then(() => toast('List copied'), failed('The browser did not allow copying.'))}>Copy the list</Button><Button variant="quiet" onClick={() => { forget(); setList([]) }}>Clear it</Button></div>
+        </>}
+      </div>
+    </Section>
+  )
+}
+
 type Target = Part | 'pictures' | 'tutor' | 'all'
 const forgetTutor = async () => { const [{ useTutor }, { defaults, TUTOR }] = await Promise.all([import('@/learning/tutor/chat'), import('@/learning/tutor/settings')]); useTutor.getState().clear(); useTutor.getState().change(defaults); localStorage.removeItem(TUTOR); sessionStorage.removeItem(TUTOR) }
 function Delete({ pictures, look }: { pictures: number; look: () => void }) {
   const r = useRecords(), lab = useLab((x) => x.saves), kept = useSecurity(), marks = useStore((x) => x.bookmarks), seen = useStore((x) => x.history), data = useMemo(now, [r, lab, kept, marks, seen])
-  const [target, setTarget] = useState<Target>(), [word, setWord] = useState('')
+  const [target, setTarget] = useState<Target>(), [word, setWord] = useState(''), [last, setLast] = useState(false)
+  useEffect(() => { if (target) void lastCopy().then((x) => setLast(!!x)) }, [target])
   const close = () => { setTarget(undefined); setWord('') }
   const go = async () => {
     try {
@@ -151,7 +168,7 @@ function Delete({ pictures, look }: { pictures: number; look: () => void }) {
       else if (target === 'all') {
         const { remember } = await import('@/components/learning/question/run')
         const pictures = await clearPictures().then(() => true, () => false)
-        await forgetTutor(); await dropCopy(); remember(); localStorage.removeItem('substrate-reminded'); damagedKeys()?.forEach((k) => localStorage.removeItem(k))
+        await forgetTutor(); await dropCopy(); remember(); forget(); localStorage.removeItem('substrate-reminded'); sessionStorage.removeItem('substrate-draft'); damagedKeys()?.forEach((k) => localStorage.removeItem(k))
         const ok = put(nothing(now())); look(); close()
         toast(ok && pictures ? 'Everything is deleted' : ok ? 'Everything is deleted except the pictures. The browser gave no access to them' : 'The browser did not let the app write. Your data is still there')
       } else if (target) { const before = now(), back = () => { if (!put(before)) toast('That did not fit any more') }; if (put(without(before, target))) toast(`${parts[target].name} deleted`, { label: 'Undo', run: back }); else failed()() }
@@ -167,7 +184,7 @@ function Delete({ pictures, look }: { pictures: number; look: () => void }) {
         <li className={s.row}><div><strong>Settings of the tutor</strong><span>The provider, the key and the conversation.</span></div><Button aria-label="Delete the settings of the tutor" onClick={() => setTarget('tutor')}>Delete</Button></li>
         <li className={s.row}><div><strong>Everything</strong><span>All of the above, together with your preferences. The theme stays, and so do lessons saved for offline use.</span></div><Button aria-label="Delete everything" onClick={() => setTarget('all')}>Delete</Button></li>
       </ul>
-      <Confirm title={`Delete ${sure?.name ?? ''}`} open={!!sure} action="Delete" onClose={close} onYes={go}><p>{sure?.what}</p></Confirm>
+      <Confirm title={`Delete ${sure?.name ?? ''}`} open={!!sure} action="Delete" onClose={close} onYes={go}><p>{sure?.what}</p>{last && <p className="muted small">The state from before the last opened copy is still kept, and may hold some of it. “Delete everything” removes that too.</p>}</Confirm>
       <EverythingDialog open={target === 'all'} word={word} onWord={setWord} onClose={close} onYes={go} />
     </Section>
   )
@@ -188,6 +205,7 @@ export function Component() {
       <ToRead />
       <Offline />
       <Room />
+      <Faults />
       <Delete pictures={pictures} look={look} />
     </>
   )

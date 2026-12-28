@@ -138,7 +138,7 @@ export function Component() {
       {active.length === 0 && (
         <Section title={all.length ? 'No goal is active' : 'A modest beginning'}>
           <p className="muted" style={{ maxWidth: '62ch', marginBottom: 'var(--s4)' }}>One or two goals are enough. These are ideas: choose one, change it as you like, and add it. You can also learn without any goal at all.</p>
-          <ul className={s.rows}>{suggestions(r).map((g) => <li key={g.title} className={s.row}><div><strong>{g.title}</strong><span>{g.kind === 'path' ? 'Every step of the path that you follow.' : `${words(g)}.`}</span></div><Button onClick={() => setForm({ goal: { ...g, id: newId() }, isNew: true })} aria-label={`Look at ${g.title}`}>Look at it</Button></li>)}</ul>
+          <ul className={s.rows}>{suggestions(r).map((g) => <li key={g.title} className={s.row}><div><strong>{g.title}</strong><span>{g.kind === 'path' ? 'Every step of the path that you follow.' : `${words(g)}.`}</span></div><Button onClick={() => setForm({ goal: { ...g, id: newId() }, isNew: true })} aria-label={`Look at it: ${g.title}`}>Look at it</Button></li>)}</ul>
         </Section>
       )}
       {paused.length > 0 && <Section title="Paused"><ul className={s.rows}>{paused.map((g) => <Away key={g.id} g={g} note={words(g)} onEdit={edit(g)} />)}</ul></Section>}

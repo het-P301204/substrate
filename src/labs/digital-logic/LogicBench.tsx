@@ -75,7 +75,7 @@ export default function LogicBench({ config, onChange, undo, redo, report, palet
       {reading?.table && (
         <section className={s.panel}>
           <h3>Truth table</h3>
-          <div className={s.scroll}><table className={s.table}><thead><tr>{[...ins, ...outs].map((i) => <th key={i.id} scope="col">{i.id}</th>)}</tr></thead><tbody>
+          <div className={s.scroll} tabIndex={0} role="region" aria-label="Truth table"><table className={s.table}><thead><tr>{[...ins, ...outs].map((i) => <th key={i.id} scope="col">{i.id}</th>)}</tr></thead><tbody>
             {reading.table.map((r) => { const here = r.inputs.every((v, n) => v === now[n]); return <tr key={r.inputs.map(Number).join('')} data-here={here} style={{ cursor: 'pointer' }} onClick={() => row(r.inputs)}>{r.inputs.map((v, n) => <td key={n}>{n === 0 ? <button type="button" aria-label={`Set the inputs to ${r.inputs.map(Number).join(' ')}`} aria-pressed={here}>{Number(v)}</button> : Number(v)}</td>)}{r.outputs.map((v, n) => <td key={`o${n}`} data-on={v}>{Number(v)}</td>)}</tr> })}
           </tbody></table></div>
         </section>

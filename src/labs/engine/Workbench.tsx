@@ -24,6 +24,7 @@ const benches: { [S in SimId]: ComponentType<BenchProps<S>> } = {
   robot: lazy(() => import('../robotics/RobotBench')),
   security: lazy(() => import('../hardware-security/SecurityBench')),
   defence: lazy(() => import('../defence/DefenceBench')),
+  system: lazy(() => import('../system/SystemBench')),
 }
 
 export interface WorkbenchProps<S extends SimId = SimId> {

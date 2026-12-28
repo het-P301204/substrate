@@ -123,7 +123,7 @@ export default {
     { type: 'explorer', diagram: {
       label: 'The parts of an automation system: description, templates, secrets, checks, runner, devices and the comparison afterwards.',
       nodes: { truth: ['Description', 0, 0, 'logic'], tpl: ['Templates', 1, 0, 'code'], secrets: ['Secrets', 3, 0, 'logic'], check: ['Checks before', 0, 1, 'code'], gen: ['Generator', 1, 1, 'code'], run: ['Runner', 2, 1, 'code'], api: ['Doors of the devices', 3, 1, 'connection'], after: ['Tests after', 2, 2, 'code'], drift: ['Nightly comparison', 1, 2, 'code'], dev: ['Devices', 3, 2, 'connection'] },
-      links: ['truth>check', 'tpl>gen', 'check>gen', 'gen>run', 'secrets>api', 'run>api', 'api>dev', 'dev>after', 'after>drift'],
+      links: ['truth>check', 'tpl>gen', 'check>gen', 'gen>run', 'secrets>run', 'run>api', 'api>dev', 'dev>after', 'after>drift'],
     }, components: [
       { id: 'truth', name: 'Description', purpose: 'Says how the network should be.', how: 'Files in JSON or YAML under version control, or a database for addresses and devices.', inputs: 'Decisions of people', outputs: 'Data', connects: 'Checks, generator', fails: 'If it is out of date, every program after it works on false data.', topic: 'network-automation' },
       { id: 'tpl', name: 'Templates', purpose: 'Know the language of each device.', how: 'Text with gaps, one set for each maker.', technical: 'In Python `string.Template` is enough for a start. Jinja adds loops and conditions, and Ansible uses it.', inputs: 'Data', outputs: 'Text', connects: 'Generator', topic: 'network-automation' },

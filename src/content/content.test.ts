@@ -31,8 +31,8 @@ function words(value: unknown): number {
 const inMode = (l: Lesson, mode: Mode) => words([l.intro, l.takeaways, l.check, blocksOf(l).filter((b) => typeof b === 'string' || !b.in || b.in === mode)])
 
 describe('lessons', () => {
-  it('has the fifteen lessons of Phase 3, the thirty-four of Phase 7, the thirty-nine of Phase 8, the thirty-seven of Phase 9 and the thirty-nine of Phase 10, each with its text', () => {
-    expect(lessons).toHaveLength(164)
+  it('has the fifteen lessons of Phase 3, the thirty-four of Phase 7, the thirty-nine of Phase 8, the thirty-seven of Phase 9, the thirty-nine of Phase 10 and the seventeen of Phase 12, each with its text', () => {
+    expect(lessons).toHaveLength(181)
     expect(Object.keys(catalogue).sort()).toEqual(lessons.map((l) => l.id).sort())
     expect(texts.map((t) => t?.id)).toEqual(lessons.map((l) => l.id))
   })

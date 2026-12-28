@@ -4,7 +4,6 @@
 .front { font-size: var(--t-lead); display: grid; gap: var(--s2); }
 .options { display: grid; gap: var(--s2); }
 .options li { padding: var(--s2) var(--s4); border-left: 2px solid var(--line-strong); color: var(--text-2); }
-.card > div > .small + button { margin-top: var(--s3); }
 .back { display: grid; gap: var(--s3); padding-top: var(--s5); border-top: 1px solid var(--line); justify-items: start; }
 .grades { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
 .grades legend { margin-bottom: var(--s3); font-size: var(--t-small); color: var(--text-2); }

@@ -14,7 +14,7 @@ export default build('emerging', [
         lessons: [
           ['rules-from-examples', 1, 'Rules from examples', 14, 'Compare a written rule with a learned one'],
           ['a-neuron', 3, 'Multiply, add, decide', 16, 'Calculate the output of one artificial neuron'],
-          ['learning', 4, 'Learning from being wrong', 18, 'Describe how weights are adjusted'],
+          ['learning', 4, 'How a machine learns', 25, 'Describe how weights are adjusted', 'how-machines-learn'],
           ['train-or-use', 2, 'Training and using', 12, 'Tell training from inference'],
           ['bad-examples', 8, 'Bad examples, bad answers', 12, 'Explain how flawed data becomes flawed behaviour'],
         ],
@@ -29,7 +29,7 @@ export default build('emerging', [
         keywords: ['accelerator', 'matrix multiplication', 'HBM', 'TPU', 'quantisation'],
         lessons: [
           ['one-operation', 1, 'One operation, trillions of times', 12, 'Explain why matrix multiplication dominates'],
-          ['memory-wall', 4, 'The memory wall', 16, 'Explain why data movement costs so much'],
+          ['memory-wall', 4, 'Hardware for artificial intelligence', 25, 'Explain why data movement costs so much', 'ai-hardware'],
           ['fewer-bits', 7, 'Good enough numbers', 14, 'Explain why fewer bits can be acceptable'],
           ['many-chips', 6, 'Many chips, one model', 14, 'Describe how a model is spread over many chips'],
         ],
@@ -143,7 +143,7 @@ export default build('emerging', [
         lessons: [
           ['rewirable', 1, 'A chip you can rewire', 12, 'Explain what an FPGA is'],
           ['configure', 2, 'Loading a circuit, not a program', 14, 'Explain what happens when an FPGA is configured'],
-          ['lookup', 3, 'Logic from small tables', 16, 'Explain how a lookup table becomes any gate'],
+          ['lookup', 3, 'Inside an FPGA', 25, 'Explain how a lookup table becomes any gate', 'fpga'],
           ['from-text-to-circuit', 5, 'From text to circuit', 18, 'Describe the steps from design to running chip'],
           ['timing', 7, 'Meeting the clock', 16, 'Explain what timing closure means'],
           ['bitstream', 8, 'Protecting the design', 12, 'Explain why the configuration file needs protection'],
@@ -197,7 +197,7 @@ export default build('emerging', [
           ['not-just-faster', 1, 'Not simply faster', 14, 'Explain what a quantum computer is not'],
           ['qubits', 2, 'Qubits', 18, 'Describe superposition without mysticism'],
           ['made-of', 3, 'What a quantum computer is made of', 14, 'Name the main parts of a quantum computer'],
-          ['interference', 4, 'Making wrong answers cancel', 20, 'Explain why interference is the key idea'],
+          ['interference', 4, 'Quantum computing without the myths', 25, 'Explain why interference is the key idea', 'quantum-computing'],
           ['errors', 7, 'The trouble with errors', 16, 'Explain why useful machines need error correction'],
           ['new-encryption', 8, 'Encryption that will survive', 14, 'Explain why the change starts before the machine exists'],
         ],

@@ -21,8 +21,6 @@ export const noteHref = (id: string) => `/learning/notes?note=${id}`
 /** The name of a note: its title, or its first line. */
 export function titleOf(n: Pick<Note, 'title' | 'body'>): string { const line = n.title.trim() || plainText(n.body.split('\n').find((x) => plainText(x)) ?? ''); return line.length > 90 ? `${line.slice(0, 88).trimEnd()}…` : line || 'Empty note' }
 export function excerpt(n: Pick<Note, 'title' | 'body'>, most = 150): string { const all = plainText(n.body.slice(0, 4000)), title = titleOf(n), rest = !n.title.trim() && all.startsWith(title) ? all.slice(title.length).trim() : all; return rest.length > most ? `${rest.slice(0, most).replace(/\s+\S*$/, '')}…` : rest }
-export const noteItem = (n: Note): Item => ({ href: noteHref(n.id), title: titleOf(n), type: 'note' })
-export const isEmpty = (n: Pick<Note, 'title' | 'body'>) => !n.title.trim() && !n.body.trim()
 
 /* ---- Folders ---- 'Work/Boards' lies in 'Work' */
 export const cleanFolder = (raw: string) => raw.split('/').map((x) => x.replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean).slice(0, 6).join('/')

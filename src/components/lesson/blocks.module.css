@@ -46,13 +46,13 @@
 .compare :is(th, td) { text-align: left; vertical-align: top; font-weight: 400; padding: 11px var(--s4) 11px 0; border-bottom: 1px solid var(--line); }
 .compare thead th { font-weight: 600; width: 38%; transition: color var(--d-quick); }
 .compare thead th[data-on='true'] { color: var(--violet); }
-.compare tbody th { color: var(--text-2); font-size: 0.95rem; }
+.compare tbody th { color: var(--text-2); font-size: var(--t-dense); }
 .compare td { transition: background var(--d-quick); }
 .compare td[data-on='true'] { background: linear-gradient(to right, color-mix(in srgb, var(--violet) 11%, transparent), transparent); }
 .cases { display: grid; gap: var(--s3); }
 .cases h4 { font-size: 1rem; font-weight: 550; }
 .cases > div { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.cases button { padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); font-size: 0.95rem; line-height: 1.35; transition: background var(--d-quick), border-color var(--d-quick); }
+.cases button { padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); font-size: var(--t-dense); line-height: 1.35; transition: background var(--d-quick), border-color var(--d-quick); }
 .cases button:hover { background: var(--hover); }
 .cases button[aria-pressed='true'] { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 16%, transparent); }
 .cases > p { color: var(--text-2); max-width: var(--measure); min-height: 3.2em; }
@@ -69,7 +69,7 @@
   .compare td::before { content: attr(data-name) ': '; font-weight: 600; }
 }
 
-.references { display: grid; gap: var(--s3); font-size: 0.95rem; }
+.references { display: grid; gap: var(--s3); font-size: var(--t-dense); }
 
 /* Several things compared on the same points. */
 .many { display: grid; gap: var(--s3); }

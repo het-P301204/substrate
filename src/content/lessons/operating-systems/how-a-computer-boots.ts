@@ -71,7 +71,7 @@ export default {
   world: [
     { type: 'examples', items: [
       { title: 'Laptop', body: 'Its firmware also decides what happens when you open the lid, how the battery charges, and whether an unknown USB stick may start the machine.', to: '/how-things-work/laptop' },
-      { title: 'Smartphone', body: 'Phones keep two copies of the system. An update is written to the copy that is not in use, and the phone switches over at the next start. If the new one fails, it goes back.', to: '/how-things-work/smartphone' },
+      { title: 'Smartphone', body: 'Many Android phones keep two copies of the system. An update is written to the copy that is not in use, and the phone switches over at the next start. If the new one fails, it goes back.', to: '/how-things-work/smartphone' },
       { title: 'Smart TV', body: 'It often looks off while it is only asleep, because starting from nothing would take too long for someone who wants the news.', to: '/how-things-work/smart-tv' },
       { title: 'Server', body: 'Many have a second tiny computer on the board that is always on. An administrator can use it to start, stop and repair the server from another continent.' },
       { title: 'Car', body: 'Some things must work within moments of switching on, such as the reversing camera. They start first, on their own small systems, while the entertainment screen takes its time.' },

@@ -17,6 +17,8 @@
   --t-title: clamp(1.3rem, 1.18rem + 0.5vw, 1.625rem);
   --t-lead: clamp(1.075rem, 1.02rem + 0.28vw, 1.25rem);
   --t-body: 1rem;
+  /* Lists, forms and tables, where many lines stand close together. */
+  --t-dense: 0.95rem;
   --t-small: 0.875rem;
   --t-micro: 0.78rem;
 
@@ -31,6 +33,9 @@
   --s8: 72px;
   --s9: 112px;
   --s10: 160px;
+
+  /* Darkens what lies behind an open dialog, in both themes. */
+  --scrim: #04071099;
 
   /* radii grow with the size of the thing they belong to */
   --r-xs: 4px;

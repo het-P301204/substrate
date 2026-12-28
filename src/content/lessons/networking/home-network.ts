@@ -89,7 +89,7 @@ export default {
     { type: 'explorer', diagram: {
       label: 'Inside a home router: the line side, the routing part with its services, and the switch and radio for the devices.',
       nodes: { line: ['Modem or ONT', 0, 0, 'connection'], route: ['Routing and NAT', 1, 0, 'connection'], fw: ['Firewall', 2, 0, 'logic'], dhcp: ['Address service', 0, 1, 'logic'], lan: ['Switch', 1, 1, 'connection'], radio: ['Wi-Fi radios', 2, 1, 'connection'], dns: ['Name service', 0, 2, 'logic'], guest: ['Guest network', 2, 2, 'logic'], admin: ['Settings page', 1, 2, 'code'] },
-      links: ['line<>route', 'route<>fw', 'route<>lan', 'dhcp<>lan', 'lan<>radio', 'dns<>admin', 'radio<>guest', 'lan<>admin'],
+      links: ['line<>route', 'route<>fw', 'route<>lan', 'dhcp<>lan', 'lan<>radio', 'dns<>lan', 'radio<>guest', 'lan<>admin'],
     }, components: [
       { id: 'line', name: 'Modem or ONT', purpose: 'Speaks the language of the line.', how: 'It turns light, tones or radio into network frames.', technical: 'DSL uses many narrow tones on a copper pair, DOCSIS channels on a coaxial cable, PON light of different colours for the two directions.', inputs: 'The provider’s signal', outputs: 'Ethernet', connects: 'Street and router', common: 'A light that is steady when the line is up', topic: 'modems-routers', fails: 'The light blinks or is red. Nothing inside the house can repair that.' },
       { id: 'route', name: 'Routing and NAT', purpose: 'Joins inside and outside, and shares one address.', how: 'It rewrites packets and keeps a table.', inputs: 'Packets from both sides', outputs: 'Packets with new addresses', connects: 'Line and switch', topic: 'nat' },

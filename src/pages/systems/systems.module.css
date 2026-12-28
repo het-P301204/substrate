@@ -14,12 +14,12 @@
 .tool h3 { font-family: var(--font-mono); font-size: 1.3rem; }
 .tool > div:first-child p { color: var(--text-2); margin-top: var(--s2); }
 .tool > div:last-child { display: grid; gap: var(--s4); min-width: 0; max-width: 780px; }
-.shell { margin: 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); font-family: var(--font-mono); font-size: 0.84rem; line-height: 1.55; overflow-x: auto; }
+.shell { margin: 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); font-family: var(--font-mono); font-size: var(--t-small); line-height: 1.55; overflow-x: auto; }
 .shell b { font-weight: 600; color: var(--violet); }
 .facts { display: grid; gap: var(--s3); margin: 0; }
 .facts dt { font-weight: 550; }
 .facts dd { margin: 2px 0 0; color: var(--text-2); }
-.jump { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-family: var(--font-mono); font-size: 0.9rem; }
+.jump { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-family: var(--font-mono); font-size: var(--t-small); }
 .table { padding-block: var(--s6); scroll-margin-top: calc(var(--header) + var(--s4)); }
 .table h2 { font-size: 1.7rem; }
 .table > p { color: var(--text-2); margin-block: var(--s2) var(--s4); }

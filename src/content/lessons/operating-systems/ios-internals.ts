@@ -119,7 +119,7 @@ export default {
       { name: 'Entitlements', body: 'Special rights are part of the signature, so an app cannot give itself more after the check.' },
       { name: 'Secure Enclave and Data Protection', body: 'Files are encrypted, each with a key of its own. These keys are protected by keys that depend on your passcode. Without the passcode, even someone who holds the storage chip can do nothing with it.' },
     ] },
-    ...technically('Memory pages cannot be writable and executable at the same time. The exception is an entitlement that only Apple’s own web engine and similar parts get. Address randomisation covers the app and all libraries. Every one of these measures assumes that the others may fail.'),
+    ...technically('Memory pages cannot be writable and executable at the same time. The exception is an entitlement for web engines. Apple’s own has it. Since iOS 17.4 in the European Union and iOS 26.2 in Japan, Apple also grants it to other browser engines that meet its conditions. Address randomisation covers the app and all libraries. Every one of these measures assumes that the others may fail.'),
     'What you can add yourself is simple: a longer passcode, updates without delay, and a critical look at the list of permissions.',
   ],
   takeaways: [
@@ -163,5 +163,7 @@ export default {
     cite('appleSignedVolume', 'The sealed system volume and its tree of hashes.'),
     cite('secureEnclave', 'Structure and tasks of the Secure Enclave.'),
     cite('dataProtection', 'A key for each file, and keys that depend on the passcode.'),
+    cite('appleEngines', 'Which browser engines may make memory both writable and executable in the European Union.'),
+    cite('appleEnginesJapan', 'The same permission in Japan.'),
   ],
 } satisfies Lesson

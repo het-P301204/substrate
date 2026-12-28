@@ -111,5 +111,8 @@ export const useTutor = create<TutorState>()((set, get) => {
 })
 
 /** Another tab changed the settings, or entered or removed the key. A cleared storage comes without a name. */
-export const follow = (e: Pick<StorageEvent, 'key'>) => { if (e.key !== null && e.key !== TUTOR) return; const settings = readSettings(local, session), old = useTutor.getState().settings; if (settings.key !== old.key || settings.address !== old.address || settings.provider !== old.provider) { look++; useTutor.setState({ settings, found: undefined, checking: false }) } else useTutor.setState({ settings }) }
+export const follow = (e: Pick<StorageEvent, 'key'> & { newValue?: string | null }) => { if (e.key !== null && e.key !== TUTOR) return
+  // Deleted elsewhere means deleted here too, also for a key that only this tab holds.
+  if (e.key === null || e.newValue === null) try { session?.removeItem(TUTOR) } catch { /* a closed storage holds nothing */ }
+  const settings = readSettings(local, session), old = useTutor.getState().settings; if (settings.key !== old.key || settings.address !== old.address || settings.provider !== old.provider) { look++; useTutor.setState({ settings, found: undefined, checking: false }) } else useTutor.setState({ settings }) }
 if (typeof addEventListener === 'function') addEventListener('storage', follow)

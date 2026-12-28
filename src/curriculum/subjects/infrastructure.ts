@@ -13,7 +13,7 @@ export default build('infrastructure', [
         keywords: ['hard disk drive', 'solid-state drive', 'platter', 'seek time', 'controller'],
         lessons: [
           ['spinning-or-still', 1, 'Spinning or still', 12, 'Compare how the two store a bit'],
-          ['inside-each', 3, 'Inside each drive', 16, 'Name the main parts of both'],
+          ['inside-each', 3, 'Inside a hard disk and an SSD', 25, 'Name the main parts of both', 'hard-disks-and-ssds'],
           ['seeking', 4, 'The cost of moving a head', 14, 'Estimate how long a hard disk takes to find data'],
           ['choosing', 5, 'Which one, and when', 12, 'Choose a drive for three situations'],
           ['erasing', 8, 'Erasing for real', 12, 'Explain how each kind should be wiped'],
@@ -90,7 +90,7 @@ export default build('infrastructure', [
         keywords: ['mirroring', 'striping', 'parity', 'RAID 5', 'rebuild'],
         lessons: [
           ['stripe-mirror', 2, 'Stripe, mirror, or both', 14, 'Compare the two basic ideas'],
-          ['parity', 4, 'Rebuilding what was lost', 18, 'Recover a block using parity'],
+          ['parity', 4, 'RAID: living through a dead drive', 25, 'Recover a block using parity', 'raid'],
           ['choosing-level', 5, 'Choosing a level', 14, 'Choose a RAID level for a purpose'],
           ['second-failure', 7, 'The second failure', 14, 'Explain why large rebuilds are risky'],
           ['not-a-backup', 8, 'Not a backup', 10, 'Explain what RAID does not protect against'],
@@ -127,7 +127,7 @@ export default build('infrastructure', [
         lessons: [
           ['same-but-different', 1, 'The same parts, arranged differently', 12, 'Explain what makes a server a server'],
           ['always-on', 2, 'Built to stay on', 12, 'Explain how a server keeps working when a part fails'],
-          ['front-to-back', 3, 'Front to back', 14, 'Name the parts of a rack server in the order air meets them'],
+          ['front-to-back', 3, 'Inside a server', 25, 'Name the parts of a rack server in the order air meets them', 'inside-a-server'],
           ['swap', 5, 'Repairing without stopping', 12, 'Explain which parts can be replaced while running'],
           ['second-computer', 8, 'The computer inside the server', 14, 'Explain the use and risk of a management controller'],
         ],

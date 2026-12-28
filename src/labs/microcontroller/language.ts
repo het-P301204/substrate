@@ -110,7 +110,10 @@ function tokenise(source: string, intBits: number, headers: string[]): Token[] {
     i += sign.length
     return { kind: 'sign', text: sign, line: at }
   }
+  // Definitions that name each other several times grow without end, even when nothing comes out of them. So every step counts, not only the result.
+  let work = 0
   const push = (token: Token, depth = 0) => {
+    if (++work > 60000) throw new Stop(token.line, 'This program is longer than the lab accepts once its definitions are filled in.')
     const body = token.kind === 'name' ? macros.get(token.text) : undefined
     if (!body) {
       if (out.length > 20000) throw new Stop(token.line, 'This program is longer than the lab accepts once its definitions are filled in.')

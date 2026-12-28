@@ -73,7 +73,7 @@ export default {
   world: [
     { type: 'examples', items: [
       { title: 'Starting a program', body: 'Its file is not read as a whole. Its pages are only promised, and those that are touched arrive one by one. That is why a huge program can start in a moment.', to: '/learn/paging-and-swapping' },
-      { title: 'Libraries', body: 'A library that fifty programs use lies in memory once. Fifty page tables point to it, at fifty different addresses.' },
+      { title: 'Libraries', body: 'A library that fifty programs use lies in memory once. Fifty page tables point to it, and the address need not be the same in each.' },
       { title: 'Virtual machine', body: 'It has two layers: the guest’s tables, and those of the host. Processors can walk through both in one go.', to: '/learn/virtual-machines' },
       { title: 'Phone', body: 'With each app in an address space of its own, a crash in one leaves the others alone.', to: '/how-things-work/smartphone' },
       { title: 'Microcontroller', body: 'No translation. An address is a place, and a wrong one can overwrite anything. Some have at least a unit that forbids certain ranges.', to: '/learn/what-is-a-microcontroller' },

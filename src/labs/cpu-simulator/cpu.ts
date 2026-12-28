@@ -3,7 +3,6 @@
     An instruction fits in one cell: 5 bits of operation, 3 bits of register, 8 bits of operand. */
 
 export const CELLS = 64
-export const REGISTERS = ['R0', 'R1', 'R2', 'R3'] as const
 const wrap = (n: number) => ((n % 65536) + 65536) % 65536
 /** The same 16 bits, read as a number that can be negative. */
 export const signed = (n: number) => (n > 32767 ? n - 65536 : n)

@@ -64,7 +64,7 @@ export function Component() {
         <ul className={s.stories}>{scenarios.map((x) => <li key={x.id}><Go to={`/how-things-work/scenarios/${x.id}`}><strong>{x.question}</strong><span>{x.summary}</span></Go></li>)}</ul>
       </section>
       <section id="case-studies" className={`wrap ${s.shelf}`}>
-        <div><h2>Real products, and what is known about them</h2><p>Six case studies. Each fact says whether it is published, claimed, typical or unknown.</p></div>
+        <div><h2>Real products, and what is known about them</h2><p>{caseStudies.length} case studies. Each fact says whether it is published, claimed, typical or unknown.</p></div>
         <ul className={s.stories}>{caseStudies.map((x) => <li key={x.id}><Go to={`/how-things-work/case-studies/${x.id}`}><strong>{x.name}</strong><span>{x.summary}</span></Go></li>)}</ul>
       </section>
       <div className={c.end} />

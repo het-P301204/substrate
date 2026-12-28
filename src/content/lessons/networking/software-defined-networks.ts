@@ -98,7 +98,7 @@ export default {
     { type: 'explorer', diagram: {
       label: 'Applications above, controller in the middle, devices below, with a service mesh and network functions at the sides.',
       nodes: { app: ['Wishes and policies', 1, 0, 'code'], ctl: ['Controller', 1, 1, 'code'], south: ['Instructions to devices', 1, 2, 'connection'], sw: ['Switch chips', 0, 3, 'connection'], vsw: ['Virtual switches', 1, 3, 'code'], nfv: ['Functions as software', 2, 3, 'code'], mesh: ['Service mesh', 2, 1, 'code'], state: ['Shared state', 0, 1, 'logic'], watch: ['Measurements', 2, 2, 'logic'] },
-      links: ['app>ctl', 'state<>ctl', 'ctl<>mesh', 'ctl>south', 'south>vsw', 'sw<>vsw', 'vsw<>nfv', 'nfv>watch', 'watch>mesh'],
+      links: ['app>ctl', 'state<>ctl', 'ctl<>mesh', 'ctl>south', 'south>vsw', 'sw<>vsw', 'vsw<>nfv', 'nfv>watch', 'watch>ctl'],
     }, components: [
       { id: 'app', name: 'Wishes and policies', purpose: 'Say what should hold.', how: '“These servers may talk to those.” Without the name of a single port or device.', inputs: 'People, other programs', outputs: 'Desired state', connects: 'Controller', common: 'Foundation', topic: 'software-defined-networking' },
       { id: 'ctl', name: 'Controller', purpose: 'Turns wishes into tables.', how: 'Compares what should be with what is, and sends the difference. All the time.', inputs: 'Policies, measurements', outputs: 'Instructions', connects: 'All devices', fails: 'The network goes on with the last state and learns nothing new.', common: 'Foundation', topic: 'software-defined-networking' },

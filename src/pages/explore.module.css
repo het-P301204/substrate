@@ -30,3 +30,13 @@
 @media (max-width: 760px) { .entries, .lead { grid-template-columns: minmax(0, 1fr); } .entries { gap: var(--s7); } }
 .topics { display: grid; gap: var(--s4); padding-block: var(--s8); scroll-margin-top: var(--header); }
 .topics > p { margin-bottom: var(--s4); }
+
+.fields { padding-bottom: var(--s7); }
+.fields h2 { font-size: var(--t-title); margin-bottom: var(--s4); }
+.fields ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 0 var(--s6); }
+.fields li { display: grid; align-content: start; padding-block: var(--s3); border-top: 1px solid var(--line); }
+.fields strong { display: block; font-weight: 500; }
+.fields li > a:hover strong { color: var(--violet); }
+.fields span { color: var(--text-2); font-size: var(--t-small); }
+.fields p { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: var(--t-small); }
+.fields p a { padding-block: var(--s1); }

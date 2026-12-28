@@ -72,9 +72,11 @@ export class Robot implements Talker {
   }
 
   /** Moves time on in small steps, so that the program and the wheels stay together. */
-  advance(seconds: number) {
-    for (let left = seconds; left > 1e-9 && !this.stopped; left -= STEP) {
-      this.machine?.run(this.machine.micros + STEP * 1e6, 3000)
+  advance(seconds: number, /** Real milliseconds it may take. A heavy program then runs slower than life, and the page stays quick. */ patience = Infinity) {
+    const began = performance.now(), late = () => performance.now() - began > patience
+    for (let left = seconds; left > 1e-9 && !this.stopped && !late(); left -= STEP) {
+      const until = (this.machine?.micros ?? 0) + STEP * 1e6
+      for (let part = 150; part > 0 && this.machine && !this.machine.run(until, 20) && !late(); part--) if (this.machine.fault) break
       this.move(STEP)
     }
   }

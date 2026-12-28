@@ -26,7 +26,7 @@ const look = EditorView.theme({
   '.cm-scroller': { fontFamily: 'var(--font-mono)', lineHeight: '1.65', overflow: 'auto' },
   '.cm-content': { caretColor: 'var(--violet)', padding: '10px 0' },
   '.cm-gutters': { backgroundColor: 'transparent', color: 'var(--text-3)', border: 'none', paddingLeft: '4px' },
-  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--hover)' },
+  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'color-mix(in srgb, var(--hover) 45%, transparent)' },
   '&.cm-focused': { outline: 'none' },
   '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--violet)', borderLeftWidth: '2px' },
   '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: 'color-mix(in srgb, var(--violet) 30%, transparent) !important' },
@@ -128,7 +128,7 @@ export default function CodeEditor({ value, onChange, language, label, line, fau
         doc: value,
         extensions: [
           gutters.current.of(stopGutter()), basicSetup, keymap.of([indentWithTab, { key: 'F9', run: (v) => { latest.current.onStop?.(v.state.doc.lineAt(v.state.selection.main.head).number); return !!latest.current.onStop } }]), language === 'arduino' ? cpp() : language === 'riscv' ? riscv : assembly, syntaxHighlighting(colours), look, lineMarks,
-          EditorState.tabSize.of(2), EditorView.contentAttributes.of({ 'aria-label': label, spellcheck: 'false', autocapitalize: 'off' }),
+          EditorState.tabSize.of(2), EditorView.contentAttributes.of({ 'aria-label': label, tabindex: '0', spellcheck: 'false', autocapitalize: 'off' }),
           EditorState.changeFilter.of((tr) => {
             const fits = tr.annotation(outside) || tr.newDoc.length <= LONGEST || tr.newDoc.length <= tr.startState.doc.length
             if (!fits) toast(`A program here can have up to ${LONGEST.toLocaleString('en-GB')} characters.`)

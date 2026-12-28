@@ -1,4 +1,5 @@
 /** A model on this computer, behind the interface that Ollama, LM Studio and llama.cpp share. */
+import { isHere } from './settings'
 import { TutorProblem, type AskOptions, type TutorAnswer, type TutorProvider } from './types'
 
 /** Takes a stream apart into its events. A network packet may end anywhere, even inside a letter. */
@@ -22,7 +23,7 @@ export const withoutThoughts = (t: string) => t.replace(/<think>[\s\S]*?(<\/thin
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null
 const messageOf = (x: unknown): string | undefined => { const e = isObject(x) ? x.error : undefined; return typeof e === 'string' ? e : isObject(e) && typeof e.message === 'string' ? e.message : undefined }
-const unreachable = (address: string) => new TutorProblem('network', `Nothing answers at ${address}. Is the program running? If it is, it may not allow this page to ask: browsers call that CORS. For Ollama, set OLLAMA_ORIGINS to ${typeof location === 'undefined' ? 'the address of this page' : location.origin} and start it again. LM Studio has a switch for it in the settings of its server.`)
+const unreachable = (address: string) => new TutorProblem('network', `Nothing answers at ${address}. Is the program running? If it is, it may not allow this page to ask: browsers call that CORS. For Ollama, set OLLAMA_ORIGINS to ${typeof location === 'undefined' ? 'the address of this page' : location.origin} and start it again. LM Studio has a switch for it in the settings of its server.${isHere(address) ? '' : ' If this copy of the app comes from a web server, that server may also forbid pages to speak to other computers. The deployment guide says which line to change.'}`)
 async function failed(r: Response): Promise<TutorProblem> {
   const said = messageOf(await r.json().catch(() => undefined))?.slice(0, 300), tail = said ? ` It says: “${said}”` : ''
   if (r.status === 404) return new TutorProblem('model', `The server does not know this model or this address.${tail}`)

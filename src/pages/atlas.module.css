@@ -36,5 +36,5 @@
 .threads button { padding: 5px 0; color: var(--text-2); }
 .threads button:hover, .threads button[aria-pressed='true'] { color: var(--violet); }
 .finder label { display: grid; grid-template-columns: 3.4rem 1fr; align-items: center; color: var(--text-2); font-size: var(--t-small); }
-.finder select { height: 40px; padding: 0 var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: 0.95rem; width: 100%; min-width: 0; }
+.finder select { height: 40px; padding: 0 var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: var(--t-dense); width: 100%; min-width: 0; }
 @media (max-width: 1000px) { .page { grid-template-columns: minmax(0, 1fr); height: auto; } .canvas { height: 62dvh; min-height: 420px; } .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; } }

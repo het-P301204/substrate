@@ -35,7 +35,7 @@ export default function RobotBench({ config, onChange, undo, redo, report, guide
   useEffect(() => { fresh(); setState('idle'); show(false) }, [world])
   useEffect(() => { if (state === 'idle') { fresh(); show(false) } }, [code, state])
   useFrameLoop((_, delta) => {
-    robot.current!.advance(delta)
+    robot.current!.advance(delta, 11)
     const now = performance.now()
     if (now - shown.current > 90) { shown.current = now; show(true); if (robot.current!.stopped) setState('paused') }
   }, state === 'running')

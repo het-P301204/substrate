@@ -147,6 +147,14 @@ const rows: Record<LabRoomId, Row[]> = {
     ['dependency-tree', 'Look into a dependency tree', 'What did you install along with it?', 'Eleven packages behind two lines. One is old, one has an odd name, and one belongs to nobody.', 16, 4, ['software-supply-chain'], ['file-hashes']],
     ['incident-timeline', 'Rebuild a timeline', 'What happened first?', 'Three machines with three clocks. Set them right, put the events in order, and tell the story.', 20, 3, ['digital-forensics', 'incident-response'], ['siem-alert']],
   ],
+  'memory-scheduling': [
+    ['cache-hits', 'Walk through an array', 'Why does the order of two loops matter?', 'Add up the same 64 numbers row by row and column by column, and count hits and misses.', 14, 2, ['cache-memory', 'main-memory']],
+    ['cache-conflicts', 'Addresses that get in each other’s way', 'Why does a cache throw something out while most of it is empty?', 'Let a few addresses fall into the same set, and change ways or distance until they stop.', 16, 3, ['cache-memory'], ['cache-hits']],
+    ['address-translation', 'Translate a virtual address', 'Where does an address really lead?', 'Cut an address into page and position, look it up, and meet a page fault and a protection fault.', 18, 3, ['virtual-memory', 'memory-management'], ['cache-hits']],
+    ['page-replacement', 'Choose the page that has to go', 'Can more memory mean more page faults?', 'Three rules, one list of requests, and the famous case in which a fourth frame makes it worse.', 18, 3, ['memory-management', 'virtual-memory'], ['address-translation']],
+    ['cpu-scheduling-lab', 'Share one processor', 'Who should run next?', 'Four jobs under five rules. Compare how long they wait, and find out what a tiny time slice costs.', 20, 3, ['cpu-scheduling']],
+    ['memory-hierarchy-times', 'Find the steps of memory', 'At which size does a program suddenly become slow?', 'Let the data grow from kilobytes to gigabytes, and see where the time of one access jumps.', 14, 3, ['main-memory', 'ram-rom', 'cache-memory'], ['cache-hits']],
+  ],
 }
 export const experiments: ExperimentSummary[] = Object.entries(rows).flatMap(([lab, list]) => list.map(([id, title, question, summary, minutes, level, topics, after]) => ({ id, lab: lab as LabRoomId, sim: room(lab as LabRoomId).sim, title, question, summary, minutes, level, topics, after })))
 export const getExperiment = (id: string) => experiments.find((e) => e.id === id)

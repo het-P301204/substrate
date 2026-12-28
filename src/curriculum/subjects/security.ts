@@ -333,6 +333,21 @@ export default build('security', [
         ],
       },
       {
+        id: 'network-defence', name: 'Network attacks and defences', level: 3,
+        summary: 'The well-known ways in which networks are deceived or flooded, and for each one how it is noticed, limited and prevented.',
+        needs: [['network-hardware-security', 'the equipment itself comes first'], ['tcp-udp', 'floods and hijacks use the rules of TCP and UDP'], ['arp', 'spoofing begins with answers that nobody checks']],
+        related: ['firewalls', 'secure-communication'],
+        use: 'Protecting a school, an office or a home, and reading a security report.',
+        risk: 'Only networks that are yours, or that you were asked in writing to examine, may be tested.',
+        check: 'For six attacks, name one sign, one protection that limits the harm, and one that prevents it.',
+        keywords: ['spoofing', 'man in the middle', 'DDoS', 'intrusion detection', 'zero trust', 'SIEM', 'NAC', 'lateral movement'],
+        lessons: [
+          ['notice-limit-prevent', 1, 'Attacks, and what stops them', 24, 'Explain the common network attacks by how each is detected, limited and prevented', 'network-attacks-and-defences'],
+          ['reading-an-alarm', 5, 'Reading an alarm', 14, 'Decide whether an alarm deserves attention'],
+          ['nobody-inside', 7, 'Trust nobody by address', 14, 'Explain what changes when being inside no longer counts'],
+        ],
+      },
+      {
         id: 'secure-communication', name: 'Secure communication', level: 3,
         summary: 'Keeping a conversation private, unaltered and with the right party, over any network.',
         needs: [['cryptography-basics', 'it combines encryption, hashes and signatures'], ['tcp-udp', 'it protects an ordinary connection']],

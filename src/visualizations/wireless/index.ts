@@ -3,6 +3,7 @@ import { si } from '@/lib/units'
 import { define, type ComponentMetadata, type Visualization } from '../types'
 import { carry, drive, hopping, join, link, nearby, ROAD, services, share, wave, type Air, type Carried, type Drive, type Hops, type Link, type Nearby, type Wave } from './models'
 import { AirScene, CarryScene, DriveScene, HopScene, LinkScene, metres, NearScene, WaveScene } from './scenes'
+import { wifiCoverage } from './coverage'
 
 const radioWave = define<Wave>({
   id: 'radio-wave', size: [860, 360], Scene: WaveScene,
@@ -177,4 +178,4 @@ const cellular = define<Drive>({
   ],
 })
 
-export const visualizations: Visualization[] = [radioWave, modulation, antennaLink, wifiSharing, bluetooth, nfcView, cellular]
+export const visualizations: Visualization[] = [radioWave, modulation, antennaLink, wifiSharing, bluetooth, nfcView, cellular, wifiCoverage]

@@ -49,6 +49,36 @@ describe('one network', () => {
   })
 })
 
+describe('trunks and spanning tree', () => {
+  const two = (a: Settings, z: Settings) => board({ PC1: pc('10.0.0.1'), PC2: pc('10.0.0.2'), PC3: pc('10.0.0.3'), SW1: ['switch', a], SW2: ['switch', z] }, 'PC1.eth SW1.p1', 'PC2.eth SW2.p1', 'PC3.eth SW2.p2', 'SW1.p6 SW2.p6')
+  it('carries several VLANs over one cable, with a tag only there', () => {
+    const r = go(two({ v1: 10, v6: 0 }, { v1: 10, v2: 20, v6: 0 }), { do: 'ping', from: 'PC1', to: 'PC2' })
+    expect(r.outcome!.ok).toBe(true)
+    for (const e of r.events) if (e.kind === 'travel') expect(e.frame!.vlan, `${e.from}>${e.at}`).toBe(e.from!.startsWith('SW') && e.at.startsWith('SW') ? 10 : undefined)
+    expect(r.n.run({ do: 'ping', from: 'PC1', to: 'PC3' }).outcome!.ok).toBe(false)
+  })
+  it('drops tags where nobody expects them', () => {
+    expect(go(two({ v1: 10, v6: 0 }, { v1: 10, v6: 10 }), { do: 'ping', from: 'PC1', to: 'PC2' }).events.some((e) => e.kind === 'drop' && e.text.includes('Both ends'))).toBe(true)
+    expect(go(lan({ v1: 1, v2: 0 }), { do: 'ping', from: 'PC1', to: 'PC2' }).outcome!.ok).toBe(false)
+  })
+  const ring = (more: Record<string, Settings> = {}) => { const s = (id: string): [string, Settings] => ['switch', { stp: true, ...more[id] }]; return board({ SW1: s('SW1'), SW2: s('SW2'), SW3: s('SW3'), PC1: pc('10.0.0.1'), PC2: pc('10.0.0.2') }, 'SW1.p2 SW2.p2', 'SW2.p3 SW3.p3', 'SW3.p4 SW1.p4', 'PC1.eth SW2.p1', 'PC2.eth SW3.p1') }
+  it('closes exactly one port of a ring, far from the root', () => {
+    const closed = (b: Board) => Object.entries(go(b).tables).flatMap(([id, t]) => (t.ports ?? []).filter((p) => p[1] === 'closed').map((p) => `${id} ${p[0]}`))
+    expect(closed(ring())).toEqual(['SW3 port 3']); expect(closed(ring({ SW3: { prio: 4096 } }))).toEqual(['SW2 port 2'])
+    expect(go(ring(), { do: 'ping', from: 'PC1', to: 'PC2' }).outcome!.ok).toBe(true)
+    expect(go(ring({ SW1: { stp: false }, SW2: { stp: false }, SW3: { stp: false } }), { do: 'ping', from: 'PC1', to: 'PC2' }).outcome!.text).toContain('ring')
+  })
+  it('closes one end of a cable that leads back into the same switch', () => {
+    const r = go(board({ PC1: pc('10.0.0.1'), PC2: pc('10.0.0.2'), SW1: ['switch', { stp: true }] }, 'PC1.eth SW1.p1', 'PC2.eth SW1.p2', 'SW1.p4 SW1.p5'), { do: 'ping', from: 'PC1', to: 'PC2' })
+    expect(r.outcome!.ok).toBe(true); expect(r.tables.SW1.ports).toEqual([['port 4', 'open'], ['port 5', 'closed']])
+  })
+  it('opens the closed port when another cable of the ring is cut, and closes one of two parallel cables', () => {
+    const b = ring(); expect(go({ ...b, wires: b.wires.filter((w) => w[0] !== 'SW3.p4') }, { do: 'ping', from: 'PC1', to: 'PC2' }).outcome!.ok).toBe(true)
+    const pair = go(board({ PC1: pc('10.0.0.1'), PC2: pc('10.0.0.2'), SW1: ['switch', { stp: true }], SW2: ['switch', { stp: true }] }, 'PC1.eth SW1.p1', 'PC2.eth SW2.p1', 'SW1.p2 SW2.p2', 'SW1.p3 SW2.p3'), { do: 'ping', from: 'PC1', to: 'PC2' })
+    expect(pair.outcome!.ok).toBe(true); expect(pair.tables.SW2.ports!.map((p) => p[1])).toEqual(['root port, the way to the root', 'closed'])
+  })
+})
+
 describe('routing', () => {
   it('changes MAC addresses at every hop, keeps IP addresses, and lowers the time to live', () => {
     const r = go(routed(), { do: 'ping', from: 'PC1', to: 'SRV1' })

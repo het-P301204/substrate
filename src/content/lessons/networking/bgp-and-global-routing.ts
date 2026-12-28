@@ -1,0 +1,157 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'bgp-and-global-routing',
+  intro: {
+    what: 'The internet is made of tens of thousands of independent networks. The Border Gateway Protocol, [[bgp|BGP]], is the language in which they tell each other which addresses they can reach. Each network decides for itself whom to believe and which way to use.',
+    why: 'These networks belong to companies, universities and states that compete with each other. None of them would accept a central office that decides about their traffic, and there is none. They need a protocol that leaves every decision with the one who makes it.',
+    problem: 'Every network has its own contracts and its own interests. Yet the result of thousands of private decisions must be that a packet from any place reaches any other. And the protocol believes what it is told, so mistakes travel fast.',
+    where: 'At the borders of every provider, every large website and every internet exchange. Your home router does not speak it.',
+    engineer: 'When a whole service disappears from the internet although its servers are running, BGP is one of the first suspects. Reading an announcement and its path is the basic skill.',
+  },
+  simple: [
+    { type: 'statement', text: 'Imagine a world of islands with no government. Each island has ferries to a few neighbours. How does a parcel cross the world?' },
+    'Each island hangs up a notice: “We live here. Parcels for our streets may come to us.” The neighbours read it and add a line to their own notice: “We can bring parcels to that island. The way is: us, then them.” Their neighbours copy it and add themselves. After a while the notice hangs everywhere, and on each copy stands the list of islands on the way.',
+    'If an island sees its own name in the list, it throws the notice away. The way would lead back to itself. This simple rule prevents circles.',
+    'Often an island sees three notices for the same destination. Which way does it choose? You might think the shortest. But ferries cost money. One neighbour **pays** you to carry its parcels. With another you swap parcels for free. A third wants to be **paid** by you. So you prefer to send through the first, then the second, and only then the third, even if the way is longer.',
+    'This is how the internet works. The islands are called [[autonomous-system|autonomous systems]], and each has a number. There is no captain of all ferries. There are only notices, contracts and the hope that nobody hangs up a false one.',
+    'And sometimes somebody does. An island writes: “Those streets are ours,” and parcels begin to arrive at the wrong shore. Usually it is a typing mistake. This is why there are now signed notices, in which the owner of the streets states which island may announce them.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Autonomous system (AS)', body: 'One or several networks under one management, with one clear policy towards the rest. Known by a number of 32 bits. The numbers in this lesson, 64496 to 64511, are reserved for examples.', term: 'autonomous-system' },
+      { name: 'Prefix announcement', body: 'The statement “this range of addresses can be reached through me”, together with some properties.' },
+      { name: 'AS path', body: 'The list of autonomous systems that an announcement has passed. The newest stands at the front, the origin at the end.' },
+      { name: 'Transit', body: 'You pay a network, and it carries your traffic to the whole internet.', term: 'transit' },
+      { name: 'Peering', body: 'Two networks exchange the traffic between themselves and their customers, and usually nobody pays.', term: 'peering' },
+      { name: 'Policy', body: 'The rules of a network: what it accepts, what it prefers and what it tells to whom.' },
+    ] },
+    'From the contracts follows a simple rule of what to pass on. News from a **customer** goes to everybody, because the customer pays to be reachable. News from a peer or from a transit provider goes only to customers. If it were passed on to another peer, you would carry strangers’ traffic for nothing.',
+    'Two routers of the same autonomous system also speak BGP, so that all borders know the same. This is called internal BGP, or **iBGP**. Between different systems it is external BGP, or **eBGP**.',
+  ],
+  inside: [
+    'Five networks, all invented. AS 64496 owns the prefix 203.0.113.0/24. It is a customer of AS 64510 and also of AS 64505. We are AS 64500. We pay AS 64511 for transit, and we have a peering with AS 64505.',
+    { type: 'walk', title: 'One announcement, two ways', diagram: {
+      label: 'AS 64496 is linked to AS 64510 and AS 64505. AS 64510 is linked to AS 64511, which gives transit to AS 64500. AS 64505 is a peer of AS 64500. AS 64500 has a customer.',
+      nodes: { t1: ['AS 64510, large', 1, 0, 'connection'], t2: ['AS 64511, transit', 2, 0, 'connection'], origin: ['AS 64496, origin', 0, 1, 'machines'], peer: ['AS 64505, peer', 1, 1, 'connection'], us: ['AS 64500, we', 2, 1, 'code'], cust: ['Our customer', 3, 1, 'machines'] },
+      links: ['origin>t1', 't1<>t2: peers', 't2>us', 'origin>peer', 'peer<>us: peers', 'us>cust'],
+    }, steps: [
+      { title: 'The origin announces', body: 'AS 64496 tells both of its providers: 203.0.113.0/24, path 64496.', technical: 'A BGP UPDATE with the prefix and its attributes: ORIGIN, AS_PATH and NEXT_HOP are mandatory.', at: ['origin', 't1', 'peer'] },
+      { title: 'They pass it on', body: 'It comes from a paying customer, so they tell everybody. AS 64510 tells AS 64511: path 64510 64496. AS 64505 tells us: path 64505 64496.', technical: 'Each system puts its number in front when it announces to another system, not inside its own.', at: ['t1', 't2', 'peer', 'us'] },
+      { title: 'The second notice arrives', body: 'AS 64511 tells us as well, since we are its customer: path 64511 64510 64496.', at: ['t2', 'us'] },
+      { title: 'We decide', body: 'Two ways. The peer costs nothing, the transit costs money. We take the peer. Its path is shorter too, but we would take it even if it were longer.', technical: 'The preference is expressed as LOCAL_PREF, for example 100 for the peer and 50 for transit. It is compared before the length of the path.', at: ['us', 'peer'] },
+      { title: 'We tell our customer, and nobody else', body: 'The customer hears: path 64500 64505 64496. Our transit provider does not hear this from us. We do not want to carry traffic between it and our peer.', at: ['us', 'cust'] },
+      { title: 'The peering line fails', body: 'The session ends. All routes from the peer are gone at once. The second notice is still in our memory, so the traffic now goes through the transit.', technical: 'If the line does not report its failure, the hold timer decides. Routes withdrawn worldwide can take minutes to settle.', at: ['us', 'peer', 't2'] },
+    ] },
+    'The answers of the server follow their own rules, made by AS 64496 and its providers. They may take a completely different way. That is normal.',
+  ],
+  deep: [
+    ...simply(
+      'What if somebody announces a smaller piece of the same range? Routers always take the most precise line. So a false notice for half of your streets beats your true notice for all of them, no matter how long its path is. This makes false notices dangerous, and it is also why most networks refuse very small pieces.',
+      'A false notice for addresses of others is a **hijack**. A true notice that was passed on to the wrong people is a **leak**. Imagine a small company with two providers. By mistake it tells the second everything that it heard from the first. Suddenly half of the world wants to travel through its small line. Nothing in the notices is false, and still everything stops.',
+      'What helps? The owner of the addresses can sign a statement: “Only number 64496 may announce this range.” Other networks fetch these statements and refuse what does not agree. This catches the commonest mistakes. It does not check the list of islands on the way, so it does not catch every trick.',
+      { type: 'expand', title: 'Can somebody switch off the internet with BGP?', text: 'No single place could do it. Each network decides what it believes, and there are many ways between most of them. But a large mistake can make a region or a famous service unreachable for some hours. It has happened several times, nearly always by accident. The cure comes from many sides at once: filters, signed origins, and people who know each other and pick up the telephone.' },
+    ),
+    ...technically(
+      'BGP runs over TCP, port 179, so it does not have to care about loss and order. Neighbours are configured by hand. There is no automatic discovery. After an OPEN, each side sends its routes once, and later only changes. Four kinds of message are enough: OPEN, UPDATE, NOTIFICATION and KEEPALIVE. The last one consists of nothing but the header.',
+      { type: 'code', language: 'text', title: 'An UPDATE, taken apart', code: 'bytes 0-15   marker, all ones\nbytes 16-17  length of the message, 19 to 4096\nbyte  18     type: 1 open, 2 update, 3 notification, 4 keepalive\n\nwithdrawn    198.51.100.0/24\nORIGIN       IGP\nAS_PATH      64505 64496\nNEXT_HOP     192.0.2.5\nMED          20\nprefixes     203.0.113.0/24', notes: [
+        { line: 1, text: 'A relic. It once served to find the beginning of a message.' },
+        { line: 5, text: 'What was announced earlier and is no longer true.' },
+        { line: 7, text: 'Read from right to left it is the way that the news travelled. Read from left to right it is the way that packets will take.' },
+        { line: 8, text: 'The router to send to. Inside our own system, an interior protocol has to know how to reach it.' },
+        { line: 9, text: 'A hint to a neighbour with which we have several links: please come in through the one with the smaller number.' },
+      ] },
+      '**The decision.** For each prefix the router compares, in this order: the highest local preference, the shortest AS path, the lowest origin, the lowest MED among routes from the same neighbouring system, external before internal, the nearest exit by interior cost, and at last the lowest identifier. Most makers add steps of their own in front. Note that speed, delay and load do not appear anywhere.',
+      '**Inside one system.** A route learned by iBGP is not passed on by iBGP. Otherwise there could be circles, because the AS path does not grow inside. So every border router needs a session with every other, and the number grows quickly. Large networks use **route reflectors**, which are allowed to pass such routes on.',
+      { type: 'formula', tex: 'S = \\frac{n\\,(n-1)}{2}', inputs: [
+        { symbol: 'n', name: 'routers that speak BGP in one system', unit: '', min: 2, max: 200, value: 12, step: 1 },
+      ], result: { symbol: 'S', name: 'sessions, if everybody talks to everybody', unit: '', of: (v) => (v.n * (v.n - 1)) / 2 }, say: (v, r) => `${v.n} routers need ${r} session${r === 1 ? '' : 's'}. With two route reflectors, ${v.n > 3 ? `${2 * (v.n - 2) + 1} would do` : 'nothing would be saved here'}.` },
+      '**Checking the origin.** The regional registries that hand out addresses also run a public key infrastructure, [[rpki|RPKI]]. The holder of a range signs a route origin authorization, ROA: this prefix, up to this length, from this AS. A router compares each announcement with these statements. The result is one of three. **Valid**: a statement matches. **Invalid**: the range is covered, but the AS or the length does not fit. **NotFound**: nobody has made a statement. Networks that do origin validation drop invalid routes and keep the others.',
+      'The maximum length deserves care. A ROA for 198.51.100.0/22 with a maximum of 24 allows all its /24 pieces, also those that you never announce. Somebody who forges your number at the end of the path could then use one. State exactly what you announce.',
+      'What RPKI does not check is the path. A leak keeps the right origin, so the origin check has nothing to object to. Against leaks, networks use filters for each neighbour, a limit on the number of prefixes from a neighbour, and marks that say from what kind of neighbour a route came.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A website with two providers', body: 'It has its own AS number and its own addresses, announces them to both, and stays reachable when one fails.' },
+      { title: 'An exchange point', body: 'Hundreds of networks meet on one large switch. A route server passes the notices of all to all, without putting its own number in the path.', to: '/how-things-work/network-switch' },
+      { title: 'One address in many cities', body: 'A name service announces the same prefix from dozens of places. Everybody reaches the one that is nearest by routing. This is anycast.' },
+      { title: 'Inside a data centre', body: 'Some large operators use BGP between their own switches, because it is simple and controls each way precisely.', to: '/how-things-work/data-centre-rack' },
+    ] },
+  ],
+  parts: [
+    'A border router with its rules. The rules are what makes one network different from another.',
+    { type: 'explorer', diagram: {
+      label: 'Routes come from neighbours, pass import rules and origin validation, are compared, enter the routing table, and leave to other neighbours through export rules.',
+      nodes: { nbr: ['Neighbours', 0, 0, 'connection'], imp: ['Import rules', 1, 0, 'code'], cand: ['Candidates', 2, 0, 'logic'], rpki: ['Origin check', 1, 1, 'logic'], best: ['Decision', 2, 1, 'code'], rib: ['Routing table', 3, 1, 'logic'], exp: ['Export rules', 2, 2, 'code'], ibgp: ['Our other routers', 3, 2, 'connection'], out: ['Neighbours, again', 1, 2, 'connection'] },
+      links: ['nbr>imp', 'rpki>imp', 'imp>cand', 'cand>best', 'best>rib', 'best>exp', 'best>ibgp', 'exp>out'],
+    }, components: [
+      { id: 'nbr', name: 'Neighbours', purpose: 'Send what they can reach.', how: 'Over one TCP connection for each neighbour.', technical: 'Session protected by a TTL check, an authentication option of TCP and an address filter.', inputs: 'Their decisions', outputs: 'UPDATE messages', connects: 'Import rules', topic: 'bgp-routing', fails: 'If the hold timer runs out, all routes of this neighbour are removed.' },
+      { id: 'imp', name: 'Import rules', purpose: 'Decide what is accepted.', how: 'A customer may announce only its own prefixes. Private and special ranges are refused from everybody.', technical: 'Here LOCAL_PREF is set. IPv4 prefixes longer than /24 and IPv6 prefixes longer than /48 are commonly refused.', inputs: 'Announcements', outputs: 'Accepted routes', connects: 'Neighbours and candidates', topic: 'bgp-routing', fails: 'Without rules, one mistake of a customer becomes a mistake of the world.' },
+      { id: 'rpki', name: 'Origin check', purpose: 'Compares prefix and origin with signed statements.', how: 'A separate program fetches and verifies the statements and hands the router a plain list.', technical: 'Valid, Invalid or NotFound. The router itself does no cryptography.', inputs: 'ROAs of the registries', outputs: 'A state for each route', connects: 'Import rules', topic: 'bgp-routing' },
+      { id: 'cand', name: 'Candidates', purpose: 'Keep all accepted routes, not only the best.', how: 'If the best one disappears, the next is ready.', inputs: 'Accepted routes', outputs: 'Everything known about a prefix', connects: 'Decision', topic: 'bgp-routing' },
+      { id: 'best', name: 'Decision', purpose: 'Chooses one route for each prefix.', how: 'Compares properties in a fixed order, preference first.', inputs: 'Candidates', outputs: 'The best route', connects: 'Table, export, other routers', topic: 'bgp-routing' },
+      { id: 'rib', name: 'Routing table', purpose: 'Takes the best routes.', how: 'A packet is then forwarded by the longest prefix, as in every router.', technical: 'A router that wants to know every public prefix needs memory for a very long list.', inputs: 'Best routes', outputs: 'Next hops', connects: 'Decision', topic: 'routing-switching' },
+      { id: 'exp', name: 'Export rules', purpose: 'Decide who is told what.', how: 'Customer routes to everybody. All others only to customers.', inputs: 'Best routes', outputs: 'Permitted routes', connects: 'Neighbours', topic: 'bgp-routing', fails: 'A missing rule here is how a route leak begins.' },
+      { id: 'ibgp', name: 'Our other routers', purpose: 'Learn the same.', how: 'Over iBGP, so that every border agrees on the way out.', inputs: 'Best routes', outputs: 'Theirs', connects: 'Decision', topic: 'bgp-routing' },
+      { id: 'out', name: 'Neighbours, again', purpose: 'Hear our announcement.', how: 'With our number in front of the path.', inputs: 'Permitted routes', outputs: 'Their own decisions', connects: 'Export rules', topic: 'internet-backbone' },
+    ] },
+  ],
+  system: [
+    'A worked fault, with invented networks. AS 64507 sees its line to a small customer, AS 64501, full to the brim at 14:05. At the same time distant customers complain about slow connections.',
+    { type: 'mermaid', label: 'Flowchart of a route leak: a customer passes the routes of one provider to another, which prefers customer routes and spreads them.', caption: 'A leak. Every notice is true, and still the traffic takes a way that nobody wanted.', code: 'flowchart LR\n  P1[AS 64508, provider 1] -->|all routes| C[AS 64501, small customer]\n  C -->|passes them on by mistake| P2[AS 64507, provider 2]\n  P2 -->|prefers customer routes| W[The rest of the world]\n  W -->|traffic| P2\n  P2 -->|traffic| C\n  C -->|a small line| P1' },
+    'What do you look at? First the number of prefixes from this neighbour. Normally it announces 2, now it is 180,000. Then one of the new routes: its path ends in a network that has nothing to do with the customer. The origins are right, so the origin check found nothing.',
+    'What was it? At 14:00 the customer had replaced a router and forgotten its export rule. AS 64507 had no filter for this neighbour, and it prefers customer routes, so it took them all. The session was shut down at once. Afterwards AS 64507 added what should have been there from the beginning: a list of the prefixes that this customer may announce, and a limit of 10 prefixes, above which the session closes by itself.',
+  ],
+  security: [
+    'BGP is from a time when all operators knew each other. It contains no proof that an announcement is true. Protection is added around it, and works better the more networks take part.',
+    { type: 'concepts', items: [
+      { name: 'Hijack', body: 'Somebody announces addresses of another. Noticed by services that watch announcements from many places and raise an alarm for your prefixes. Limited by networks that drop invalid origins. Limited by networks that drop invalid origins, which works only if you publish a ROA. That stops most mistakes, and not an attacker who puts your number at the end of the path.' },
+      { name: 'Leak', body: 'True routes in the wrong direction. Noticed by a sudden rise in prefixes and traffic. Limited by a maximum number of prefixes. Prevented by filters on both sides.' },
+      { name: 'Attack on the session', body: 'Somebody tries to break off the conversation between two routers. Limited by authentication and by a TTL check that accepts only packets from the direct neighbour.' },
+      { name: 'Encryption above it', body: 'A hijacker can receive your traffic. With TLS they still cannot read it or pretend to be the server, unless they also obtain a certificate.' },
+    ] },
+    ...technically('The generalized TTL security mechanism uses a simple fact: a packet that arrives with a time to live of 255 cannot have passed any router. For the TCP session there is the older MD5 option and its successor, the TCP Authentication Option. A forged origin with the right number at the end of a made-up path passes the origin check. Methods that also check the relations along the path are being worked on in the IETF. Until they are common, filters built from known relations remain the main protection.'),
+  ],
+  takeaways: [
+    'The internet has no centre and no owner. Autonomous systems decide independently, and BGP carries their announcements.',
+    'An announcement names a prefix and the list of systems on the way. A system that finds itself in the list refuses it.',
+    'Contracts come before distance: customer routes are preferred to peers, and peers to paid transit.',
+    'What you learn from customers you tell everybody. What you learn from peers and providers you tell only customers.',
+    'A hijack is a false origin. A leak is a true route in the wrong direction.',
+    'RPKI checks who may announce a prefix. It does not check the path, so filters remain necessary.',
+  ],
+  check: { questions: [
+    ask('prefer', 'choice', 'We reach a prefix by three ways: through a customer with a path of 4 systems, through a peer with 2, through transit with 2. Which one is usual?',
+      wrong('The peer, because its path is the shortest and free', 'Length is compared only if the preference is equal.'),
+      right('The customer, although its path is the longest', 'The customer pays for the traffic. The local preference expresses that, and it is compared first.'),
+      wrong('The transit, because it leads to the whole internet', 'It costs money, so it is the last choice.')),
+    ask('invalid', 'concept', 'A ROA says: 203.0.113.0/24, maximum length 24, AS 64496. An announcement for 203.0.113.0/25 from AS 64496 arrives. What is its state?',
+      wrong('Valid, because the AS is right', 'The AS is right, and the prefix is longer than allowed.'),
+      wrong('NotFound, because no ROA names a /25', 'A ROA covers the range. NotFound is only for ranges about which nothing is stated.'),
+      right('Invalid', 'The range is covered and the length does not fit. This stops more precise false announcements.')),
+    ask('half', 'scenario', 'Your service runs, and all of its servers are healthy. From some countries it cannot be reached, and a monitoring service reports a new announcement for a /24 inside your /22 from an unknown AS. What is the best first step?',
+      right('Announce the same /24 yourself and contact the other network and its providers', 'With the same length your own route competes again. The false one has to be withdrawn at its source.'),
+      wrong('Restart the servers', 'They are not the problem. The packets do not arrive.'),
+      wrong('Lower the TTL of your DNS records', 'The names are right. It is the way to the address that is wrong.')),
+    ponder('loop', 'concept', 'How does BGP prevent packets from running in circles between networks, although nobody has a map?', 'Every announcement carries the full list of autonomous systems it has passed. Before a system accepts an announcement, it looks for its own number in the list. If it is there, the way would lead back through itself, so the announcement is refused. Because every system does this, no accepted way contains the same system twice. The list also tells each system how long the way is, and gives it something to filter by. Inside one system the path does not grow, so there another rule is needed: what was learned by iBGP is not passed on by iBGP.'),
+    ponder('filter', 'practice', 'You connect a customer with AS 64499 and the prefix 198.51.100.0/24. Write down, in words, the import and export rules for this neighbour.', 'Import: accept only 198.51.100.0/24, and only if the path ends in 64499. Refuse everything else. Set a high local preference, because it is a customer. Close the session if more than, say, 5 prefixes arrive. Check the origin and drop what is invalid. Export: send the customer everything we know, or only a default route if that is what was agreed. Tell all our peers and providers about the customer’s prefix. In addition I would ask the customer to publish a ROA and agree on whom to call at night.'),
+  ] },
+  related: [
+    { label: 'Announce a route', to: '/lab/internet/bgp-announcements', why: 'Seven networks, their contracts, one leak and one hijack.' },
+    { label: 'Who announces what to whom', to: '/visualizations/bgp-paths', why: 'Watch the notices spread.' },
+    { label: 'How the internet is built', to: '/learn/internet-infrastructure', why: 'The cables, exchanges and contracts behind the notices.' },
+    { label: 'Dynamic routing protocols', to: '/learn/dynamic-routing-protocols', why: 'The same task inside one organisation.' },
+    { label: 'TLS and certificates', to: '/learn/tls-and-certificates', why: 'Why a wrong way does not have to mean a lost secret.' },
+  ],
+  references: [
+    cite('bgp', 'Messages, attributes, the decision process and port 179.'),
+    cite('bgpOps', 'Filters, session protection and limits that operators are advised to use.'),
+    cite('routeLeaks', 'What a route leak is, with six types.'),
+    cite('rov', 'Valid, Invalid and NotFound, and what origin validation does not check.'),
+    cite('ripeRpki', 'How holders of addresses use RPKI.'),
+    cite('cloudflareBgp', 'A gentle introduction with pictures.'),
+  ],
+} satisfies Lesson

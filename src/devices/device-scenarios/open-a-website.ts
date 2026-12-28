@@ -43,5 +43,24 @@ export default {
   A-->>S: Done
   S-->>B: 200, here is the page` }] },
   ],
+  network: {
+    devices: [
+      { name: 'Your computer', job: 'Asks for the name, opens the connection, checks the certificate.', to: '/how-things-work/laptop' }, { name: 'Router at home', job: 'Passes the packets on, with its own address on them.', to: '/how-things-work/wifi-router' },
+      { name: 'Routers on the way', job: 'Each knows the next step only.', to: '/how-things-work/enterprise-router' }, { name: 'Web server', job: 'Holds the certificate, and answers or asks the program behind it.', to: '/how-things-work/rack-server' },
+    ],
+    protocols: [
+      { name: 'DNS', job: 'From the name to an address.', to: '/networks/protocols#dns' }, { name: 'IP and BGP', job: 'The way there, one network after the other.', to: '/networks/protocols#bgp' }, { name: 'TCP or QUIC', job: 'Everything arrives, and in order.', to: '/networks/protocols#tcp' },
+      { name: 'TLS', job: 'Secret, unchanged, and from the right server.', to: '/networks/protocols#tls' }, { name: 'HTTP', job: 'The question and the answer.', to: '/networks/protocols#http' },
+    ],
+    boundaries: [
+      { between: 'Your home and the internet', guard: 'The router. It lets answers in, and no strangers.' }, { between: 'You and everybody on the way', guard: 'TLS. They see which server you talk to and how much, not what.' },
+      { between: 'The internet and the program', guard: 'The web server at the front. It passes on only what it understands.' }, { between: 'The program and the database', guard: 'A network of its own, and an account that may do only what the program needs.' },
+    ],
+    failures: [
+      { what: 'The name server does not answer', shows: 'No website opens at all, but a game or a call that is already running goes on.', look: 'Ask for a name with `nslookup`, then ask another resolver.' }, { what: 'The certificate has expired', shows: 'A warning over the whole page.', look: 'The date in the certificate, and the clock of your own computer.' },
+      { what: 'The program behind the server fails', shows: 'Error 502, 503 or 500, and it arrives at once.', look: 'Nothing on your side. A number that begins with 5 means that the server is at fault.' }, { what: 'A file is missing', shows: 'Error 404.', look: 'The address you typed, or the link that led you there.' },
+    ],
+    troubleshooting: ['Does another website open? If so, your line is fine.', 'Does the name lead to an address? If not, look at DNS.', 'Does the address answer on port 443? If not, something on the way or at the server blocks it.', 'Is there a warning about the certificate? Check the date first.', 'Which number came back? 4 at the front concerns your request, 5 the server.'],
+  },
   references: [cite('dns', 'From names to addresses.'), cite('tcp', 'The greeting and the order of data.'), cite('tls', 'Certificates and keys.'), cite('http', 'Requests, answers and their numbers.'), cite('quic', 'The newer transport.'), cite('http3', 'HTTP over QUIC.'), cite('bgp', 'How networks exchange routes.')],
 } satisfies DeviceScenario

@@ -1,0 +1,57 @@
+import { cite } from '@/content/sources'
+import { protocol } from './write'
+
+export default [
+  protocol('dns', [
+    'A program asks its resolver: which address has www.example.com?',
+    'If the resolver remembers the answer, and its time has not run out, it replies at once.',
+    'If not, it asks a root server, which names the servers for com. Those name the servers for example.com.',
+    'One of these knows the answer, and gives it with a time to live.',
+    'The resolver keeps it for that long, and passes it on.',
+  ], [['Identifier, 2 bytes', 'joins the answer to the question'], ['Flags, 2 bytes', 'question or answer, recursion wanted, result code'], ['Four counters, 8 bytes', 'how many entries the four parts hold'], ['Question', 'name, type and class'], ['Answer, authority, additional', 'records with name, type, time to live and data']],
+  'Before almost everything else that a device does on the internet.',
+  'Classic DNS is readable for everyone on the way, and an answer can be forged. DNSSEC proves answers, and encrypted DNS hides the question. They solve two different problems.',
+  '“No such name” is an answer, and a time-out is none. Ask a second resolver to tell a fault of the name from a fault of the resolver. After a change, old answers live on until their time runs out.',
+  [cite('dnsConcepts', 'Names, zones, resolvers.'), cite('dnsTerms', 'Today’s words and roles.'), cite('dnssec', 'Signed answers.')], '/visualizations/dns-lookup'),
+  protocol('encrypted-dns', [
+    'The device knows a resolver that offers it, by its settings or because the network said so.',
+    'It opens a TLS connection to it, on a port of its own (DoT) or like any website (DoH).',
+    'It checks the certificate, if it knows which name to expect.',
+    'The same questions and answers as ever travel inside. The connection stays open for the next ones.',
+  ], [['DoT, TCP 853', 'two bytes of length, then the ordinary DNS message'], ['DoH, HTTPS 443', 'the ordinary DNS message as the body of a request, of type `application/dns-message`'], ['Path in DoH', 'often `/dns-query`, as the operator says']],
+  'On phones and in browsers, above all in networks that you do not trust.',
+  'It hides questions from the café and from your provider, and shows them to the operator of the resolver instead. It does not prove that the answers are true, and the address you connect to afterwards stays visible.',
+  'If names of a company or a home stop working, the browser may be asking an outside resolver that does not know them. DoT is easy for a network to block, DoH is not.',
+  [cite('dot', 'DNS over TLS.'), cite('doh', 'DNS over HTTPS.')], '/learn/how-dns-works'),
+  protocol('dhcp', [
+    'A new device has no address. It calls out to everyone: is there a DHCP server?',
+    'Each server offers an address and its conditions.',
+    'The device asks for one of the offers, again by calling out, so that the other servers know they were not chosen.',
+    'The server confirms, with mask, gateway, name servers and the length of the lease.',
+    'After half the time the device asks for more, directly and without fuss.',
+  ], [['Operation, 1 byte', '1 from the device, 2 from the server'], ['Transaction number, 4 bytes', 'joins the messages of one conversation'], ['Your address, 4 bytes', 'what the server offers or confirms'], ['Hardware address, 16 bytes', 'whom it is for'], ['Options', 'kind of message (53), mask (1), router (3), name servers (6), length of the lease (51)']],
+  'In nearly every network, at home and at work.',
+  'Whoever answers first is believed. Switches can allow server messages only from the port of the real server.',
+  'An address that begins with 169.254 means that no server answered. Look at the cable, the VLAN and the server, and at whether any addresses are left to lend.',
+  [cite('dhcp', 'The messages and their order.')], '/lab/networking/dhcp-assignment'),
+  protocol('dhcpv6', [
+    'A router’s announcement says that DHCPv6 should be asked: for addresses, or only for other settings.',
+    'The device calls a group that all servers belong to, from its link-local address.',
+    'A server advertises an address or a whole prefix. The device requests it, and gets a reply.',
+    'A home router asks the provider for a prefix in this way, and announces parts of it inside.',
+  ], [['Message type, 1 byte', '1 solicit, 2 advertise, 3 request, 7 reply, and others'], ['Transaction ID, 3 bytes', 'joins the messages of one exchange'], ['Options', 'each with a type, a length and a value'], ['DUID, an option', 'an identifier of the device. It is often made from a hardware address, and must not be read as one']],
+  'In companies that want to know who has which address, and between providers and home routers.',
+  'As with DHCP, block server messages from ports of users.',
+  'The default route never comes from DHCPv6. It comes from the router’s announcement. Not every system asks for addresses by DHCPv6, so test with the devices you have.',
+  [cite('dhcpv6', 'The current standard.'), cite('ipv6Nodes', 'What an IPv6 device has to support.')], '/learn/ipv6'),
+  protocol('ntp', [
+    'A device notes its time and sends a question to a time server.',
+    'The server notes when the question came and when the answer left.',
+    'The device notes when the answer arrived. From four times it calculates the delay and the error of its own clock.',
+    'It asks several servers again and again, sorts out those that disagree with the rest, and corrects its clock gently.',
+  ], [['Leap, version, mode, 1 byte', 'warning of a leap second, version 4, client or server'], ['Stratum, 1 byte', '1 has its own clock, 2 asks a 1, and so on'], ['Root delay and dispersion', 'how good the source is'], ['Four times of 8 bytes', 'when the server’s clock was last set, when the question left, when it came, when the answer left. Seconds since 1900, and fractions. The arrival of the answer is noted by the device itself'], ['Whole message', '48 bytes without extensions']],
+  'On every computer. Certificates, logs and logins need the right time.',
+  'A wrong clock can make expired certificates look valid. Use several servers, and authenticated time (NTS) where it is offered.',
+  'A computer that calls every website unsafe often has only a wrong clock. If the time jumps, ask which servers it uses and whether UDP 123 gets through.',
+  [cite('ntp', 'The calculation and the message.')], '/learn/application-protocols'),
+]

@@ -1,8 +1,15 @@
+import { getFault } from '@/networks/faults/catalogue'
+import { networkAreaIds } from '@/networks/areas/ids'
+import { getNetworkProject } from '@/networks/projects/catalogue'
+import { hasProtocol } from '@/networks/protocols/catalogue'
+import { hasNetworkTable } from '@/networks/tables/catalogue'
+import { hasNetworkTool } from '@/networks/tools/catalogue'
 import { getSystemProject } from '@/systems/projects/catalogue'
 import { systemAreaIds } from '@/systems/areas/ids'
 import { hasTable } from '@/systems/tables/catalogue'
 import { hasTool } from '@/systems/tools/catalogue'
 import { getCase } from '@/devices/device-case-studies'
+import { getScenario } from '@/devices/device-scenarios'
 import { getDevice, getLab, getLesson, getTopic, sectionTitles } from '@/content'
 import { getExperiment, getRoom } from '@/labs/experiments'
 import { getVisualization } from '@/visualizations'
@@ -18,7 +25,13 @@ export function resolves(href: string): boolean {
     case 'learn': return !!getLesson(a) && (!hash || (hash in sectionTitles && getLesson(a)!.sections.includes(hash as never)))
     case 'explore': return !!getTopic(b) && getTopic(b)!.domain === a
     case 'visualizations': return !!getVisualization(a)
-    case 'how-things-work': return a === 'case-studies' ? !!getCase(b) : !!getDevice(a)
+    case 'how-things-work': return a === 'case-studies' ? !!getCase(b) : a === 'scenarios' ? !!getScenario(b) : !!getDevice(a)
+    case 'networks':
+      if (a === 'tables') return !b && (!hash || hasNetworkTable(hash))
+      if (a === 'tools') return !b && (!hash || hasNetworkTool(hash))
+      if (a === 'protocols') return !b && (!hash || hasProtocol(hash))
+      if (!a || (['projects', 'references', 'calculator', 'troubleshoot'].includes(a) && !b)) return true
+      return a === 'areas' ? networkAreaIds.includes(b as never) : a === 'projects' ? !!getNetworkProject(b) : a === 'troubleshoot' && !!getFault(b)
     case 'systems':
       if (a === 'tables') return !b && (!hash || hasTable(hash))
       if (a === 'tools') return !b && (!hash || hasTool(hash))

@@ -31,3 +31,5 @@
 .stepList h3 { font-size: 1.2rem; }
 .stepList h3::before { counter-increment: step; content: counter(step) '. '; color: var(--tone); }
 .stepList p { max-width: 72ch; }
+
+.plan { padding: var(--s4); border-radius: var(--r-md); background: var(--sunken); max-width: 820px; }

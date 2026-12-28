@@ -1,0 +1,157 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'udp-and-quic',
+  intro: {
+    what: 'The User Datagram Protocol, [[udp|UDP]], sends single messages and promises nothing. [[quic|QUIC]] is a newer protocol that uses UDP as a plain envelope and builds inside it what TCP and TLS do together: reliability, order and encryption.',
+    why: 'TCP is excellent if everything must arrive in order. A call does not want that, because a word from two seconds ago is useless. And a modern web page wants something in between: many things at once, all of them complete, none of them waiting for another.',
+    problem: 'TCP lives inside operating systems and is inspected by countless boxes on the way. Hardly anything in it can be changed any more. A better transport had to look like something that already passes everywhere.',
+    where: 'UDP: names, time, calls, games, address assignment. QUIC: many large websites, video and apps, usually without anyone noticing.',
+    engineer: 'Choosing a transport is choosing what happens when a packet is lost. If you can answer that question for your application, the choice is easy.',
+  },
+  simple: [
+    { type: 'statement', text: 'There are two ways to send ten postcards. You can drop them in the letter box and hope, or you can number them and wait for confirmation.' },
+    'UDP is the letter box. Each card has an address and a door number, called a port. It leaves at once, without a greeting. Perhaps it arrives, perhaps it does not, perhaps the second arrives before the first. Nobody tells you.',
+    'That sounds bad and is often exactly right. If you ask a name server for an address, one card goes out and one comes back. If nothing comes, you simply ask again. In a call, a lost card is 20 milliseconds of sound. You hear a tiny crackle. Had the call waited for a repetition, everything after it would be late too.',
+    'Now think of a web page with thirty pictures. You want all of them complete. Under the older rules, all thirty travel in **one** queue. If one packet of the first picture gets lost, the twenty-nine others wait behind it, even if they have already arrived. It is like one till in a supermarket where the first customer has forgotten their purse.',
+    'QUIC opens thirty tills. Each picture has a line of its own. If something is missing in one, only that one waits. The others go on.',
+    'And QUIC speaks in sealed envelopes from the beginning. Greeting and secret key are agreed on in the same moment, so the first page arrives one trip earlier. From outside, it looks like ordinary UDP.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Datagram', body: 'One message of UDP. It arrives whole or not at all, and it has nothing to do with the one before.' },
+      { name: 'Stream', body: 'One ordered sequence of bytes inside a QUIC connection. There can be many, and they do not wait for each other.' },
+      { name: 'Head-of-line blocking', body: 'Everything waits because the first in the line is missing.', term: 'head-of-line' },
+      { name: 'Connection ID', body: 'A number by which both sides recognise a QUIC connection, whatever address the packets come from.' },
+      { name: 'Round trip', body: 'The time until an answer is back. A handshake costs one or more.', term: 'round-trip-time' },
+      { name: 'TLS', body: 'The method for agreeing on keys and proving who the server is. In QUIC it is a fixed part.', term: 'tls' },
+    ] },
+    '**When is UDP the better choice?** When a repetition would come too late, as with speech and games. When one question and one answer are all there is, as with names and time. When a message goes to many at once, since a TCP connection always has exactly two ends. And when a program wants to do the repeating itself, in its own way. QUIC is the most prominent example of that.',
+    { type: 'table', id: 'transport-protocols' },
+  ],
+  inside: [
+    'A browser fetches a style sheet and two pictures over one connection. A packet of the first picture gets lost. Compare what happens at the receiver.',
+    { type: 'walk', title: 'One lost packet, three files', diagram: {
+      label: 'A server sends three files. In the upper row they share one TCP connection, in the lower row they travel in three QUIC streams. Both lead to the browser.',
+      nodes: { srv: ['Server', 0, 0, 'code'], tcp: ['One TCP stream', 1, 0, 'connection'], tbuf: ['Waiting room', 2, 0, 'logic'], page: ['Browser', 3, 0, 'machines'], srv2: ['Server', 0, 1, 'code'], quic: ['QUIC, three streams', 1, 1, 'connection'], qbuf: ['Three small ones', 2, 1, 'logic'], page2: ['Browser', 3, 1, 'machines'] },
+      links: ['srv>tcp', 'tcp>tbuf', 'tbuf>page', 'srv2>quic', 'quic>qbuf', 'qbuf>page2'],
+      frames: [{ name: 'HTTP/2 over TCP', from: [0, 0], to: [3, 0] }, { name: 'HTTP/3 over QUIC', from: [0, 1], to: [3, 1] }],
+    }, steps: [
+      { title: 'All three set off', body: 'The packets of the three files are mixed: a little of each in turn. In both cases one packet with a piece of picture 1 is lost.', at: ['srv', 'tcp', 'srv2', 'quic'] },
+      { title: 'Above: everybody waits', body: 'TCP sees only one long row of bytes. There is a gap. All that follows it stays in the waiting room, also the finished style sheet.', technical: 'HTTP/2 knows its streams, but TCP below it does not. The kernel gives no byte after the gap to the browser.', at: ['tbuf', 'tcp'] },
+      { title: 'Below: one waits', body: 'QUIC knows which stream the gap belongs to. Style sheet and picture 2 are handed over at once.', technical: 'Each STREAM frame carries a stream number and a position. Order is only promised within one stream.', at: ['qbuf', 'quic', 'page2'] },
+      { title: 'The repetition', body: 'After about one round trip the missing piece arrives. Above, everything comes free at once. Below, only picture 1 was late.', technical: 'QUIC does not send the old packet again. It puts the lost frames into a new packet with a new number. So an answer always tells clearly which one it confirms.', at: ['tcp', 'tbuf', 'page', 'quic', 'qbuf', 'page2'] },
+    ] },
+    'On a good line without loss, there is hardly any difference. The advantage grows with loss and with distance, for example in a train.',
+    { type: 'code', language: 'text', title: 'What stands on the outside', code: 'UDP header, 8 bytes, complete:\nbytes 0-1   source port\nbytes 2-3   destination port\nbytes 4-5   length, header included\nbytes 6-7   checksum\n\nQUIC, short header, inside UDP:\nbyte  0     flags, most of them hidden\nbytes 1-n   connection ID of the receiver, 0 to 20 bytes\n1-4 bytes   packet number, hidden\nthe rest    frames, encrypted', notes: [
+      { line: 5, text: 'Over IPv4 a sender may leave it out and write 0. Over IPv6 it is required.' },
+      { line: 9, text: 'The only thing that a router or load balancer can still use to recognise the connection.' },
+      { line: 10, text: 'Even the number of the packet is masked, so that nobody on the way can count along.' },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      'What happens when you leave the house while a video is loading? The phone changes from Wi-Fi to the mobile network and gets a new address. A TCP connection is known by its addresses, so it breaks. The app has to begin again. A QUIC connection has a number. The phone goes on sending from its new address, and the server recognises the number. This is called **connection migration**.',
+      'Before the server believes the new address, it sends a small riddle there and waits for the answer. Otherwise somebody could have a video sent to a stranger.',
+      'Is QUIC always faster? No. In a good office network you will not notice it. It costs more computing work, because each packet is encrypted separately, and often outside the operating system. And some company networks block UDP. Then browsers use the older way without a word, and that is why you never see an error message about it.',
+      { type: 'expand', title: 'What is “0-RTT”?', text: 'If you were on a site before, your browser can use a key from last time and send its first question together with the greeting. That saves a whole trip. There is a price: somebody could record that first message and play it to the server again. So it may only be used for questions that do no harm when they are asked twice, such as fetching a page. Paying a bill is not among them.' },
+    ),
+    ...technically(
+      '**Handshake.** TCP needs one round trip and TLS 1.3 another before the first request. QUIC carries the TLS 1.3 handshake in its own packets, so both are done in one. With 0-RTT, a returning client can even send data in its first flight. This data has no protection against replay, therefore only idempotent requests belong there.',
+      '**Built-in TLS.** QUIC uses the handshake of TLS 1.3 and its keys, and not its record layer. The packets are protected by QUIC itself. An unencrypted QUIC does not exist. After the handshake even acknowledgements are encrypted, which TCP cannot offer.',
+      '**Amplification.** The first datagram of a client must be at least 1,200 bytes long. This proves that the way can carry such a size, and it makes abuse less attractive. Until the server has checked the address of the client, it sends at most three times as much as it has received.',
+      '**Streams and limits.** Streams can be opened by both sides and may be one-way. There is flow control for each stream and another for the connection as a whole. Congestion control is shared, because all streams use the same path. The specification describes a method similar to that of TCP, and implementations may use others.',
+      '**Migration.** Both sides give each other a supply of connection IDs. When a client moves, it takes a fresh one, so that an observer cannot link the old and the new place. The other side checks the new path with a PATH_CHALLENGE, which has to be answered with the same random data.',
+      'How likely is it that something is lost at all? For a page of n packets and a loss rate p, the chance that at least one is missing is higher than intuition says:',
+      { type: 'formula', tex: 'P = 1 - (1 - p)^{n}', inputs: [
+        { symbol: 'p', name: 'share of packets that are lost', unit: '', min: 0.0001, max: 0.1, value: 0.01, log: true },
+        { symbol: 'n', name: 'packets needed for the page', unit: '', min: 10, max: 3000, value: 200, log: true },
+      ], result: { symbol: 'P', name: 'chance that at least one is lost', unit: '%', of: (v) => 100 * (1 - (1 - v.p) ** v.n) }, say: (_v, r) => (r > 50 ? 'More often than not, something is missing. With a single ordered stream, everything behind the gap would wait for one round trip.' : 'Most of the time everything arrives, and both protocols look the same.') },
+      'Losses usually come in groups and not evenly, so real networks behave more kindly to some pages and worse to others. The formula shows the order of magnitude.',
+      '**Fallback.** A server announces HTTP/3 with a header line, `Alt-Svc: h3=":443"`, or with a DNS record. Until then, and whenever UDP does not get through, the browser uses HTTP/2 over TCP. Many try both at once and keep the winner.',
+      '**Below it all.** With UDP the application is responsible for not flooding the network. A program that sends as fast as it can pushes everybody else aside. Every serious protocol on UDP therefore limits itself.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Name lookup', body: 'One small question and one answer. A TCP handshake would take longer than the whole conversation.' },
+      { title: 'Video call', body: 'Sound and pictures over UDP. A lost piece is guessed from its neighbours.', to: '/how-things-work/smartphone' },
+      { title: 'Film', body: 'A film can wait, because a buffer is filled in advance. So it uses HTTP over TCP or QUIC, and everything arrives.', to: '/how-things-work/smart-tv' },
+      { title: 'Game', body: 'The position of a player from half a second ago interests nobody. Only the newest one counts.' },
+      { title: 'Small sensor', body: 'A battery device wakes, sends one datagram and sleeps again. A connection would keep it awake.', to: '/how-things-work/iot-sensor' },
+    ] },
+  ],
+  parts: [
+    'The layers of HTTP/3 beside those of HTTP/2. The same work, divided differently.',
+    { type: 'explorer', diagram: {
+      label: 'Two stacks. On the left HTTP/2, TLS and TCP on IP. On the right HTTP/3, QUIC with TLS inside, and UDP on IP.',
+      nodes: { h2: ['HTTP/2', 0, 0, 'code'], tls: ['TLS', 0, 1, 'connection'], tcp: ['TCP', 0, 2, 'connection'], h3: ['HTTP/3', 2, 0, 'code'], quic: ['QUIC', 2, 1, 'connection'], hs: ['TLS 1.3 handshake', 3, 1, 'connection'], udp: ['UDP', 2, 2, 'connection'], ip: ['IP', 1, 3, 'connection'] },
+      links: ['h2<>tls', 'tls<>tcp', 'tcp<>ip', 'h3<>quic', 'quic<>hs', 'quic<>udp', 'udp<>ip'],
+    }, components: [
+      { id: 'h2', name: 'HTTP/2', purpose: 'Divides one connection into many requests.', how: 'It cuts requests and answers into frames and mixes them.', technical: 'Has streams of its own, which TCP below cannot see.', inputs: 'Requests', outputs: 'Frames', connects: 'TLS', topic: 'http-https' },
+      { id: 'tls', name: 'TLS', purpose: 'Encrypts what TCP carries.', how: 'A handshake after the handshake of TCP.', inputs: 'Frames', outputs: 'Encrypted records', connects: 'HTTP/2 and TCP', topic: 'tls' },
+      { id: 'tcp', name: 'TCP', purpose: 'Reliable and in order.', how: 'Lives in the operating system.', technical: 'Its header is readable by everybody, and some boxes on the way depend on it. That makes it hard to change.', inputs: 'Records', outputs: 'Segments', connects: 'TLS and IP', topic: 'tcp-udp' },
+      { id: 'h3', name: 'HTTP/3', purpose: 'The same requests, one stream for each.', how: 'It leaves the division into streams to QUIC.', technical: 'Header compression is called QPACK. The one of HTTP/2 depends on strict order and would bring the waiting back.', inputs: 'Requests', outputs: 'Streams', connects: 'QUIC', topic: 'quic' },
+      { id: 'quic', name: 'QUIC', purpose: 'Reliability, streams, congestion control and encryption in one.', how: 'Usually part of the application, so it can be renewed together with a browser.', inputs: 'Streams', outputs: 'Protected packets', connects: 'HTTP/3, TLS and UDP', topic: 'quic', fails: 'If UDP is blocked, the application falls back to TCP.' },
+      { id: 'hs', name: 'TLS 1.3 handshake', purpose: 'Agrees on keys and proves who the server is.', how: 'Its messages travel in QUIC packets.', inputs: 'Certificate and key shares', outputs: 'Keys for QUIC', connects: 'QUIC', topic: 'tls' },
+      { id: 'udp', name: 'UDP', purpose: 'A thin envelope with two port numbers.', how: 'It passes everything on, untouched.', technical: 'Eight bytes. NAT forgets a silent UDP conversation sooner than a TCP connection, so QUIC sends a sign of life if needed.', inputs: 'Packets of QUIC', outputs: 'Datagrams', connects: 'QUIC and IP', topic: 'tcp-udp' },
+      { id: 'ip', name: 'IP', purpose: 'Finds the way.', how: 'It does not care what is inside.', inputs: 'Segments and datagrams', outputs: 'Packets', connects: 'Both stacks', topic: 'ip-addressing' },
+    ] },
+  ],
+  system: [
+    'A worked fault. In an office, a website takes three seconds until anything appears. The program used there tries QUIC first, and TCP only when that has failed. At home and with a phone it is quick. After the first page, everything is fine in the office too.',
+    { type: 'mermaid', label: 'Sequence: the browser tries QUIC over UDP, the office firewall drops it silently, and after waiting the browser opens a TCP connection that works.', caption: 'Silence costs time. A clear refusal would have cost nothing.', code: 'sequenceDiagram\n  participant B as Browser\n  participant F as Office firewall\n  participant S as Server\n  B->>F: QUIC, UDP port 443\n  Note over F: dropped without a word\n  B->>F: QUIC again\n  Note over B: no answer, give up\n  B->>S: TCP, SYN to port 443\n  S-->>B: SYN and ACK\n  B->>S: TLS and HTTP/2\n  S-->>B: the page' },
+    'What do you test? `curl --http2 -v` fetches the page at once, so name, way and server are fine. The browser’s network view shows a first attempt with HTTP/3 that never gets an answer. The firewall log shows drops for UDP port 443.',
+    'What was it? A rule that allowed only TCP to the web. There are two proper repairs. Allow UDP 443 as well, or refuse it with an ICMP message, so that browsers notice at once. Which one is right is a decision about what the office wants to inspect. The worst choice is the silent one.',
+  ],
+  security: [
+    'With UDP nobody checks whether a sender address is genuine, because there is no handshake. That has consequences for every service that answers to a single packet.',
+    { type: 'concepts', items: [
+      { name: 'Reflection and amplification', body: 'Somebody sends small questions with the forged address of a victim, and servers send large answers there. Noticed as a flood of answers nobody asked for. Limited by answering less and only to known clients. Prevented by providers that let no forged senders out, and by protocols such as QUIC that check the address first.' },
+      { name: 'Open services', body: 'A name or time server for your home should not answer the whole internet. Look at which UDP ports listen: `ss -uln`.' },
+      { name: 'No secrets in plain UDP', body: 'Whoever is on the way can read and forge datagrams. If the content matters, use DTLS, QUIC or an encrypted tunnel.' },
+      { name: 'Less to see for guards', body: 'QUIC hides more than TCP with TLS. Equipment that used to measure or filter by header sees only a server address and a volume. Networks that must inspect traffic have to do it on the devices.' },
+    ] },
+    ...technically('A server can force a QUIC client to prove its address before it spends any work, with a Retry packet that contains a token. The connection IDs are chosen so that they reveal nothing about the user. One bit in the header, the spin bit, may flip once for each round trip, so that operators can still measure delay. Its use is optional.'),
+  ],
+  takeaways: [
+    'UDP sends single messages with eight bytes of header and promises neither delivery nor order.',
+    'It fits where late is as bad as lost, where one question gets one answer, and where many should hear at once.',
+    'QUIC runs inside UDP and offers reliable streams that do not wait for each other.',
+    'Transport and TLS handshake are one step in QUIC, so the first answer comes one round trip earlier.',
+    'A QUIC connection is recognised by an ID and survives a change of network.',
+    'If UDP is blocked, browsers fall back to TCP. Everything works, a little more slowly.',
+  ],
+  check: { questions: [
+    ask('pick', 'choice', 'You write a program that sends the temperature every second to a screen. Old values are worthless. What fits best?',
+      right('UDP, with a counter in each message', 'A lost value is replaced a second later. The counter shows gaps and wrong order.'),
+      wrong('TCP, because no value may be lost', 'A lost value would hold up all newer ones until it is repeated, although nobody needs it any more.'),
+      wrong('A new TCP connection for each value', 'Three packets of greeting for four bytes of content, every second.')),
+    ask('hol', 'concept', 'HTTP/2 can already send many files at once over one connection. Why does a lost packet still hold up all of them?',
+      wrong('Because HTTP/2 sends the files one after the other', 'It mixes them. That is its main improvement.'),
+      right('Because TCP below it delivers bytes only in order and does not know about files', 'The streams of HTTP/2 are invisible to TCP, so a gap stops everything behind it.'),
+      wrong('Because the server stops sending', 'It goes on. The data waits at the receiver.')),
+    ask('move', 'scenario', 'During a download over HTTP/3 you leave the Wi-Fi, and the phone switches to the mobile network. What happens?',
+      wrong('The connection breaks, because the address changed', 'That would be so with TCP, whose connections are defined by addresses and ports.'),
+      wrong('The download goes on without any check', 'The server first makes sure that the new address really answers.'),
+      right('It can go on, recognised by its connection ID after the new path was checked', 'This is connection migration, provided that both sides support it.')),
+    ponder('page', 'practice', 'The server is 50 ms away, there and back. How long does it take until the first byte of a page arrives with TCP and TLS 1.3, with QUIC, and with QUIC and 0-RTT? Leave out the name lookup and the work of the server.', 'With TCP one round trip opens the connection, one agrees on the keys, and one carries request and answer: three times 50, so 150 ms. With QUIC the first two are one: 100 ms. With 0-RTT the request travels with the greeting, so the answer is there after 50 ms. On a line with 200 ms round trip the difference would be 600, 400 and 200 ms. This is why it matters more for distant servers. For a site with a copy in your town it hardly matters at all.'),
+    ponder('why', 'concept', 'Why was the new transport built on UDP, and not as a protocol of its own directly on IP?', 'Because it had to pass through the networks that exist. Home routers translate addresses by means of ports and know only TCP and UDP. Many firewalls drop every other protocol number. A new one directly on IP would have failed in a large part of the world. UDP passes, adds only eight bytes and does nothing on its own. In addition, the protocol can live inside the application, so that it is renewed with each browser and does not have to wait for new operating systems. Because nearly everything in it is encrypted, boxes on the way cannot begin to depend on its details, and it stays changeable.'),
+  ] },
+  related: [
+    { label: 'One lost packet, two protocols', to: '/visualizations/quic-and-tcp', why: 'Lose a packet yourself and watch who waits.' },
+    { label: 'TCP or UDP?', to: '/lab/internet/tcp-or-udp', why: 'A file and a call over the same bad line.' },
+    { label: 'Send without asking: UDP', to: '/lab/networking/udp-messages', why: 'See who notices a lost message.' },
+    { label: 'TCP in depth', to: '/learn/tcp-in-depth', why: 'What QUIC took over, and what it left behind.' },
+    { label: 'HTTP and the web', to: '/learn/http-and-the-web', why: 'What travels in the streams.' },
+  ],
+  references: [
+    cite('udp', 'The header of eight bytes and the optional checksum.'),
+    cite('quic', 'Streams, connection IDs, migration, the minimum of 1,200 bytes and the limit of three times.'),
+    cite('quicTls', 'How TLS 1.3 is used inside QUIC.'),
+    cite('quicRecovery', 'Loss detection and congestion control.'),
+    cite('http3', 'HTTP over QUIC, QPACK and the announcement with Alt-Svc.'),
+  ],
+} satisfies Lesson

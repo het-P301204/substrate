@@ -6,6 +6,7 @@ import { usePage } from '@/lib/hooks'
 import { useStore } from '@/lib/store'
 import { Blocks } from '@/components/lesson/Blocks'
 import { References } from '@/components/lesson/References'
+import { NetworkSection } from '@/devices/device-explorer/NetworkSection'
 import { Expand } from '@/components/ui/blocks'
 import { ButtonLink, Segmented } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
@@ -33,6 +34,7 @@ function Page({ scenario, about }: { scenario: DeviceScenario; about: ScenarioSu
           <Blocks mode={mode} blocks={scenario.intro} />
           <ScenarioPlayer scenario={scenario} mode={mode} />
           {scenario.after.map((x) => <section key={x.title} className={e.stack}><h2 className={e.sub}>{x.title}</h2><Blocks mode={mode} blocks={x.blocks} /></section>)}
+          {scenario.network && <NetworkSection view={scenario.network} />}
           <h3>The devices in this story</h3>
           <ul className={e.similar}>{about.devices.flatMap((id) => getDevice(id) ?? []).map((d) => <li key={d.id}><Go to={`/how-things-work/${d.id}`} data-xray><DeviceArt device={d} xray="hover" />{d.name}</Go></li>)}</ul>
           <div className={e.next}>

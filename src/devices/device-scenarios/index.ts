@@ -1,6 +1,6 @@
 import type { DeviceScenario, ScenarioSummary } from '../types'
 
-/** Seven stories that cross from one device to the next. The text of each is its own file. */
+/** Nine stories that cross from one device to the next. The text of each is its own file. */
 export const scenarios: ScenarioSummary[] = [
   { id: 'smartwatch-day', title: 'How a smartwatch works', question: 'How does a heartbeat end up in a chart?', summary: 'From the skin on your wrist to a graph on another screen, in nine stages.', devices: ['smartwatch', 'smartphone', 'rack-server'], lessons: ['smartwatch-and-smartphone', 'how-sensors-work'], topics: ['smartwatches', 'device-to-cloud', 'bluetooth-communication'] },
   { id: 'connect-to-wifi', title: 'What happens when you connect to Wi-Fi', question: 'Why does Wi-Fi say “connected” when nothing loads?', summary: 'Finding a network, proving you may join, and getting an address. Being on Wi-Fi and being online are two different things.', devices: ['smartphone', 'wifi-router', 'modem'], lessons: ['how-wifi-works', 'connecting-to-the-internet'], topics: ['wifi-communication', 'dhcp', 'dns'] },
@@ -9,6 +9,8 @@ export const scenarios: ScenarioSummary[] = [
   { id: 'laptop-boot', title: 'How a laptop boots', question: 'What wakes up first?', summary: 'From one button to a login screen, with every stage checking the next.', devices: ['laptop', 'desktop-pc'], lessons: ['how-a-computer-boots'], topics: ['boot-sequence', 'bios-uefi', 'secure-boot'] },
   { id: 'streaming-video', title: 'How a streaming video reaches a smart TV', question: 'Why does the film start blurry and then turn sharp?', summary: 'You press one button. Thousands of small files begin to arrive from a machine near your town.', devices: ['smart-tv', 'streaming-box', 'wifi-router', 'rack-server'], lessons: ['how-wifi-works', 'connecting-to-the-internet'], topics: ['cdn', 'smart-tvs', 'http-https'] },
   { id: 'cloud-service', title: 'How a cloud service works', question: 'What is “the cloud”, when you point at it?', summary: 'One request, many machines. Switch some of them off and see why nobody notices.', devices: ['rack-server', 'storage-array', 'data-centre-rack', 'smartphone'], lessons: ['connecting-to-the-internet'], topics: ['cloud-architecture', 'high-availability', 'distributed-systems'] },
+  { id: 'enterprise-network', title: 'How a company network is built', question: 'Why can the guest not see the payroll?', summary: 'One building, four networks, two firewalls. Follow a visitor, an employee and a camera through the same cables.', devices: ['network-switch', 'access-point', 'firewall', 'enterprise-router', 'rack-server'], lessons: ['vlans-and-spanning-tree', 'firewalls-and-segmentation'], topics: ['network-architecture', 'vlans', 'network-defence'] },
+  { id: 'vpn-access', title: 'How a VPN protects remote access', question: 'How does a laptop in a café reach a server that nobody can see?', summary: 'A strange Wi-Fi, a sealed envelope, a gateway that asks who you are. And what the tunnel does not protect.', devices: ['laptop', 'access-point', 'firewall', 'rack-server'], lessons: ['vpn-and-tunnels', 'tls-and-certificates'], topics: ['vpn-tunnelling', 'secure-communication', 'network-defence'] },
 ]
 const byId = new Map(scenarios.map((x) => [x.id, x]))
 export const getScenario = (id: string) => byId.get(id)

@@ -180,3 +180,10 @@
   .boot li:last-child::before { display: none; }
   .boot li::after { top: 7px; }
 }
+
+.faults { overflow-x: auto; }
+.faults table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.94rem; }
+.faults th, .faults td { padding: var(--s3) var(--s4) var(--s3) 0; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.faults thead th { border-top: 0; font-weight: 500; font-size: var(--t-small); color: var(--text-2); }
+.faults tbody th { font-weight: 550; width: 24%; }
+.order { display: grid; gap: var(--s2); padding-left: 1.4em; list-style: decimal; max-width: 72ch; }

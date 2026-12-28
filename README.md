@@ -3,7 +3,7 @@
 A personal, interactive way to learn how technology works, from moving charge to thinking machines.
 For one learner, on one computer. No accounts, no server, no tracking.
 
-**Status:** Phases 1 to 8 complete: interface, curriculum, lesson engine, visualization engine, device explorer, Engineering Lab, hardware engineering, and computers and systems. 88 lessons, 97 visualizations, 33 devices, 7 scenarios, 16 case studies, 85 lab experiments, 35 projects, 67 handbook pages, 8 design exercises, 12 comparison tables and 19 explained tools are written. The rest of the curriculum is planned.
+**Status:** Phases 1 to 9 complete: interface, curriculum, lesson engine, visualization engine, device explorer, Engineering Lab, hardware engineering, computers and systems, and networks and internet. 125 lessons, 114 visualizations, 33 devices, 9 scenarios, 20 case studies, 100 lab experiments, 57 projects, 67 handbook pages, 8 design exercises, 39 comparison tables, 37 explained tools, 53 protocols and 9 faults to find are written. The rest of the curriculum is planned.
 **Started:** December 2026
 
 ## Run it
@@ -38,6 +38,7 @@ src/
   visualizations/  Drawings and models with a guided tour: engine, models and texts by subject.
   engineering/   Hardware engineering: areas, handbook, projects, design exercises, lifecycle and references. Typed data and tested sums.
   systems/       Computers and systems: areas, projects, comparison tables, tools and references. Typed data.
+  networks/      Networks and internet: areas, protocols, tables, tools, faults, projects and references. Typed data.
   labs/          The Engineering Lab: simulation engines, benches and experiments. Also the six quick instruments.
   pages/         One file per route
   styles/        Design tokens and global rules
@@ -55,7 +56,7 @@ Domain > Subject > Chapter > Topic > Subtopic > Lesson, as typed data in `src/cu
 | `subjects/` | One file per domain, with its subjects, chapters, topics and lesson plans |
 | `prerequisites/` | What a topic needs, what it unlocks, what is still missing |
 | `knowledge-graph/` | Every dependency with its reason, links between domains, six threads to follow |
-| `learning-paths/` | Sixteen paths, each made of modules that point at topics |
+| `learning-paths/` | Seventeen paths, each made of modules that point at topics |
 
 A topic exists once. Paths and related links point to it by id, so nothing is written twice.
 
@@ -161,9 +162,29 @@ A second way through the curriculum, at `/systems`: from a switch to a running a
 
 `systems.test.ts` checks every link down to the section, every term and short form, and that the commands only look. `visualizations/systems.test.ts` compares the models with textbook results and with the output of a real assembler.
 
+## Networks and internet
+
+A third way through the curriculum, at `/networks`: from a cable to a service that millions reach. It works like the two hubs before it. Topics and lessons stay in networking, wireless, IoT, infrastructure and security, and `src/networks/` joins them.
+
+| Folder | What it holds |
+|---|---|
+| `areas/data.ts` | Twenty-six areas, each with a level and a syllabus of 521 items in all, each with the page that explains it |
+| `protocols/` | `catalogue.ts` lists the 53 with layer, port and purpose. One file per layer: how it works, what a message is made of, security, what goes wrong |
+| `tables/`, `tools/` | 27 tables, shown in lessons with `{ type: 'table', id }` as well; 18 tools with a made-up output, how to read it, and the usual mistake |
+| `faults/` | Nine calls for help. Tests with their outputs, causes with exactly one right, repair and the shortest way |
+| `projects/` | Twenty-two projects. The same page as in `systems/`, plus requirements and a drawing |
+| `references/` | 121 documents by subject, as entries of `src/content/sources.ts` |
+
+- **The calculator** at `/networks/calculator` uses the pure functions in `src/lib/ip.ts`.
+- **A story as an engineer sees it:** the optional `network` section of a scenario lists devices, protocols, borders, failures and the order of tests.
+- **Addresses** in examples are private or reserved for documentation, and so are AS numbers and names. A test looks for others.
+- **Project programs** use the standard library of Python only, listen on 127.0.0.1 only, and were run before they were printed. No page contains a key.
+
+`networks.test.ts` checks links, sources, tables, faults, projects, all thirty experiments of the plan, and that a lesson really mentions what the syllabus says it explains.
+
 ## The Engineering Lab
 
-Eleven laboratories at `/lab`, 85 experiments, and an open bench in each. Everything is in `src/labs/`. The engines are plain TypeScript without React, so they can be tested alone.
+Twelve laboratories at `/lab`, 100 experiments, and an open bench in each. Everything is in `src/labs/`. The engines are plain TypeScript without React, so they can be tested alone.
 
 | Folder | What it holds |
 |---|---|
@@ -174,10 +195,11 @@ Eleven laboratories at `/lab`, 85 experiments, and an open bench in each. Everyt
 | `cpu-simulator/` | S16, a 16-bit teaching processor, with its assembler. `ops` in `cpu.ts` is the instruction set and its documentation |
 | `riscv/` | RV32IM, the real 32-bit RISC-V with multiplication: assembler, decoder and processor in `riscv.ts`. A test compares its machine code with that of LLVM |
 | `microcontroller/` | `language.ts` compiles a small part of Arduino-style C++ to instructions, `machine.ts` runs them, `micro.ts` joins the pins to the circuit simulator |
-| `networking/` | Frames, ARP, IP, ICMP, UDP, TCP, DHCP, DNS, NAT, VLANs and firewall rules, followed step by step |
+| `networking/` | Frames, ARP, IP, ICMP, UDP, TCP, DHCP, DNS, NAT, VLANs with trunks, spanning tree and firewall rules, followed step by step |
+| `internet/` | Ten scenes with one calculation each: `web.ts` (HTTP, TLS), `line.ts` (loss, delay, TCP or UDP), `services.ts` (tunnels, balancer, data centre), `bgp.ts`, `wifi.ts`. IPv6 comes from `src/lib/ip.ts`. Several drawings use the same models |
 | `wireless/`, `hardware-security/` | Formulas and checks in `model.ts`, scenes and their settings in `scenes.ts` |
 | `iot/`, `robotics/` | MQTT-style messages over a drawn system; a two-wheeled robot with the same language as the microcontroller |
-| `experiments/` | `rooms.ts` (the eleven labs), `catalogue.ts` (one line per experiment), `texts/` (one file per lab, loaded when opened), `play.ts` (works through an experiment without a screen) |
+| `experiments/` | `rooms.ts` (the twelve labs), `catalogue.ts` (one line per experiment), `texts/` (one file per lab, loaded when opened. The newer network experiments are in `texts/more/`), `play.ts` (works through an experiment without a screen) |
 | `code-editor/`, `persistence/` | CodeMirror with our own compilers behind it; saving, and checking of files |
 
 - **An experiment** is data. Each step has a `when` that looks at what the simulation reports, so a step ticks itself when it is really done.
@@ -211,11 +233,12 @@ Each lesson's text is its own file and loads only when it is opened, so hundreds
 
 ## What is still a prototype
 
-- 1,007 of 1,095 lessons are plans: a title, an objective and a time, marked "Planned". Times are estimates.
+- 1,009 of 1,134 lessons are plans: a title, an objective and a time, marked "Planned". Times are estimates.
 - Device interiors are representative layouts, not teardowns of real products. 3D models are built from the drawings: positions are as drawn, thickness is simplified.
 - The drone, earbuds and smart bulb have a drawing only, because they are not flat.
 - Visualizations explain; they do not measure. Each one says what it leaves out, on its own page.
 - Projects are designs to build from, not finished products. The hardware programs were compiled, and the beginner ones run in the virtual lab, but none was tried on a real board. The systems projects in Python and C were run on Windows. Those that need Linux were only compiled, and the kernel module not even that. Each page says how it was checked.
+- The network programs were run on Windows, between processes on one computer. None was tried on real network equipment, and no route, provider or measured line on these pages is real.
 - Lab models are simplified, and each one says how. The microcontroller lab is not a full Arduino or ESP32.
 
 Notes, bookmarks and progress live in this browser's local storage under the key `substrate`, and lab work under `substrate-lab`. Clearing site data removes both.

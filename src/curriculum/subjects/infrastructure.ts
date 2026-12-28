@@ -291,7 +291,7 @@ export default build('infrastructure', [
         lessons: [
           ['no-shared-now', 1, 'There is no shared “now”', 14, 'Explain why clocks and messages cannot be trusted'],
           ['copies', 2, 'Keeping copies in step', 16, 'Compare ways to replicate data'],
-          ['agreeing', 4, 'How machines agree', 20, 'Explain majority voting in outline'],
+          ['agreeing', 4, 'Distributed systems', 23, 'Explain majority voting, and what a split network forces a system to choose', 'distributed-systems'],
           ['choosing-loss', 7, 'Choosing what to give up', 16, 'Explain the choice a split network forces'],
         ],
       },

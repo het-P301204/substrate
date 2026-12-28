@@ -18,6 +18,7 @@ const benches: { [S in SimId]: ComponentType<BenchProps<S>> } = {
   cpu: lazy(() => import('../cpu-simulator/CpuBench')),
   riscv: lazy(() => import('../riscv/RiscvBench')),
   network: lazy(() => import('../networking/NetworkBench')),
+  internet: lazy(() => import('../internet/InternetBench')),
   wireless: lazy(() => import('../wireless/WirelessBench')),
   iot: lazy(() => import('../iot/IotBench')),
   robot: lazy(() => import('../robotics/RobotBench')),

@@ -33,5 +33,23 @@ export default {
     ] },
     { title: 'What distributed systems are good for', blocks: [{ type: 'concepts', items: [{ name: 'More visitors', body: 'Add servers in the evening, remove them at night.' }, { name: 'Failures', body: 'Any single machine is replaceable.' }, { name: 'Updates without a pause', body: 'One server after another gets the new version. If it misbehaves, the old ones are still there.' }, { name: 'Distance', body: 'Copies near the users save time that no faster computer could win back.' }] }, { type: 'note', title: 'And what they cost', text: 'More parts mean more ways to fail, and copies that briefly disagree. Many small services would be better off with one good server and a good backup.' }] },
   ],
+  network: {
+    devices: [
+      { name: 'Phone or browser', job: 'Knows one name, and nothing about the machines behind it.', to: '/how-things-work/smartphone' }, { name: 'Load balancer', job: 'The door for all requests. It sends them to healthy servers. Only the file storage can be reached beside it, and only with a signed link.', to: '/learn/how-websites-work' },
+      { name: 'Application servers', job: 'All alike, so each can replace the others.', to: '/how-things-work/rack-server' }, { name: 'Database and its copy', job: 'The part that must not forget.', to: '/learn/distributed-systems' }, { name: 'File storage', job: 'Large files, in several pieces and places.', to: '/how-things-work/storage-array' },
+    ],
+    protocols: [
+      { name: 'DNS', job: 'Leads to the nearest or the healthy location.', to: '/networks/protocols#dns' }, { name: 'TLS', job: 'Ends at the load balancer, and usually begins again behind it.', to: '/networks/protocols#tls' }, { name: 'HTTP', job: 'From the app to the balancer, and on to the servers.', to: '/networks/protocols#http' }, { name: 'TCP', job: 'Long connections to the database, kept open and shared.', to: '/networks/protocols#tcp' },
+    ],
+    boundaries: [
+      { between: 'The internet and the service', guard: 'The load balancer, often with a filter for floods and bad requests in front.' }, { between: 'The balancer and the servers', guard: 'Rules that let only the balancer in.' }, { between: 'The servers and the database', guard: 'A private network without a way to the internet, and an account with few rights.' },
+      { between: 'The provider and the customer', guard: 'A contract: the provider guards building and hardware, the customer guards settings and data.' },
+    ],
+    failures: [
+      { what: 'One server stops', shows: 'A few errors for some seconds, then nothing.', look: 'The health checks of the balancer.' }, { what: 'The copy takes over from the database', shows: 'Errors for a minute, then everything is normal.', look: 'The log of the switch-over. Did the servers connect again by themselves?' },
+      { what: 'A rule was changed', shows: 'Everything answers with a time-out, although all machines are healthy.', look: 'The list of changes of the last hour.' }, { what: 'A certificate runs out', shows: 'All apps stop at the same second.', look: 'The date. An alarm thirty days before is cheaper.' },
+    ],
+    troubleshooting: ['Is it one user, one region, or everybody?', 'What does the balancer say: how many healthy servers?', 'Do the servers answer slowly or not at all? Slowly often means that they wait for the database.', 'What was changed last? Take it back first, and look for the reason afterwards.', 'Follow one request through the logs by its number.'],
+  },
   references: [cite('healthChecks', 'How a load balancer finds out which servers are healthy.'), cite('closBgp', 'The network inside a large data centre.'), cite('googlePue', 'The energy behind it.'), cite('http', 'Requests and answers.')],
 } satisfies DeviceScenario

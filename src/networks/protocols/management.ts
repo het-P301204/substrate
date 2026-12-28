@@ -1,0 +1,58 @@
+import { cite } from '@/content/sources'
+import { protocol } from './write'
+
+export default [
+  protocol('snmp', [
+    'A program asks a switch for one value: how many bytes went out of port 7?',
+    'Every value has a number in a large tree, the same for all makers or in a branch of their own.',
+    'The device answers with the counter.',
+    'The program asks again a few minutes later. The difference, divided by the time, is the traffic.',
+    'A device can also report something by itself: a trap.',
+  ], [['Version', '1, 2c or 3'], ['Community, or user and proof', 'a word in plain text in versions 1 and 2c'], ['Kind', 'get, get next, get bulk, set, response, trap'], ['List of number and value', 'the question, and later the answer']],
+  'For graphs and alarms about switches, routers, printers and power supplies.',
+  'Versions 1 and 2c send their password as readable text. Use version 3, allow reading only, and only from the monitoring server.',
+  'No answer: compare version, name and the list of machines that may ask, and try UDP 161. Strange dips in a graph come from counters of 32 bits that start again. Use those of 64 bits.',
+  [cite('snmp', 'The architecture of version 3.')], '/learn/network-monitoring'),
+  protocol('syslog', [
+    'Something happens on a device: a port goes down, a login fails.',
+    'It writes one line, with a number for where it comes from and how serious it is.',
+    'It sends the line to a server that collects everything.',
+    'There the lines are sorted, searched and compared.',
+  ], [['Priority', 'a number in angle brackets: source times eight, plus severity'], ['Version and time', 'with the time zone'], ['Host, program, process', 'who is speaking'], ['Structured data', 'names and values in square brackets'], ['Message', 'free text']],
+  'On nearly every network device and Linux system.',
+  'Over UDP, lines can be lost, read and invented by others. TLS on port 6514 avoids that. Keep logs on another machine, because an intruder would clear those on the first.',
+  'If lines are missing, count: UDP loses some under load. If their order makes no sense, the clocks differ.',
+  [cite('syslog', 'The format and the priority.'), cite('nistLogs', 'What to collect, and for how long.')], '/learn/network-monitoring'),
+  protocol('netflow', [
+    'A router or switch notices a conversation: two addresses, two ports, one protocol.',
+    'It counts its packets and bytes.',
+    'When the conversation ends, or after a while, it sends a record to a collector.',
+    'NetFlow 9 and IPFIX first send a template that says which fields will follow.',
+    'sFlow works differently: it takes one packet out of many, and sends its beginning at once.',
+  ], [['Header', 'version, time, number of the message, who is sending'], ['Template', 'names and lengths of the fields'], ['Data record', 'addresses, ports, protocol, bytes, packets, start and end'], ['In sFlow', 'a sampled packet and the rate of sampling']],
+  'For the question who fills the line, for planning, and for noticing floods.',
+  'It shows who talked to whom, and that is personal information. Decide who may see it, and how long it is kept.',
+  'If the sums are too small, ask for the sampling rate. If the collector shows nothing after a restart, it is waiting for the next template.',
+  [cite('netflow9', 'Records with templates.'), cite('ipfix', 'The standard that followed.'), cite('sflow', 'Sampling instead of counting.')], '/learn/network-monitoring'),
+  protocol('ldap', [
+    'A program connects to the directory and says who it is.',
+    'It asks a question: which entries below this branch have this name?',
+    'The directory sends each entry that fits, with the fields that were asked for.',
+    'To check a password, the program logs in once more as that person. If it works, the password was right.',
+  ], [['Message number', 'joins answers to a question'], ['Operation', 'bind, search, modify, unbind'], ['Name of an entry', 'such as `uid=ada,ou=people,dc=example,dc=com`'], ['Filter', 'such as `(uid=ada)`']],
+  'In companies and schools: one list of people for all services.',
+  'Without TLS, passwords travel in plain text. Use port 636, or StartTLS on 389. Programs have to clean what users type before it becomes part of a filter.',
+  'If the login fails, check the full name of the entry first. If a search finds nothing, look at the branch where it starts, and at the rights of the account that asks.',
+  [cite('ldap', 'Operations and messages.')], '/learn/application-protocols'),
+  protocol('radius', [
+    'A device is plugged in, or wants to join the Wi-Fi. The port lets nothing through except this one conversation.',
+    'Switch or access point asks who it is, with messages of EAP.',
+    'They pass the answers on to a RADIUS server, without understanding them.',
+    'The server checks a certificate or a login, and says yes or no, sometimes with the VLAN to use.',
+    'The port opens, or stays shut. On Wi-Fi, keys for this one device follow.',
+  ], [['Code, 1 byte', '1 request, 2 accepted, 3 refused, 11 challenge'], ['Identifier, 1 byte', 'joins answer and request'], ['Length, 2 bytes', 'of the whole message'], ['Authenticator, 16 bytes', 'proof, by a secret that both sides share'], ['Attributes', 'user, port, EAP message, VLAN']],
+  'In companies, universities and wherever people should have their own login for the Wi-Fi.',
+  'The device must check the server’s certificate, or it will give its login to an impostor. The path between switch and server belongs in a protected network.',
+  'Everybody is locked out: the server cannot be reached, or its certificate has expired. One person is locked out: login or certificate of that device.',
+  [cite('ieee8021x', 'Access control at the port.'), cite('radius', 'The messages between switch and server.'), cite('eap', 'The conversation inside.')], '/learn/wifi-security-and-troubleshooting'),
+]

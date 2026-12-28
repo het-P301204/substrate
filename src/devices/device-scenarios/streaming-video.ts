@@ -31,5 +31,23 @@ export default {
     ] },
     { title: 'If it stops', blocks: [{ type: 'examples', items: [{ title: 'The circle turns', body: 'The reserve is empty. Look for the bottleneck: another download, weak Wi-Fi behind the TV, or a busy line in the evening.' }, { title: 'Blurred, but smooth', body: 'The app has chosen a small version. A network cable is the simplest cure.' }, { title: 'Only one service fails', body: 'Your line is fine. The trouble is with them.' }] }] },
   ],
+  network: {
+    devices: [
+      { name: 'TV with its app', job: 'Asks for one small file after the other, and chooses the quality.', to: '/how-things-work/smart-tv' }, { name: 'Router and Wi-Fi', job: 'Often the narrowest place of the whole journey.', to: '/how-things-work/wifi-router' },
+      { name: 'Nearby video server', job: 'Holds copies of what people here watch.', to: '/learn/cdn-and-streaming' }, { name: 'Servers of the service', job: 'Account, catalogue, permission to play.', to: '/how-things-work/rack-server' },
+    ],
+    protocols: [
+      { name: 'DNS', job: 'Often decides which server is “nearby”.', to: '/networks/protocols#dns' }, { name: 'HTTP over TCP or QUIC', job: 'Films travel like web pages, piece by piece.', to: '/networks/protocols#http' }, { name: 'TLS', job: 'Keeps the requests private.', to: '/networks/protocols#tls' }, { name: 'HLS or DASH', job: 'The list of pieces and qualities.', to: '/learn/cdn-and-streaming' },
+    ],
+    boundaries: [
+      { between: 'The TV and your other devices', guard: 'A guest network, if you want one. A TV gets updates for fewer years than it hangs on the wall.' }, { between: 'Your home and the internet', guard: 'The router. The TV begins every conversation itself.' },
+      { between: 'The film and a copy of it', guard: 'Encryption of the film itself, unlocked inside a protected part of the chip.' },
+    ],
+    failures: [
+      { what: 'Weak Wi-Fi behind the TV', shows: 'Soft picture, and pauses in the evening.', look: 'The speed test on the TV itself, then the same with a cable.' }, { what: 'The line is shared at that moment', shows: 'It gets worse when somebody uploads.', look: 'Stop the upload, and watch the picture recover.' },
+      { what: 'The nearby server is overloaded', shows: 'One service is poor, others are perfect.', look: 'Nothing at home. Wait, or try again later.' }, { what: 'Permission to play is refused', shows: 'An error code at once, before the first picture.', look: 'Account, number of devices, or an outdated app.' },
+    ],
+    troubleshooting: ['Only this service, or all of them?', 'Only this TV, or the phone beside it as well?', 'By cable instead of Wi-Fi: better?', 'What else is loading in the house at this moment?', 'Does it pause, or is it only soft? A pause means an empty reserve. A soft picture means that the app is saving.'],
+  },
   references: [cite('hls', 'Pieces, qualities and the list that describes them.'), cite('openConnect', 'Video servers inside providers’ networks.'), cite('hevc', 'Half the data of the older standard, at the same quality.'), cite('av1', 'How a modern format predicts blocks.'), cite('widevine', 'Unlocking inside a protected part of the chip.')],
 } satisfies DeviceScenario

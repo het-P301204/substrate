@@ -1,0 +1,163 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'http-and-the-web',
+  intro: {
+    what: 'The Hypertext Transfer Protocol, [[http|HTTP]], is the language in which browsers and apps ask for things and servers answer. One side sends a request with a method and a name. The other sends a number that says how it went, some notes, and the thing itself.',
+    why: 'Because the language is so simple and general, it now carries far more than pages: pictures, films, orders, measurements, and the conversations between programs. A single idea replaced many special protocols.',
+    problem: 'HTTP forgets. Each request stands alone, and the server does not know that you are the person from a moment ago. A shopping basket, a login and a fast second visit all have to be built on top of something with no memory.',
+    where: 'In every browser and almost every app, between the servers behind a website, in smart devices, and in update programs.',
+    engineer: 'HTTP can be read with the naked eye. If you can read one exchange, you can tell in a minute whether a fault lies with the browser, a cache, the server or the program behind it.',
+  },
+  simple: [
+    { type: 'statement', text: 'Think of a library with a very forgetful librarian at the counter.' },
+    'You hand over a slip: “Please give me the book “Trees”, in English if you have it.” The librarian comes back with the book and a note: “Here it is. You may keep it for a week before you ask again.” Or: “There is no such book.” Or: “It has moved to shelf 12.” Then the librarian forgets you completely.',
+    'The slip is a **request**. It has a method, usually GET, which means “give me”, and an address. The note is the **response**. It begins with three digits. A 200 means that all is well, 404 that there is no such thing, and 500 that something broke in the library itself.',
+    'The forgetting has an advantage: a hundred librarians can work side by side, and it does not matter which one you get. But how can you stay signed in? At your first visit you get a numbered ticket, a [[cookie]]. You show it with every request. The librarian looks up the number in a ledger and knows what belongs to you. Whoever steals the ticket is you, as far as the library can tell. So it has to be guarded.',
+    'And the week in the note? That is a **cache**. Your browser keeps the book at home and does not ask again until the time is over. This is the reason why the second visit to a site is so much faster.',
+    'When the letters HTTPS stand in front, the same slips travel in a sealed tube. Nobody on the way can read them or change them, and the library has shown its papers first.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'URL', body: 'An address such as https://shop.example.com/trees?lang=en. It names the protocol, the server, the path and the details.' },
+      { name: 'Method', body: 'What should happen. GET fetches, POST hands something over, PUT stores, DELETE removes.' },
+      { name: 'Header', body: 'A line with a name and a value: which language, what type, how long to keep.' },
+      { name: 'Body', body: 'The content itself, after an empty line. A GET usually has none.' },
+      { name: 'Status code', body: 'Three digits. The first says who has to act: 2 done, 3 look elsewhere, 4 your mistake, 5 my mistake.', term: 'status-code' },
+      { name: 'Session', body: 'What the server remembers about a visitor, found by the number in the cookie.' },
+    ] },
+    'Some methods may be repeated without harm. Asking twice for a page changes nothing. Such methods are called **safe**. Others change something, but the second time adds nothing: deleting a thing twice leaves it deleted. These are **idempotent**. An order by POST is neither. That is why your browser asks before it sends a form again.',
+    { type: 'table', id: 'http-methods' },
+    { type: 'table', id: 'status-codes' },
+  ],
+  inside: [
+    'You are signed in at a shop and open the page of your basket. The picture at the top is already in your browser, the basket is not.',
+    { type: 'walk', title: 'One page, two requests, one trip', diagram: {
+      label: 'A browser with its cache and its cookies sends requests through a proxy with a shared cache to a web server, which asks a store of sessions.',
+      nodes: { page: ['Browser', 0, 0, 'code'], cache: ['Browser’s cache', 0, 1, 'logic'], jar: ['Cookies', 1, 1, 'logic'], proxy: ['Proxy, shared cache', 1, 0, 'connection'], server: ['Web server', 2, 0, 'code'], sess: ['Sessions', 2, 1, 'logic'] },
+      links: ['page<>cache', 'page<>jar', 'page<>proxy: HTTPS', 'proxy<>server', 'server<>sess'],
+    }, steps: [
+      { title: 'Look at home first', body: 'The browser needs the logo. It has a copy that is 2 days old and was allowed for 7. It uses it without asking anybody.', technical: 'Cache-Control: max-age=604800. As long as the age is smaller, the copy is fresh and no packet leaves the computer.', at: ['page', 'cache'] },
+      { title: 'Take the ticket along', body: 'For the basket there is no copy. The browser writes a request and adds the cookie that belongs to this shop.', technical: 'GET /basket with Cookie: sid=… The browser decides by domain, path and the attributes of the cookie whether it may be sent.', at: ['page', 'jar'] },
+      { title: 'Past the shared cache', body: 'The proxy in front of the shop stores things for many visitors. A basket is personal, so it does not keep it and passes the request on.', technical: 'The earlier answer said Cache-Control: private. A shared cache must not store it, the browser may.', at: ['proxy', 'server'] },
+      { title: 'Who is this?', body: 'The server finds the number of the ticket in its sessions: customer 4711, three things in the basket. It builds the page.', at: ['server', 'sess'] },
+      { title: 'The answer', body: '200, a type, a length, an instruction for the cache, and the page. The connection stays open for the next request.', technical: 'Connections are persistent by default since HTTP/1.1. In HTTP/2 and HTTP/3 many requests run at the same time.', at: ['server', 'proxy', 'page'] },
+    ] },
+    'As text, the exchange looks like this. The names are invented.',
+    { type: 'code', language: 'http', title: 'A request and its response, in HTTP/1.1', code: 'GET /basket?lang=en HTTP/1.1\nHost: shop.example.com\nAccept: text/html\nCookie: sid=9f3c\n\nHTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nContent-Length: 5120\nCache-Control: private, no-cache\nETag: "b-41"\nSet-Cookie: sid=9f3c; Secure; HttpOnly; SameSite=Lax\n\n<!doctype html> …', notes: [
+      { line: 1, text: 'Method, path and version. The server name is not here.' },
+      { line: 2, text: 'It is here. One server with one address can serve hundreds of names.' },
+      { line: 5, text: 'An empty line ends the headers. Without it the server would wait for more.' },
+      { line: 6, text: 'Version, code and a text for people. Programs look only at the code.' },
+      { line: 9, text: '`no-cache` does not mean “do not store”. It means “ask before you use it”. “Do not store” is `no-store`.' },
+      { line: 10, text: 'The version of this answer. Next time the browser can ask: has anything changed since b-41?' },
+      { line: 11, text: 'Secure: only over HTTPS. HttpOnly: scripts on the page cannot read it. SameSite: other sites cannot easily make your browser send it.' },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      'What if the time in the note is over? Then the browser does not throw the copy away. It asks: “I have version b-41. Is there a newer one?” Often the answer is a short 304: “No, keep yours.” The trip was needed, the large picture was not sent again.',
+      'How do you replace something that is stored in a million browsers? You cannot call it back. So sites use a trick: the file gets a new name with every version, such as style.8c1f.css. The page, which is always checked, names the new file, and the old one is simply never asked for again.',
+      'Sometimes the server has news and the browser does not know it: a new message, a goal, a price. Asking every second would be clumsy. There are two better ways. With **server-sent events** the browser asks once, and the answer never ends: whenever something happens, another line comes. With a **WebSocket** both sides agree to leave HTTP behind and talk freely in both directions over the same connection.',
+      'And why are there versions 1.1, 2 and 3, if a request always looks the same? Because the **words** stayed the same and only the packing changed. In the first, one connection carries one answer after another. In the second, many answers are mixed in one connection. In the third they are also independent when something is lost on the way.',
+    ),
+    ...technically(
+      '**Versions.** The meaning of methods, codes and headers is defined once for all versions. HTTP/1.1 sends text lines. Browsers open several connections side by side, since only one answer at a time can run on each. HTTP/2 packs the same into binary frames with a header of 9 bytes: length, type, flags and stream number. Many streams share one TCP connection, and HPACK compresses the headers. HTTP/3 leaves the streams to QUIC and uses QPACK.',
+      { type: 'table', id: 'http-versions' },
+      '**Caching.** Freshness is decided by `max-age`, or for shared caches by `s-maxage`. A stale copy can be revalidated with If-None-Match and an ETag, or with If-Modified-Since. The key of a cache entry is the URL plus the headers named in `Vary`. A forgotten `Vary` or a missing `private` is how one visitor gets to see the page of another. How much does a cache bring?',
+      { type: 'formula', tex: 't = h\\,t_c + (1 - h)\\,t_o', inputs: [
+        { symbol: 'h', name: 'share of requests answered by the cache', unit: '', min: 0, max: 0.99, value: 0.9, step: 0.01 },
+        { symbol: 't_c', name: 'time with the cache', unit: 'ms', min: 1, max: 50, value: 10, step: 1 },
+        { symbol: 't_o', name: 'time with the origin server', unit: 'ms', min: 50, max: 1000, value: 200, step: 10 },
+      ], result: { symbol: 't', name: 'average time', unit: 'ms', of: (v) => v.h * v.t_c + (1 - v.h) * v.t_o }, say: (v, r) => `The origin server has to answer ${Math.round(100 * (1 - v.h))} of 100 requests. ${(1 - v.h) * v.t_o > v.h * v.t_c ? 'The rare misses still make up most of the average, so the slowest visitors decide what people remember.' : 'More than speed, the cache saves work for the server.'} Average ${Math.round(r)} ms.` },
+      '**Cookies and sessions.** There are two ways to remember a visitor. The server keeps the session, and the cookie holds only a random number that cannot be guessed. Or everything stands in a signed token that the visitor carries along, and the server keeps nothing. The first can be ended at any time. The second needs no common store, and stays valid until it expires. For most sites the first is simpler and safer.',
+      '**WebSocket.** It begins as an HTTP request with `Upgrade: websocket` and a random key. The server answers with 101 and a value derived from that key, which proves that it understood the protocol. After that, frames travel in both directions. **Server-sent events** are an ordinary answer of the type `text/event-stream`. The browser reconnects by itself and tells the server which event it saw last. They go in one direction only, and pass proxies more easily.',
+      '**HTTPS** is HTTP inside TLS. A site can send the header `Strict-Transport-Security`. From then on the browser refuses to use the unprotected version, even if a link says http.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Browser', body: 'A page of a news site often needs more than a hundred requests, to several servers.', to: '/how-things-work/laptop' },
+      { title: 'App', body: 'Behind most apps are the same requests, with JSON as the content instead of a page.', to: '/how-things-work/smartphone' },
+      { title: 'Television', body: 'A film is a series of GET requests for files of a few seconds each.', to: '/how-things-work/smart-tv' },
+      { title: 'Printer or router', body: 'Its settings page is a tiny web server. It is often forgotten when updates are due.', to: '/how-things-work/wifi-router' },
+    ] },
+  ],
+  parts: [
+    'The stations of a request, and what each may do with it.',
+    { type: 'explorer', diagram: {
+      label: 'Browser with cache and cookies, a shared cache at the edge, a web server, an application, and a store for sessions.',
+      nodes: { url: ['Address', 0, 0, 'code'], ua: ['Browser', 1, 0, 'code'], store: ['Private cache', 1, 1, 'logic'], cookies: ['Cookie store', 0, 1, 'logic'], edge: ['Shared cache', 2, 0, 'connection'], web: ['Web server', 2, 1, 'code'], app: ['Application', 2, 2, 'code'], sess: ['Session store', 1, 2, 'logic'] },
+      links: ['url>ua', 'ua<>store', 'ua<>cookies', 'ua<>edge', 'edge<>web', 'web<>app', 'app<>sess'],
+    }, components: [
+      { id: 'url', name: 'Address', purpose: 'Names what is wanted.', how: 'Protocol, server, path, and after the question mark the details.', technical: 'The part after # never leaves the browser.', inputs: 'A click', outputs: 'Server name and path', connects: 'Browser', topic: 'http-https' },
+      { id: 'ua', name: 'Browser', purpose: 'Writes requests and understands answers.', how: 'It reads the page, finds what else is needed, and asks for that too.', technical: 'Called the user agent in the standards.', inputs: 'Address', outputs: 'Requests', connects: 'Caches and server', topic: 'http-https' },
+      { id: 'store', name: 'Private cache', purpose: 'Keeps copies for one person.', how: 'It follows the instructions in the answer.', inputs: 'Answers', outputs: 'Copies', connects: 'Browser', topic: 'http-https', fails: 'A wrong instruction makes people see an old page for days.' },
+      { id: 'cookies', name: 'Cookie store', purpose: 'Remembers small texts for each site.', how: 'It adds them to requests that fit.', technical: 'Browsers limit size and number. A cookie is for a number, not for data.', inputs: 'Set-Cookie', outputs: 'Cookie', connects: 'Browser', topic: 'http-https' },
+      { id: 'edge', name: 'Shared cache', purpose: 'Answers many visitors with one copy.', how: 'It stands at a content network or in front of the server.', technical: 'Must never store what is marked private.', inputs: 'Requests of many', outputs: 'Copies, or a request onwards', connects: 'Browsers and server', topic: 'cdn' },
+      { id: 'web', name: 'Web server', purpose: 'Takes connections, ends TLS, sends files.', how: 'What it cannot answer itself goes to the application.', inputs: 'Requests', outputs: 'Responses', connects: 'Edge and application', topic: 'servers', fails: 'If the application does not answer, it reports 502 or 504.' },
+      { id: 'app', name: 'Application', purpose: 'Builds what is personal.', how: 'It finds out who is asking and what that person may do.', technical: 'Every request has to be checked. A hidden button is no protection.', inputs: 'A request with a session number', outputs: 'A page or data', connects: 'Server and sessions', topic: 'web-infrastructure' },
+      { id: 'sess', name: 'Session store', purpose: 'Is the memory that HTTP does not have.', how: 'Number in, facts out.', inputs: 'Session number', outputs: 'Who, and what is in the basket', connects: 'Application', topic: 'web-infrastructure', fails: 'If it is lost, everybody has to sign in again.' },
+    ] },
+  ],
+  system: [
+    'A worked fault. Since yesterday some people cannot sign in to a small site. They type the right password, the page reloads, and they are asked again. Nobody sees an error.',
+    { type: 'mermaid', label: 'Sequence: the login succeeds and a cookie marked Secure is set, but the redirect leads to an http address, so the browser does not send the cookie back.', caption: 'Every single step looks correct. The link between them is missing.', code: 'sequenceDiagram\n  participant B as Browser\n  participant S as Site\n  B->>S: POST https /login, right password\n  S-->>B: 303, Location: http /home, Set-Cookie: sid, Secure\n  Note over B: address begins with http, so the cookie stays here\n  B->>S: GET http /home, without cookie\n  S-->>B: 302, Location: https /login' },
+    { type: 'code', language: 'bash', title: 'Follow the redirect with curl', code: '$ curl -sI https://www.example.com/home\nHTTP/2 302\nlocation: http://www.example.com/start\ncache-control: no-store', notes: [
+      { line: 1, text: '`-I` asks only for the headers. An example of the output, not from a real site.' },
+      { line: 3, text: 'This is the line to read. It leads away from HTTPS.' },
+    ] },
+    'What was it? A new proxy in front of the site ends TLS and speaks plain HTTP to the application. The application believed that the visitor uses HTTP too, and built its addresses accordingly. The repair: the proxy tells the application the original protocol in a header, and the application trusts that header only if it comes from the proxy. Only some people were affected, because the others were still signed in and never met this redirect. Strict transport security would have hidden the fault, since the browser then changes http to https by itself.',
+  ],
+  security: [
+    'The request comes from outside. Everything in it may have been written by hand: the path, the headers, the cookie. A server that believes them without checking is open.',
+    { type: 'concepts', items: [
+      { name: 'Stolen sessions', body: 'Whoever has the cookie is signed in. Noticed by one session from two countries. Limited by short lifetimes and by asking for the password again before payments. Made much harder by HTTPS, HttpOnly, Secure, and a new number after each login. Nothing of this helps if the visitor’s own computer is infected.' },
+      { name: 'Foreign requests', body: 'Another site makes your browser send a form to your bank, with your cookie. Prevented by SameSite and by a secret value in each form.' },
+      { name: 'Private things in shared caches', body: 'A page with your name ends up in the copy for everyone. Noticed by complaints, unfortunately. Prevented by `private` or `no-store` on everything personal.' },
+      { name: 'What the padlock says', body: 'Nobody on the way can read along, and the name in the address bar is right. It says nothing about whether the people behind that name are honest.' },
+    ] },
+    ...technically('Give every answer a correct Content-Type, and tell the browser not to guess. A Content-Security-Policy limits which scripts a page may load, and so limits what an injected one could do. Keep detailed error messages in the log and show the visitor only a number. Methods other than GET deserve special care: never change anything with a GET, because browsers, caches and search engines repeat it freely.'),
+  ],
+  takeaways: [
+    'HTTP is one request and one response: method and address there, status code and content back.',
+    'The first digit of the status code tells who has to act.',
+    'HTTP has no memory. Cookies carry a number, and the server keeps the rest in a session.',
+    'Caches save the trip or at least the content. Personal answers must be marked as private.',
+    'HTTP/1.1, HTTP/2 and HTTP/3 mean the same and pack it differently.',
+    'WebSockets talk in both directions, server-sent events only from the server. HTTPS wraps all of it in TLS.',
+  ],
+  check: { questions: [
+    ask('digit', 'choice', 'A page answers with 503. What does the first digit tell you?',
+      wrong('You typed a wrong address', 'That would be a 4, such as 404.'),
+      wrong('The page has moved', 'That would be a 3, with the new address in a header.'),
+      right('The server has a problem and could not do its work', 'A 5 means that the request was fine and the fault is on the other side. Trying again later makes sense.')),
+    ask('nocache', 'concept', 'What does `Cache-Control: no-cache` allow a browser to do?',
+      right('Store the answer, but ask the server before using it again', 'The name is misleading. For “never store” there is `no-store`.'),
+      wrong('Nothing, it must not store the answer', 'That is what `no-store` means.'),
+      wrong('Use the copy for one day', 'A time is given with `max-age`.')),
+    ask('push', 'choice', 'A page should show the score of a match as soon as it changes. Visitors only read. What is the simplest suitable way?',
+      wrong('Reload the whole page every second', 'Thousands of visitors would send thousands of requests a second for nothing.'),
+      right('Server-sent events', 'One request, an answer that goes on, and the browser reconnects by itself. News flows in one direction, and that is all that is needed.'),
+      wrong('A cookie with the score', 'A cookie travels only together with requests.')),
+    ponder('release', 'scenario', 'After a new version of a site, some visitors see new pages with an old style sheet, and everything looks broken. Explain why, and how to prevent it.', 'The style sheet was sent with a long max-age, for example one week. The browsers of earlier visitors still use their copy and do not ask. The new page expects new rules that this copy does not have. Telling people to clear their cache is no solution. The usual prevention is to give each version of the file a name of its own, derived from its content, and to let the page itself always be checked. Then a new page names a new file, and the long time for the files does no harm.'),
+    ponder('read', 'practice', 'Write down the request with which a browser asks for the page /news of www.example.org in German, and the response when nothing has changed since version “n7”.', 'The request: GET /news HTTP/1.1, then Host: www.example.org, Accept-Language: de, If-None-Match: "n7", and an empty line. The response: HTTP/1.1 304 Not Modified, then ETag: "n7", perhaps Cache-Control: max-age=60, and an empty line. There is no body. The browser takes its copy and counts its age from zero again. If the page had changed, the answer would be 200 with the new content and a new ETag.'),
+  ] },
+  related: [
+    { label: 'Send HTTP requests', to: '/lab/internet/http-requests', why: 'Methods, codes, caches and cookies to try out.' },
+    { label: 'A web server without a framework', to: '/networks/projects/local-web-server', why: 'Write the other side yourself.' },
+    { label: 'Behind a web address', to: '/visualizations/website-request', why: 'Which machines work for one click.' },
+    { label: 'UDP and QUIC', to: '/learn/udp-and-quic', why: 'What HTTP/3 runs on.' },
+    { label: 'TLS and certificates', to: '/learn/tls-and-certificates', why: 'What the S stands for.' },
+  ],
+  references: [
+    cite('httpSemantics', 'Methods, status codes and headers for all versions.'),
+    cite('httpCaching', 'Freshness, validation and the cache directives.'),
+    cite('http2', 'Frames, streams and header compression.'),
+    cite('cookies', 'How cookies are set and returned, with Secure and HttpOnly.'),
+    cite('websocket', 'The handshake and the frames of WebSocket.'),
+    cite('mdnSse', 'Server-sent events in practice.'),
+  ],
+} satisfies Lesson

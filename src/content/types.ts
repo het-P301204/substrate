@@ -110,7 +110,7 @@ export type Block = string | ({ in?: Mode } & (
   | { type: 'equation'; tex: string; where: { symbol: string; meaning: string }[] }
   | ({ type: 'formula' } & Formula)
   | { type: 'compare'; id: string }
-  /** One of the tables in `src/systems/tables`. */
+  /** One of the tables in `src/systems/tables` or `src/networks/tables`. */
   | { type: 'table'; id: string }
   | { type: 'chart'; chart: 'path-loss'; caption: string }
   | { type: 'code'; language: string; title: string; code: string; notes: { line: number; text: string }[] }

@@ -1,4 +1,4 @@
-.steps { display: grid; gap: var(--s3); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.steps { overflow-wrap: anywhere; display: grid; gap: var(--s3); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
 .steps h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 .steps h3 span { font-size: var(--t-small); font-weight: 400; color: var(--text-2); }
 .steps ol { display: grid; }

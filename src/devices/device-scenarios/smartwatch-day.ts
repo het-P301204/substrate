@@ -34,5 +34,24 @@ export default {
     ] }] },
     { title: 'Why it is built this way', blocks: [...simply('Each step does as little as possible, as late as possible. Radio is expensive, so the watch collects. The phone has more battery, so it does the talking.'), ...technically('Each hop reduces the data: about 100 readings a second become one record a minute. This is the same pattern as in industrial sensor networks: process at the edge, batch, then forward.')] },
   ],
+  network: {
+    devices: [
+      { name: 'Watch', job: 'Measures, stores, and speaks only to its phone.', to: '/how-things-work/smartwatch' }, { name: 'Phone', job: 'Joins two networks: Bluetooth on one side, Wi-Fi or mobile on the other.', to: '/how-things-work/smartphone' },
+      { name: 'Router at home', job: 'The way out, when the phone uses Wi-Fi.', to: '/how-things-work/wifi-router' }, { name: 'Servers of the service', job: 'Keep the copy, for your other devices.', to: '/how-things-work/rack-server' },
+    ],
+    protocols: [
+      { name: 'Bluetooth Low Energy', job: 'The last metre, with very little power.', to: '/networks/tables#iot-radios' }, { name: 'GATT', job: 'Values with fixed names, such as “heart rate”.', to: '/explore/wireless/bluetooth-communication' }, { name: 'DNS', job: 'Where is the service?', to: '/networks/protocols#dns' },
+      { name: 'TLS and HTTPS', job: 'The way from the phone to the service.', to: '/networks/protocols#tls' },
+    ],
+    boundaries: [
+      { between: 'The watch and other radios nearby', guard: 'Keys from pairing. Without them, a neighbour can notice that a watch is there, and cannot read its values.' }, { between: 'The watch’s data and other apps', guard: 'A permission for each kind of data, which you can take back.' }, { between: 'The phone and the service', guard: 'TLS, and your login.' },
+      { between: 'You and the people who run the service', guard: 'Only encryption with keys that stay on your devices, where a service offers it.' },
+    ],
+    failures: [
+      { what: 'The phone is out of range', shows: 'The numbers on the watch are new, those on the phone are old.', look: 'Is Bluetooth on, and is the phone nearby? Nothing is lost while the watch has room.' }, { what: 'The phone saves energy too eagerly', shows: 'Data arrives only when you open the app.', look: 'The battery settings for that app.' },
+      { what: 'No internet', shows: 'The phone shows the run, the tablet does not.', look: 'The connection of the phone. The watch plays no part in this.' }, { what: 'The pairing is broken on one side', shows: 'It says connected, and nothing moves.', look: 'Remove the pairing on both devices, then pair again.' },
+    ],
+    troubleshooting: ['Does the watch itself show new values? If not, it is the sensor or the strap.', 'Do they appear on the phone? If not, look at Bluetooth.', 'Do they appear on another device? If not, look at the internet connection or the account.', 'Change one thing, then wait a few minutes. Transfers happen in batches.'],
+  },
   references: [cite('ppg', 'How light finds the pulse.'), cite('blePrimer', 'How the radio link works and saves energy.'), cite('heartRateService', 'The standard form of a pulse value over Bluetooth.'), cite('watchSecurity', 'Skin contact, unlocking and keys on one maker’s watch.')],
 } satisfies DeviceScenario

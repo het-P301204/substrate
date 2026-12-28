@@ -1,10 +1,11 @@
+import { getNetworkTable } from '@/networks/tables'
 import { getTable } from '@/systems/tables'
 import { Rich } from '../ui/Prose'
 import s from './blocks.module.css'
 
 /** Several things compared on the same points. On a phone, each row becomes a card. */
 export function CompareTable({ id, caption = true }: { id: string; caption?: boolean }) {
-  const t = getTable(id)!
+  const t = (getTable(id) ?? getNetworkTable(id))!
   return (
     <div className={s.many}>
       <div className={s.manyScroll} tabIndex={0} role="region" aria-label={t.name}>

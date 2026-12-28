@@ -14,7 +14,7 @@
 .mark[data-state='available'] i { border: 5px solid var(--cyan); }
 .mark[data-state='completed'] { color: var(--text); }
 .mark[data-state='completed'] i { border: 0; background: var(--mint); color: var(--on-accent); }
-.index { display: grid; gap: var(--s4); }
+.index { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
 .filters { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: var(--s3); }
 .filters label { display: grid; gap: 5px; min-width: 0; font-size: var(--t-small); color: var(--text-2); }
 .filters input, .filters select { width: 100%; min-width: 0; height: 44px; padding: 0 var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: 1rem; }

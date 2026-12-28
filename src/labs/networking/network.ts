@@ -6,7 +6,9 @@ import { isHost, networkKinds } from './parts'
 export type Proto = 'ICMP' | 'UDP' | 'TCP'
 export interface Packet { id: number; src: string; dst: string; ttl: number; proto: Proto; /** For ICMP this is the identifier of the ping. */ sport: number; dport: number; flags?: string; seq?: number; ack?: number; text: string; data?: Record<string, string> }
 export interface Arp { op: 'request' | 'reply'; fromIp: string; fromMac: string; askIp: string }
-export interface Frame { src: string; dst: string; arp?: Arp; ip?: Packet }
+export interface Frame { src: string; dst: string; /** The number on the tag. Only on trunks. */ vlan?: number; arp?: Arp; ip?: Packet }
+/** What spanning tree decided for a port. A closed port neither learns nor forwards. */
+export type PortRole = 'root' | 'designated' | 'closed'
 export interface Event {
   kind: 'travel' | 'decide' | 'drop' | 'done'
   /** Where it happens, or where the frame arrives. */
@@ -28,7 +30,7 @@ export interface NetworkReading {
   outcome?: Outcome
   action?: Action
   /** Tables of every device, for the inspector. */
-  tables: Record<string, { mac?: string; address?: string; arp?: [string, string][]; macs?: [mac: string, port: string][]; nat?: [inside: string, outside: string][]; leases?: [string, string][] }>
+  tables: Record<string, { mac?: string; address?: string; arp?: [string, string][]; macs?: [mac: string, port: string][]; ports?: [port: string, role: string][]; nat?: [inside: string, outside: string][]; leases?: [string, string][] }>
   problems: Problem[]
 }
 
@@ -56,6 +58,29 @@ const talkBack = (p: Packet) => `${p.proto} ${p.dst}:${p.dport} ${p.src}:${p.spo
 export const portName = (p: string) =>
   ({ eth: 'its network port', up: 'the cable', lan: 'the home side', wan: 'the internet side', in: 'the inside', out: 'the outside' })[p] ?? (p[0] === 'w' ? `radio link ${p[1]}` : `port ${p[1]}`)
 
+/** Which ports between switches stay open. The switch with the lowest priority, then the lowest address, becomes the root. Every other switch keeps its shortest way to it, and one side of each remaining link is closed. All links count the same, and all VLANs share one tree. */
+export function spanningTree(board: Board, mac: (id: string) => string): Record<string, PortRole> {
+  const on = (item: Item) => item.kind === 'switch' && (settings(item, networkKinds.switch).stp as unknown) === true
+  const switches = board.items.filter(on), roles: Record<string, PortRole> = {}
+  if (!switches.length) return roles
+  const name = new Map(switches.map((i) => [i.id, `${String(settings(i, networkKinds.switch).prio).padStart(5, '0')} ${mac(i.id)}`]))
+  const links = board.wires.filter((w) => name.has(itemOf(w[0])) && name.has(itemOf(w[1]))).map(([a, b]) => ({ a, b }))
+  const from = (id: string) => links.flatMap(({ a, b }) => (itemOf(a) === id ? [{ mine: a, theirs: b }] : itemOf(b) === id ? [{ mine: b, theirs: a }] : []))
+  // The offer of a switch: root, distance, own name. The smaller one is the better one.
+  const best = new Map(switches.map((i) => [i.id, { root: name.get(i.id)!, cost: 0, port: '' }]))
+  const less = (x: (string | number)[], y: (string | number)[]) => { for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false }
+  for (let round = 0; round < switches.length; round++) for (const { id } of switches) {
+    let chosen = { root: name.get(id)!, cost: 0, port: '', key: [name.get(id)!, 0, '', '', ''] as (string | number)[] }
+    for (const { mine, theirs } of from(id)) { const other = best.get(itemOf(theirs))!, key = [other.root, other.cost + 1, name.get(itemOf(theirs))!, pinOf(theirs), pinOf(mine)]; if (less(key, chosen.key)) chosen = { root: other.root, cost: other.cost + 1, port: mine, key } }
+    best.set(id, { root: chosen.root, cost: chosen.cost, port: chosen.port })
+  }
+  for (const { a, b } of links) {
+    const side = (end: string) => { const x = best.get(itemOf(end))!; return [x.cost, name.get(itemOf(end))!, pinOf(end)] }
+    for (const [mine, theirs] of [[a, b], [b, a]]) roles[mine] = best.get(itemOf(mine))!.port === mine ? 'root' : less(side(mine), side(theirs)) ? 'designated' : 'closed'
+  }
+  return roles
+}
+
 /** A small network with ideal cables. Every frame is followed from port to port, and every decision is written down. */
 export class Network {
   private state = new Map<string, State>()
@@ -69,8 +94,9 @@ export class Network {
   private lose?: number
   private sent = 0
   private action?: Action
+  private roles: Record<string, PortRole> = {}
 
-  constructor(public board: Board) { this.number() }
+  constructor(public board: Board) { this.number(); this.roles = spanningTree(board, (id) => this.macs.get(`${id}.p1`)!) }
   private number() { for (const item of this.board.items) for (const pin of networkKinds[item.kind].pins) { const key = `${item.id}.${pin.id}`; if (!this.macs.has(key)) this.macs.set(key, `02:00:00:00:00:${(this.macs.size + 1).toString(16).padStart(2, '0')}`) } }
   /** A changed board keeps what devices have learnt, unless their settings changed. */
   edit(board: Board) {
@@ -80,6 +106,7 @@ export class Network {
     if (moved || board.items.length !== before.size) this.state.clear()
     else for (const i of board.items) if (before.get(i.id) !== JSON.stringify(i.set)) { this.state.clear(); break }
     this.number()
+    this.roles = spanningTree(board, (id) => this.macs.get(`${id}.p1`)!)
     this.events = []; this.outcome = undefined; this.action = undefined
   }
   /** Devices forget everything they have learnt. */
@@ -132,6 +159,7 @@ export class Network {
     const item = this.item(id)
     if (item.kind === 'switch' || item.kind === 'ap') return this.bridge(item, port, frame)
     if (item.kind === 'firewall') return this.filter(item, port, frame)
+    if (frame.vlan !== undefined) { this.note('drop', id, `The frame carries a tag for VLAN ${frame.vlan}. ${id} does not expect tags, and drops it. A trunk is meant for another switch.`, frame); return }
     const face = this.faces(item).find((f) => f.port === port)!
     if (frame.dst !== face.mac && frame.dst !== ALL) { this.note('decide', id, `${id} sees that the frame is for another MAC address, and ignores it.`, frame); return }
     if (frame.arp) this.answer(item, face, frame.arp)
@@ -140,18 +168,23 @@ export class Network {
   private bridge(item: Item, port: string, frame: Frame) {
     const { macs } = this.of(item.id), s = this.set(item)
     const vlan = (p: string) => (item.kind === 'switch' ? Number(s[`v${p[1]}`]) : 1)
-    const here = vlan(port), key = (mac: string) => `${here} ${mac}`
+    const role = (p: string) => this.roles[`${item.id}.${p}`]
+    if (role(port) === 'closed') { this.note('decide', item.id, `Spanning tree has closed ${portName(port)} of ${item.id}. The frame ends here, and that is what breaks the ring.`, frame); return }
+    if (vlan(port) !== 0 && frame.vlan !== undefined) { this.note('drop', item.id, `${portName(port)} of ${item.id} belongs to one VLAN and expects no tags. This frame carries one, so it is dropped. Both ends of a trunk must be trunks.`, frame); return }
+    // A trunk takes the number from the tag. Without a tag, the frame counts as VLAN 1.
+    const here = vlan(port) || (frame.vlan ?? 1), key = (mac: string) => `${here} ${mac}`
     const learnt = macs.get(key(frame.src)) !== port
     macs.set(key(frame.src), port)
+    const marked = (p: string): Frame => { const { vlan: _, ...bare } = frame; return item.kind === 'switch' && vlan(p) === 0 ? { ...bare, vlan: here } : bare }
     const where = frame.dst === ALL ? undefined : macs.get(key(frame.dst))
     const start = learnt ? `${item.id} learns that ${frame.src} lives on ${portName(port)}. ` : ''
     if (where === port) { this.note('decide', item.id, `${start}The destination is on the same port, so there is nothing to do.`, frame); return }
-    if (where) { this.note('decide', item.id, `${start}It knows ${frame.dst}, so the frame leaves through ${portName(where)} only.`, frame); this.put(item.id, where, frame, `${item.id} forwards the frame.`); return }
-    const others = networkKinds[item.kind].pins.map((p) => p.id).filter((p) => p !== port && vlan(p) === here && this.far(item.id, p))
-    const hidden = networkKinds[item.kind].pins.some((p) => p.id !== port && vlan(p.id) !== here && this.far(item.id, p.id))
+    if (where) { this.note('decide', item.id, `${start}It knows ${frame.dst}, so the frame leaves through ${portName(where)} only${vlan(where) === 0 ? `, with a tag for VLAN ${here}` : ''}.`, frame); this.put(item.id, where, marked(where), `${item.id} forwards the frame.`); return }
+    const others = networkKinds[item.kind].pins.map((p) => p.id).filter((p) => p !== port && (vlan(p) === here || vlan(p) === 0) && role(p) !== 'closed' && this.far(item.id, p))
+    const hidden = networkKinds[item.kind].pins.some((p) => p.id !== port && vlan(p.id) !== 0 && vlan(p.id) !== here && this.far(item.id, p.id))
     const why = frame.dst === ALL ? 'This is a broadcast' : `It does not know ${frame.dst} yet`
     this.note(others.length ? 'decide' : 'drop', item.id, `${start}${why}, so the frame goes out of every other connected port${hidden ? ` in VLAN ${here}. Ports in other VLANs never see it` : ''}.${others.length ? '' : ' There is none.'}`, frame)
-    for (const p of others) this.put(item.id, p, frame, `${item.id} floods the frame.`)
+    for (const p of others) this.put(item.id, p, marked(p), `${item.id} floods the frame.`)
   }
   private filter(item: Item, port: string, frame: Frame) {
     const out = port === 'in' ? 'out' : 'in', p = frame.ip
@@ -405,7 +438,7 @@ export class Network {
       while (this.queue.length && !this.storm) { const next = this.queue.shift()!; this.receive(next.to, next.port, next.frame) }
       if (this.storm || !this.idle()) break
     }
-    if (this.storm) this.outcome = { ok: false, text: 'The frames never stop. Somewhere the switches form a ring, and every broadcast circles round it and multiplies. Real switches avoid this with the spanning tree protocol. Remove one cable of the ring.' }
+    if (this.storm) this.outcome = { ok: false, text: 'The frames never stop. Somewhere the switches form a ring, and every broadcast circles round it and multiplies. Real switches avoid this with the spanning tree protocol. Switch on spanning tree in every switch of the ring, or remove one cable.' }
     if (action.do === 'udp' && !this.outcome) { const count = action.count ?? 1; this.outcome = { ok: this.received === count, text: `${from.id} sent ${count}, and ${this.received} arrived. ${from.id} itself cannot tell: UDP gives no answer.` } }
     this.outcome ??= { ok: false, text: 'No answer came back. Follow the last step to see where it ended.' }
     return this.read()
@@ -464,6 +497,7 @@ export class Network {
         mac: faces[0]?.mac, address: c ? c.ip || undefined : faces.filter((f) => f.ip !== undefined).map((f) => ipText(f.ip!)).join(', ') || undefined,
         arp: faces.length ? [...s.arp] : undefined,
         macs: item.kind === 'switch' || item.kind === 'ap' ? [...s.macs].map(([key, port]) => [key.split(' ')[1], portName(port)]) : undefined,
+        ports: Object.entries(this.roles).filter(([key]) => itemOf(key) === item.id).map(([key, role]) => [portName(pinOf(key)), role === 'root' ? 'root port, the way to the root' : role === 'closed' ? 'closed' : 'open']),
         nat: item.kind === 'gateway' ? s.nat.map((n) => [`${n.ip}:${n.port}`, `${this.set(item).ip2}:${n.public}`]) : undefined,
         leases: item.kind === 'gateway' || item.kind === 'router' ? [...s.leases] : undefined,
       }

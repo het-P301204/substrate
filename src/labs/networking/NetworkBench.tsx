@@ -22,7 +22,7 @@ function Packet({ event, before }: { event: Event; before?: Event }) {
   const row = (name: string, value: string | number | undefined, was: string | number | undefined, hint?: string) => value === undefined || value === '' ? null : <div data-changed={was !== undefined && was !== '' && was !== value}><dt title={hint}>{name}</dt><dd>{value}{was !== undefined && was !== '' && was !== value && <small> was {was}</small>}</dd></div>
   return (
     <div className={s.packet}>
-      {(f.src || f.dst) && <section data-tone="matter"><h4>Ethernet, for this link only</h4><dl>{row('From MAC', f.src, old?.src)}{row('To MAC', f.dst === 'ff:ff:ff:ff:ff:ff' ? 'everyone' : f.dst, old?.dst === 'ff:ff:ff:ff:ff:ff' ? 'everyone' : old?.dst)}</dl></section>}
+      {(f.src || f.dst) && <section data-tone="matter"><h4>Ethernet, for this link only</h4><dl>{row('From MAC', f.src, old?.src)}{row('VLAN tag', f.vlan, undefined, 'Only between switches')}{row('To MAC', f.dst === 'ff:ff:ff:ff:ff:ff' ? 'everyone' : f.dst, old?.dst === 'ff:ff:ff:ff:ff:ff' ? 'everyone' : old?.dst)}</dl></section>}
       {f.arp && <section data-tone="connection"><h4>ARP {f.arp.op}</h4><dl>{f.arp.op === 'request' ? row('Asks', `who has ${f.arp.askIp}?`, undefined) : row('Says', `${f.arp.fromIp} is at ${f.arp.fromMac}`, undefined)}</dl></section>}
       {p && <section data-tone="connection"><h4>IP, for the whole journey</h4><dl>{row('From', p.src, q?.src)}{row('To', p.dst, q?.dst)}{row('Time to live', p.ttl, q?.ttl, 'Hops left before the packet is dropped')}</dl></section>}
       {p && <section data-tone="code"><h4>{p.proto === 'ICMP' ? 'ICMP, for tests and errors' : `${p.proto}, for the right program`}</h4><dl>{p.proto !== 'ICMP' && <>{row('From port', p.sport, q?.sport)}{row('To port', p.dport, q?.dport)}</>}{row('Flags', p.flags, undefined)}{row('Number', p.seq, undefined, 'Sequence number of the first byte')}{row('Confirms up to', p.ack, undefined, 'Acknowledgement number: the next byte expected')}{row('Carries', p.text || (p.proto === 'TCP' ? 'nothing' : ''), undefined)}</dl></section>}
@@ -75,6 +75,7 @@ export default function NetworkBench({ config, onChange, undo, redo, report, pal
             <Inspector single board={board} id={selected} kinds={networkKinds} facts={facts} onChange={(x, key) => onChange({ ...config, board: x }, key)} />
             <Rows title="ARP table" rows={table.arp} heads={['IP address', 'MAC address']} none="Empty. It asks when it needs to." />
             <Rows title="Address table" rows={table.macs} heads={['MAC address', 'Where']} none="Empty. It learns from every frame that arrives." />
+            {!!table.ports?.length && <Rows title="Spanning tree" rows={table.ports} heads={['Port', 'State']} none="" />}
             <Rows title="NAT table" rows={table.nat} heads={['Inside', 'Outside']} none="Empty. An entry appears when someone inside starts talking." />
             <Rows title="Addresses given out" rows={table.leases} heads={['MAC address', 'IP address']} none="None yet." />
           </section>

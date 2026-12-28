@@ -1,4 +1,7 @@
 import { routerModel } from '../components'
+import { carried } from './carried'
+import { journeys } from './journeys'
+import { stories } from './stories'
 import { systemScene, type SystemState } from '../diagrams/SystemScene'
 import { define, type ComponentMetadata, type SystemPlan, type Visualization } from '../types'
 import { addressing, forward, guard, handshake, homeRun, journey, lanRun, targets, type Addressing, type Case, type Forward, type Guard, type Ladder, type Loss, type Service, type Travel } from './models'
@@ -197,4 +200,4 @@ const ipAddresses = define<Addressing>({
   ],
 })
 
-export const visualizations: Visualization[] = [internetJourney, localNetwork, homeServices, ipAddresses, routerForwarding, tcpHandshake, firewallView, routerModel]
+export const visualizations: Visualization[] = [internetJourney, localNetwork, homeServices, ipAddresses, routerForwarding, tcpHandshake, firewallView, routerModel, ...stories, ...journeys, ...carried]

@@ -1,0 +1,160 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'nat-icmp-and-mtu',
+  intro: {
+    what: 'Three things that happen to packets on their way. [[nat|Address translation]] lets many devices share one public address. [[icmp|ICMP]] carries the news when something goes wrong. The [[mtu|MTU]] is the largest packet that a link can carry.',
+    why: 'There are far fewer IPv4 addresses than devices, networks fail without telling the sender, and not every link has room for the same size. Each of the three was added to keep one simple idea alive: send a packet and let the network deliver it.',
+    problem: 'They work together, and when one is broken the other two hide it. A firewall that blocks ICMP makes large packets vanish without a word, and the person at the screen only sees a page that never finishes.',
+    where: 'In every home router, at the edge of every company, in mobile networks, and on every tunnel and VPN.',
+    engineer: 'This lesson explains three faults that look mysterious until you know them: a game that nobody can join, a ping that works while the website does not, and a login that succeeds and then hangs.',
+  },
+  simple: [
+    { type: 'statement', text: 'A house has forty rooms and one address on the street. How does a letter find the right room?' },
+    'There is a porter at the door. When somebody in room 7 sends a letter, the porter writes the address of the house on it as the sender, and adds a number, say 40,001. In a notebook the porter writes: “40,001 is room 7.” The answer comes back to the house with that number on it. The porter looks it up and takes it to room 7.',
+    'That is **address translation**, or NAT. Your router is the porter. The rooms are your phone, your computer and your television. To the outside, all of them look like one.',
+    'What if a letter arrives that nobody asked for? There is no line in the notebook, so the porter does not know where to take it. If you want visitors, you tell the porter in advance: “Whoever asks for number 8080 goes to room 12.” This is **port forwarding**.',
+    'The second subject is bad news. If a letter cannot be delivered, a good postal service tells you. The internet does too, with small messages called **ICMP**: “no such place”, “too long on the way”, “too big for the next road”. The well-known ping uses the same messages: “are you there?” “yes”.',
+    'The third is size. Every road has a lowest bridge. A lorry that is too high has to be unloaded into two smaller ones, or turned back with a note that says how high it may be. On an ordinary network cable the limit is 1,500 bytes. Inside a tunnel it is less, because the envelope needs room as well.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Private address', body: 'An address from 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16. Everybody may use it at home, and nobody can reach it from the internet.' },
+      { name: 'Port', body: 'The number that tells programs on one computer apart. NAT also uses it to tell computers apart.', term: 'port' },
+      { name: 'PAT', body: 'Port address translation, the kind of NAT that changes ports as well. Nearly every home router does this, and people simply call it NAT.' },
+      { name: 'ICMP', body: 'Messages about delivery itself. They travel in IP packets, like everything else.', term: 'icmp' },
+      { name: 'TTL', body: 'Time to live, a counter that each router lowers by one. At zero the packet is dropped, and the sender is told.', term: 'ttl' },
+      { name: 'Fragment', body: 'A piece of a packet that was cut because it did not fit.' },
+    ] },
+    'The table in the router is the heart of NAT. Each line joins an inside address and port to an outside port. Lines are made when the first packet goes out, and forgotten when nothing has passed for a while. This is why a device behind NAT can start any conversation, and why somebody outside normally cannot start one with it.',
+  ],
+  inside: [
+    'Two computers at home open the same website at the same moment. By chance both chose the same port. The public address of the house is 203.0.113.7.',
+    { type: 'walk', title: 'Two askers, one address', diagram: {
+      label: 'Two computers are joined to a router with a translation table. The router leads through the internet to a web server.',
+      nodes: { a: ['Computer A .20', 0, 0, 'machines'], b: ['Computer B .21', 0, 1, 'machines'], nat: ['Router with NAT', 1, 0, 'connection'], table: ['Translation table', 1, 1, 'logic'], net: ['Internet', 2, 0, 'connection'], web: ['Web server 198.51.100.80', 3, 0, 'code'] },
+      links: ['a<>nat', 'b<>nat', 'nat<>table', 'nat<>net', 'net<>web'],
+    }, steps: [
+      { title: 'A sends', body: 'The packet says: from 192.168.1.20, port 50,000, to 198.51.100.80, port 443.', at: ['a', 'nat'] },
+      { title: 'The router notes and rewrites', body: 'It puts its own public address in front and writes a line in its table. The port 50,000 is free outside, so it can stay.', technical: 'Source address and port are replaced, then the checksums of IP and TCP are corrected, since the TCP checksum also covers the addresses.', at: ['nat', 'table'] },
+      { title: 'B sends the same port', body: 'From 192.168.1.21, port 50,000, to the same server. Outside, 50,000 is now taken for this server. The router picks another, 50,001.', technical: 'A connection is identified by five things: protocol, both addresses and both ports. Without the new port, the two connections would be the same one to the server.', at: ['b', 'nat', 'table'] },
+      { title: 'The server answers twice', body: 'It sees two visitors with one address, 203.0.113.7, and two ports. It does not know that there are two computers.', at: ['web', 'net', 'nat'] },
+      { title: 'The way back', body: 'Port 50,000 leads to A, port 50,001 to B. The router puts the inside address and the old port back.', technical: 'Without a matching line the packet is dropped, or handed to the router itself. Lines for silent UDP conversations expire: the standard asks for at least two minutes and recommends five or more.', at: ['nat', 'table', 'a', 'b'] },
+    ] },
+    'Here is the table after these steps. The last line was typed by hand. It is a port forwarding rule for a camera recorder.',
+    { type: 'code', language: 'text', title: 'A translation table', code: 'protocol  inside              outside             far end\nTCP       192.168.1.20:50000  203.0.113.7:50000   198.51.100.80:443\nTCP       192.168.1.21:50000  203.0.113.7:50001   198.51.100.80:443\nUDP       192.168.1.20:51812  203.0.113.7:51812   192.0.2.53:53\nTCP       192.168.1.30:80     203.0.113.7:8080    anybody', notes: [
+      { line: 2, text: 'Made when computer A sent its first packet.' },
+      { line: 3, text: 'Same inside port as the line above, different outside port.' },
+      { line: 4, text: 'A question to a name server. It is forgotten soon after the answer.' },
+      { line: 5, text: 'Always there. Whoever reaches port 8080 of the house arrives at port 80 of the recorder. Only open such a door for something that you keep up to date.' },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      'How can somebody find out which routers lie on the way? With a trick. Your computer sends a packet that may live for only one step. The first router lowers the counter to zero, throws the packet away and tells you so. Now you know the first router. The next packet may live for two steps, and so on. That is how `tracert` and `traceroute` work. They read the complaints.',
+      'Sometimes a router in the middle does not answer, and you see a star. That is usually no fault. Many routers have better things to do than to answer, or were told not to.',
+      'Why does size cause trouble? Suppose a VPN needs 60 bytes of each packet for its own envelope. Then only 1,440 bytes are left. A small login fits. A long list does not. If the note “too big” is thrown away by an overcautious firewall, the sender never learns it. It repeats the same large packet again and again, and the screen stays empty.',
+      { type: 'expand', title: 'Why do I have a strange address between 100.64 and 100.127 on my router?', text: 'Your provider has too few public addresses and translates a second time in its own network. That range, 100.64.0.0/10, was set aside for exactly this. You can still visit everything. But nobody can reach you, and port forwarding on your router has no effect, because the outer porter knows nothing about it. Ask the provider for a public IPv4 address, or use IPv6.' },
+    ),
+    ...technically(
+      '**ICMP** has its own protocol number, 1 for IPv4 and 58 for ICMPv6. Each message has a type, a code and a checksum, and error messages carry the header of the packet that caused them, so that the sender knows which conversation is meant. The ones to know:',
+      { type: 'code', language: 'text', title: 'ICMP for IPv4', code: 'type 0         echo reply\ntype 3 code 1  host unreachable\ntype 3 code 3  port unreachable\ntype 3 code 4  fragmentation needed and DF set\ntype 5         redirect: there is a better first router\ntype 8         echo request, sent by ping\ntype 11        time exceeded: the time to live ran out', notes: [
+        { line: 1, text: 'In ICMPv6 the numbers differ: 128 is the request, 129 the reply.' },
+        { line: 3, text: 'The computer exists, and no program listens on this UDP port.' },
+        { line: 4, text: 'The most important one of all. It carries the size that would fit. ICMPv6 has a type of its own for it, 2, Packet Too Big.' },
+        { line: 7, text: 'What a route trace collects.' },
+      ] },
+      '**Fragmentation.** An IPv4 router may cut a packet that is too large. Each fragment gets its own IP header with the same identification, an offset counted in units of 8 bytes, and a flag that says whether more follow. Only the receiver puts them together again. If one fragment is lost, all are useless. Firewalls dislike fragments too, because only the first one contains the ports. IPv6 routers never fragment: they drop the packet and report it. In return, every IPv6 link must carry at least 1,280 bytes.',
+      '**Path MTU discovery** avoids fragments. The sender sets the bit “do not fragment”, sends large packets, and makes them smaller when an ICMP message names a smaller MTU. If these messages are filtered on the way, the sender hears nothing. This is known as a **black hole**. The answer that works without ICMP is to probe: send a larger packet and see whether it is confirmed.',
+      'TCP offers another way out. When a connection opens, each side states the largest segment it wants to receive, the [[segment|MSS]]. A tunnel router can lower this number as the packet passes. This is MSS clamping. It helps TCP and does nothing for UDP.',
+      { type: 'formula', tex: 'MSS = MTU - T - H - 20', inputs: [
+        { symbol: 'MTU', name: 'MTU of the narrowest link', unit: 'B', min: 1280, max: 9000, value: 1500, step: 10 },
+        { symbol: 'T', name: 'envelope of the tunnel', unit: 'B', min: 0, max: 120, value: 60, step: 4 },
+        { symbol: 'H', name: 'IP header, 20 for IPv4 and 40 for IPv6', unit: 'B', min: 20, max: 40, value: 20, step: 20 },
+      ], result: { symbol: 'MSS', name: 'most data in one TCP segment', unit: 'B', of: (v) => v.MTU - v.T - v.H - 20 }, say: (v, r) => `A segment can carry ${r} bytes, ${Math.round((100 * r) / v.MTU)}% of what the link transports. ${v.T ? `A sender that does not know about the tunnel would use ${v.MTU - v.H - 20} and be too large by ${v.T}.` : 'This is the normal case without a tunnel.'}` },
+      '**Kinds of NAT.** What is described above is called masquerading or source NAT, because the source is changed. Port forwarding is destination NAT. If a device at home uses the public address of its own house to reach the recorder, the router has to send the packet back inside. This is hairpinning, and not every router can do it. Protocols that write addresses into their data, such as FTP and SIP, need extra help, because NAT changes only the headers.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Home router', body: 'Translates for the whole family, and is the reason why everybody’s first address at home looks alike.', to: '/how-things-work/wifi-router' },
+      { title: 'Mobile network', body: 'Thousands of phones often share one IPv4 address behind a large NAT of the provider, while each has its own IPv6 address.', to: '/how-things-work/smartphone' },
+      { title: 'Game console', body: 'Reports a “strict” or “moderate” NAT when other players cannot start a connection to it.' },
+      { title: 'VPN', body: 'Nearly every “it works, but it hangs” with a new VPN is a question of MTU.' },
+    ] },
+  ],
+  parts: [
+    'The same router, seen from inside. A packet on its way out passes these stations.',
+    { type: 'explorer', diagram: {
+      label: 'A packet passes the lookup, the time-to-live check, the size check, the translation and the outgoing port. Two of the checks can send an ICMP message back.',
+      nodes: { inp: ['Packet arrives', 0, 0, 'connection'], ttl: ['Time to live', 1, 0, 'logic'], route: ['Route lookup', 2, 0, 'logic'], icmp: ['ICMP message', 1, 1, 'connection'], size: ['Size check', 2, 1, 'logic'], nat: ['Translation', 2, 2, 'logic'], state: ['Table', 1, 2, 'logic'], out: ['Outgoing port', 3, 2, 'connection'] },
+      links: ['inp>ttl', 'ttl>route', 'ttl>icmp: expired', 'route>size', 'size>icmp: too big', 'size>nat', 'nat<>state', 'nat>out'],
+    }, components: [
+      { id: 'inp', name: 'Packet arrives', purpose: 'Comes from a device at home.', how: 'The frame is removed, the packet stays.', inputs: 'Frame', outputs: 'Packet', connects: 'Local network', topic: 'ethernet' },
+      { id: 'ttl', name: 'Time to live', purpose: 'Stops packets that run in circles.', how: 'Lowers the counter by one. At zero the packet ends here.', technical: 'Eight bits, so at most 255. Common starting values are 64 and 128.', inputs: 'Packet', outputs: 'Packet, or a message', connects: 'Lookup and ICMP', topic: 'nat' },
+      { id: 'route', name: 'Route lookup', purpose: 'Chooses the next hop.', how: 'Longest prefix match.', inputs: 'Destination address', outputs: 'Port and next hop', connects: 'Size check', topic: 'routing-switching' },
+      { id: 'icmp', name: 'ICMP message', purpose: 'Tells the sender what happened.', how: 'It carries the first bytes of the lost packet, so that the sender can tell which one it was.', technical: 'Routers limit how many they send. No ICMP error is ever sent about an ICMP error.', inputs: 'The reason', outputs: 'A small packet back', connects: 'The sender', topic: 'nat', fails: 'If a firewall drops these messages, faults become invisible.' },
+      { id: 'size', name: 'Size check', purpose: 'Compares the packet with the MTU of the outgoing port.', how: 'If it fits, it goes on. If not, IPv4 may cut it, unless the sender forbade that.', technical: 'Ethernet: 1,500 bytes. Connections over PPPoE: 1,492. Tunnels: less, according to their headers.', inputs: 'Packet and MTU', outputs: 'Packet, fragments or a message', connects: 'ICMP and translation', topic: 'nat' },
+      { id: 'nat', name: 'Translation', purpose: 'Replaces the private address.', how: 'Looks for a line, or makes a new one.', technical: 'Has to correct the checksums, because they cover the addresses.', inputs: 'Private source', outputs: 'Public source', connects: 'Table and port', topic: 'nat' },
+      { id: 'state', name: 'Table', purpose: 'Remembers who asked.', how: 'One line for each conversation, with a clock.', technical: 'A full table is a real fault: new connections fail while old ones go on.', inputs: 'New conversations', outputs: 'The way back', connects: 'Translation', topic: 'nat', fails: 'Lost when the router restarts. Every open connection breaks.' },
+      { id: 'out', name: 'Outgoing port', purpose: 'Sends towards the provider.', how: 'New frame, or the format of the provider’s line.', inputs: 'Packet', outputs: 'Signal', connects: 'Modem or fibre', topic: 'modems-routers' },
+    ] },
+  ],
+  system: [
+    'A worked fault. A colleague works from home over a new VPN. The login to the server succeeds, short commands work, and as soon as a long list should appear, everything stands still.',
+    { type: 'mermaid', label: 'Sequence: small packets pass the tunnel, a large one is dropped at the tunnel router, whose ICMP message is blocked by a firewall, so the server repeats in vain.', caption: 'A black hole. Nothing reports an error, and everybody waits.', code: 'sequenceDiagram\n  participant S as Server\n  participant F as Firewall\n  participant V as VPN gateway\n  participant L as Laptop\n  S->>L: small answer, 200 bytes\n  L-->>S: received\n  S->>V: large segment, 1500 bytes, do not fragment\n  V--xF: ICMP, too big, 1440 would fit\n  Note over S,F: The firewall blocks all ICMP\n  S->>V: the same large segment again\n  S->>V: and again' },
+    'What do you test? Send pings of different sizes with “do not fragment” set. On Windows, `ping -f -l 1400` gets an answer and `ping -f -l 1450` does not. Add the 28 bytes for the IP and ICMP headers, and the limit lies somewhere between 1,428 and 1,478. A little halving finds it. The network card believes 1,500.',
+    'What was it? The firewall in front of the server dropped every ICMP message, “for security”. The proper repair is to let type 3 code 4 through. If you cannot change the firewall, set the right MTU on the laptop’s tunnel interface, so that it asks the server for smaller segments, or let the gateway clamp the MSS.',
+  ],
+  security: [
+    'NAT is often mistaken for protection. It hides devices from casual contact, and that is a welcome side effect. It does not look at what passes, and everything that a device at home starts itself goes out without question.',
+    { type: 'concepts', items: [
+      { name: 'NAT is no firewall', body: 'A camera that calls its maker makes its own hole. With IPv6 there is usually no NAT at all, so the router needs a real firewall that refuses unrequested connections.' },
+      { name: 'Every forwarded port is a door', body: 'Noticed by reading the list in your router, which you should do now and then. Limited by forwarding to one device in a network of its own. Prevented by using a VPN instead.' },
+      { name: 'Doors that open themselves', body: 'With UPnP, programs at home can ask the router to forward ports. Convenient for games, and also for unwanted programs. Turn it off if nobody misses it.' },
+      { name: 'Do not block all ICMP', body: 'Echo requests may be limited. “Too big”, “unreachable” and “time exceeded” belong to a network that works. IPv6 does not work at all without ICMPv6.' },
+    ] },
+    ...technically('An address shared by many customers makes logs ambiguous: to know who was behind it, a provider needs address, port and exact time. ICMP redirects are a way to change a computer’s first router, so many systems are set to ignore them. Forged “too big” messages could shrink packets to an absurd size, which is why a sender should check that the quoted packet is really one of its own.'),
+  ],
+  takeaways: [
+    'NAT replaces private addresses by a public one and uses port numbers to keep the conversations apart.',
+    'A device behind NAT can start conversations. From outside this normally fails, unless a port is forwarded or a program inside has opened one. That is a side effect and no firewall.',
+    'ICMP is how the network reports trouble. Ping and route tracing are built on it.',
+    'Every router lowers the time to live by one. At zero the packet is dropped and the sender is told.',
+    'If a packet is larger than the MTU of a link, IPv4 may cut it. IPv6 and careful senders find the right size instead.',
+    'Small things work and large ones hang: think of the MTU, and of a firewall that blocks ICMP.',
+  ],
+  check: { questions: [
+    ask('back', 'choice', 'How does a home router know which device an answer is for?',
+      wrong('From the private address in the answer', 'The answer is addressed to the public address. The private one never left the house.'),
+      right('From the destination port, which it looks up in its table', 'It wrote that port down when the question went out.'),
+      wrong('It sends the answer to everybody', 'That would be slow, and everybody could read it.')),
+    ask('forward', 'scenario', 'You forward port 8080 to your recorder. From outside it still cannot be reached. The router reports the address 100.72.3.9 on its internet side. What is wrong?',
+      right('The provider translates as well, so your router has no public address', '100.64.0.0/10 is the range for this. The outer translation has no line that leads to you.'),
+      wrong('Port 8080 is reserved', 'It is an ordinary port that is often used for web pages.'),
+      wrong('The recorder needs a public address', 'That is what forwarding is meant to avoid.')),
+    ask('hang', 'scenario', 'Over a tunnel, pings and logins work, but large pages never finish. What do you check first?',
+      wrong('The name server', 'Then not even the first contact would work.'),
+      wrong('The speed of the line', 'A slow line is slow. It does not stop at a certain size.'),
+      right('Whether large packets pass, with “do not fragment” set', 'If small ones pass and large ones vanish, the MTU of the tunnel is too small and nobody told the sender.')),
+    ponder('trace', 'concept', 'Explain how a route trace finds the routers on the way, although no router offers a list.', 'It sends packets with a time to live of 1, then 2, then 3 and so on. Each router lowers the counter by one, and the one that reaches zero drops the packet and reports it with an ICMP “time exceeded” message. The sender address of that message names the router. So every distance reveals one device. Routers that do not send such messages, or limit them, appear as a star, although they pass normal traffic on without trouble.'),
+    ponder('mss', 'practice', 'A tunnel adds 80 bytes to every packet, and the line has an MTU of 1,500. Work out the MTU inside the tunnel and the MSS for TCP over IPv4 and over IPv6.', 'Inside the tunnel, 1,500 − 80 = 1,420 bytes are left for a whole IP packet. Over IPv4, the IP header takes 20 and the TCP header 20 bytes, so the MSS is 1,380. Over IPv6 the IP header takes 40, so the MSS is 1,360. TCP options such as timestamps take some more of the data in each segment. If you set these two numbers in the tunnel, no packet has to be cut.'),
+  ] },
+  related: [
+    { label: 'Share one address with NAT', to: '/lab/networking/nat-gateway', why: 'Watch the gateway rewrite addresses and keep its list.' },
+    { label: 'DHCP, DNS and NAT at home', to: '/visualizations/home-to-internet', why: 'The same table, frame by frame.' },
+    { label: 'Small things work, large ones do not', to: '/networks/troubleshoot/mtu-problem', why: 'Find this fault yourself.' },
+    { label: 'VPNs and tunnels', to: '/learn/vpn-and-tunnels', why: 'Where the extra bytes come from.' },
+    { label: 'IPv6 from the first digit', to: '/learn/ipv6', why: 'How networks look when there are enough addresses.' },
+  ],
+  references: [
+    cite('nat', 'How addresses, ports and checksums are changed.'),
+    cite('natBehaviour', 'How long mappings live, and what hairpinning is.'),
+    cite('icmp', 'Types and codes of the messages.'),
+    cite('pmtud', 'Finding the largest size that fits a whole path.'),
+    cite('ipv6', 'The smallest MTU of an IPv6 link, and why routers do not fragment.'),
+    cite('cgnat', 'The address range 100.64.0.0/10 for translation at the provider.'),
+  ],
+} satisfies Lesson

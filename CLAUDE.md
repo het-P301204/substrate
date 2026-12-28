@@ -4,7 +4,7 @@
 ## Project
 
 **Type:** Development  
-**Status:** Active. Phases 1 (interface), 2 (curriculum), 3 (lesson engine), 4 (visualization engine; built after 6), 5 (device explorer: 33 devices, 7 scenarios, 6 case studies), 6 (Engineering Lab: now 11 labs, 85 experiments), 7 (hardware engineering: 20 projects, 67 handbook entries, 8 design exercises) and 8 (computers and systems: 88 lessons in all, 97 visualizations, 15 more projects, RISC-V bench, 12 tables, 19 tools, 16 case studies) done. Phase 9 needs explicit instruction  
+**Status:** Active. Phases 1 (interface), 2 (curriculum), 3 (lesson engine), 4 (visualization engine; built after 6), 5 (device explorer: 33 devices, now 9 scenarios and 20 case studies), 6 (Engineering Lab: now 12 labs, 100 experiments), 7 (hardware engineering: 20 projects, 67 handbook entries, 8 design exercises), 8 (computers and systems: 15 projects, RISC-V bench, 12 tables, 19 tools) and 9 (networks and internet: 22 projects, 53 protocols, 27 tables, 18 tools, 9 faults, address calculator) done. In all 125 lessons and 114 visualizations. Phase 10 needs explicit instruction  
 
 ## Project-Specific Rules
 
@@ -21,6 +21,7 @@
 - The lab's security experiments explain protections on made-up devices. No instructions for attacking real ones.
 - Hardware engineering (`src/engineering/`) joins what is spread over the domains. Do not teach a thing twice: link to it. Every item of an area's syllabus leads to a page that exists.
 - Computers and systems (`src/systems/`) works the same way for processors, kernels and systems. A syllabus link with `#section` promises that the section explains it. For closed systems (Windows, iOS, Apple silicon) say what is documented and what is not.
+- Networks and internet (`src/networks/`) works the same way for networks. Example addresses, AS numbers and names come from the ranges reserved for documentation. Never show a live route, a real owner of an address, or a measured performance of a real network as fact. No keys, not even invented ones that look real: write `<private key>`. Attacks are explained by how they are noticed, limited and prevented.
 - Commands shown to the learner only look. Anything that changes a system belongs in a virtual machine that can be thrown away, and says so.
 - Project code is compiled before it is published, and `checked` says exactly what was done. Never claim a test on real hardware. Values of real parts come from a datasheet that was opened, and carry its source.
 - One learner: no accounts, social features, points, streaks or rankings.

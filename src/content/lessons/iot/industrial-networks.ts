@@ -1,0 +1,170 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'industrial-networks',
+  intro: {
+    what: 'An industrial network joins sensors, motors, valves and controllers that run a machine or a whole plant. Its most important promise is not speed. It is that a message arrives in time, every time.',
+    why: 'If a web page comes half a second late, nobody minds. If a robot arm learns half a second late that a person is in the way, the message is worthless.',
+    problem: 'Ordinary networks do their best and promise nothing. Machines need a promise. And they are used for twenty or thirty years, so today’s network has to live with protocols from a time when nobody thought of attackers.',
+    where: 'In factories, power stations, waterworks, lifts, trains, large buildings and warehouses. A relative of them runs inside every car.',
+    engineer: 'Here software, electricity and mechanics meet. A mistake can hurt people, so safety comes before everything else, and changes are planned for weeks.',
+  },
+  simple: [
+    { type: 'statement', text: 'An orchestra does not need loud musicians. It needs all of them to play on the beat.' },
+    'A machine is much like that. A belt moves a bottle under a nozzle, the nozzle opens, a cap follows, a camera looks. Each part must act at its moment. A central computer, the **controller**, gives the beat. Many times a second it reads all sensors, calculates, and sets all outputs. Then it begins again.',
+    'The network has to deliver the readings before each beat, and the commands before the next. If a message comes too late, the controller works with an old value. If several are missing in a row, it must stop the machine safely, because it no longer knows what is happening.',
+    'So people who build such networks do not ask “how fast is it on average?” They ask: **“What is the longest it can ever take?”** A network that usually needs one millisecond and sometimes fifty is worse here than one that always needs five.',
+    'How do you get such a promise? One way is a timetable: each device has a fixed moment in which only it may speak. Another is a train that passes all stations, where each device takes its own parcel from the wagon and puts its answer in while the train is moving. A third is a priority lane for urgent messages. We will meet all three.',
+    'And then there is the office. It wants to know how many bottles were filled today. That is a different kind of question: it may wait a minute. So both worlds are joined, but only at one guarded door.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'PLC', body: 'A programmable logic controller. A rugged computer that reads inputs, runs its program and sets outputs, in an endless cycle.', term: 'plc' },
+      { name: 'Cycle time', body: 'The time from one round to the next. From below a millisecond for drives to a second for a tank.' },
+      { name: 'Deterministic', body: 'The longest possible delay is known, and it holds.' },
+      { name: 'Jitter', body: 'How much the arrival varies from one cycle to the next.', term: 'jitter' },
+      { name: 'Register', body: 'In Modbus, a numbered place for 16 bits that can be read or written.' },
+      { name: 'Industrial Ethernet', body: 'A family of protocols that use the cables and frames of Ethernet and add a promise about time.' },
+      { name: 'OT', body: 'Operational technology: the computers that move something. The word sets it apart from IT, which handles information.' },
+      { name: 'Zone and conduit', body: 'A zone is a group of devices with the same need for protection. A conduit is the only way between two zones, and it is watched.' },
+    ] },
+    { type: 'table', id: 'industrial-protocols' },
+    'These languages do not compete everywhere. In one plant, drives may speak EtherCAT, an old pump Modbus, and the controller OPC UA to the office. Each was chosen for its place.',
+  ],
+  inside: [
+    'A tank must stay at 60 degrees. The sensor speaks Modbus, the controller decides, and the office gets a report.',
+    { type: 'walk', title: 'One cycle of a controller', diagram: {
+      label: 'A temperature sensor and a heating valve are joined to a controller. An operator screen and a data server stand above it. A guarded zone separates the plant from the office.',
+      nodes: { sensor: ['Temperature sensor', 0, 2, 'matter'], valve: ['Heating valve', 2, 2, 'machines'], plc: ['Controller', 1, 1, 'logic'], hmi: ['Operator screen', 0, 1, 'machines'], server: ['Plant data server', 2, 1, 'code'], dmz: ['Zone in between', 2, 0, 'connection'], office: ['Office', 1, 0, 'machines'] },
+      links: ['sensor>plc: Modbus', 'plc>valve', 'plc<>hmi', 'plc>server: OPC UA', 'server>dmz: values', 'dmz>office: report'],
+    }, steps: [
+      { title: 'The question', body: 'The controller asks the sensor: “Give me register 107.” It does so every 200 milliseconds, whether anything has changed or not.', technical: 'A Modbus client sends a request, a server answers. Older texts call them master and slave. The server never speaks first.', at: ['plc', 'sensor'] },
+      { title: 'The answer', body: 'The sensor sends one number, 594. The table of the maker says that it means tenths of a degree. So it is 59.4 degrees.', technical: 'Neither unit nor scale is part of the message. Whoever reads the wrong table reads nonsense that looks reasonable.', at: ['sensor', 'plc'] },
+      { title: 'The decision', body: 'The controller compares it with 60 and calculates how far to open the valve.', technical: 'Usually a PID calculation. It assumes that the time between two readings is constant, which is one reason why jitter does harm.', at: ['plc'] },
+      { title: 'The command', body: 'It writes the new position to the valve. Then the cycle begins again.', at: ['plc', 'valve'] },
+      { title: 'If nothing comes', body: 'After three missing answers the controller closes the valve and raises an alarm. This state was chosen when the plant was built: cold is harmless here, and hot is not.', technical: 'A watchdog in the valve does the same if the controller falls silent.', at: ['plc', 'valve', 'hmi'] },
+      { title: 'A report, upwards only', body: 'Once a minute the data server passes values to a computer in the zone in between. The office reads them there. Nobody in the office can reach the controller.', technical: 'The connection is opened from the plant towards the zone, never the other way. In very sensitive places a device is used that physically lets data through in one direction only.', at: ['plc', 'server', 'dmz', 'office'] },
+    ] },
+    { type: 'code', language: 'text', title: 'A Modbus request over TCP, 12 bytes', code: 'request\n00 01    transaction 1\n00 00    protocol: Modbus\n00 06    6 bytes follow\n01       unit 1\n03       read holding registers\n00 6B    starting at address 107\n00 03    three registers\n\nanswer\n00 01 00 00 00 09 01       header; 9 bytes follow\n03 06                      same function, 6 bytes of data\n02 2B  00 00  00 64        555, 0, 100', notes: [
+      { line: 2, text: 'The server copies this number into its answer, so that several open questions can be told apart.' },
+      { line: 5, text: 'Matters when a gateway stands in between and serves several devices on a serial line.' },
+      { line: 7, text: 'Addresses in the message begin at 0, while many manuals count registers from 1. This difference of one is the most common mistake with Modbus.' },
+      { line: 12, text: 'Look for a password, a signature or a checksum against forgery. There is none. Everybody who reaches port 502 may ask, and usually also write.' },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      '**The train that never stops.** EtherCAT sends one long message through all devices in a row. Each has a place in it. While the message passes through, a device reads what is meant for it and writes its own value into the same message. Nobody unpacks, stores and packs again. In this way a hundred devices can be served in much less than a millisecond.',
+      '**The timetable.** For most of the time, switches forward whatever comes. But at agreed moments they close the gate for ordinary traffic, and only the urgent messages may pass. So that this works, all clocks must agree very precisely. This is the idea behind a group of standards called time-sensitive networking.',
+      '**Why not just take Wi-Fi?** Radio shares the air with everybody. Sometimes a message has to be repeated, and nobody can promise when it will get through. For a tablet in the hall it is good. For an emergency stop button there are special methods that at least notice every silence and then stop.',
+      '**Why is everything so old here?** A machine costs millions and runs for decades. Nobody replaces it because its computer looks old-fashioned. That is reasonable, and it has a consequence: protection has to be built around it.',
+    ),
+    ...technically(
+      '**Will it fit into the cycle?** With polling, the controller asks one device after the other. The cycle must be longer than the sum of all questions and answers:',
+      { type: 'formula', tex: 'T = n\\left(\\frac{8\\,b}{r} + t_d\\right)', inputs: [
+        { symbol: 'n', name: 'devices asked in turn', unit: '', min: 1, max: 60, value: 12, step: 1 },
+        { symbol: 'b', name: 'bytes for question and answer', unit: '', min: 16, max: 260, value: 21, step: 1 },
+        { symbol: 'r', name: 'bit rate', unit: 'bit/s', min: 9600, max: 1e8, value: 19200, log: true },
+        { symbol: 't_d', name: 'time a device needs to answer', unit: 's', min: 0.0001, max: 0.05, value: 0.005, log: true },
+      ], result: { symbol: 'T', name: 'shortest cycle', unit: 's', of: (v) => v.n * ((8 * v.b) / v.r + v.t_d) }, say: (v, T) => { const line = (v.n * 8 * v.b) / v.r; return `${T >= 0.01 ? `${(T * 1000).toFixed(0)} ms` : `${(T * 1000).toFixed(2)} ms`}. The line takes ${Math.round((100 * line) / T)}% of it, and waiting for devices the rest. ${line / T > 0.5 ? 'A faster line would help.' : 'A faster line would hardly help. The devices are the slow part.'} Start and stop bits and pauses on a serial line come on top.` } },
+      '**Modbus** exists on serial lines since 1979 and over TCP on port 502. Its message is small: a function code and data, at most 253 bytes. Function 3 reads registers, function 6 writes one, function 16 writes several. A number of 32 bits takes two registers, and the order of the two is not fixed by the protocol.',
+      '**OPC UA** answers the question that Modbus leaves open: what does this number mean? Data stand in a tree of objects with names, types, units and relations. Clients can browse it, and can subscribe to changes. Certificates identify both sides, and messages can be signed and encrypted. The price is more code and more settings, so it is often found between controller and data server, and less often down at the drive.',
+      '**Industrial Ethernet** is no single standard. **EtherCAT** processes frames on the fly, and names cycle times of 100 µs or less and a jitter of 1 µs or less as its goals. **PROFINET** exists in several levels: a simple one beside ordinary traffic, and a synchronised one for drives. **EtherNet/IP** puts the objects of an older industrial protocol into ordinary TCP and UDP. The letters IP stand there for “industrial protocol”. Plugs may look alike, and a device of one family still does not understand another.',
+      '**Time-sensitive networking** is a set of IEEE 802.1 standards that brings such promises into ordinary Ethernet, so that urgent and ordinary traffic can share one cable. Its charter names bounded latency, low variation in delay and low loss. Four parts do most of the work: 802.1AS keeps the clocks together. 802.1Qbv opens and closes the queues of a switch by a schedule. 802.1Qbu lets an urgent frame interrupt a long one. 802.1CB sends copies over two ways and drops the second one that arrives. A profile for industrial automation, IEC/IEEE 60802, says which parts to use together.',
+      'Why is a schedule needed at all? A frame of 1,500 bytes occupies a link of 100 Mbit/s for about 0.12 ms. If it started just before the urgent one, that one has to wait, and the same again at the next switch. Ten switches later the promise is gone.',
+      '**Functional safety** is a field of its own. Safety protocols put numbers, times and an additional checksum into their messages, so that the receiver recognises loss, delay and mix-ups, and goes into a safe state. They do not prevent attacks. A planned protection against intruders is still needed beside them.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A car', body: 'Dozens of small computers on CAN, with Ethernet for cameras. The same demands in a small space.', to: '/learn/can-bus' },
+      { title: 'A controller, opened', body: 'Power supply, processor, inputs and outputs, and why it looks so different from a PC.', to: '/how-things-work/plc' },
+      { title: 'A waterworks', body: 'Pumps kilometres apart, joined by mobile networks or fibre. Cycles of seconds are enough, but the connection must be protected especially well.' },
+      { title: 'A robot arm', body: 'Six drives that must agree within microseconds, or the path becomes wavy.', to: '/how-things-work/robot' },
+      { title: 'An office building', body: 'Heating, lifts and blinds speak protocols of their own, often on the same cables as everything else. That is worth a look.' },
+    ] },
+    { type: 'note', title: 'A worked fault: the tank that is six thousand degrees hot', text: 'After a pump station was extended, the screen shows 6,553.1 degrees for a new sensor, on some mornings only. The heating stays off and an alarm sounds. The technician reads the raw register with a test tool: 65,531. The maker’s table says “signed, tenths of a degree”. Read as a signed number, 65,531 means −5, so −0.5 degrees, and it had been a cold morning. The network had delivered every bit correctly. The controller had been told to read the register as an unsigned number. The repair is one word in the configuration. They add a check: values outside −40 to 150 degrees are marked as invalid and never used for control. Lesson: with Modbus, the meaning lies outside the message.' },
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'Levels of a plant, from sensors and drives over controllers and operation to a guarded zone and the office.',
+      nodes: { office: ['Office and planning', 0, 0, 'machines'], dmz: ['Guarded zone', 1, 0, 'connection'], remote: ['Remote maintenance', 2, 0, 'connection'], history: ['Plant data server', 0, 1, 'code'], fw: ['Firewall', 1, 1, 'connection'], hmi: ['Operator screens', 2, 1, 'machines'], plc: ['Controllers', 1, 2, 'logic'], safety: ['Safety controller', 2, 2, 'logic'], net: ['Machine network', 0, 2, 'connection'], field: ['Sensors and drives', 0, 3, 'matter'] },
+      links: ['office<>dmz', 'remote<>dmz', 'dmz<>fw', 'fw<>history', 'fw<>hmi', 'fw<>plc', 'plc<>net', 'plc<>safety', 'net<>field'],
+    }, components: [
+      { id: 'office', name: 'Office and planning', purpose: 'Orders, reports, mail.', how: 'Ordinary computers with internet access, and so with ordinary dangers.', inputs: 'Reports', outputs: 'Orders', connects: 'Guarded zone', topic: 'network-architecture' },
+      { id: 'dmz', name: 'Guarded zone', purpose: 'The only place where plant and office meet.', how: 'Copies of data and a protected way for maintenance stand here. No connection goes straight through.', inputs: 'Values from below, requests from above', outputs: 'The same, checked', connects: 'Both sides', topic: 'network-defence' },
+      { id: 'remote', name: 'Remote maintenance', purpose: 'Lets the maker help from afar.', how: 'Through a VPN with a second factor, only when somebody at the plant opens it, and with a record of what was done.', inputs: 'A person elsewhere', outputs: 'A watched session', connects: 'Guarded zone', fails: 'A forgotten modem or a permanent access is a door without a guard.', topic: 'vpn-tunnelling' },
+      { id: 'history', name: 'Plant data server', purpose: 'Keeps readings for months and years.', how: 'Collects from the controllers, often through OPC UA.', inputs: 'Values', outputs: 'Charts', connects: 'Controllers', topic: 'industrial-networking' },
+      { id: 'fw', name: 'Firewall', purpose: 'Divides the plant into zones.', how: 'Lists which device may use which protocol with which other one. Some firewalls understand Modbus and can allow reading and forbid writing.', inputs: 'Traffic', outputs: 'Permitted traffic', connects: 'All zones', topic: 'firewalls' },
+      { id: 'hmi', name: 'Operator screens', purpose: 'Show the plant and take commands.', how: 'A computer beside the machine, often with an old system that nobody may simply update.', inputs: 'Values, touches', outputs: 'Commands', connects: 'Controllers', topic: 'industrial-networking' },
+      { id: 'plc', name: 'Controllers', purpose: 'Run the machines.', how: 'Read, calculate, write, in a fixed cycle.', technical: 'IEC 61131-3 describes the languages in which they are programmed.', inputs: 'Sensor values', outputs: 'Commands', connects: 'Machine network', topic: 'control-systems' },
+      { id: 'safety', name: 'Safety controller', purpose: 'Stops when people are in danger.', how: 'Separate from the normal controller, with two channels that check each other.', inputs: 'Emergency stop, light curtains', outputs: 'Power off', connects: 'Controllers', topic: 'redundancy' },
+      { id: 'net', name: 'Machine network', purpose: 'Delivers in time.', how: 'EtherCAT, PROFINET, CAN or a serial line. Often a line or a ring from device to device.', inputs: 'Cyclic data', outputs: 'Cyclic data', connects: 'Controllers and field', topic: 'industrial-networking' },
+      { id: 'field', name: 'Sensors and drives', purpose: 'Feel and move.', how: 'From a simple contact to a drive with its own processor.', inputs: 'Commands', outputs: 'Measurements', connects: 'Machine network', topic: 'actuators' },
+    ] },
+  ],
+  system: [
+    'The levels in the drawing follow an old model with the name **Purdue**. The number of a level says how near it is to the machine, from 0 at the sensor to 4 and above in the office. Two rules follow from it: traffic passes only between neighbouring levels, and the lower the level, the more important it is to be on time.',
+    'Reality has become less tidy. A sensor may send its data straight to a cloud service, and then a way leads past all the guarded doors. That can be right, for example with a separate device that only reads. It should be a decision and not an accident.',
+    { type: 'mermaid', label: 'How time requirements lead to a kind of network, from office reports to synchronised drives.', caption: 'Ask for the longest permitted delay first. The rest follows.', code: `flowchart LR
+  A["Longest permitted delay?"] --> B["Seconds<br/>MQTT, OPC UA over an ordinary network"]
+  A --> C["10 to 100 ms<br/>Modbus, PROFINET, own network"]
+  A --> D["About 1 ms and less<br/>EtherCAT, synchronised PROFINET, TSN"]` },
+  ],
+  security: [
+    'In the office, secrets come first. In a plant, people come first, then the running of the machine, and then secrets. NIST puts it like this: a protection that harms safety is unacceptable. So nobody restarts a controller at noon to install an update.',
+    { type: 'concepts', items: [
+      { name: 'Know what is there', body: 'A list of all devices with their versions. It is best made from drawings and by listening, because an active scan can stop old controllers.' },
+      { name: 'Zones and conduits', body: 'Group devices by their need for protection, and allow only named connections between the groups.', term: 'segmentation' },
+      { name: 'Reading is not writing', body: 'The office needs values. It never needs to write into a controller.' },
+      { name: 'Updates with a plan', body: 'Test them on a copy, install them in a planned stop, keep the way back open. Until then, the walls around have to hold.' },
+      { name: 'Work without a network', body: 'Practise running or stopping the plant by hand. Backups of the controller programs lie somewhere that the network does not reach.' },
+    ] },
+  ],
+  takeaways: [
+    'Industrial networks promise the longest delay and not the best average.',
+    'Modbus is simple and trusts everybody. Its numbers have no meaning without the maker’s table.',
+    'EtherCAT reads and writes while a frame passes. TSN gives urgent frames a timetable.',
+    'OPC UA carries names, types and certificates, and suits the way upwards.',
+    'Plant and office meet in one guarded zone, and safety comes before everything.',
+  ],
+  check: { questions: [
+    ask('worst', 'concept', 'Network A needs 1 ms on average and up to 40 ms at times. Network B always needs 4 ms. The cycle is 10 ms. Which one do you choose?',
+      wrong('A, because it is four times as fast', 'Whenever it needs more than 10 ms, a cycle works with old values.'),
+      right('B, because it keeps its promise in every cycle', 'The longest delay counts, and 4 ms fits into 10 ms.'),
+      wrong('It makes no difference', 'It does as soon as a late message has consequences.')),
+    ask('modbus', 'choice', 'What protects a Modbus server from a foreign write request?',
+      wrong('The transaction number', 'It only joins questions with answers.'),
+      wrong('The checksum of TCP', 'It finds transmission errors, and anybody can calculate it.'),
+      right('Nothing inside the protocol. The network around it must do it', 'Zones, rules and a firewall that forbids writing are the usual protection.')),
+    ask('offbyone', 'scenario', 'The manual says “temperature: register 108”. Your program reads address 108 and gets humidity. What is likely?',
+      right('The manual counts from 1, and the message counts from 0. Read address 107', 'Try the neighbour first. This confusion is very common.'),
+      wrong('The sensor is broken', 'It answers, and with a reasonable value of another quantity.'),
+      wrong('The two bytes are swapped', 'Then the number would be strange, and not another reading.')),
+    ask('scan', 'scenario', 'You are asked to list all devices of a running plant. What do you do first?',
+      wrong('Scan all addresses with all ports', 'Old controllers have stopped working from much less.'),
+      right('Read drawings, walk through the hall and listen passively at a switch', 'It takes longer and endangers nobody. Active tests come only with permission and in a planned stop.'),
+      wrong('Unplug cables and see who complains', 'In a plant this can hurt people.')),
+    ponder('office', 'practice', 'The management wants to see live production numbers on a tablet at home. Sketch a way that does not open the plant.', 'The controllers pass values to the data server in the plant. That server sends a copy to a computer in the guarded zone, on a connection that is opened from the plant. A web page there shows the numbers, and only reads its own copy. The tablet reaches this page through the VPN of the company, with a second factor. From the tablet there is no way to the controllers, and even somebody who takes over the web page finds only old numbers. What must never be done is to forward a port straight to the controller.'),
+    ponder('wait', 'concept', 'A long frame of 1,500 bytes and an urgent one of 64 bytes meet at a switch with a link of 100 Mbit/s. How long may the urgent one have to wait, and what two methods help?', '1,500 bytes and some overhead are about 12,300 bits, so roughly 0.12 ms. A priority does not help against a frame that has already begun. The first method is a timetable: shortly before the urgent moment the gate for ordinary traffic closes, so the link is free. The second is interruption: the long frame is paused, the urgent one passes, and the rest follows. A faster link also helps: at 1 Gbit/s the wait is a tenth.'),
+  ] },
+  related: [
+    { label: 'The CAN bus', to: '/learn/can-bus', why: 'How the most urgent message wins on two wires.' },
+    { label: 'A controller, opened', to: '/how-things-work/plc', why: 'The computer that runs the cycle.' },
+    { label: 'RTOS tasks', to: '/learn/rtos-tasks', why: 'The same question of deadlines inside one chip.' },
+    { label: 'Open loop, closed loop, PID', to: '/visualizations/feedback-control', why: 'What the controller calculates in each cycle.' },
+    { label: 'Firewalls and segments', to: '/learn/firewalls-and-segmentation', why: 'How zones are built.' },
+    { label: 'Send an MQTT message', to: '/lab/iot/mqtt-messaging', why: 'How values travel upwards.' },
+  ],
+  references: [
+    cite('modbusTcp', 'The header, port 502 and the exchange between client and server.'),
+    cite('modbus', 'Function codes, sizes, addresses that begin at 0 and the example with registers.'),
+    cite('opcua', 'Information models, services and security of OPC UA.'),
+    cite('tsn', 'The aim of time-sensitive networking and its list of standards.'),
+    cite('nistOt', 'Differences between IT and OT, zones between plant and office, and care with active scans.'),
+    { title: 'EtherCAT, the Ethernet fieldbus', publisher: 'EtherCAT Technology Group', url: 'https://www.ethercat.org/en/technology.html', supports: 'Processing on the fly, and the goals for cycle time and jitter.' },
+    cite('iec61131', 'The languages in which controllers are programmed.'),
+  ],
+} satisfies Lesson

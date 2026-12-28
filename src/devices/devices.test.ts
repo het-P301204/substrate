@@ -132,8 +132,8 @@ describe('diagrams and flows', () => {
 })
 
 describe('scenarios', () => {
-  it('has all seven, with devices, lessons and topics that exist', () => {
-    expect(scenarios).toHaveLength(7)
+  it('has all nine, with devices, lessons and topics that exist', () => {
+    expect(scenarios).toHaveLength(9)
     expect(scenarioIds.sort()).toEqual(scenarios.map((s) => s.id).sort())
     for (const s of scenarios) {
       for (const id of s.devices) expect(getDevice(id), `${s.id}: ${id}`).toBeTruthy()

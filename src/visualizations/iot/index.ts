@@ -3,6 +3,7 @@ import { systemScene, tell, type SystemState } from '../diagrams/SystemScene'
 import { define, type SystemPlan, type Visualization } from '../types'
 import { watchStory, type Sync } from './models'
 import { devicePlans, type DevicePlan } from './plans'
+import { smartHomeNetwork } from './smart-home'
 
 const watchPlan: SystemPlan = {
   groups: [{ name: 'Watch', box: [10, 14, 330, 340] }, { name: 'Phone', box: [378, 14, 164, 340] }, { name: 'Internet', box: [580, 14, 290, 340] }],
@@ -52,4 +53,4 @@ const fromPlan = (d: DevicePlan): Visualization => define<SystemState>({
   steps: d.steps.map((x, n) => ({ title: x.title, text: x.text, set: x.story ? { story: x.story } : undefined, frames: [x.from ?? 0, x.to ?? -1] as [number, number], ...(n === d.steps.length - 1 ? { offer: ['story'] } : {}) })),
 })
 
-export const visualizations: Visualization[] = [watchToCloud, ...devicePlans.map(fromPlan), phoneModel, watchModel]
+export const visualizations: Visualization[] = [watchToCloud, ...devicePlans.map(fromPlan), phoneModel, watchModel, smartHomeNetwork]

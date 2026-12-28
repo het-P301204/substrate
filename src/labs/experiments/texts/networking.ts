@@ -5,6 +5,7 @@ import { inRange, maskBits, parseIp, readRoutes, readRules, sameNetwork, type Ru
 import type { Action, NetworkReading } from '../../networking/network'
 import { networkKinds as kinds } from '../../networking/parts'
 import { board, experiment, linked, see, tuned, valueOf } from '../write'
+import more from './more/networking'
 
 const text = (b: Board, id: string, key: string) => String(valueOf(b, kinds, id, key) ?? '')
 /** Is this device plugged into that one? */
@@ -243,9 +244,9 @@ export default [
     explanation: [
       'All four computers still have addresses from the same network, and still believe that they are neighbours. The switch decides otherwise. The ARP question of PC3 only goes to ports of VLAN 20, so PC1 never hears it, and no conversation can begin.',
       'In practice each VLAN also gets its own IP network, and a router between them. Then somebody can decide, in one place, what may pass from one to the other.',
-      'Between two switches, a single cable can carry many VLANs at once. Each frame then gets a small label with its number, and the other switch reads it.',
+      'Between two switches, a single cable can carry many VLANs at once. Each frame then gets a small label with its number, and the other switch reads it. Such a cable is called a trunk. On the bench, a port with the number 0 is one.',
     ],
-    simplified: 'The bench has no cables with labels, so a VLAN lives on one switch. Joining two VLANs takes a router with a port in each.',
+    simplified: 'Real switches also have a rule for frames without a label on such a cable. Here they count as VLAN 1. Joining two VLANs takes a router with a port in each.',
     challenges: [
       { text: 'Let staff and guests reach each other through a router: give each VLAN its own network, and connect the router to one free port of each.', hint: 'For example 192.168.10.0/24 and 192.168.20.0/24. Ports 4 and 5 are free, and must be put into the right VLANs.', when: (r, c) => did(r, 'ping') && c.board.items.some((i) => i.kind === 'router') && Number(text(c.board, 'SW1', 'v1')) !== Number(text(c.board, 'SW1', 'v3')) && ((from(r, 'PC3') && to(r) === 'PC1') || (from(r, 'PC1') && to(r) === 'PC3')) },
     ],
@@ -443,4 +444,5 @@ export default [
     see: [see('Separate a switch with VLANs', '/lab/networking/vlans', 'Networks first, and rules between them.')],
     sources: [cite('nistFirewall', 'Default deny, rule order and stateful inspection.')],
   }),
+  ...more,
 ]

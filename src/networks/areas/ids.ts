@@ -1,0 +1,2 @@
+import type { NetworkAreaId } from '../types'
+export const networkAreaIds: NetworkAreaId[] = ['fundamentals', 'models', 'physical-layer', 'ethernet-switching', 'ip-addressing', 'routing', 'transport', 'application-protocols', 'dns', 'wireless', 'home-networks', 'internet-infrastructure', 'web-infrastructure', 'tls-certificates', 'network-security', 'vpn-tunnels', 'data-centres', 'cloud', 'distributed-systems', 'cdn-streaming', 'iot-networks', 'industrial-networks', 'troubleshooting', 'automation', 'advanced', 'projects']

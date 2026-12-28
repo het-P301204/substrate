@@ -4,9 +4,10 @@ import { experimentHref, experiments, room, rooms } from '@/labs/experiments'
 import { visualizationHref, visualizations, visualSubjects } from '@/visualizations'
 import { areaHref, areas, designHref, designs, handbook, handbookHref, kinds, projectHref, projectLevels, projects } from '@/engineering'
 import { systemAreaHref, systemAreas, systemLevels, systemProjectHref, systemProjects, tableList, toolList } from '@/systems'
+import { faultHref, faults, networkAreaHref, networkAreas, networkProjectHref, networkProjects, networkTableList, networkTools, protocolLayers, protocolList } from '@/networks'
 import { normalise } from './text'
 
-export type SearchKind = 'Lesson' | 'Domain' | 'Subject' | 'Topic' | 'Planned lesson' | 'Device' | 'Story' | 'Case study' | 'Comparison' | 'Lab' | 'Experiment' | 'Visualization' | 'Project' | 'Handbook' | 'Design exercise' | 'Engineering' | 'Path' | 'Term' | 'Component' | 'Protocol' | 'Language' | 'Page'
+export type SearchKind = 'Lesson' | 'Domain' | 'Subject' | 'Topic' | 'Planned lesson' | 'Device' | 'Story' | 'Case study' | 'Comparison' | 'Lab' | 'Experiment' | 'Visualization' | 'Project' | 'Handbook' | 'Design exercise' | 'Exercise' | 'Engineering' | 'Path' | 'Term' | 'Component' | 'Protocol' | 'Language' | 'Page'
 
 export interface SearchEntry {
   id: string
@@ -47,6 +48,12 @@ export const searchIndex: SearchEntry[] = [
   ...systemAreas.map((a) => ({ id: `system-${a.id}`, title: a.name, kind: 'Engineering' as const, detail: `${a.question} ${a.about}`, href: systemAreaHref(a), tone: 'code' as const, keywords: a.syllabus.flatMap((x) => x.items.map(([name]) => name)).join(' ') })),
   ...toolList.map((t) => ({ id: `tool-${t.id}`, title: t.name, kind: 'Handbook' as const, detail: `${t.question} ${t.system === 'linux' ? 'A Linux tool.' : 'A Windows tool.'}`, href: `/systems/tools#${t.id}`, tone: 'code' as const, keywords: `command tool ${t.system}` })),
   ...tableList.map((t) => ({ id: `table-${t.id}`, title: t.name, kind: 'Comparison' as const, detail: t.question, href: `/systems/tables#${t.id}`, tone: 'logic' as const, keywords: `compare ${t.words}` })),
+  ...networkProjects.map((p) => ({ id: `project-${p.id}`, title: p.title, kind: 'Project' as const, detail: `${p.summary} ${systemLevels[p.level].name}.`, href: networkProjectHref(p), tone: 'connection' as const, keywords: `build make ${p.id.replaceAll('-', ' ')} ${p.tool} ${p.topics.map((id) => topic(id).name).join(' ')}` })),
+  ...networkAreas.map((a) => ({ id: `network-${a.id}`, title: a.name, kind: 'Engineering' as const, detail: `${a.question} ${a.about}`, href: networkAreaHref(a), tone: 'connection' as const, keywords: a.syllabus.flatMap((x) => x.items.map(([name]) => name)).join(' ') })),
+  ...protocolList.map((p) => ({ id: `protocol-${p.id}`, title: p.name, kind: 'Handbook' as const, detail: `${p.purpose} ${p.over}.`, href: `/networks/protocols#${p.id}`, tone: 'connection' as const, keywords: `protocol port ${p.full} ${p.over} ${protocolLayers[p.layer].name}` })),
+  ...networkTools.map((t) => ({ id: `nettool-${t.id}`, title: t.name, kind: 'Handbook' as const, detail: `${t.purpose} A tool for ${t.system}.`, href: `/networks/tools#${t.id}`, tone: 'connection' as const, keywords: 'command tool network' })),
+  ...networkTableList.map((t) => ({ id: `nettable-${t.id}`, title: t.name, kind: 'Comparison' as const, detail: t.question, href: `/networks/tables#${t.id}`, tone: 'connection' as const, keywords: `compare ${t.words}` })),
+  ...faults.map((f) => ({ id: `fault-${f.id}`, title: f.title, kind: 'Exercise' as const, detail: `${f.report} Find the cause.`, href: faultHref(f), tone: 'connection' as const, keywords: `troubleshoot fault problem ${f.id.replaceAll('-', ' ')}` })),
   ...paths.map((p) => ({ id: `path-${p.id}`, title: p.name, kind: 'Path' as const, detail: p.promise, href: `/paths?path=${p.id}`, tone: p.tone })),
   ...glossary.map((t) => ({ id: `term-${t.id}`, title: t.name, kind: termKind[t.kind], detail: t.definition, href: `/library/glossary?term=${t.id}`, tone: findDomain(t.domain).stratum })),
   { id: 'page-atlas', title: 'Technology atlas', kind: 'Page', detail: 'How every domain connects to the others.', href: '/atlas' },
@@ -55,6 +62,11 @@ export const searchIndex: SearchEntry[] = [
   { id: 'page-systems', title: 'Computers and systems', kind: 'Page', detail: 'Twenty-two areas from a bit to a running application, with fifteen projects.', href: '/systems', keywords: 'computer architecture operating system kernel' },
   { id: 'page-tools', title: 'Tools of Linux and Windows', kind: 'Page', detail: 'Nineteen tools, what each one answers, and where it gets the answer.', href: '/systems/tools', keywords: 'command terminal' },
   { id: 'page-tables', title: 'Side by side', kind: 'Page', detail: 'Tables that compare instruction sets, memories, kernels, file systems and more.', href: '/systems/tables' },
+  { id: 'page-networks', title: 'Networks and internet', kind: 'Page', detail: 'Twenty-six areas from a cable to the cloud, with twenty-two projects.', href: '/networks', keywords: 'network internet infrastructure routing switching' },
+  { id: 'page-calculator', title: 'Address calculator', kind: 'Page', detail: 'IPv4 subnets with every step, division into networks, and IPv6.', href: '/networks/calculator', keywords: 'subnet calculator cidr mask vlsm prefix ipv6' },
+  { id: 'page-protocols', title: 'Protocol library', kind: 'Page', detail: 'Fifty-three protocols on the same pattern.', href: '/networks/protocols' },
+  { id: 'page-troubleshoot', title: 'Find the fault', kind: 'Page', detail: 'Nine calls for help. Choose the tests, and name the cause.', href: '/networks/troubleshoot', keywords: 'troubleshooting network problems no internet' },
+  { id: 'page-nettools', title: 'Network tools', kind: 'Page', detail: 'Eighteen tools, from ping to Wireshark.', href: '/networks/tools', keywords: 'command terminal' },
   { id: 'page-lifecycle', title: 'Engineering lifecycle', kind: 'Page', detail: 'Fourteen stages from a problem to a product, with what each one delivers.', href: '/engineering/lifecycle', keywords: 'requirements components datasheets circuit pcb firmware assembly test debug optimise secure deployment process workflow' },
   { id: 'page-references', title: 'Technical references', kind: 'Page', detail: 'Datasheets, manuals and standards, each with a hint where to begin.', href: '/engineering/references' },
   { id: 'page-notes', title: 'Your notes', kind: 'Page', detail: 'Everything you have written down.', href: '/library/notes' },
@@ -75,7 +87,7 @@ function score(query: string, item: (typeof prepared)[number]): number {
 }
 
 /** Things to open rank above things to look up when the match is equally good. */
-const weight: Record<SearchKind, number> = { Lesson: 9, Domain: 8, Device: 7, Lab: 6, Experiment: 5.7, Visualization: 4.8, Project: 5.4, Handbook: 4.7, 'Design exercise': 4.6, Engineering: 3.5, Story: 5.8, 'Case study': 5.2, Comparison: 4.5, Topic: 5.5, Path: 5, Subject: 4, Page: 3, Protocol: 2, Component: 2, Language: 2, Term: 1, 'Planned lesson': 0 }
+const weight: Record<SearchKind, number> = { Lesson: 9, Domain: 8, Device: 7, Lab: 6, Experiment: 5.7, Visualization: 4.8, Project: 5.4, Handbook: 4.7, 'Design exercise': 4.6, Exercise: 4.6, Engineering: 3.5, Story: 5.8, 'Case study': 5.2, Comparison: 4.5, Topic: 5.5, Path: 5, Subject: 4, Page: 3, Protocol: 2, Component: 2, Language: 2, Term: 1, 'Planned lesson': 0 }
 
 /** “How does a CPU work” is a question about the CPU. */
 const filler = new Set('a an the how what why when where which who is are was do does did can could should i my me you we it its of to in on for with work works working mean means happen happens explain'.split(' '))

@@ -1,6 +1,6 @@
 .check { display: grid; gap: var(--s7); max-width: var(--measure); }
 .item { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: var(--s2); }
-.item legend, .item h3 { font-size: 1.2rem; font-weight: 550; line-height: 1.35; padding: 0 0 var(--s3); letter-spacing: 0; }
+.item legend, .item h3 { max-width: 100%; overflow-wrap: anywhere; font-size: 1.2rem; font-weight: 550; line-height: 1.35; padding: 0 0 var(--s3); letter-spacing: 0; }
 .kind { display: block; font-size: var(--t-small); font-weight: 400; color: var(--tone); padding-bottom: 2px; }
 .item label { display: flex; align-items: center; gap: var(--s3); min-height: 50px; padding: var(--s3) var(--s4); border: 1px solid var(--line-strong); border-radius: var(--r-sm); cursor: pointer; transition: border-color var(--d-quick), background var(--d-quick); }
 .item label:hover { background: var(--hover); }

@@ -1,3 +1,4 @@
+import { resolves } from '@/engineering/links'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { abbreviations, domains, getDevice, getLab, getLesson, getTerm, getTopic, shortFormsIn } from '@/content'
 import { checkConfig, kindsOf, readFile } from '../persistence/files'
@@ -10,9 +11,9 @@ const texts = new Map<string, Experiment>()
 beforeAll(async () => { for (const r of rooms) for (const e of await loadExperiments(r.id)) texts.set(e.id, e) })
 const text = (id: string) => texts.get(id)!
 
-describe('the eleven laboratories', () => {
+describe('the twelve laboratories', () => {
   it('all exist, each with experiments, an open bench and a word about its limits', () => {
-    expect(rooms).toHaveLength(11)
+    expect(rooms).toHaveLength(12)
     for (const r of rooms) {
       expect(domains.some((d) => d.id === r.domain), r.id).toBe(true); expect(experimentsIn(r.id).length, r.id).toBeGreaterThanOrEqual(4); expect(r.model.length, r.id).toBeGreaterThan(120); expect(r.objectives.length).toBe(3)
       expect(checkConfig(r.sim, benches[r.id]), r.id).toBeUndefined()
@@ -49,7 +50,7 @@ describe('every experiment', () => {
     for (const e of texts.values()) {
       for (const { to } of e.see) {
         const [, a, b, c] = to.split('/')
-        expect(a === 'learn' ? getLesson(b) : a === 'lab' && c ? getExperiment(c)?.lab === b : a === 'lab' ? getLab(b) : getDevice(b), `${e.id}: ${to}`).toBeTruthy()
+        expect(a === 'learn' ? getLesson(b) : a === 'lab' && c ? getExperiment(c)?.lab === b : a === 'lab' ? getLab(b) : a === 'how-things-work' ? getDevice(b) : resolves(to), `${e.id}: ${to}`).toBeTruthy()
         expect(c, `${e.id} must not lead to itself`).not.toBe(e.id)
       }
       const words = JSON.stringify([e.intro, e.background, e.objectives, e.parts, e.explanation.filter((x) => typeof x === 'string'), e.simplified, e.questions, e.steps.map((s) => [s.text, s.hint]), e.challenges.map((s) => [s.text, s.hint])])
@@ -266,7 +267,24 @@ describe('networking, step by step', () => {
   it('tcp-handshake', () => { const p = net('tcp-handshake').send().send({}, 1).send({}, 3).send({ do: 'web', from: 'PC1', to: 'SRV1' }); finished(p); p.send({ do: 'web', from: 'PC1', to: 'SRV1', port: 22 }).cut('SRV1').add('FW1', 'firewall', { rules: 'allow icmp' }).wire('RT1.p2 FW1.in', 'FW1.out SRV1.eth').send({ do: 'web', from: 'PC1', to: 'SRV1' }); finished(p, 0, 1) })
   it('udp-messages', () => { const p = net('udp-messages').send().send({}, 2).send({ do: 'web', from: 'PC1', to: 'SRV1' }, 2); finished(p); p.send({ do: 'udp', from: 'PC1', to: 'SRV1', count: 9 }, 5).set('SRV1', { log: false }).send(); finished(p, 0, 1) })
   it('nat-gateway', () => { const p = net('nat-gateway').send().send({ from: 'PC1' }).send({ from: 'SRV1', to: '203.0.113.7' }).send({ from: 'SRV1', to: '192.168.1.10' }); finished(p); p.send({ do: 'ping', from: 'PC1', to: 'SRV1' }).set('LAP1', { gateway: '192.168.1.99' }).send({ from: 'LAP1' }); finished(p, 0, 1) })
+  it('longest-prefix', () => { const p = net('longest-prefix'), R = '0.0.0.0/0 via 10.0.3.2\n10.20.0.0/16 via 10.0.3.2', N = '10.20.30.0/24 via 10.0.2.2'; p.send().send({ to: 'SRV1' }).set('RT1', { routes: `${R}\n${N}` }).send().set('RT1', { routes: `${N}\n${R}` }).send().set('RT1', { routes: `${N}\n${R}\n10.20.30.40/32 via 10.0.3.2` }).send(); finished(p); p.set('RT1', { routes: '0.0.0.0/0 via 10.0.3.2' }).send({ to: 'SRV2' }).set('RT3', { routes: '0.0.0.0/0 via 10.0.3.1' }).send({ to: '172.16.0.1' }); finished(p, 0, 1) })
+  it('multi-router', () => { const p = net('multi-router').send().set('RT1', { routes: '0.0.0.0/0 via 10.0.12.2' }).send().set('RT2', { routes: '10.1.0.0/24 via 10.0.12.1' }).send().set('RT2', { routes: '10.1.0.0/24 via 10.0.12.1\n10.3.0.0/24 via 10.0.23.2' }).set('RT3', { routes: '0.0.0.0/0 via 10.0.23.1' }).send({ to: 'SRV1' }); finished(p); p.send({ do: 'web', from: 'PC2', to: 'SRV1' }).set('RT3', { routes: '10.0.0.0/8 via 10.0.23.1' }).send({ do: 'ping', from: 'PC1', to: 'SRV1' }); finished(p, 0, 1) })
+  it('spanning-tree', () => { const p = net('spanning-tree').send().wire('SW2.p6 SW3.p4').send(); for (const id of ['SW1', 'SW2', 'SW3']) p.set(id, { stp: true }); p.send().set('SW3', { prio: 4096 }).send().cut('SW2.p6').send(); finished(p); p.wire('SW1.p5 SW3.p3').send(); finished(p, 0) })
+  it('home-network', () => { const p = net('home-network').send().send({ do: 'web', from: 'LAP1', to: 'www.example.com' }).send({ do: 'dhcp', from: 'GUEST1' }).send({ do: 'web', from: 'GUEST1', to: 'www.example.com' }).send({ do: 'web', from: 'GUEST1', to: '192.168.1.50' }).set('FW1', { rules: 'deny any to 192.168.1.0/24\nallow any' }).send({ do: 'dhcp', from: 'GUEST1' }).send({ do: 'web', from: 'GUEST1', to: 'PRN1' }).send({ do: 'web', from: 'GUEST1', to: 'www.example.com' }); finished(p); p.send({ do: 'web', from: 'SRV1', to: '203.0.113.7' }).set('FW1', { rules: 'deny any to 192.168.1.0/24\nallow udp port 53\nallow tcp port 80' }).send({ do: 'dhcp', from: 'GUEST1' }).send({ do: 'web', from: 'GUEST1', to: 'www.example.com' }); finished(p, 0, 1) })
+  it('broken-network', () => { const p = net('broken-network').send().send({ do: 'ping', from: 'PC1', to: 'PC2' }).send({ to: 'DNS1' }).set('PC1', { gateway: '10.0.1.1' }).send().send({ do: 'dns', from: 'PC1', to: 'www.example.com' }).set('DNS1', { names: 'www.example.com 10.0.3.10' }).send({ do: 'web', from: 'PC1', to: 'www.example.com' }).set('RT2', { routes: '10.0.1.0/24 via 10.0.2.1' }).send(); finished(p); p.set('PC2', { dns: '10.0.2.53' }).send({ from: 'PC2' }).set('SRV1', { web: false }).send(); finished(p, 0, 1) })
   it('firewall-rules', () => { const p = net('firewall-rules').send({ do: 'udp', from: 'PC1', to: 'SRV1', count: 1 }).set('FW1', { rules: 'allow tcp to 10.0.2.10 port 80' }).send().send({ do: 'web', from: 'PC1', to: 'SRV1' }).set('FW1', { rules: 'allow tcp port 80 to 10.0.2.10\nallow icmp from 10.0.1.10 to 10.0.2.10' }).send({ do: 'ping', from: 'PC2', to: 'SRV1' }).send({ from: 'PC1' }).load(text('firewall-rules').solution as never).send({ do: 'ping', from: 'PC2', to: 'SRV1' }); finished(p); p.send({ do: 'ping', from: 'SRV1', to: 'PC1' }); finished(p, 1); p.set('FW1', { rules: 'allow udp port 5000 from 10.0.1.0/24' }).send({ do: 'udp', from: 'PC1', to: 'SRV1', count: 1 }).send({ do: 'ping', from: 'SRV1', to: 'PC1' }); finished(p, 0, 1) })
+})
+describe('internet and services, step by step', () => {
+  it('http-requests', () => { const p = scene('http-requests').set({ path: '/nothing' }).set({ path: '/old-news' }).set({ path: '/news' }).set({ visit: 'soon' }).set({ visit: 'later' }).set({ method: 'DELETE' }).set({ method: 'GET', path: '/account', visit: 'first' }).set({ signedIn: true }); finished(p); p.set({ method: 'POST', path: '/comments' }).set({ broken: true }); finished(p, 0, 1) })
+  it('tls-exchange', () => { const p = scene('tls-exchange').set({ a: 11, b: 29 }).set({ cert: 'expired' }).set({ cert: 'name' }).set({ cert: 'unknown' }).set({ cert: 'good', version: '1.2' }); finished(p); p.set({ cert: 'gap' }).set({ cert: 'good' }); for (let a = 2; a < 30; a++) p.set({ a, b: 2 }).set({ a, b: 7 }); finished(p, 0, 1) })
+  it('tcp-or-udp', () => { const p = scene('tcp-or-udp').set({ proto: 'udp' }).set({ proto: 'tcp', use: 'call' }).set({ proto: 'udp' }).set({ delay: 200 }); finished(p); p.set({ delay: 40, loss: 10, luck: 4 }).set({ proto: 'tcp', loss: 5, luck: 6, delay: 10 }); finished(p, 0, 1) })
+  it('loss-and-latency', () => { const p = scene('loss-and-latency').set({ mbit: 1000 }).set({ mbit: 100, km: 8000 }).set({ loss: 1 }).set({ km: 50, loss: 0, busy: true }).set({ buffer: 40 }); finished(p); p.set({ busy: false, scaling: false, km: 8000 }).set({ scaling: true, loss: 0.1, km: 520 }); finished(p, 0, 1) })
+  it('ipv6-addressing', () => { const p = scene('ipv6-addressing').set({ router: true }).set({ prefix: 'office' }).set({ how: 'temporary' }).set({ typed: '2001:db8::10' }).set({ task: 'two', typed: '2001:db8::8:0:0:417a' }); finished(p); p.set({ task: 'three', typed: 'fe80::200:5eff:fe00:5301' }).set({ prefix: 'private' }); finished(p, 0, 1) })
+  it('wifi-network', () => { const p = scene('wifi-network').set({ band: '2.4' }).set({ band: '5', layout: 'middle' }).set({ layout: 'two' }).set({ same: false }).set({ mesh: false }).set({ guests: 'own' }); finished(p); p.set({ layout: 'three' }).set({ band: '6', width: '160' }); finished(p, 0, 1) })
+  it('vpn-tunnel', () => { const p = scene('vpn-tunnel').set({ site: 'web' }).set({ tunnel: 'full', site: 'plain' }).set({ names: 'inside' }).set({ broken: true }).set({ guard: true }).set({ broken: false, tunnel: 'split', site: 'office' }); finished(p); p.set({ tunnel: 'full', site: 'web' }).set({ tunnel: 'none', site: 'office' }); finished(p, 0, 1) })
+  it('load-balancing', () => { const p = scene('load-balancing').set({ crash: true }).set({ every: 2, fails: 2 }).set({ rule: 'least' }).set({ retry: true }).set({ crash: false, slow: true }); finished(p); p.set({ slow: false, crash: true, retry: false, rule: 'turns', every: 1, fails: 1 }).set({ rule: 'client' }); finished(p, 0, 1) })
+  it('bgp-announcements', () => { const p = scene('bgp-announcements').set({ peering: true }).set({ peering: false, leak: true }).set({ leak: false, hijack: 'same' }).set({ hijack: 'part' }).set({ check: 'large' }).set({ leak: true, hijack: 'none' }).set({ filter: true }); finished(p); p.set({ hijack: 'part', check: 'nobody' }).set({ leak: false, filter: false, hijack: 'same', peering: true }); finished(p, 0, 1) })
+  it('data-centre-fabric', () => { const p = scene('data-centre-fabric').set({ spines: 4 }).set({ deadSpines: 1 }).set({ deadLeaf: true }).set({ twoLeaves: true }).set({ deadSpines: 0, deadLeaf: false, uplink: '400' }); finished(p); p.set({ leaves: 8, deadSpines: 1 }); finished(p, 0) })
 })
 describe('wireless, step by step', () => {
   it('radio-waves', () => finished(scene('radio-waves').set({ hertz: 2.4e9 }).set({ hertz: 3e8 }).set({ amplitude: 100 }).set({ amplitude: 20 }).set({ hertz: 3e10 }).set({ hertz: 2.45e9 }).set({ hertz: 3e7 }), 0, 1))

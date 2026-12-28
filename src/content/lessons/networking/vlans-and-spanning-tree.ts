@@ -1,0 +1,162 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'vlans-and-spanning-tree',
+  intro: {
+    what: 'A [[vlan|VLAN]] turns one switch into several that cannot see each other. A trunk carries all of them over one cable. Spanning tree lets switches have spare cables without frames running in circles. Link aggregation turns several cables into one.',
+    why: 'An office wants staff, guests and cameras apart, and it wants to go on working when a cable breaks. Buying three sets of switches would be expensive, and a second cable without a plan would stop everything.',
+    problem: 'Ethernet frames have no counter that ends their life. If there is a loop between switches, a single call to everybody runs round for ever and multiplies. The network has to notice loops by itself and open them.',
+    where: 'In every office, school, hospital and data centre. Also in better home routers, where the guest network is a VLAN of its own.',
+    engineer: 'These four ideas separate how a network is cabled from how it behaves. After this lesson you can read the settings of a switch port, and you know why the network once stood still because somebody plugged both ends of a cable into the wall.',
+  },
+  simple: [
+    { type: 'statement', text: 'Three firms share one office floor, one corridor and one porter.' },
+    'The porter gives every room a **colour**: blue, green or yellow. A letter from a blue room is only ever carried to blue rooms. If a blue visitor calls out “Is Mrs Rao here?”, only the blue rooms hear it. The firms use the same corridor and never meet. That is a VLAN.',
+    'Now there is a second floor with a second porter, and one lift between them. All letters for the other floor travel in this lift, whatever their colour. So that nothing is mixed up, the porter sticks a **coloured dot** on each letter before it goes into the lift, and the other porter takes it off again. The lift is a [[trunk]], and the dot is a tag.',
+    'Then the owner builds a second staircase, in case the lift breaks. That is wise, but the porters have a habit: a call to everybody is passed on through every way out. So the call goes up by the lift, down by the stairs, up by the lift again, for ever. After a minute the building is full of shouting, and nobody can work.',
+    'The answer is a simple agreement. The porters choose a chief. Each finds out his shortest way to the chief. Every way that is not needed is **closed**, but only with a chain, not with bricks. When the lift fails, they take the chain off the stairs. That agreement is called [[stp|spanning tree]].',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'VLAN', body: 'A virtual local network. It has a number from 1 to 4094, and its own broadcasts.', term: 'vlan' },
+      { name: 'Access port', body: 'A port for an ordinary device. It belongs to one VLAN, and the device knows nothing about it.' },
+      { name: 'Trunk port', body: 'A port that carries several VLANs, each frame marked with its number.', term: 'trunk' },
+      { name: 'Tag', body: 'Four extra bytes in a frame, with the number of the VLAN. The standard is IEEE 802.1Q.' },
+      { name: 'Spanning tree', body: 'An agreement between switches that closes just enough links to open every loop.', term: 'stp' },
+      { name: 'Root', body: 'The switch from which all others measure their distance.' },
+      { name: 'Link aggregation', body: 'Several cables between the same two boxes, used as one.' },
+    ] },
+    'Two devices in different VLANs cannot exchange a single frame, even on the same switch. To talk to each other they need a **router**, exactly as if they were in different buildings. That is not a weakness. The router, or the [[firewall]] beside it, is the door where you decide what may pass.',
+    'Usually each VLAN gets its own range of IP addresses. So a glance at an address tells you which group a device belongs to.',
+  ],
+  inside: [
+    'Three switches stand in a triangle, so that any one cable may break. Somebody sends a single call to everybody. First without spanning tree, then with it.',
+    { type: 'walk', title: 'A loop, and how it is opened', diagram: {
+      label: 'Three switches in a triangle. Switch 1 is the root. A laptop hangs on switch 2 and a server on switch 1.',
+      nodes: { laptop: ['Laptop', 0, 1, 'machines'], s2: ['Switch 2', 1, 1, 'connection'], s1: ['Switch 1, the root', 2, 0, 'connection'], s3: ['Switch 3', 3, 1, 'connection'], server: ['Server', 3, 0, 'code'], spare: ['Spare link', 2, 1, 'matter'] },
+      links: ['laptop<>s2', 's2<>s1', 's1<>s3', 's2<>spare', 'spare<>s3', 's1<>server'],
+    }, steps: [
+      { title: 'One call', body: 'The laptop asks: “Who has this address?” Switch 2 passes it on to switch 1 and to switch 3.', technical: 'A broadcast is flooded out of every port except the one it came in by.', at: ['laptop', 's2', 's1', 'spare', 's3'] },
+      { title: 'Round and round', body: 'Switch 1 passes it to switch 3, and switch 3 passes its copy to switch 1. Both copies come back to switch 2, which sends them on again. Nothing ever ends it.', technical: 'An IP packet has a time to live. An Ethernet frame has none. On top of that, the address of the laptop is seen now at one port, now at another, so the tables become useless.', at: ['s1', 's3', 'spare', 's2'] },
+      { title: 'The switches elect a root', body: 'With spanning tree switched on, every switch begins with “I am the root”, and tells its number. The lowest number wins. Here it is switch 1.', technical: 'The bridge ID is a priority, 32768 by default, followed by the hardware address. The messages are called BPDUs. Set the priority by hand, or the oldest switch in a cupboard may win.', at: ['s1', 's2', 's3'] },
+      { title: 'Everybody finds the shortest way', body: 'Switch 2 and switch 3 are each one step from the root. Those ports stay open.', technical: 'Each switch adds up the costs of the links towards the root. A faster link has a lower cost. The port with the lowest sum is the root port.', at: ['s2', 's1', 's3'] },
+      { title: 'One port is closed', body: 'On the spare link, only one side needs to serve it. The other side closes its port. The triangle has become a line, and the call ends when everybody has heard it.', technical: 'One end is the designated port. The other one, here on switch 3, blocks: it drops data and still listens to BPDUs.', at: ['spare', 's3'] },
+      { title: 'A cable breaks', body: 'The link between switch 1 and switch 3 is cut. Switch 3 no longer hears the root that way, and opens the spare link.', technical: 'With the original protocol this takes 30 to 50 seconds. With RSTP, the rapid version, it usually takes well under a second.', at: ['s1', 's3', 'spare', 's2'] },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      'What does a **guest network** look like from inside? The access point sends out two names. Whoever joins the first gets colour 10, whoever joins the second gets colour 40. Both travel over the same cable to the router. The router lets colour 40 out to the internet, and not to colour 10. The guest sees a network that seems to contain nobody else.',
+      'And why not simply trust that people stay where they belong? Because devices are curious, some are infected, and nobody can look after everything. A camera that can reach only its recorder is harmless, even if it is old.',
+      'What about using the spare cable instead of leaving it closed? If two cables join the **same** two switches, they can be tied into one bundle. Both work at the same time, and if one is cut, the other carries on. The two switches agree on this with a small protocol called LACP. It does not make one conversation faster, because all packets of a conversation keep to one cable, so that they stay in order. But a hundred conversations are spread over both.',
+      { type: 'expand', title: 'Can I cause a loop at home?', text: 'Yes, with one cable. Plug both ends into the same simple switch, and everything on it may stop within a second. All lights blink together, very fast. Pull the cable out, and after a moment all is well. Good switches notice the loop and close the port. If a network dies at the moment somebody has tidied up the cables, look for this first.' },
+    ),
+    ...technically(
+      'A tag is put between the source address and the type of the frame. The same frame without and with it:',
+      { type: 'code', language: 'text', title: 'A tag for VLAN 30 with priority 5', code: 'untagged   00 00 5e 00 53 01  00 00 5e 00 53 14              08 00  45 00 ...\ntagged     00 00 5e 00 53 01  00 00 5e 00 53 14  81 00 a0 1e  08 00  45 00 ...\n\n81 00   the type that says: a tag follows\na0 1e   1010 0000 0001 1110\n        101              priority 5\n           0             may be dropped first: no\n             0000 0001 1110   VLAN 30', notes: [
+        { line: 2, text: 'Four bytes more. The largest usual frame grows from 1518 to 1522 bytes. The IP packet inside may still have 1500.' },
+        { line: 5, text: '5 × 8192 + 30 = 40990, which is a01e.' },
+        { line: 6, text: 'Three bits, eight levels. Switches can send calls and control traffic first.' },
+        { line: 8, text: 'Twelve bits give 4096 numbers. 0 and 4095 are reserved, so 4094 are left.' },
+      ] },
+      '**Access and trunk.** On an access port, the switch adds the VLAN on the way in and removes the tag on the way out. On a trunk it keeps the tag. One VLAN on a trunk may travel without a tag. It is called the native VLAN, and both ends must have the same idea of it. If they do not, two VLANs are joined by accident. Choose an unused number as native, or tag everything, and list the VLANs that a trunk may carry instead of allowing all.',
+      { type: 'code', language: 'text', title: 'Two ports of a switch, in words (made-up syntax)', code: 'port 7     mode access    vlan 30          # a camera\nport 24    mode trunk     vlans 10,20,30   # to the next switch\n           native 999                      # used by nobody\nport 1-48  protect        guard bpdu       # desks never send BPDUs', notes: [
+        { line: 1, text: 'The camera sends ordinary frames. It does not know that it lives in VLAN 30.' },
+        { line: 2, text: 'Only three VLANs may pass. Number 40, the guests, is not needed on that floor.' },
+        { line: 4, text: 'If a port for a desk receives a BPDU, somebody has connected a switch. The port closes.' },
+      ] },
+      '**How bad is a loop?** Take one small broadcast in a ring of k switches. One copy runs clockwise and one the other way. Each time a copy passes a switch, every device on it gets the frame again.',
+      { type: 'formula', tex: 'R = \\frac{2}{k\\left(\\frac{8\\,(s+20)}{B} + d\\right)}', inputs: [
+        { symbol: 'k', name: 'switches in the ring', unit: '', min: 2, max: 12, value: 3, step: 1 },
+        { symbol: 's', name: 'size of the frame', unit: 'bytes', min: 64, max: 1518, value: 64, step: 2 },
+        { symbol: 'B', name: 'speed of the links', unit: 'bit/s', min: 1e8, max: 1e10, value: 1e9, log: true },
+        { symbol: 'd', name: 'delay inside a switch', unit: 'µs', min: 1, max: 50, value: 5, step: 1 },
+      ], result: { symbol: 'R', name: 'copies that each device receives', unit: '1/s', of: (v) => 2 / (v.k * ((8 * (v.s + 20)) / v.B + v.d / 1e6)) }, say: (_, r) => `One single question arrives about ${Number(r.toPrecision(2)).toLocaleString('en-GB')} times a second at every device. Every further broadcast adds as many again, until the links are full.` },
+      'In reality several rings and many broadcasts add up within a second. The processors of phones, printers and the switches themselves are busy with frames for everybody, so often you cannot even log in to the switch to look. Pulling cables is then a respectable method.',
+      '**Classic STP** knows the states blocking, listening, learning and forwarding. A port waits for 15 seconds in listening and 15 in learning, and a switch that hears nothing waits up to 20 seconds before it believes that the root is gone. That is the source of the 30 to 50 seconds. **RSTP** replaces the waiting by a question: a switch proposes a link to its neighbour, the neighbour first closes its own other ports, and agrees. It also keeps a second-best port ready. Spanning tree today means RSTP, or MSTP, which calculates several trees for groups of VLANs so that different links rest for different groups. The original version was removed from the standard, and all of it now stands in IEEE 802.1Q.',
+      'Ports for single devices should be marked as **edge ports**. They open at once. Otherwise a computer may ask for an address with DHCP before its port is open, and give up.',
+      '**LACP** sends small frames in both directions, one each second or one every 30. Each side finds out which cables lead to the same partner, and only those are bundled. For each frame, a hash over addresses, and often also ports, chooses the cable. So two servers that exchange one large file use one cable of the bundle, and the other stays empty. A bundle set by hand on one side only is another classic way to build a loop.',
+      '**Between VLANs.** A router can have a leg in each VLAN over one trunk. A layer 3 switch does the same in hardware. Each VLAN gets a virtual interface with an address, which is the default gateway for its devices. How the choice of a route works is told in a lesson of its own.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A hotel', body: 'Guests, tills, door locks and telephones on the same cables, in four VLANs.' },
+      { title: 'A company', body: 'Staff, visitors, cameras and servers. Follow three of them through the same building.', to: '/how-things-work/scenarios/enterprise-network' },
+      { title: 'A data centre', body: 'There, spanning tree is mostly avoided. Every link between switches is routed, so that all can be used at once.', to: '/learn/data-centre-networks' },
+      { title: 'A server', body: 'Two cables to two switches, bundled or as a pair with one in reserve. Linux calls this bonding.', to: '/how-things-work/rack-server' },
+    ] },
+    'A fault, worked through. “The telephone on the third floor gets no connection, and computers on the same floor work.” The telephone belongs in VLAN 20. It shows an address from the range of VLAN 10. So the first question is where it lost its colour. The port is set correctly for telephones. You go one step up, to the trunk to the next switch, and read the list: 10, 30, 40. Number 20 was forgotten when the switch was replaced on Friday. Frames of VLAN 20 end there. And the wrong address? The telephone had tried without a tag when it got no answer, and landed in the VLAN of the computers. One number in a list, and the fault had looked like a broken telephone.',
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'Two switches joined by a trunk that is a bundle of two cables, with access ports, an access point, and a router that joins the VLANs.',
+      nodes: { pc: ['Desk, VLAN 10', 0, 0, 'machines'], cam: ['Camera, VLAN 30', 0, 1, 'machines'], s1: ['Floor switch', 1, 0, 'connection'], lag: ['Bundle, trunk', 2, 0, 'matter'], s2: ['Main switch, root', 3, 0, 'connection'], ap: ['Access point', 1, 1, 'connection'], router: ['Router and firewall', 3, 1, 'connection'], spare: ['Spare link', 2, 1, 'matter'] },
+      links: ['pc<>s1', 'cam<>s1', 's1<>lag', 'lag<>s2', 's1<>ap: trunk', 's2<>router: trunk', 's1<>spare', 'spare<>s2'],
+    }, components: [
+      { id: 'pc', name: 'Desk in VLAN 10', purpose: 'An ordinary computer.', how: 'It sends plain frames. The switch adds the colour.', technical: 'Connected to an access port, marked as an edge port.', inputs: 'Frames of VLAN 10', outputs: 'Untagged frames', connects: 'Floor switch', topic: 'vlans' },
+      { id: 'cam', name: 'Camera in VLAN 30', purpose: 'Sends pictures to one recorder.', how: 'It is on the same switch as the desk and cannot see it.', technical: 'A rule at the router allows it to reach the recorder, and nothing else.', inputs: 'Power and settings', outputs: 'Video', connects: 'Floor switch', topic: 'iot-security' },
+      { id: 's1', name: 'Floor switch', purpose: 'Joins the devices of one floor.', how: 'It keeps a table of addresses for each VLAN.', technical: 'Forwarding looks up the pair of VLAN and address. The same address may exist in two VLANs.', inputs: 'Untagged and tagged frames', outputs: 'The same, with the right form for each port', connects: 'Desks, access point, main switch', topic: 'routing-switching' },
+      { id: 'lag', name: 'Bundle, used as a trunk', purpose: 'Carries all VLANs, and survives a cut.', how: 'Two cables that spanning tree sees as one.', technical: 'LACP checks that both ends belong together. The load is divided by conversations.', inputs: 'Tagged frames', outputs: 'Tagged frames', connects: 'Two switches', common: '2 to 8 cables', topic: 'redundancy', fails: 'One cable cut: half the capacity, and no interruption worth speaking of.' },
+      { id: 's2', name: 'Main switch', purpose: 'The centre of the tree.', how: 'It has the lowest number, on purpose.', technical: 'Give the second switch the next lowest priority, so that the successor is known too.', inputs: 'Trunks from the floors', outputs: 'Trunks', connects: 'Floors, router, servers', topic: 'network-architecture', fails: 'Without a second one, the whole building stops.' },
+      { id: 'ap', name: 'Access point', purpose: 'Brings two or more Wi-Fi names.', how: 'Each name belongs to one VLAN.', technical: 'It adds the tag itself, so its port is a trunk.', inputs: 'Radio', outputs: 'Tagged frames', connects: 'Floor switch', topic: 'access-points' },
+      { id: 'spare', name: 'Spare link', purpose: 'Waits.', how: 'Spanning tree keeps one end closed.', technical: 'Test it. A spare that has never carried traffic is a hope.', inputs: 'BPDUs', outputs: 'Nothing, for now', connects: 'The two switches, on another way', topic: 'redundancy' },
+      { id: 'router', name: 'Router and firewall', purpose: 'The only door between the VLANs.', how: 'It has an address in each, and a list of what may pass.', technical: 'Traffic between VLANs goes up the trunk and down again, so plan its capacity for both.', inputs: 'Packets for another network', outputs: 'Those that are allowed', connects: 'All VLANs and the internet', topic: 'firewalls' },
+    ] },
+  ],
+  system: [
+    'Put the parts together, and follow a visitor who opens a web page in the lobby.',
+    { type: 'mermaid', label: 'The visitor’s frame gets tag 40 at the access point, crosses two switches, and reaches a firewall that allows the internet and refuses VLAN 10.', caption: 'The visitor’s packets travel through the same cables as the payroll, and have no door to it.', code: 'sequenceDiagram\n  participant V as Visitor\n  participant A as Access point\n  participant S as Switches\n  participant F as Firewall\n  participant I as Internet\n  V->>A: joins the name “Guests”\n  A->>S: frame with tag 40\n  S->>F: frame with tag 40\n  F->>I: allowed\n  V->>F: packet for VLAN 10\n  F--xV: refused' },
+    'Each layer does its own part. Tags keep the groups apart, spanning tree keeps the cables usable, the bundle keeps the line alive, and the firewall decides. If one of them is set wrongly, the others cannot make up for it.',
+  ],
+  security: [
+    'A VLAN is a wall made of settings. It is as good as the settings are.',
+    { type: 'concepts', items: [
+      { name: 'Never let a desk negotiate a trunk', body: 'Some switches offer to become a trunk if the other side asks. Fix every port for a desk as an access port. Then a device cannot choose its own colour.' },
+      { name: 'Use no VLAN 1 for people', body: 'It is the default on many switches, and forgotten ports end up in it. Put unused ports into an empty VLAN, and switch them off.' },
+      { name: 'Guard the tree', body: 'A device that claims to be the root can draw traffic to itself. Close ports for desks as soon as they send BPDUs, and forbid a new root behind the ports where none can be.' },
+      { name: 'The door decides', body: 'Separate networks with a rule “allow everything” between them are one network with extra steps.' },
+    ] },
+    ...simply('Ask for each group: what does it really need? Cameras need their recorder. Guests need the internet. Hardly anybody needs to reach the settings page of a switch. Give that a VLAN of its own.'),
+    ...technically('To notice trouble, watch for changes of the root, for topology changes at times when nobody works, for ports that move between forwarding and blocking, and for tagged frames on access ports. A healthy network has almost none of these. The number of topology changes since the last start is one of the most honest figures that a switch offers.'),
+  ],
+  takeaways: [
+    'A VLAN is a switch within a switch: its own broadcasts, its own addresses, no way out except through a router.',
+    'An access port belongs to one VLAN and hides it from the device. A trunk carries many, with a tag of four bytes.',
+    'Ethernet frames live for ever in a loop. One broadcast is enough to stop a network.',
+    'Spanning tree elects a root, keeps the shortest ways, and closes the rest until they are needed. Use the rapid version.',
+    'Several cables between the same two boxes can be bundled. One conversation still uses one cable.',
+    'Set the root, the access ports and the list of allowed VLANs by hand. Defaults are for the first day.',
+  ],
+  check: { questions: [
+    ask('same', 'choice', 'Two computers are on the same switch, one in VLAN 10 and one in VLAN 20. How can they talk?',
+      wrong('Directly, because they share a switch', 'The switch never passes a frame from one VLAN to another.'),
+      right('Through a router that has an address in both', 'For IP, they are in two networks, as if in two buildings.'),
+      wrong('Through a trunk between their ports', 'A trunk carries VLANs side by side. It does not join them.')),
+    ask('freeze', 'scenario', 'At ten o’clock the whole office stands still. All lights on all switches blink wildly. A colleague has just moved desks. What do you suspect?',
+      wrong('The provider has an outage', 'Then printers and file servers in the house would still work.'),
+      wrong('A virus on the server', 'Possible, but the timing and the lights point elsewhere.'),
+      right('A cable that joins two sockets, and so a loop', 'Broadcasts run in circles and fill every link. Find the cable, and then switch on spanning tree with a guard on the desk ports.')),
+    ask('bundle', 'choice', 'Two servers are joined by a bundle of two cables with 1 Gbit/s each. How fast is one single file copy between them?',
+      right('About 1 Gbit/s', 'All frames of one conversation keep to one cable, so that they stay in order.'),
+      wrong('About 2 Gbit/s', 'The sum is only reached by several conversations that happen to be spread well.'),
+      wrong('About 0.5 Gbit/s, because the second one is in reserve', 'Both cables work. The conversation has one of them to itself.')),
+    ponder('ttl', 'concept', 'An IP packet cannot run in circles for ever, but an Ethernet frame can. Why, and what follows from it?', 'Every router lowers the time to live of an IP packet by one, and drops it at zero. An Ethernet frame has no such field, because it was made for a single cable, where a circle was impossible. A switch does not change a frame, so it cannot know that it has seen it before. Therefore loops must not exist at this level at all. Spanning tree makes sure of that by closing links. The other way is to route between switches, where the time to live limits the damage.'),
+    ponder('root', 'scenario', 'After an old small switch was added in a meeting room, the network has become slow, although everything works. What could spanning tree have to do with it?', 'If nobody has set priorities, all switches have the same one, and the lowest hardware address wins. Old devices often have low addresses, so the small switch may have become the root. All other switches now measure their ways towards it, fast links between the main switches may have been closed, and traffic crosses the slow switch in the meeting room. Look up who the root is, give the main switch a low priority, and guard the ports in rooms.'),
+    ponder('design', 'practice', 'A doctor’s practice has 6 computers with patient data, 2 card terminals, 3 cameras and Wi-Fi for patients. Plan the VLANs, and say what may pass between them.', 'Four VLANs: 10 for the computers, 20 for the card terminals, 30 for the cameras, 40 for guests, and a fifth, 99, for the settings of switches and access points. Computers may reach the internet and the printer in their own network. Terminals may reach only their payment service. Cameras may reach only the recorder, and not the internet. Guests may reach only the internet. Nobody but one administrator’s computer may reach 99. All ports in the waiting room are access ports in 40 or switched off. The rule at the end of the list says: everything else is refused, and written down.'),
+  ] },
+  related: [
+    { label: 'Separate a switch with VLANs', to: '/lab/networking/vlans', why: 'Colour the ports, and see who can still talk.' },
+    { label: 'Break a switching loop', to: '/lab/networking/spanning-tree', why: 'Build the triangle, and switch the protocol on.' },
+    { label: 'A loop, and how to break it', to: '/visualizations/spanning-tree', why: 'The same, step by step.' },
+    { label: 'How a router chooses', to: '/learn/how-routing-works', why: 'The way between two VLANs.' },
+    { label: 'Firewalls and segments', to: '/learn/firewalls-and-segmentation', why: 'What to write at the door.' },
+  ],
+  references: [
+    cite('bridge', 'States of a port, election of the root, root and designated ports, and the move of spanning tree into 802.1Q.'),
+    cite('ieee8021q', 'The current standard for bridges, VLANs and spanning trees.'),
+    cite('kernelBonding', 'How cables are bundled with LACP, and how a hash chooses the cable.'),
+  ],
+} satisfies Lesson

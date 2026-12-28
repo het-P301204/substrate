@@ -1,5 +1,6 @@
 import { systemScene, tell, type Moment, type SystemState } from '../diagrams/SystemScene'
 import { define, type Frame, type SystemPlan, type Visualization } from '../types'
+import { rackExplorer } from './rack'
 
 const plan: SystemPlan = {
   groups: [{ name: 'Data centre', box: [180, 14, 680, 350] }],
@@ -44,4 +45,4 @@ const failover = define<SystemState>({
     { title: 'If it stood alone', text: 'Without a second balancer, one broken device stops a whole website.', set: { fault: 'balancer', spare: false }, frames: [0, -1], offer: ['fault', 'spare'] },
   ],
 })
-export const visualizations: Visualization[] = [failover]
+export const visualizations: Visualization[] = [failover, rackExplorer]

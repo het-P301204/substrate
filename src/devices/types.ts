@@ -166,7 +166,19 @@ export interface DeviceScenario {
   switches: { id: string; name: string }[]
   stages: ScenarioStage[]
   after: { title: string; blocks: Block[] }[]
+  /** The same story as a network engineer tells it. */
+  network?: NetworkView
   references: DeviceReference[]
+}
+/** Boxes, languages, borders and faults of one system. `to` leads to a page of the app. */
+export interface NetworkView {
+  devices: { name: string; job: string; to?: string }[]
+  protocols: { name: string; job: string; to?: string }[]
+  /** Where trust changes, and what stands there. */
+  boundaries: { between: string; guard: string }[]
+  failures: { what: string; shows: string; look: string }[]
+  /** What to test, in this order. */
+  troubleshooting: string[]
 }
 
 /* ---- Case studies: a real product, and what is actually known about it ---- */

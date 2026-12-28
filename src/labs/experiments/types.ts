@@ -21,6 +21,7 @@ export interface Configs {
   riscv: { code: string }
   network: { board: Board; action: Action; /** Loses the frame with this number. */ lose?: number }
   wireless: { scene: string; set: Settings }
+  internet: { scene: string; set: Settings }
   iot: { board: Board }
   robot: RobotSetup
   security: { scene: string; set: Settings }
@@ -34,6 +35,7 @@ export interface Readings {
   riscv: Riscv & { faults: number; words: number }
   network: NetworkReading
   wireless: Record<string, number | string | boolean>
+  internet: Record<string, number | string | boolean>
   iot: IotReading
   robot: RobotReading & { running: boolean; best: { laps: number; bumps: number } }
   security: Record<string, number | string | boolean>

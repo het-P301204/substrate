@@ -18,6 +18,10 @@ export const caseStudies: CaseSummary[] = [
   { id: 'windows-system', name: 'A Windows system', device: 'desktop-pc', question: 'How does a system from 1993 run on today’s processors?', summary: 'The documented structure of Windows, its layers, and what it carries along for old programs.' },
   { id: 'android-device', name: 'An Android device', device: 'smartphone', question: 'How does one system run on thousands of different phones?', summary: 'What comes from the open source project, what from the maker of the chip, and where the line runs.' },
   { id: 'ios-device', name: 'An iOS device', device: 'smartphone', question: 'What can you know about a system that is closed?', summary: 'Apple’s security guide, its open kernel source and its documentation for developers, read side by side.' },
+  { id: 'rog-strix-g15', name: 'ASUS ROG Strix G15', device: 'laptop', question: 'How does one laptop speak three networks?', summary: 'A name that covers many models. What ASUS publishes about its network parts, and what your own machine can tell you.' },
+  { id: 'home-wifi-router', name: 'A home Wi-Fi router', device: 'wifi-router', question: 'What is inside a box that never sleeps?', summary: 'Not one product, but what nearly all of them share, shown with an open system that anyone can read.' },
+  { id: 'isp-connection', name: 'A connection from an internet provider', device: 'modem', question: 'What do you really get for your monthly fee?', summary: 'Fibre, cable or mobile: the line, the shared part, the address, and what a contract does not say.' },
+  { id: 'cloud-application', name: 'An application in the cloud', device: 'rack-server', question: 'Where does it run, if nobody can point at it?', summary: 'A small application in a rented network, described with what the providers publish, and with what they do not.' },
 ]
 const byId = new Map(caseStudies.map((x) => [x.id, x]))
 export const getCase = (id: string) => byId.get(id)

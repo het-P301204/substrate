@@ -1,0 +1,158 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'what-is-a-network',
+  intro: {
+    what: 'A computer network is two or more devices, a way for signals to travel between them, and rules that both sides follow. Everything else, from a printer on a cable to the whole internet, is built from these three.',
+    why: 'A computer alone can only work with what is inside it. Joined to others, it can share a printer, fetch a page, make a call, and use machines far stronger than itself.',
+    problem: 'Devices come from different makers, run different programs and may be metres or continents apart. They need an agreement about how to begin, whom a message is for, and what to do when it does not arrive.',
+    where: 'At home between phone, television and router. In offices, shops, trains and hospitals. Inside a car. Between the buildings of a city, and between continents.',
+    engineer: 'Faults are easier to find when you can say which of the three is missing: the device, the way, or the agreement. A cable that is plugged in proves only the second.',
+  },
+  simple: [
+    { type: 'statement', text: 'Think of a village before the post came. Everybody could talk to the person next door, and to nobody else.' },
+    'Then somebody opened a post office. The houses did not change. What was new were the **roads** to the office, the **addresses** on the doors, and a few **rules**: write the address on the front, put your own on the back, and do not send anything heavier than a parcel may be.',
+    'A network is the same idea. The houses are your devices. The roads are cables, glass fibres and radio waves. The addresses are numbers. The rules are called **protocols**, and every device that follows them can take part, whoever made it.',
+    'One detail makes it all work. Long messages are cut into small pieces, called [[packet|packets]]. Each piece carries the address of the receiver, so many conversations can use the same road at once. Your film and your neighbour’s mail travel mixed together and are sorted out at the end.',
+    'And there are junctions. A box at a junction reads the address on each piece and passes it on. Some boxes only know the houses in one street. Others know which road leads to which town. Between them, they join streets into towns, and towns into a world.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Host', body: 'A device at the edge of a network that sends or receives for itself: a laptop, a phone, a camera, a server.' },
+      { name: 'Network device', body: 'A box that passes on what others send. A switch, a router and an access point are the common ones.' },
+      { name: 'Link', body: 'The way between two neighbours: a cable, a fibre, or a radio channel.' },
+      { name: 'Protocol', body: 'An agreement about the form and the order of messages. Both sides must follow the same one.' },
+      { name: 'Client', body: 'The side that asks. Your browser is one.' },
+      { name: 'Server', body: 'The side that waits and answers. The word names a role, and also the computers built for that role.' },
+      { name: 'Peer', body: 'A side that both asks and answers.' },
+    ] },
+    'Networks also have names for their **size**. A personal area network, or PAN, reaches a few metres: a watch and a phone. A local area network, or LAN, covers a home, an office or a school. A metropolitan area network, or MAN, covers a town. A wide area network, or WAN, joins places that are far apart, usually over lines that belong to a telephone company.',
+    'The **internet** is a network of networks: many thousands of independent ones that agreed to use the same protocols. Nobody owns it, and it has no centre. An **intranet** uses the same technology, but only the members of one organisation may enter.',
+  ],
+  inside: [
+    'Let us print a page. The laptop is on Wi-Fi, the printer is on a cable, and both belong to the same home. Four devices take part, although you see only two.',
+    { type: 'walk', title: 'One page to the printer', diagram: {
+      label: 'A laptop, an access point, a switch, a printer and a router with the way to the internet, all in one home.',
+      nodes: { laptop: ['Laptop', 0, 0, 'machines'], ap: ['Access point', 1, 0, 'connection'], sw: ['Switch', 1, 1, 'connection'], printer: ['Printer', 0, 1, 'machines'], router: ['Router', 2, 1, 'connection'], net: ['Other networks', 3, 1, 'connection'] },
+      links: ['laptop<>ap: radio', 'ap<>sw: cable', 'sw<>printer: cable', 'sw<>router', 'router<>net'],
+      frames: [{ name: 'Your home, one local network', from: [0, 0], to: [2, 1] }],
+    }, steps: [
+      { title: 'The laptop has something to say', body: 'It cuts the page into packets and writes the address of the printer on each.', technical: 'The destination is an IP address in the same network, so the laptop looks up the printer’s hardware address with ARP and sends directly. The router is not involved.', at: ['laptop'] },
+      { title: 'Through the air', body: 'The packets go by radio to the access point. It passes them on to a cable without reading what is in them.', technical: 'The access point is a bridge between two kinds of link. It translates the Wi-Fi frame into an Ethernet frame and keeps source and destination.', at: ['laptop', 'ap'] },
+      { title: 'At the junction', body: 'The switch looks at the address and chooses one cable. The devices on the other cables normally do not see the page.', technical: 'A switch decides by hardware address, from a table that it fills by listening.', at: ['ap', 'sw'] },
+      { title: 'The printer answers', body: '“Received. Send me more.” The same way back, in the other direction.', technical: 'Printing usually runs over a reliable connection, so the printer confirms what arrived and says how much more it can take.', at: ['printer', 'sw', 'ap', 'laptop'] },
+      { title: 'And if it were a web page?', body: 'Then the receiver would not be in this house. The packets would go to the router, which knows the way out.', technical: 'The laptop compares its own network part with that of the destination. If they differ, it sends the packet to its default gateway.', at: ['laptop', 'ap', 'sw', 'router', 'net'] },
+    ] },
+    'In most homes, access point, switch and router sit in one case. They are still three devices with three jobs, and knowing that helps when one of them fails.',
+  ],
+  deep: [
+    ...simply(
+      'Who asks and who answers? In most services the roles are fixed. Your phone asks, a computer in a large building answers. This is **client and server**. It is easy to look after, because the data is in one place. If that place is down, everybody waits.',
+      'The other way is **peer to peer**. All devices are equal, and each helps the others. Two phones that exchange a photo directly do this. So do some programs that share large files, where everybody who already has a piece passes it on. No single machine is needed, but nobody is responsible either, and it is harder to find each other.',
+      'Many services mix both. A video call often starts at a server, which knows who is online. Once the two sides have found each other, sound and picture may travel directly between them.',
+      'There is one more pair of words worth knowing. The **physical** network is what you could trip over: boxes, plugs, cables. The **logical** network is who belongs together. One switch in an office can carry two networks that never meet, one for staff and one for guests. And one network can stretch over two buildings. A drawing of cables does not show you who can talk to whom.',
+      { type: 'expand', title: 'Is Wi-Fi the same as the internet?', text: 'No. Wi-Fi is the last few metres between your device and the box in your home. The internet begins behind that box. This is why a phone can show full Wi-Fi and still load nothing: the short way works, and the long way does not. It also works the other way round. You can print over Wi-Fi during an internet outage.' },
+    ),
+    ...technically(
+      'A host is defined in RFC 1122 as the ultimate consumer of communication services: it runs application programs on behalf of users. A router forwards packets that are not addressed to itself. One machine can do both, and a home router does.',
+      'The internet is **packet switched**. No line is reserved between the two ends. Each packet carries its full destination address, and each router decides independently. Compare the old telephone network, which was **circuit switched**: it reserved a channel for the length of the call. Packets use a shared line far better, because most conversations are silent most of the time. The price is that delay and loss are not fixed.',
+      'How much better? Suppose 100 people share a line of 100 Mbit/s, and each is active a tenth of the time, needing 5 Mbit/s when active. With fixed channels, only 20 people could be connected. With packets, the average demand is 50 Mbit/s for all 100. The risk is that more than twenty are active at once.',
+      { type: 'formula', tex: 'D = n \\cdot a \\cdot r', inputs: [
+        { symbol: 'n', name: 'people on the line', unit: '', min: 10, max: 400, value: 100, step: 10 },
+        { symbol: 'a', name: 'share of time each is active', unit: '%', min: 1, max: 60, value: 10, step: 1 },
+        { symbol: 'r', name: 'rate of an active person', unit: 'Mbit/s', min: 1, max: 25, value: 5, step: 1 },
+      ], result: { symbol: 'D', name: 'average demand', unit: 'Mbit/s', of: (v) => (v.n * v.a * v.r) / 100 }, say: (v, d) => `On a line of 100 Mbit/s, fixed channels would serve ${Math.min(v.n, Math.floor(100 / v.r))} of the ${v.n} people. With packets the average use is ${Math.round(d)} Mbit/s, ${d < 70 ? 'so everybody fits, with some room for busy moments.' : d <= 100 ? 'which is close to the limit. Queues will form at busy moments.' : 'more than the line can carry. Packets will be lost.'}` },
+      'The shape in which links are laid is the **physical topology**. In a **star**, every device has its own cable to a switch, and one broken cable affects one device. In a **ring** or a **mesh** there is more than one way, and the devices need a protocol to choose between them. The **logical topology** is what the protocols make of it: virtual networks divide one switch, and tunnels join distant places. Keep two drawings, and label them.',
+      'Peer to peer needs help to work across the internet, because most home devices sit behind address translation and cannot be called from outside. The usual method is a server that both sides can reach. It tells each one how the other appears from outside. If no direct way opens, the server relays the traffic, and the peers are clients again.',
+      { type: 'code', language: 'bash', title: 'Which networks is this computer in? (Linux, example output)', code: '$ ip -brief address\nlo      UNKNOWN  127.0.0.1/8 ::1/128\nwlan0   UP       192.168.1.20/24 fe80::200:5eff:fe00:5314/64\neth0    DOWN\n\n$ ip route\ndefault via 192.168.1.1 dev wlan0\n192.168.1.0/24 dev wlan0 scope link src 192.168.1.20', notes: [
+        { line: 2, text: 'The loopback interface. Programs on this computer use it to talk to each other. Nothing leaves the machine.' },
+        { line: 3, text: 'The radio interface is up. It has an IPv4 and an IPv6 address.' },
+        { line: 4, text: 'There is a socket for a cable, and nothing in it.' },
+        { line: 7, text: 'Everything that is not listed more precisely goes to the router at 192.168.1.1.' },
+        { line: 8, text: 'Addresses that begin with 192.168.1 are neighbours, reached directly over the radio.' },
+      ] },
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'Your body and your pocket', body: 'A watch reports your pulse to a phone. A personal network of two devices, with a reach of a few metres.', to: '/how-things-work/scenarios/smartwatch-day' },
+      { title: 'A home', body: 'Phones, a television, a printer and a games console on one local network behind one router.', to: '/visualizations/home-topology' },
+      { title: 'A town', body: 'A university joins its buildings in different quarters with fibre of its own. That is a metropolitan network.' },
+      { title: 'A chain of shops', body: 'Every till is on the local network of its shop, and a wide area network joins all shops with the head office. Staff see an intranet that strangers cannot open.', to: '/how-things-work/scenarios/enterprise-network' },
+      { title: 'A car', body: 'Dozens of controllers share two wires. It is a network too, with rules made for deadlines.', to: '/learn/can-bus' },
+    ] },
+    'A fault, worked through. Somebody says: “The printer has stopped working.” First you ask what still works. The laptop opens websites, so laptop, Wi-Fi, switch and router are fine. Then you test only the part that is left. `ping 192.168.1.30`, the address printed on the last status page, gets no answer. The light beside the printer’s cable is dark. The cable had been pulled out during cleaning. Three questions, and the printer driver was never touched.',
+  ],
+  parts: [
+    { type: 'table', id: 'network-devices' },
+    { type: 'explorer', diagram: {
+      label: 'The parts of a small network: hosts at the edge, links between them, a switch, an access point, a router and a server in another network.',
+      nodes: { client: ['Client', 0, 0, 'machines'], peer: ['Another host', 0, 1, 'machines'], link: ['Link', 1, 0, 'matter'], sw: ['Switch', 1, 1, 'connection'], ap: ['Access point', 1, 2, 'connection'], router: ['Router', 2, 1, 'connection'], server: ['Server', 3, 1, 'code'] },
+      links: ['client<>link', 'link<>sw', 'peer<>sw', 'sw<>ap', 'sw<>router', 'router<>server'],
+    }, components: [
+      { id: 'client', name: 'Client', purpose: 'Asks for something on behalf of a person or program.', how: 'It finds the address of the server, sends a request and waits.', technical: 'The client opens the conversation, so it only has to know the server. The server learns the client’s address from the packet.', inputs: 'Your wishes', outputs: 'Requests', connects: 'The local network', common: 'Phone, laptop, television', topic: 'networking-fundamentals' },
+      { id: 'peer', name: 'Another host', purpose: 'Shares the network, and sometimes helps.', how: 'It answers its neighbours directly, without a detour.', technical: 'Hosts in the same network find each other with a broadcast or a multicast.', inputs: 'Messages from neighbours', outputs: 'Answers', connects: 'The switch', common: 'Printer, camera, a second laptop', topic: 'lan-wan-pan' },
+      { id: 'link', name: 'Link', purpose: 'Carries the signal.', how: 'Voltage in copper, light in glass, or a radio wave.', technical: 'Every link has a rate, a delay and a rate of errors. The slowest link on the way sets the limit.', inputs: 'Bits', outputs: 'The same bits, a little later', connects: 'Two neighbours', common: 'A network cable of 2 m', topic: 'network-media', fails: 'A bent plug or a damaged pair. It may still work, slowly.' },
+      { id: 'sw', name: 'Switch', purpose: 'Joins the cables of one local network.', how: 'It remembers which device it has heard on which cable.', technical: 'It reads the hardware addresses of each frame and nothing above them.', inputs: 'Frames', outputs: 'The same frames, on the right cable', connects: 'Hosts, access points, router', common: '4 ports in a home router, 48 in an office', topic: 'routing-switching' },
+      { id: 'ap', name: 'Access point', purpose: 'Joins radio users to the cable.', how: 'It takes frames from the air and hands them to the switch.', technical: 'All devices on one channel share its time. More users mean less for each.', inputs: 'Radio frames', outputs: 'Ethernet frames', connects: 'Wireless hosts and the switch', common: 'Built into a home router', topic: 'access-points' },
+      { id: 'router', name: 'Router', purpose: 'Joins networks.', how: 'It reads where a packet wants to go, and gives it to the next box on that way.', technical: 'It has an address in every network it joins. For your hosts it is the default gateway.', inputs: 'Packets for elsewhere', outputs: 'The same packets, one step further', connects: 'Two or more networks', common: 'The box from your provider', topic: 'modems-routers', fails: 'Neighbours still reach each other. Nobody reaches the world.' },
+      { id: 'server', name: 'Server', purpose: 'Answers.', how: 'A program waits at a known place for requests.', technical: 'One machine can run many server programs. Port numbers keep them apart.', inputs: 'Requests', outputs: 'Pages, files, answers', connects: 'Its own network, somewhere', common: 'A computer in a data centre', topic: 'servers' },
+    ] },
+  ],
+  system: [
+    'The same message can use several kinds of network one after the other. A heartbeat goes from the watch to the phone in a personal network, through the local network at home, over the provider’s wide area network and across others to a server.',
+    { type: 'mermaid', label: 'A heartbeat travels from a watch through a phone, a home network and a provider network to a server.', caption: 'Four networks, four owners, and one agreement about addresses that all but the first share.', code: 'flowchart LR\n  W[Watch] -- PAN --> P[Phone]\n  P -- LAN --> R[Home router]\n  R -- WAN --> I[Provider]\n  I --> N[Other networks]\n  N --> S[Server]' },
+    'Nobody planned this chain as a whole. Each part keeps its own rules, and the common agreement in the middle, the Internet Protocol, is what lets them be joined. You will meet that idea in the next lesson, on layers.',
+  ],
+  security: [
+    'To join a network is to become reachable. That is the purpose of it, and also the risk.',
+    { type: 'concepts', items: [
+      { name: 'Neighbours are close', body: 'Devices in the same local network can usually reach each other without passing any guard. A television with old software is a neighbour of your laptop.' },
+      { name: 'Others can listen', body: 'On a shared radio channel or a strange network, assume that somebody hears you. Encryption makes that harmless.' },
+      { name: 'Offer little', body: 'Every service that a device offers can be tried by strangers. Switch off what nobody uses.' },
+      { name: 'Divide', body: 'Guests, gadgets and work machines need not be in one network. A separate network for each limits how far trouble spreads.' },
+    ] },
+    ...simply('A simple picture helps. The router’s [[firewall]] is a front door that opens from inside. It stops strangers from walking in. It does nothing about a guest who is already in the house, which is why rooms should have doors too.'),
+    ...technically('Being inside is a weak argument for trust. Modern designs check the user and the device for each request, whatever network it comes from. That is the idea behind zero trust, described in SP 800-207. Start with an inventory: you cannot protect a host that nobody knows about.'),
+  ],
+  takeaways: [
+    'A network needs devices, a way for signals, and an agreement. A fault is always in one of the three.',
+    'Hosts send and receive for themselves. Switches, access points and routers pass on what others send.',
+    'Messages are cut into packets that carry their own address, so many conversations share one line.',
+    'Clients ask and servers answer. Peers do both.',
+    'PAN, LAN, MAN and WAN are names for reach. The internet joins independent networks, and an intranet stays inside one organisation.',
+    'The drawing of cables and the drawing of who may talk to whom are two different drawings.',
+  ],
+  check: { questions: [
+    ask('three', 'choice', 'A cable is plugged in at both ends and both lights are on, but the two computers use protocols that do not match. What is missing?',
+      wrong('The link', 'The lights say that signals pass between them.'),
+      right('The agreement', 'Devices and link are there. Without common rules, the signals mean nothing to the other side.'),
+      wrong('A server', 'Two peers can talk without one.')),
+    ask('outage', 'scenario', 'The provider has an outage. Which of these still works at home?',
+      right('Printing from a laptop to the printer in the next room', 'Both are in the local network. The packets never need to leave it.'),
+      wrong('Opening a web page that you never visited before', 'It is on a server in another network, and the way there is closed.'),
+      wrong('Nothing at all, because the network is down', 'Only the way out is down. Switch, access point and router go on working inside.')),
+    ask('intranet', 'choice', 'What separates an intranet from the internet?',
+      wrong('It uses other protocols', 'It uses the same ones. That is what makes it convenient.'),
+      wrong('It needs no cables', 'It uses whatever links there are.'),
+      right('Who may enter: only members of one organisation', 'The technology is the same. The border is a matter of access.')),
+    ponder('packets', 'concept', 'Why is it useful to cut a long message into packets, instead of reserving a line for the whole of it?', 'A reserved line is empty whenever its owner is silent, and nobody else can use it. With packets, each piece carries its own address, so pieces of many conversations can follow each other on one line. If one piece is damaged, only that piece has to be sent again. And if a link fails, later pieces can take another way. The price is that pieces may have to queue, or get lost when too many come at once.'),
+    ponder('roles', 'concept', 'A video call begins with the help of a server and then runs directly between two laptops. Which parts of it are client and server, and which are peer to peer?', 'Finding each other is client and server: both laptops ask a machine that knows who is online and how each can be reached. The sound and picture are peer to peer, because each laptop both sends and receives, without anybody in between. If a direct way cannot be opened, for example because of strict firewalls, a server passes the packets on, and then the whole call is client and server.'),
+    ponder('draw', 'practice', 'Draw your own network twice: once with cables and boxes, once with who can talk to whom. Where do the two drawings differ?', 'In the first drawing you will have a line from the provider, a box that is modem, router, switch and access point at once, a few cables, and radio links to phones and gadgets. In the second, a guest network appears as a separate group although it uses the same box and the same air, and devices in it can reach the internet but not the printer. A phone with mobile data turned on belongs to two networks at once. If the drawings look identical, everything in your home can reach everything else, and it is worth asking whether you want that.'),
+  ] },
+  related: [
+    { label: 'Build a simple LAN', to: '/lab/networking/simple-lan', why: 'Three computers and a switch on the bench.' },
+    { label: 'A switch and three computers', to: '/visualizations/local-network', why: 'See which device receives which frame.' },
+    { label: 'Layers and envelopes', to: '/learn/osi-and-tcp-ip', why: 'How the agreement is divided into parts.' },
+    { label: 'Connecting to the internet', to: '/learn/connecting-to-the-internet', why: 'Every step between joining a network and seeing a page.' },
+    { label: 'What is a computer?', to: '/learn/what-is-a-computer', why: 'What sits at each end of a network.' },
+  ],
+  references: [
+    cite('rfcHosts', 'What a host is, and that the internet joins networks through gateways.'),
+    cite('ipv4', 'Packets that carry their own addresses and are forwarded independently.'),
+    cite('manIp', 'The commands that show addresses and routes on Linux.'),
+    cite('nistZeroTrust', 'Why the place in the network is not a reason for trust.'),
+  ],
+} satisfies Lesson

@@ -1,0 +1,155 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'dynamic-routing-protocols',
+  intro: {
+    what: 'A routing protocol is a conversation between routers. They tell each other which networks they can reach, and each one fills its [[routing-table]] from what it hears.',
+    why: 'Typing routes by hand works for three routers. With thirty, somebody makes a mistake every week, and when a cable is cut at night nobody is there to type a detour.',
+    problem: 'Each router sees only its own cables. Yet all of them have to arrive at tables that fit together, quickly, without a boss, and also at the moment when something has just broken.',
+    where: 'Inside companies, universities, data centres and every provider. At home there is no need for it, because there is only one way out.',
+    engineer: 'You will meet OSPF in most larger networks, IS-IS at large providers, and BGP between all of them. The idea behind each explains how it behaves when something fails.',
+  },
+  simple: [
+    { type: 'statement', text: 'There are two ways to find the way in a strange city. You can ask at every corner, or you can get a map.' },
+    'Asking at the corner goes like this. A neighbour says: “The station is three streets away from me.” You are one street from the neighbour, so for you it is four. You pass this on: “The station, four streets, through me.” Nobody ever sees the whole city. Everybody knows only distances and a direction. Protocols of this kind are called **distance vector**.',
+    'The map goes like this. Everybody writes a note about their own corner: “I am at corner C. From here one street leads to A and one to B.” The notes are copied and handed to everyone. Now each person can draw the whole map and work out the shortest way alone. Protocols of this kind are called [[link-state|link state]].',
+    'Asking is simple. But rumours can go round. If a road is closed, one neighbour may still say: “I know a way,” without noticing that this way leads back through you. It takes a while until the nonsense stops.',
+    'The map costs more work. In return, news travels fast: only one note changes, everybody gets the new one, and everybody calculates again.',
+    'The time until all routers agree again is called **convergence**. During it, some packets are lost or run in circles. Good protocols keep it short.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Neighbour', body: 'A router on the same link with which routes are exchanged.' },
+      { name: 'Metric', body: 'A number for how good a way is. The smallest wins. It may count routers, or stand for the speed of the lines.' },
+      { name: 'Hello', body: 'A small message that is sent every few seconds. If it stays away, the neighbour counts as gone.' },
+      { name: 'Convergence', body: 'All routers have tables again that fit together.' },
+      { name: 'Interior protocol', body: 'Works inside one organisation, where everybody trusts everybody and looks for the shortest way.' },
+      { name: 'Exterior protocol', body: 'Works between organisations, where contracts count. Only BGP is used for this.', term: 'bgp' },
+    ] },
+    'A metric is only comparable within one protocol. RIP counts routers, so a way over two slow lines looks better than one over three fast ones. OSPF adds up costs, and the cost of a line is usually worked out from its speed. If a router hears of the same network from two protocols, it does not compare the metrics. It takes the protocol that it trusts more.',
+    { type: 'table', id: 'routing-protocols' },
+  ],
+  inside: [
+    'Five routers, six links, and a cost on each. A wants to reach E. Every router has collected the notes of all others, so A has the complete map. Now it calculates.',
+    { type: 'walk', title: 'The shortest way from A', diagram: {
+      label: 'Router A is linked to B with cost 10 and to C with cost 3. C is linked to B with cost 4 and to D with cost 8. B is linked to D with cost 2, and D to E with cost 1.',
+      nodes: { a: ['Router A', 0, 0, 'connection'], b: ['Router B', 1, 0, 'connection'], c: ['Router C', 0, 1, 'connection'], d: ['Router D', 1, 1, 'connection'], e: ['Router E', 2, 1, 'connection'] },
+      links: ['a<>b: 10', 'a<>c: 3', 'c<>b: 4', 'b<>d: 2', 'c<>d: 8', 'd<>e: 1'],
+    }, steps: [
+      { title: 'Begin at home', body: 'A writes down what it can reach directly: B for 10, C for 3. C is the nearest. Nothing can make this way shorter, so C is settled.', technical: 'Dijkstra’s algorithm. All costs are positive, therefore the nearest open router can never be reached more cheaply through another open one.', at: ['a', 'b', 'c'] },
+      { title: 'Look on from C', body: 'Through C, B costs 3 + 4 = 7. That beats 10. D costs 3 + 8 = 11. The nearest is now B with 7. Settled.', at: ['c', 'b', 'd'] },
+      { title: 'Look on from B', body: 'Through B, D costs 7 + 2 = 9. That beats 11. D is settled with 9.', at: ['b', 'd'] },
+      { title: 'And E', body: 'E costs 9 + 1 = 10. Done. The way is A, C, B, D, E. It has four links, although there are ways with three.', technical: 'Into the table goes only the first step: E, via C, cost 10.', at: ['a', 'c', 'b', 'd', 'e'] },
+      { title: 'A cable is cut', body: 'The link between B and C fails. Both notice it and write new notes. The notes are passed on to everybody within a moment.', technical: 'If the port loses its signal, this is immediate. If only the hellos stay away, it takes until the dead timer runs out, in OSPF usually four times the hello interval.', at: ['b', 'c'] },
+      { title: 'Everybody calculates again', body: 'Now B costs A 10, directly. D costs 11 through C, which beats 12 through B. E costs 12. A keeps C as its first step to E, but from C the packets go straight to D.', at: ['a', 'c', 'd', 'e'] },
+    ] },
+    'No router told another what to do. They only shared facts, and each drew the same conclusion.',
+  ],
+  deep: [
+    ...simply(
+      'What happened to the simple protocol with the distances? RIP, the best known, is from the 1980s. Each router tells its neighbours its whole list every 30 seconds. The furthest distance is 15 routers. 16 means “unreachable”.',
+      'Why such a small limit? Because of the rumours. Suppose the network behind router X dies. Its neighbour Y still says: “I reach it in two.” X believes it and says: “Then I reach it in three.” Y hears that and says four. So they count up, step by step, until they reach 16 and give up. With a limit of a thousand it would take for ever.',
+      'There are remedies. You do not tell a neighbour about a way that you learned from that very neighbour. And a dead network is announced at once, with the number 16. These rules help, and do not cure every case. So RIP is hardly used today, except for learning.',
+      'OSPF is the usual protocol of the map kind. It notices a dead neighbour in seconds, knows the speed of lines, and handles hundreds of routers. To keep the map small, a large network is divided into areas. A router knows its own area in detail, and of the others only a summary.',
+    ),
+    ...technically(
+      '**RIP version 2** runs over UDP port 520. Updates go out every 30 seconds, a route that is not renewed for 180 seconds is marked as unreachable, and it is removed 120 seconds later. Split horizon, poisoned reverse and triggered updates shorten the counting to infinity.',
+      '**OSPF** sits directly on IP, with protocol number 89. Neighbours find each other with hellos, for example every 10 seconds on a local network. Then they compare databases and exchange link-state advertisements. Each router floods its own, and all routers of an area hold the same database. An advertisement is renewed every 30 minutes and discarded after an hour, so that relics of dead routers disappear. On a shared network, one router is elected **designated router**, and a second one as its backup. The others synchronise with these two instead of everybody with everybody.',
+      { type: 'code', language: 'text', title: 'The 24 bytes in front of every OSPF message', code: 'byte  0      version, 2 for IPv4\nbyte  1      type: 1 hello, 2 description, 3 request, 4 update, 5 acknowledgement\nbytes 2-3    length\nbytes 4-7    router ID\nbytes 8-11   area ID, 0.0.0.0 is the backbone\nbytes 12-13  checksum\nbytes 14-15  type of authentication\nbytes 16-23  authentication', notes: [
+        { line: 2, text: 'Types 2 to 5 exist only to bring two databases into agreement.' },
+        { line: 4, text: 'Written like an IPv4 address, and chosen once. Two routers with the same ID cause faults that are hard to find.' },
+        { line: 5, text: 'All other areas are joined to area 0. Summaries pass through it.' },
+      ] },
+      'The cost of a link is a decision of whoever runs the network. Many implementations suggest a value: a reference bandwidth divided by the bandwidth of the link. FRRouting takes 100 Mbit/s as its default, and the result is never less than 1.',
+      { type: 'formula', tex: 'C = \\max\\left(1,\\ \\frac{R}{B}\\right)', inputs: [
+        { symbol: 'R', name: 'reference bandwidth', unit: 'Mbit/s', min: 100, max: 1000000, value: 100, log: true },
+        { symbol: 'B', name: 'bandwidth of the link', unit: 'Mbit/s', min: 10, max: 400000, value: 1000, log: true },
+      ], result: { symbol: 'C', name: 'cost of the link', unit: '', of: (v) => Math.max(1, Math.floor(v.R / v.B)) }, say: (_, r) => (r === 1 ? 'The link costs 1, the smallest possible cost, like every faster link. OSPF cannot tell them apart. Raise the reference bandwidth, on all routers alike.' : `The link costs ${r}. A link with twice the bandwidth would cost about half.`) },
+      '**IS-IS** solves the same task with the same algorithm. It was made for another protocol family and was later extended to IP. Its messages travel directly in link-layer frames, not in IP packets, so it can carry IPv4 and IPv6 alike and cannot be reached from a distant network. Many large providers prefer it.',
+      '**EIGRP** is an advanced distance vector protocol. Cisco developed it and published a description in RFC 7868, as information and not as a standard. Apart from hellos, it speaks to its neighbours only when something changes. Its metric combines the smallest bandwidth and the sum of the delays. For each destination it may keep a second way in reserve, called a **feasible successor**. The condition is that this neighbour’s own distance is smaller than the best distance that the router itself has had. Such a neighbour cannot be sending through you, so the change is free of loops and needs no questions.',
+      'And BGP? It carries a list of the networks on the way instead of a distance, and follows policy instead of speed. That needs a lesson of its own.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A company with two sites', body: 'Two lines between them, one of them slow. OSPF uses the fast one, and moves to the other within seconds when it fails.', to: '/how-things-work/enterprise-router' },
+      { title: 'A provider', body: 'IS-IS or OSPF knows only the provider’s own routers and links. The very many customer and foreign networks are carried by BGP on top.' },
+      { title: 'A data centre', body: 'Every leaf switch has several equal ways to every other. The protocol finds all of them, and they are used at the same time.', to: '/how-things-work/data-centre-rack' },
+      { title: 'A mesh of light bulbs', body: 'Zigbee and Thread also choose ways by themselves, with much smaller messages and radio quality as the cost.', to: '/how-things-work/smart-bulb' },
+    ] },
+  ],
+  parts: [
+    'What runs inside a router that speaks OSPF. The parts are programs and tables, not chips.',
+    { type: 'explorer', diagram: {
+      label: 'Hellos make a neighbour table. Neighbours exchange advertisements that fill the link-state database. The shortest path calculation turns it into routes for the routing table.',
+      nodes: { hello: ['Hello process', 0, 0, 'connection'], nbr: ['Neighbour table', 1, 0, 'logic'], flood: ['Flooding', 2, 0, 'connection'], lsdb: ['Link-state database', 2, 1, 'logic'], spf: ['Shortest path', 1, 1, 'code'], rib: ['Routing table', 0, 1, 'logic'], iface: ['Links and costs', 2, 2, 'connection'], policy: ['Redistribution', 1, 2, 'code'] },
+      links: ['hello>nbr', 'nbr<>flood', 'flood<>lsdb', 'lsdb>spf', 'spf>rib', 'iface>lsdb', 'policy>lsdb'],
+    }, components: [
+      { id: 'hello', name: 'Hello process', purpose: 'Finds neighbours and notices when they are gone.', how: 'Sends a small greeting on every link at a fixed interval.', technical: 'Hello interval, dead interval, area and mask must agree, or no neighbourship forms.', inputs: 'Greetings from others', outputs: 'Greetings', connects: 'Neighbour table', topic: 'dynamic-routing', fails: 'Different timers on both sides: the routers see each other and never become neighbours.' },
+      { id: 'nbr', name: 'Neighbour table', purpose: 'Knows who is there and how far the exchange has come.', how: 'Each neighbour passes through states, from “heard” to “full”.', technical: 'The state 2-Way is normal between two routers of a shared network that are not designated.', inputs: 'Hellos', outputs: 'With whom to exchange', connects: 'Hello and flooding', topic: 'dynamic-routing' },
+      { id: 'flood', name: 'Flooding', purpose: 'Passes each new note on to everybody.', how: 'What is newer than the own copy is stored, confirmed and sent on. What is known is not sent again.', technical: 'Sequence numbers decide what is newer. This stops the flood by itself.', inputs: 'Advertisements', outputs: 'Advertisements', connects: 'Neighbours and database', topic: 'dynamic-routing' },
+      { id: 'lsdb', name: 'Link-state database', purpose: 'Is the map.', how: 'One note for each router, and some for shared networks and other areas.', inputs: 'Advertisements', outputs: 'The graph', connects: 'Flooding and calculation', topic: 'dynamic-routing' },
+      { id: 'spf', name: 'Shortest path', purpose: 'Finds the best way to every router.', how: 'Dijkstra’s algorithm, with this router as the root.', technical: 'Implementations wait a moment before they calculate, so that a flapping link does not keep the processor busy.', inputs: 'The map', outputs: 'Next hops and costs', connects: 'Database and routing table', topic: 'dynamic-routing' },
+      { id: 'rib', name: 'Routing table', purpose: 'Takes the results.', how: 'Compares them with those of other sources and keeps the most trusted.', inputs: 'Routes', outputs: 'What the router forwards by', connects: 'Calculation', topic: 'routing-switching' },
+      { id: 'iface', name: 'Links and costs', purpose: 'Describe the router’s own surroundings.', how: 'A port that goes up or down changes the router’s note.', inputs: 'State of the ports', outputs: 'The router’s own advertisement', connects: 'Database', topic: 'dynamic-routing' },
+      { id: 'policy', name: 'Redistribution', purpose: 'Brings in routes from elsewhere, for example the default route.', how: 'A rule says which foreign routes are announced as external.', technical: 'Two routers that pass routes back and forth between two protocols can create loops. Filter, and mark what you pass on.', inputs: 'Static routes, other protocols', outputs: 'External advertisements', connects: 'Database', topic: 'dynamic-routing' },
+    ] },
+  ],
+  system: [
+    'A worked fault. A new router was added to an office network. It answers a ping from its neighbour, but no networks appear in its table.',
+    { type: 'mermaid', label: 'State diagram of an OSPF neighbour: down, init, two-way, exchange and full, with the reason for getting stuck at each.', caption: 'The state in which a neighbour is stuck tells you where to look. Two short states, ExStart and Loading, are left out.', code: 'stateDiagram-v2\n  [*] --> Down\n  Down --> Init: hello heard\n  Init --> TwoWay: it has heard me too\n  TwoWay --> Exchange: these two should synchronise\n  Exchange --> Full: databases agree\n  Full --> Down: no hello for the dead interval' },
+    'The first question is whether the routers are neighbours at all. The neighbour table is empty on both sides, although the ping works. So hellos are sent, and they are refused. A look at the settings on both sides shows a hello interval of 10 seconds here and 30 there. OSPF demands equal values. With 10 on both sides the state passes to Full, and a few seconds later all networks are there.',
+    'Two neighbours of this fault are worth knowing. Different area numbers look the same. Different MTU values let the pair get as far as the exchange, and there it stays for ever.',
+    'What should you do before such a change? Save the routing table of every router, and compare afterwards. Missing lines are easy to overlook on a screen, and a comparison finds them at once.',
+  ],
+  security: [
+    'Interior protocols were made for people who trust each other. A device that speaks OSPF and is accepted as a neighbour can write into everybody’s map.',
+    { type: 'concepts', items: [
+      { name: 'False routers', body: 'A device on an office socket announces a very good way to everywhere, and traffic flows to it. Noticed as a new neighbour and as unexpected routes. Limited by filters. Prevented by the next two measures.' },
+      { name: 'Silent ports', body: 'Ports towards users should be passive: their network is announced, but no hellos are sent or accepted there. This costs one line and prevents the most common case.' },
+      { name: 'Proof between neighbours', body: 'Each message carries a cryptographic code made with a shared key. Without the key, a message is ignored.' },
+      { name: 'Limits', body: 'A maximum number of accepted routes protects a router from being filled up, by a mistake as well as by intent.' },
+    ] },
+    ...technically('OSPF version 2 supports a keyed digest and, in newer implementations, HMAC with SHA. The digest proves the sender and the content, and does not encrypt. OSPFv3 for IPv6 relied on IPsec at first. A sequence number protects against the repetition of old messages. Send an alarm when a neighbour changes its state: it is the earliest sign of a fault and of an intrusion alike.'),
+  ],
+  takeaways: [
+    'Routing protocols fill the routing table and react to failures without a person.',
+    'Distance vector: neighbours tell distances. Link state: everybody gets the same map and calculates alone.',
+    'RIP counts routers up to 15, OSPF adds up costs. Metrics of different protocols cannot be compared.',
+    'OSPF and IS-IS are common inside large networks. EIGRP keeps a second way ready. BGP connects organisations.',
+    'Convergence is the time until all tables fit together again. During it, packets can be lost or run in circles.',
+    'Neighbours should prove who they are, and ports towards users should stay silent.',
+  ],
+  check: { questions: [
+    ask('kind', 'choice', 'What does a router that speaks a link-state protocol send to the others?',
+      wrong('Its whole routing table', 'That is what distance vector protocols such as RIP do.'),
+      right('A description of its own links', 'From all these descriptions, every router builds the same map and calculates its own ways.'),
+      wrong('Instructions which way to use', 'Nobody gives instructions. Each router decides for itself.')),
+    ask('sixteen', 'concept', 'Why does RIP treat a distance of 16 as unreachable?',
+      wrong('Because larger numbers do not fit into the message', 'There would be room. The limit was chosen on purpose.'),
+      wrong('Because no network has more than 15 routers', 'Many do. RIP cannot be used there.'),
+      right('So that routers which believe each other’s old news stop counting up soon', 'Each round of the rumour adds one. A small limit ends it quickly.')),
+    ask('faster', 'scenario', 'OSPF uses a link of 1 Gbit/s and one of 10 Gbit/s as if they were equal. Both show a cost of 1. What is the reason?',
+      right('The reference bandwidth is 100 Mbit/s, so both are rounded to the smallest cost', 'Raise it on all routers, for example to 100,000 Mbit/s. Then the costs are 100 and 10.'),
+      wrong('OSPF does not know the speed of links', 'It takes the cost from the speed, as long as the reference is large enough.'),
+      wrong('OSPF counts routers', 'That is RIP. OSPF adds up costs.')),
+    ponder('compute', 'practice', 'In the network of this lesson, the link between C and D gets the cost 5 instead of 8. Work out the shortest way from A to E, before the cut.', 'Settle C with 3 first. Through C, B costs 7 and D costs 3 + 5 = 8. B is next with 7. Through B, D would cost 9, which is worse than 8, so 8 stays. D is settled with 8, and E costs 9. The way is A, C, D, E. It is shorter than A, C, B, D, E with 3 + 4 + 2 + 1 = 10. Note that the first step for A is the same as before, so its routing table changes only in the cost.'),
+    ponder('static', 'scenario', 'A friend runs a shop with one router and one connection to the internet, and asks whether they need OSPF. What do you advise, and when would you change your mind?', 'No. One static default route is enough, because there is only one way and nothing to choose. A protocol would add something that can fail and that has to be protected. I would change my mind when there are several routers and at least two ways between them, for example a second building with two lines, or when networks are added so often that typing routes on every device leads to mistakes.'),
+  ] },
+  related: [
+    { label: 'Three routers in a row', to: '/lab/networking/multi-router', why: 'Do by hand what a protocol does for you.' },
+    { label: 'Routers that find their own way', to: '/networks/projects/multi-router-lab', why: 'Write both kinds of protocol in Python.' },
+    { label: 'How a router chooses', to: '/learn/how-routing-works', why: 'What happens with the routes afterwards.' },
+    { label: 'BGP and global routing', to: '/learn/bgp-and-global-routing', why: 'The same question between organisations.' },
+    { label: 'Networks for data centres', to: '/learn/data-centre-networks', why: 'Many equal ways, used at once.' },
+  ],
+  references: [
+    cite('ripv2', 'Timers, the limit of 16, split horizon and triggered updates.'),
+    cite('ospf', 'Header, hello, flooding, areas, the designated router and the calculation.'),
+    cite('isisIp', 'IS-IS for IP, sent directly over the link layer.'),
+    cite('eigrp', 'Feasible successors, the metric and protocol number 88, as described by Cisco.'),
+    cite('frrOspf', 'Reference bandwidth and costs in one implementation.'),
+  ],
+} satisfies Lesson

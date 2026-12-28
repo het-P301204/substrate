@@ -81,6 +81,13 @@ In scenarios, a mint square means the stage works without the internet, and a cy
 - Commands and output stand in a sunken box, the command itself in violet. Output is an example, and the page says so.
 - Fields of an instruction: violet says what to do, cyan is an input, mint the result, amber a number.
 
+## Networks and internet
+
+- The hub uses the parts of the systems hub: layers, AreaView, project page, tables. Its colour is that of the connection layer.
+- In drawings of networks, violet is a question or what comes from you, cyan data on its way, mint an answer or something encrypted and settled, amber announcements, seals and what is measured, rose what is lost, forged or unwanted. A dashed line between networks is a free exchange, a solid one a contract.
+- In addresses, cyan is the network part and violet the device part, in the calculator, the lab and the lessons alike.
+- A fault page keeps no score. It shows how many tests were used, and the shortest way, only after the cause is found.
+
 ## The lab
 
 - A bench has a wide work area and a column of 340 px: first the steps, then the selected part, then readings. On a phone the steps come first.
@@ -110,6 +117,7 @@ Three states that differ in shape and word, not only in colour: a dashed ring fo
 | Devices | Viewer, Anatomy, Flows, Software, Connections (ExchangeView), Security, Electronics, ScenarioPlayer, EvidenceBadge, DeviceCard, in `src/devices/device-explorer/` |
 | Visualizations | Player, Viewport, Visual, LessonVisuals, SystemDiagram, IsoDrawing, and the kit (Part, Box, Wire, Traveller, Plot, Cells, Lamp, Toggle), in `src/visualizations/` |
 | Hardware engineering | Ticks, Plan (diagram with its parts), OpenInLab, in `src/pages/engineering/` |
+| Networks and internet | ProjectView (shared with systems), NetworkSection for stories, the pages in `src/pages/networks/` |
 | Computers and systems | AreaView, Ticks and Rail (shared with hardware engineering), CompareTable, in `src/pages/` and `src/components/lesson/` |
 | Lab | Workbench, BoardEditor, Inspector, Steps, Multimeter, Oscilloscope, TimeChart, CodeEditor, SceneFrame, in `src/labs/` |
 | Text motion | RisingText, ReadingText, CipherText (adapted from React Bits) |

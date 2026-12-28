@@ -88,6 +88,14 @@ In scenarios, a mint square means the stage works without the internet, and a cy
 - In addresses, cyan is the network part and violet the device part, in the calculator, the lab and the lessons alike.
 - A fault page keeps no score. It shows how many tests were used, and the shortest way, only after the cause is found.
 
+## Security
+
+- The hub uses the parts of the two hubs before it. Its colour is that of the connection layer.
+- In drawings of security, rose is the attempt, or what was changed or refused, mint a protection that works, amber what still gets through or is only written down, violet people and what they ask.
+- Risk has four steps: low (mint), medium (amber), high and critical (rose, critical stronger). The word always stands beside the colour. Severity of alarms has a sign of its own shape as well.
+- The watch room is a page and not a control centre: no blinking, no maps, no counters that run. Numbers are counted from the events on the page.
+- An incident keeps no score. It shows what was missed, with the reasons, and the better answer.
+
 ## The lab
 
 - A bench has a wide work area and a column of 340 px: first the steps, then the selected part, then readings. On a phone the steps come first.
@@ -95,6 +103,7 @@ In scenarios, a mint square means the stage works without the internet, and a cy
 - Terminals are rings. A probe fills its ring with its own colour: rose, text colour, `--series-1`, `--series-2`.
 - What the bench noticed appears below the board as a sentence, in rose (it would break), amber (look at this) or cyan (a hint).
 - Nothing moves that was not calculated. With reduced motion, dashes and travelling dots stand still, and the numbers stay.
+- Things that are chosen in the picture itself (files, borders, arrows) are rows with a box, and say their state in words.
 - A step ticks itself when the simulation shows it. It can also be ticked by hand.
 
 ## Voice
@@ -118,6 +127,7 @@ Three states that differ in shape and word, not only in colour: a dashed ring fo
 | Visualizations | Player, Viewport, Visual, LessonVisuals, SystemDiagram, IsoDrawing, and the kit (Part, Box, Wire, Traveller, Plot, Cells, Lamp, Toggle), in `src/visualizations/` |
 | Hardware engineering | Ticks, Plan (diagram with its parts), OpenInLab, in `src/pages/engineering/` |
 | Networks and internet | ProjectView (shared with systems), NetworkSection for stories, the pages in `src/pages/networks/` |
+| Security | Watch room, incident, threat model, risk and cryptography pages with `security.module.css`, in `src/pages/security/` |
 | Computers and systems | AreaView, Ticks and Rail (shared with hardware engineering), CompareTable, in `src/pages/` and `src/components/lesson/` |
 | Lab | Workbench, BoardEditor, Inspector, Steps, Multimeter, Oscilloscope, TimeChart, CodeEditor, SceneFrame, in `src/labs/` |
 | Text motion | RisingText, ReadingText, CipherText (adapted from React Bits) |

@@ -41,13 +41,14 @@ export function TermLink({ id, children }: { id: string; children?: ReactNode })
   )
 }
 
-/** Renders [[term]], [[term|label]], **strong** and `code` inside content strings. */
+/** Renders [[term]], [[term|label]], [words](/page), **strong** and `code` inside content strings. */
 export function Rich({ text }: { text: string }) {
-  return text.split(/(\[\[[^\]]+\]\]|\*\*[^*]+\*\*|`[^`]+`)/).map((piece, i) => {
+  return text.split(/(\[\[[^\]]+\]\]|\[[^\][]+\]\(\/[^)\s]+\)|\*\*[^*]+\*\*|`[^`]+`)/).map((piece, i) => {
     if (piece.startsWith('[[')) {
       const [id, label] = piece.slice(2, -2).split('|')
       return <TermLink key={i} id={id}>{label}</TermLink>
     }
+    if (piece.startsWith('[') && piece.endsWith(')')) { const cut = piece.indexOf(']('); return <Go key={i} className="link" to={piece.slice(cut + 2, -1)}>{piece.slice(1, cut)}</Go> }
     if (piece.startsWith('**')) return <strong key={i}><Rich text={piece.slice(2, -2)} /></strong>
     if (piece.startsWith('`')) return <code key={i}>{piece.slice(1, -1)}</code>
     return <Fragment key={i}>{piece}</Fragment>

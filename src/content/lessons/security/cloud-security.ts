@@ -1,0 +1,192 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'cloud-security',
+  intro: {
+    what: 'A cloud provider guards buildings, power and machines better than most companies could. This lesson is about the part that is left to you: who may do what, what is open to the world, where the keys lie, and whether anybody would notice.',
+    why: 'In your own cellar, a mistake is limited by walls. In a cloud, every part can be changed from anywhere in the world by somebody with the right login, and one setting can publish a million files in a second.',
+    problem: 'Services have hundreds of settings, and new ones appear every month. Nobody can know them all. But the accidents repeat themselves, and most come from four or five kinds of settings.',
+    where: 'Behind nearly every app on your phone, in the online shop round the corner, in schools that moved their mail, and in companies that no longer own a server.',
+    engineer: 'Those who build in a cloud decide the rights, the networks and the logs, usually in a text file. Those who watch it look for settings that drift away from this file. Both need a picture of what would hurt most.',
+  },
+  simple: [
+    { type: 'statement', text: 'You rent a locker in a guarded station. The station has cameras, a fence and a night watch. If you leave the key in the lock, none of that helps.' },
+    'The cloud is that station. The provider looks after the fence. You look after the key. This division has a name, **shared responsibility**, and nearly every story of a “hacked cloud” turns out to be a story of a key in a lock.',
+    'What are the keys? First the **accounts**: people and programs that may change something. Then the **openings**: a storage area that anybody on the internet can read, a door for administrators that faces the street. Then **secrets**: passwords and access keys that lie in a program, a mail, a public place.',
+    'Two things are different from a cellar full of your own computers. The cloud can be changed very quickly, so a mistake spreads quickly. And everything is a list: which storage, which rule, which right. Lists can be checked by a program, every hour, without anybody getting tired. That is the great chance, and many leave it unused.',
+    'The part that always stays with you is small and never goes away: **your data, your accounts, and the settings you chose**. Even if you rent finished software and never see a server, these three are yours, and so are the computers and phones from which you use it.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Shared responsibility', body: 'A line that says which duties are the provider’s and which are yours. Where it runs depends on what you rent.' },
+      { name: 'IAM', body: 'Identity and access management: the part that knows all accounts and decides what each may do.' },
+      { name: 'Role', body: 'A set of rights that somebody puts on for a time, a person or a program. The access data that come with it expire by themselves.' },
+      { name: 'Federation', body: 'People sign in at their company, and the cloud believes the company. So there is one place where an account is closed.' },
+      { name: 'Long-lived key', body: 'A name and a secret that work until somebody deletes them. The most common thing to be found in a wrong place.' },
+      { name: 'Object storage', body: 'Files in a container called a bucket, reachable by address. Private unless opened.' },
+      { name: 'Misconfiguration', body: 'A setting that opens more than intended. No hole in the software is needed.', term: 'misconfiguration' },
+      { name: 'Posture management', body: 'A program that compares all settings with rules, all the time. The abbreviation is CSPM.' },
+      { name: 'Workload protection', body: 'Watching what runs: machines, containers, functions. It looks for known holes and odd behaviour.' },
+    ] },
+    'Who does what? The drawing [Who guards what?](/visualizations/cloud-duties) shows all layers. In short: if you rent **machines**, the system on them is yours, with its updates. If you rent a **platform**, the provider updates it, and you answer for your program. If you rent **finished software**, the provider answers for nearly everything except your data, your accounts, your settings and your own devices.',
+  ],
+  inside: [
+    'The online shop of Northwind Bakery, an invented company, stores photos of cakes, invoices and customer addresses in a cloud. Follow one request of a customer, and at each step the question of who guards it.',
+    { type: 'walk', title: 'One order, and who guards each step', diagram: {
+      label: 'A customer reaches a load balancer, a shop program and a private database and storage. Next to them stand the identity service, the secrets service and the log.',
+      nodes: { user: ['Customer', 0, 0, 'machines'], lb: ['Load balancer', 1, 0, 'connection'], shop: ['Shop program', 2, 0, 'code'], db: ['Database, private', 3, 0, 'machines'], iam: ['IAM', 1, 1, 'logic'], sec: ['Secrets service', 2, 1, 'logic'], store: ['Invoices, private', 3, 1, 'machines'], log: ['Log account', 1, 2, 'machines'] },
+      links: ['user>lb: HTTPS', 'lb>shop', 'shop<>db', 'shop<>sec: database login', 'shop>store', 'iam<>sec', 'iam>log'],
+      frames: [{ name: 'Trust boundary: private network', from: [2, 0], to: [3, 1] }],
+    }, steps: [
+      { title: 'The customer arrives', body: 'Only one thing faces the internet: the load balancer, on one port.', technical: 'A rule for 0.0.0.0/0 on port 443, and none on any other. Administrators do not come in here. They use a session service or a VPN, both with a second factor.', at: ['user', 'lb'] },
+      { title: 'The shop program shows its role', body: 'It has no password in its text. The platform gives it a pass that is valid for a short time.', technical: 'A role attached to the machine or function. The pass is renewed automatically, and a stolen one is worthless after hours at most.', at: ['shop', 'iam'] },
+      { title: 'It fetches the login for the database', body: 'From a service that keeps secrets, and writes down who asked.', technical: 'The secret can be changed there without touching the program. Access to it is a right like any other, given to this one role.', at: ['shop', 'sec', 'iam'] },
+      { title: 'It writes the order', body: 'The database has no public address. From outside, it does not exist.', technical: 'Encrypted on the way and at rest. Encryption at rest protects against stolen drives and careless disposal. It does not protect against an account that may read.', at: ['shop', 'db'] },
+      { title: 'It stores the invoice', body: 'In a storage area that nobody can make public, not even by mistake.', technical: 'The providers have a switch for this above the single storage area: Block Public Access at AWS, the setting that disallows anonymous access at Azure, public access prevention at Google Cloud.', at: ['shop', 'store'] },
+      { title: 'It is written down', body: 'Each change of a setting goes to a separate account. The shop’s administrators can read it there, and cannot delete it.', technical: 'AWS keeps 90 days of management events in its event history by itself. Whoever wants more, or wants to know who read which file, has to switch that on.', at: ['iam', 'log'] },
+    ] },
+  ],
+  deep: [
+    ...simply(
+      '**What does “least rights” mean in practice?** A program that makes photos smaller needs to read one folder and to write another. It does not need to delete, and it does not need the folder with invoices. If it is taken over one day, the intruder can do exactly what the program could. So the question is not whether you trust the program. The question is what it would cost if it were not yours any more.',
+      '**Why are access keys so dangerous?** Because they work from anywhere, for years, without a second question. They end up in a public code store with a single careless command, and programs search such places all day. If it happens to you, do not begin by deleting the file. Make the key invalid first. Then look at what was done with it.',
+      '**What if the provider has a breakdown?** Then your shop stands still, unless you planned for it. Copies in another building help against a fire. Copies in another region help against more. A copy in another account, where nobody can delete it, helps against the most likely disaster: a stolen login, or a tired administrator.',
+      '**Backup or not?** Your files are usually stored several times by the provider. That protects against broken drives. If you or a program delete a file, all of these copies are gone at the same moment. So copies made by the provider do not replace a backup.',
+    ),
+    ...technically(
+      '**How a decision is made.** At AWS, a request is refused unless some rule allows it, and an explicit refusal always wins over a permission. Rules may hang on the person, on the resource, and on the whole organisation. Google Cloud passes rights down from the organisation to folders, projects and single resources, so a right that was given at the top cannot be narrowed by the allow rules below. Azure does the same with its scopes. In all three, the consequence is similar: **give rights as low down as possible**.',
+      '**People come from outside, programs wear roles.** AWS recommends federation with short-lived access for people, and roles for programs. Google advises against keys for service accounts wherever there is another way, and against its basic roles such as Owner. Microsoft offers rights that are only *eligible*: an administrator activates them for an hour, with a reason, and somebody can have to approve. The pattern is the same everywhere: power that is normally switched off.',
+      '**Checking a list.** Real tools have thousands of rules. The idea fits on one page. This program was run on an invented account:',
+      { type: 'code', language: 'python', title: 'The heart of posture management: settings in, findings out', code: 'def findings(a):\n    for s in a["storage"]:\n        if s["public"] and s["purpose"] != "website":\n            yield "high", f"storage {s[\'name\']}: open to everybody"\n    for r in a["firewall"]:\n        if r["source"] == "0.0.0.0/0" and r["port"] != 443:\n            yield "high", f"rule {r[\'name\']}: port {r[\'port\']} open to the world"\n    for r in a["roles"]:\n        if "*" in r["on"] or any(x.endswith("*") for x in r["actions"]):\n            yield "medium", f"role {r[\'name\']}: {r[\'actions\'][0]} on {r[\'on\'][0]}"\n    for k in a["keys"]:\n        if k["days"] > 90:\n            yield "medium", f"key of {k[\'owner\']}: {k[\'days\']} days old"\n\n# high    storage invoices: open to everybody\n# high    rule admin: port 22 open to the world\n# medium  role image-resizer: storage:* on *\n# medium  key of till-3: 1180 days old', notes: [
+        { line: 3, text: 'A public website is meant to be public. Without the purpose, the program could not know. So every resource gets labels: purpose, owner, kind of data.' },
+        { line: 6, text: '0.0.0.0/0 means every IPv4 address there is. The same rule is needed for IPv6, which is easily forgotten.' },
+        { line: 9, text: 'Two stars, and a program for thumbnails may delete the invoices.' },
+        { line: 12, text: 'The limit is a decision. The better goal is no such keys at all.' },
+        { line: 15, text: 'Real output, for the invented account. The project on reviewing a cloud extends it to nine checks.' },
+      ] },
+      '**Encryption, and who holds the key.** All three encrypt what lies in their object storage by default. You can choose to manage the key yourself. The gain is less in the mathematics than in control: a second right is needed to read, each use is logged, and deleting the key makes the data unreadable. The last point is also the risk.',
+      '**Logs with a purpose.** Record changes of settings in all regions, including those you do not use, because an intruder likes to work there. Record reads of the few storage areas that matter. Send both to an account of their own. Then write three rules: somebody signs in with the root account, somebody switches a log off, somebody creates a key.',
+      '**Two numbers for the bad day.** The *recovery point objective*, RPO, says how much data you may lose, measured in time. The *recovery time objective*, RTO, says how long you may stand still. The first decides how often you copy:',
+      { type: 'formula', tex: 'L = n\\,\\left(i + d\\right)', inputs: [
+        { symbol: 'n', name: 'orders per hour', unit: '1/h', min: 1, max: 10000, value: 60, log: true },
+        { symbol: 'i', name: 'time between two copies', unit: 'h', min: 0.1, max: 168, value: 24, log: true },
+        { symbol: 'd', name: 'time until a copy is safe elsewhere', unit: 'h', min: 0, max: 12, value: 1, step: 0.5 },
+      ], result: { symbol: 'L', name: 'orders lost at worst', unit: '', of: (v) => v.n * (v.i + v.d) }, say: (v, l) => `The disaster comes just before the next copy has arrived. ${Math.round(l).toLocaleString('en-GB')} orders have to be typed in again, or are gone. ${v.i > 12 ? 'Copying more often is cheap. Try one hour.' : 'Now the time until you are running again matters more. You learn it only by trying.'}` },
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A school with rented mail', body: 'No servers at all. What remains are the accounts, a second factor, and the question who may invite outsiders.' },
+      { title: 'A smart camera', body: 'Its pictures lie in a cloud of the maker. You trust that the maker has read lessons like this one.', to: '/how-things-work/security-camera' },
+      { title: 'A start-up', body: 'One account for everything, one shared login. That goes well until the first person leaves.' },
+      { title: 'A bank', body: 'Hundreds of accounts, one for each application, with limits from the top that no project can lift.' },
+    ] },
+    { type: 'table', id: 'cloud-mistakes' },
+    'A failure worked through, invented and typical. Invoices of Northwind Bakery appeared in a search engine.',
+    { type: 'concepts', items: [
+      { name: 'What was seen', body: 'A customer found their own address with a search.' },
+      { name: 'What it was', body: 'Two years earlier somebody had copied the settings of the website’s storage for a new storage area, because it “just worked”. The line that made it public came along.' },
+      { name: 'What would have prevented it', body: 'The switch on the level of the whole account that forbids public storage. The website would have been an exception that somebody had to explain.' },
+      { name: 'What helped afterwards', body: 'The log of reads. It showed which files had been fetched, and so whom the bakery had to inform. Without it, the honest answer would have been “everybody, possibly”.' },
+    ] },
+  ],
+  parts: [
+    'The defensive parts of a cloud account. The names differ between providers, the questions do not.',
+    { type: 'explorer', diagram: {
+      label: 'Organisation rules at the top; identities, network, workload, data and secrets below; posture check, log and backup around them.',
+      nodes: { org: ['Organisation rules', 1, 0, 'logic'], idp: ['Company login', 0, 0, 'machines'], iam: ['Accounts and roles', 0, 1, 'logic'], net: ['Network rules', 1, 1, 'connection'], work: ['Workload', 2, 1, 'code'], posture: ['Posture check', 2, 0, 'code'], sec: ['Secrets and keys', 0, 2, 'logic'], data: ['Data', 1, 2, 'machines'], back: ['Backup account', 2, 2, 'machines'], log: ['Log account', 1, 3, 'machines'] },
+      links: ['idp>iam', 'org>net', 'posture>org', 'posture>work', 'net<>work', 'iam>net', 'iam>sec', 'sec>data', 'data>back', 'data>log'],
+    }, components: [
+      { id: 'org', name: 'Organisation rules', purpose: 'Set limits that nobody below can lift.', how: 'Forbidden regions, no public storage, no switching off of logs.', technical: 'Service control policies at AWS, Azure Policy, organisation policies at Google Cloud. None of them gives an account more rights. Azure Policy can also correct settings and add missing parts. At AWS the policies do not apply to the management account itself, so nothing else should run there.', inputs: 'A decision', outputs: 'Refusals', connects: 'All accounts', topic: 'cloud-architecture' },
+      { id: 'idp', name: 'Company login', purpose: 'Knows the people.', how: 'One login with a strong second factor for everything.', inputs: 'Proof', outputs: 'A signed statement', connects: 'Accounts and roles', topic: 'enterprise-security', fails: 'If it is taken over, so is everything behind it. A sealed emergency account that does not depend on it is needed too.' },
+      { id: 'iam', name: 'Accounts and roles', purpose: 'Decide each request.', how: 'Who, what, on which resource, under which conditions.', technical: 'Look regularly at rights that were never used. The providers show them, and most can go.', inputs: 'A request', outputs: 'Yes or no', connects: 'Every service', topic: 'cloud-security' },
+      { id: 'net', name: 'Network rules', purpose: 'Keep private things private.', how: 'No public address without a reason, and rules by role instead of by address.', inputs: 'Connections', outputs: 'Allowed connections', connects: 'Workloads', topic: 'network-architecture' },
+      { id: 'work', name: 'Workload', purpose: 'Is what you run.', how: 'Machines, containers, functions, each with a role of its own.', technical: 'Agents or snapshots are compared with lists of known holes. Machines are replaced and not repaired by hand.', inputs: 'Requests', outputs: 'Answers', connects: 'Data and secrets', topic: 'containers' },
+      { id: 'posture', name: 'Posture check', purpose: 'Finds settings that open too much.', how: 'It reads all settings and compares them with rules.', technical: 'Open tools such as Prowler and ScoutSuite need only an account that can read. Checkov looks at the text files before anything is built.', inputs: 'Settings', outputs: 'Findings, ranked', connects: 'All services', topic: 'cloud-security', fails: 'Nine hundred findings and no owner. Start with ten rules that somebody really follows up.' },
+      { id: 'sec', name: 'Secrets and keys', purpose: 'Give out logins and use keys without showing them.', how: 'With rights, a log, and a change at fixed intervals.', inputs: 'A role that asks', outputs: 'A secret, or data decrypted', connects: 'Workloads, data', topic: 'key-management' },
+      { id: 'data', name: 'Data', purpose: 'Are what all this is for.', how: 'Sorted by how much harm their loss would do. The strictest rules for the few that need them.', inputs: 'Files, records', outputs: 'Files, records', connects: 'Everything', topic: 'cloud-security' },
+      { id: 'back', name: 'Backup account', purpose: 'Keeps copies out of reach.', how: 'Another account with other administrators. Copies cannot be changed or deleted for a set time.', inputs: 'Copies', outputs: 'Copies, on the bad day', connects: 'Data', topic: 'redundancy', fails: 'Nobody has ever tried to restore it.' },
+      { id: 'log', name: 'Log account', purpose: 'Remembers, and cannot be made to forget.', how: 'It receives and never hands out rights to delete.', inputs: 'Events', outputs: 'Answers and alarms', connects: 'The people who watch', topic: 'security-operations' },
+    ] },
+  ],
+  system: [
+    'The same ideas as in a company’s own network: zones, narrow rights, logs in another place. What is new is that the control is itself a service on the internet. The most valuable door of a cloud is not on any server. It is the page on which administrators sign in, and the interface that their programs use.',
+    { type: 'mermaid', label: 'How a cloud stays in order: a description in text is checked, built, compared with reality, and corrected.', caption: 'A setting that somebody changed by hand shows up in the comparison.', code: `flowchart LR
+  A["Description<br/>in text"] --> B["Check<br/>before building"]
+  B --> C["Build"]
+  C --> D["Compare with<br/>reality"]
+  D -- "differs" --> E["Ask why,<br/>then correct"]
+  E --> A` },
+    { type: 'table', id: 'cloud-security-names' },
+    'An outline that fits all three providers: separate accounts or projects for production, testing, logs and backup. People come through the company login, and programs wear roles. One entrance with a filter, everything else private. Limits from the top. A posture check that somebody reads. How the network below is built is told in [Cloud networks](/learn/cloud-networks).',
+  ],
+  security: [
+    'A small threat model for the shop. Worth protecting: addresses and invoices, the ability to sell, and the bill at the end of the month.',
+    { type: 'concepts', items: [
+      { name: 'A found or stolen login', body: 'The most likely way in. Limited by: a second factor, roles that expire, few rights. Noticed by: a sign-in from a new place, a key used from a strange address.' },
+      { name: 'A setting that opens too much', body: 'No attacker is needed, only a search. Limited by: rules from the top. Noticed by: a posture check within the hour.' },
+      { name: 'A flaw in the program', body: 'A page that fetches addresses for its visitors can be made to ask for the machine’s own role. Limited by: the newer way of asking for it, which providers let you enforce, and a role with few rights.' },
+      { name: 'What remains', body: 'You depend on one provider, its employees and its mistakes. Contracts, certificates and reports give some insight. A copy of the most important data somewhere else gives sleep.' },
+    ] },
+    'The controls, in the order in which you would take them:',
+    { type: 'concepts', items: [
+      { name: '1. The first account', body: 'The root or owner account gets a second factor, no access keys, and is used for almost nothing.' },
+      { name: '2. People through one login', body: 'With a second factor that cannot be passed on.' },
+      { name: '3. No public storage', body: 'As a rule for the whole organisation.' },
+      { name: '4. Logs to another account', body: 'All regions, from the first day. What was not recorded cannot be found later.' },
+      { name: '5. Roles instead of keys', body: 'And a program that searches your code for keys.' },
+      { name: '6. A backup in another account', body: 'With a restore that was tried.' },
+      { name: '7. Settings as text', body: 'So that a change is read by a second person, and can be undone.' },
+      { name: '8. A budget alarm', body: 'It is often the first to notice that a stranger is working at your expense.' },
+    ] },
+    'Examine only accounts that you are responsible for, with an account that can only read. Providers publish what kinds of tests they allow. Read that page before a larger one.',
+  ],
+  takeaways: [
+    'The provider guards the building. Data, accounts and settings always stay with you.',
+    'Most accidents need no hole in any software. A setting or a key is enough.',
+    'Roles that expire are better than keys that last. No program needs a password in its text.',
+    'Forbid public storage from the top, and explain the exceptions.',
+    'Copies by the provider protect against broken drives, not against deletion. A backup lies in another account.',
+    'Everything in a cloud is a list, so let a program check it every day.',
+  ],
+  check: { questions: [
+    ask('saas', 'concept', 'You rent finished software for your accounts department. What is still your duty?',
+      wrong('Nothing, the provider looks after everything', 'It looks after the machines and the program.'),
+      right('Your data, your user accounts, and the settings', 'Who may see salaries, and whether a second factor is needed, only you can decide.'),
+      wrong('Updates of the operating system', 'You do not even see it. The provider updates it.')),
+    ask('leak', 'scenario', 'You notice that an access key was uploaded to a public code store ten minutes ago. What is the first step?',
+      wrong('Delete the file and its history', 'Useful later. Programs have probably read the key already.'),
+      wrong('Write a report', 'It is needed, and it can wait an hour.'),
+      right('Make the key invalid, then look in the log at what was done with it', 'Each minute counts, and the log tells you what you have to repair.')),
+    ask('enc', 'concept', 'The storage is encrypted at rest. A role with too many rights is misused. Does the encryption help?',
+      right('No, because the service decrypts for everybody who may read', 'It helps against stolen drives. Against wrong rights, only right rights help.'),
+      wrong('Yes, the intruder gets only noise', 'They ask the service, and the service decrypts.'),
+      wrong('Only with a longer key', 'The length of the key plays no part here.')),
+    ask('backup', 'choice', 'Which copy survives a stolen administrator login?',
+      wrong('Three copies in three buildings of the same storage area', 'Deleting removes all three.'),
+      wrong('A second storage area in the same account', 'The same login reaches it.'),
+      right('A copy in another account that cannot be deleted for 30 days', 'Other people, other rights, and a lock with a time.')),
+    ponder('five', 'practice', 'Read this description and name five settings that open too much: “All developers use the login `admin`. The database has a public address with a long password. The function that sends mails may do `*` on `*`. Pictures and invoices lie in one storage area that is public. Changes are not recorded, because that costs money.” For each one, say what you would do instead.', 'A shared login: one account for each person through the company login, with a second factor. So one can see who did what, and close one account without disturbing the others. The public database: a private address, reached only by the shop, since a password can be guessed or leak. The function: only the right to send mail, from one address. Mixed storage: two storage areas, public pictures and private invoices, and a rule from the top that makes public the exception. No record: switch on at least the record of changes, which is cheap compared with one day of not knowing. Which first? The invoices, because they are open now. Then the database, then the login. The record at the same time, since it shows whether anybody has already been there.'),
+    ponder('region', 'scenario', 'Management asks: “We are in the cloud. Do we still need an emergency plan?” Answer in a few sentences, with the two numbers from this lesson.', 'Yes, because the cloud protects against broken machines and not against broken decisions. A stolen login, a wrong command or a breakdown of a whole region hits us like a fire would. We need two answers from the business. How much work may be lost: an hour, a day? That decides how often we copy, and we call it RPO. How long may the shop stand still? That decides whether a description and a backup are enough, or whether a second copy has to be running already. We call it RTO. Then we try it once, with a stopwatch, because the first attempt always takes longer than the plan. The result may be that a cheap solution is good enough, and then we know it.'),
+  ] },
+  related: [
+    { label: 'Cloud networks', to: '/learn/cloud-networks', why: 'Regions, subnets and rules, one level below the rights.' },
+    { label: 'Who guards what?', to: '/visualizations/cloud-duties', why: 'Move the line between the provider’s duties and yours.' },
+    { label: 'Repair a cloud configuration', to: '/lab/defence/cloud-settings', why: 'Close eight careless settings, and keep the shop open.' },
+    { label: 'A key in a public place', to: '/security/soc/cloud-credentials', why: 'What to do in the first hour.' },
+    { label: 'Containers, locked down', to: '/learn/container-security', why: 'What runs in the cloud, and how it is limited.' },
+    { label: 'Prowler', to: '/security/toolkit#prowler', why: 'An open tool that reads the settings of your own account.' },
+  ],
+  references: [
+    cite('azureShared', 'Who is responsible for which layer, and what always stays with the customer.'),
+    cite('awsIam', 'Federation for people, roles for programs, a second factor, and few rights.'),
+    cite('awsPolicyLogic', 'An explicit refusal overrides every permission.'),
+    cite('gcpIam', 'Rights are inherited from above, basic roles are to be avoided, and keys of service accounts are a risk.'),
+    cite('azurePim', 'Rights that are activated for a limited time, with approval.'),
+    cite('awsS3Block', 'New storage is private, and public access can be forbidden for whole accounts.'),
+    cite('awsCloudtrail', 'What is recorded by default, and for how long.'),
+    cite('nist80034', 'Recovery point and recovery time as goals.'),
+  ],
+} satisfies Lesson

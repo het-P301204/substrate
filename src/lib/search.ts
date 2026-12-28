@@ -4,6 +4,7 @@ import { experimentHref, experiments, room, rooms } from '@/labs/experiments'
 import { visualizationHref, visualizations, visualSubjects } from '@/visualizations'
 import { areaHref, areas, designHref, designs, handbook, handbookHref, kinds, projectHref, projectLevels, projects } from '@/engineering'
 import { systemAreaHref, systemAreas, systemLevels, systemProjectHref, systemProjects, tableList, toolList } from '@/systems'
+import { flawList, incidentHref, incidents, securityAreaHref, securityAreas, securityCaseHref, securityCases, securityProjectHref, securityProjects, securityTableList, securityTools, toolCategories } from '@/security'
 import { faultHref, faults, networkAreaHref, networkAreas, networkProjectHref, networkProjects, networkTableList, networkTools, protocolLayers, protocolList } from '@/networks'
 import { normalise } from './text'
 
@@ -54,6 +55,13 @@ export const searchIndex: SearchEntry[] = [
   ...networkTools.map((t) => ({ id: `nettool-${t.id}`, title: t.name, kind: 'Handbook' as const, detail: `${t.purpose} A tool for ${t.system}.`, href: `/networks/tools#${t.id}`, tone: 'connection' as const, keywords: 'command tool network' })),
   ...networkTableList.map((t) => ({ id: `nettable-${t.id}`, title: t.name, kind: 'Comparison' as const, detail: t.question, href: `/networks/tables#${t.id}`, tone: 'connection' as const, keywords: `compare ${t.words}` })),
   ...faults.map((f) => ({ id: `fault-${f.id}`, title: f.title, kind: 'Exercise' as const, detail: `${f.report} Find the cause.`, href: faultHref(f), tone: 'connection' as const, keywords: `troubleshoot fault problem ${f.id.replaceAll('-', ' ')}` })),
+  ...securityProjects.map((p) => ({ id: `project-${p.id}`, title: p.title, kind: 'Project' as const, detail: `${p.summary} ${systemLevels[p.level].name}.`, href: securityProjectHref(p), tone: 'connection' as const, keywords: `build make security ${p.id.replaceAll('-', ' ')} ${p.tool} ${p.topics.map((id) => topic(id).name).join(' ')}` })),
+  ...securityAreas.map((a) => ({ id: `security-${a.id}`, title: a.name, kind: 'Engineering' as const, detail: `${a.question} ${a.about}`, href: securityAreaHref(a), tone: 'connection' as const, keywords: a.syllabus.flatMap((x) => x.items.map(([name]) => name)).join(' ') })),
+  ...securityTools.map((t) => ({ id: `sectool-${t.id}`, title: t.name, kind: 'Handbook' as const, detail: `${t.purpose} ${toolCategories[t.category].name}.`, href: `/security/toolkit#${t.id}`, tone: 'connection' as const, keywords: `tool security ${t.licence}` })),
+  ...securityTableList.map((t) => ({ id: `sectable-${t.id}`, title: t.name, kind: 'Comparison' as const, detail: t.question, href: `/security/tables#${t.id}`, tone: 'connection' as const, keywords: `compare ${t.words}` })),
+  ...flawList.map((f) => ({ id: `flaw-${f.id}`, title: f.name, kind: 'Handbook' as const, detail: `${f.line} ${f.year}.`, href: `/security/flaws#${f.id}`, tone: 'connection' as const, keywords: `flaw vulnerability cve ${f.kind}` })),
+  ...incidents.map((i) => ({ id: `incident-${i.id}`, title: i.title, kind: 'Exercise' as const, detail: `${i.alert}. Read the logs, and decide.`, href: incidentHref(i), tone: 'connection' as const, keywords: `incident alarm soc response ${i.id.replaceAll('-', ' ')}` })),
+  ...securityCases.map((x) => ({ id: `seccase-${x.id}`, title: x.title, kind: 'Case study' as const, detail: `${x.question} ${x.summary}`, href: securityCaseHref(x), tone: 'connection' as const, keywords: 'threat model trust boundary layers' })),
   ...paths.map((p) => ({ id: `path-${p.id}`, title: p.name, kind: 'Path' as const, detail: p.promise, href: `/paths?path=${p.id}`, tone: p.tone })),
   ...glossary.map((t) => ({ id: `term-${t.id}`, title: t.name, kind: termKind[t.kind], detail: t.definition, href: `/library/glossary?term=${t.id}`, tone: findDomain(t.domain).stratum })),
   { id: 'page-atlas', title: 'Technology atlas', kind: 'Page', detail: 'How every domain connects to the others.', href: '/atlas' },
@@ -67,6 +75,13 @@ export const searchIndex: SearchEntry[] = [
   { id: 'page-protocols', title: 'Protocol library', kind: 'Page', detail: 'Fifty-three protocols on the same pattern.', href: '/networks/protocols' },
   { id: 'page-troubleshoot', title: 'Find the fault', kind: 'Page', detail: 'Nine calls for help. Choose the tests, and name the cause.', href: '/networks/troubleshoot', keywords: 'troubleshooting network problems no internet' },
   { id: 'page-nettools', title: 'Network tools', kind: 'Page', detail: 'Eighteen tools, from ping to Wireshark.', href: '/networks/tools', keywords: 'command terminal' },
+  { id: 'page-security', title: 'Security', kind: 'Page', detail: 'Twenty-four areas from silicon to a whole company, with twenty-eight projects.', href: '/security', keywords: 'cybersecurity hardware security information infosec' },
+  { id: 'page-threat-model', title: 'Threat model workspace', kind: 'Page', detail: 'Assets, borders, threats and measures of a system of your own, with a report.', href: '/security/threat-model', keywords: 'stride threat modelling risk report' },
+  { id: 'page-risk', title: 'Risk and controls', kind: 'Page', detail: 'Eight risks, thirteen measures and three frameworks.', href: '/security/risk', keywords: 'risk assessment treatment nist csf cis controls governance' },
+  { id: 'page-soc', title: 'Watch room', kind: 'Page', detail: 'Nine incidents at an invented bakery, from the alarm to the report.', href: '/security/soc', keywords: 'soc siem incident response dashboard alerts' },
+  { id: 'page-crypto', title: 'Cryptography workshop', kind: 'Page', detail: 'Hashes, encryption and signatures, really calculated in your browser.', href: '/security/crypto', keywords: 'aes gcm sha hmac ecdsa encrypt decrypt sign hash' },
+  { id: 'page-toolkit', title: 'Security toolkit', kind: 'Page', detail: 'Forty-six tools with purpose, licence, workflow and limits.', href: '/security/toolkit', keywords: 'nmap wireshark ghidra burp tools' },
+  { id: 'page-flaws', title: 'Known flaws', kind: 'Page', detail: 'Eleven documented flaws, each on the same points.', href: '/security/flaws', keywords: 'cve spectre meltdown rowhammer vulnerability' },
   { id: 'page-lifecycle', title: 'Engineering lifecycle', kind: 'Page', detail: 'Fourteen stages from a problem to a product, with what each one delivers.', href: '/engineering/lifecycle', keywords: 'requirements components datasheets circuit pcb firmware assembly test debug optimise secure deployment process workflow' },
   { id: 'page-references', title: 'Technical references', kind: 'Page', detail: 'Datasheets, manuals and standards, each with a hint where to begin.', href: '/engineering/references' },
   { id: 'page-notes', title: 'Your notes', kind: 'Page', detail: 'Everything you have written down.', href: '/library/notes' },

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Bookmark, BookOpen, Boxes, ChartNetwork, CircuitBoard, Cpu, Network, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass } from 'lucide-react'
+import { Bookmark, BookOpen, Boxes, ChartNetwork, CircuitBoard, Cpu, Network, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass, ShieldCheck } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { strata } from '@/content'
@@ -19,6 +19,7 @@ const nav = [
   { to: '/engineering', label: 'Hardware engineering', icon: CircuitBoard },
   { to: '/systems', label: 'Computers and systems', icon: Cpu },
   { to: '/networks', label: 'Networks and internet', icon: Network },
+  { to: '/security', label: 'Security', icon: ShieldCheck },
   { to: '/visualizations', label: 'Visualizations', icon: ChartNetwork },
   { to: '/lab', label: 'Engineering Lab', icon: FlaskConical },
   { to: '/how-things-work', label: 'How things work', icon: Boxes },

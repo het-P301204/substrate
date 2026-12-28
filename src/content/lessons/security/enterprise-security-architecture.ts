@@ -1,0 +1,191 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'enterprise-security-architecture',
+  intro: {
+    what: 'How the parts of a company’s defence fit together: zones in the network, one place for identities, watchers on devices and logs, updates, mail protection and copies. And what each of them does not do.',
+    why: 'Most companies do not lack products. They own twelve that know nothing of each other. An architecture says which part has which job, and what happens when one of them fails.',
+    problem: 'A company has to let in customers, suppliers, home offices and dozens of cloud services. The old picture of a castle with one gate describes nothing that still exists.',
+    where: 'In every organisation with more than a handful of people: schools, clinics, workshops, authorities. The small ones have the same parts, only fewer of each.',
+    engineer: 'Assume that somebody is already inside. Then ask of your drawing: how far do they get, how long does it take us to notice, and what do we lose? Good architecture makes all three numbers small.',
+  },
+  simple: [
+    { type: 'statement', text: 'A hospital has an entrance through which everybody may walk. The medicine cupboard is locked all the same.' },
+    'Nobody would run a hospital like a castle. Visitors, patients, suppliers, craftsmen: they all have to come in. So protection was moved inwards. There are areas for everybody, areas for staff, and rooms for two people with a special key. There are badges, somebody at the desk who looks up when a stranger walks towards the laboratory, and a second operating theatre in case the first one floods.',
+    'A company network today works in the same way. It has a hall for guests: the website and the Wi-Fi for visitors. It has offices. It has rooms in which the important things lie. Between them are doors, and at each door somebody asks again.',
+    'Imagine now that a visitor in a white coat walks through the hospital with a false badge. That will happen one day. In a good hospital they come as far as the corridor. The next door asks for a code. A nurse notices that nobody knows this person. The cupboard records who opened it. And if a box is missing after all, there is another one elsewhere.',
+    'So the defence consists of several people with different jobs. The doorkeeper does not see what happens on the third floor. The nurse cannot repair the lock. The one who manages the second store will not stop a thief. Every one of them is good, and none is enough. Whoever plans the whole must know what each of them **cannot** do.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Zone', body: 'A part of the network with one purpose and one level of trust. Between zones only what was written down may pass.' },
+      { name: 'DMZ', body: 'The zone for servers that strangers may reach, between outside and inside.', term: 'dmz' },
+      { name: 'Microsegmentation', body: 'Zones so small that each server, or each program, has rules of its own.' },
+      { name: 'Zero trust', body: 'Being inside counts for nothing. Each request is checked for who asks, from which device, for what.', term: 'zero-trust' },
+      { name: 'Asset management', body: 'Knowing which devices, programs and accounts there are, and who answers for each.' },
+      { name: 'Patch management', body: 'Finding, testing and installing updates in an orderly way, with an order of urgency.' },
+      { name: 'Secure by design, secure by default', body: 'The maker has thought of security from the start, and the product arrives with safe settings.' },
+    ] },
+    'Then there are the watchers. Their short names sound alike, and each sees a different part:',
+    { type: 'table', id: 'watchers' },
+    'The models are easy to mix up as well. Defence in depth says: several layers. Least privilege says: few rights. Zero trust says: no trust because of the place. Identity-centric security says: the identity is the main border. They do not compete. A good architecture uses all four.',
+  ],
+  inside: [
+    'Here is Northwind Bakery after two years of work. A colleague at home wants to open the order system. Follow the request, and see at how many places somebody could say no.',
+    { type: 'walk', title: 'One request through a company', diagram: {
+      label: 'A laptop at home, an identity provider, a gate in front of the order system, the database behind it, with a log collector and a copy store in zones of their own.',
+      nodes: { laptop: ['Laptop at home', 0, 0, 'machines'], gate: ['Gate', 1, 0, 'connection'], app: ['Order system', 2, 0, 'code'], db: ['Database', 3, 0, 'logic'], idp: ['Identity provider', 0, 1, 'logic'], policy: ['Policy', 1, 1, 'logic'], logs: ['Log collector', 2, 1, 'logic'], copy: ['Copies', 3, 1, 'logic'] },
+      links: ['laptop<>gate', 'laptop<>idp: sign in', 'idp>policy', 'policy<>gate: may they?', 'gate<>app', 'app<>db', 'gate>logs', 'app>logs', 'db>copy'],
+      frames: [{ name: 'Zone for data', from: [3, 0], to: [3, 1] }],
+    }, steps: [
+      { title: 'The colleague signs in', body: 'With a passkey, on a laptop that the bakery knows.', technical: 'The identity provider confirms two things: the person, and the device with its state. Is the disk encrypted, are updates installed, is the protection running?', at: ['laptop', 'idp'] },
+      { title: 'The gate asks', body: 'In front of the order system stands a gate. It decides nothing itself. It asks.', technical: 'In the terms of NIST SP 800-207 the gate is the policy enforcement point. The decision comes from the policy engine, from identity, device, resource and circumstances.', at: ['gate', 'policy'] },
+      { title: 'Yes, for this one thing', body: 'They may use the order system, for eight hours. Other systems they do not even see.', technical: 'Access is granted per session and per resource. A classic VPN would have put their laptop into the network, with everything that can be reached there.', at: ['policy', 'gate', 'app'] },
+      { title: 'The program asks the database', body: 'With an account of its own that may do what the program needs, and nothing more.', technical: 'Between the two zones exactly one connection is allowed, from this server to that port. The database cannot open connections to the outside.', at: ['app', 'db'] },
+      { title: 'Everything leaves a trace', body: 'Gate and program report who did what. The collector stands where neither of them can delete.', technical: 'Sent at once and with synchronised time. Whoever takes over the program can falsify what comes later, and not what has already left.', at: ['gate', 'app', 'logs'] },
+      { title: 'And at night a copy', body: 'It goes to a place that the order system cannot reach.', technical: 'The copy store fetches the data itself, with an account of its own. Nobody in the office network has the right to delete there, administrators included.', at: ['db', 'copy'] },
+    ] },
+    'Suppose the laptop has been taken over. The intruder reaches one program, with the rights of one person, for the rest of eight hours, and leaves traces. That is unpleasant. Without the architecture it would have been the whole company.',
+  ],
+  deep: [
+    ...simply(
+      '**A list comes first.** The oldest computer in the company stands under a table and controls the label printer. Nobody has updated it for nine years, because nobody knew that it existed. Every defence begins with walking round and writing down.',
+      '**Updates are less boring than they look.** Many break-ins use holes for which there has long been a repair. So there must be a plan: what faces the internet within days, the rest within weeks, and for the machine that cannot be updated a room of its own with a locked door.',
+      '**Mail is the main entrance.** The false invoice comes by mail, and so does the false boss. Three things help. The mail server checks whether a sender really may use this name. Dangerous attachments do not get through. And there is a rule that no mail can change: a new bank account is confirmed by telephone, on the number we already had.',
+      '**Who looks at the data?** A program can notice that a list with card numbers is going to a private mailbox, and stop it. That is good against carelessness. Somebody who really wants to can photograph the screen. So this tool is no wall against thieves, and it should not be sold as one.',
+      '**The copy that remains.** Programs that encrypt everything look for the copies first. So at least one copy lies where the office has no key. And somebody tries twice a year whether it can be brought back, and how long it takes. The first time, it always takes longer than anybody thought.',
+      '**Small is possible.** A practice with six people needs no watch room. It needs a list, updates, second factors, a separate network for the devices, a copy, and the phone number of somebody who can help.',
+    ),
+    ...technically(
+      '**What segmentation buys.** In a flat network with n devices each can reach every other one. If they are divided into k equal zones without connections between them, only the paths within a zone are left:',
+      { type: 'formula', tex: 'W = n\\left(\\frac{n}{k} - 1\\right)', inputs: [
+        { symbol: 'n', name: 'devices', unit: '', min: 10, max: 2000, value: 120, step: 10 },
+        { symbol: 'k', name: 'zones of equal size', unit: '', min: 1, max: 10, value: 6, step: 1 },
+      ], result: { symbol: 'W', name: 'ways from one device to another', unit: '', of: (v) => v.n * (v.n / v.k - 1) }, say: (v, w) => `In a flat network it would be ${Math.round(v.n * (v.n - 1)).toLocaleString('en-GB')}. ${v.k < 2 ? 'One zone is a flat network.' : `${Math.max(0, Math.round(100 * (1 - w / (v.n * (v.n - 1)))))} % of the ways are gone. Rules between the zones bring some of them back.`}` },
+      'The number says nothing about value. One allowed path from the office to the domain controller weighs more than a thousand between desks. Clients have hardly any reason to talk to each other at all: a host firewall that refuses this costs nothing, and stops much of what spreads.',
+      '**Zero trust, taken soberly.** NIST SP 800-207 describes it as an architecture with principles. All data sources and services are resources. Communication is secured wherever it takes place. Access is granted per session, by a policy that takes the state of the device into account. The condition of all devices is monitored. It is reached in steps and with existing parts, and there is no product that contains it. CISA describes a path with five pillars, identity, devices, networks, applications and workloads, data, and four levels of maturity. Two new single points arise, the identity provider and the policy engine, and they need redundancy and the best protection of all.',
+      '**Tiers for administration.** Divide accounts and machines by what they control. The highest tier manages identities, the next one servers, the lowest workstations. An account of a high tier never signs in on a machine of a lower one, because its credentials would lie there. That breaks the usual staircase from a laptop to the directory.',
+      '**EDR and XDR.** An agent on each device records processes, files, connections, and can isolate the machine by remote control. It sees what a network sensor no longer sees since everything is encrypted. It does not see devices on which it cannot run: printers, cameras, controllers, private phones. XDR combines devices, identities, mail and cloud, often from one maker. How well it connects to others is a question for the contract.',
+      '**SIEM and SOAR.** The first brings logs together and searches them. It knows only what it is sent, and many products charge by volume. The second carries out steps by itself: enrich an alarm, isolate a laptop, block a session. Automate what you can undo. A playbook that switches off accounts will one day switch off the wrong one.',
+      '**DLP** recognises content by patterns, labels and fingerprints of documents. It finds mistakes. Expect false alarms with every number that looks like a card.',
+      '**Mail in three records.** SPF says which servers may send for a domain. DKIM signs the message. DMARC checks whether one of the two fits the visible sender, says what to do if not, and sends reports. All three protect your name against imitation by others. They do nothing against a domain that merely looks similar, or against a mail from a colleague’s stolen mailbox.',
+      '**Patches with an order.** NIST SP 800-40 calls patching preventive maintenance, and advises planning for the ordinary round, for the emergency, for the time until a patch exists, and for assets that cannot be patched. Measure two things: the share of devices that are up to date after 14 days, and the oldest one. The average hides the machine under the table.',
+      '**Copies as the last layer.** At least one copy offline or unchangeable, with an account outside the directory. CISA stresses offline copies because many kinds of ransomware look for reachable ones and delete them. Practise restoring the directory first: nothing else starts without it.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A dental practice', body: 'Three zones are enough: practice, devices such as the X-ray machine, and guests. An external company looks after it, with an account that is only active when needed.' },
+      { title: 'A factory', body: 'Between office and plant lies a zone of its own through which all data must pass. The plant keeps running when the office is switched off.', to: '/learn/industrial-networks' },
+      { title: 'A start-up without an office', body: 'No network of its own, no server. Identity, devices and the settings of the cloud services are the whole architecture.', to: '/learn/cloud-security' },
+      { title: 'A city administration', body: 'Forty programs, some twenty years old. The old ones stand behind a gate that does the modern sign-in for them.' },
+    ] },
+    'A failure, worked through, with an invented wholesaler of 180 people.',
+    { type: 'concepts', items: [
+      { name: 'What was seen', body: 'On Sunday at 23:40 files were renamed on all 14 servers at once. On Monday nothing worked, telephones included.' },
+      { name: 'The way there', body: 'On Wednesday somebody had given a password to a false page. There was no second factor on the VPN. The VPN led into the one flat network. An administrator had once signed in to a workstation, and the account could be taken from there.' },
+      { name: 'What the products did', body: 'The firewall saw an allowed connection. The virus scanner reported something on Friday, to a mailbox that nobody read at the weekend. The copies lay on a drive that the same administrator account could delete.' },
+      { name: 'What would have helped', body: 'Any one of three things: a second factor at the VPN, clients that cannot reach each other, administrators who never sign in on workstations. A copy with another account would not have stopped anybody, but the company would have been back within days. None of the four is expensive. Together they are an architecture.' },
+    ] },
+  ],
+  parts: [
+    'The building blocks once more. For each one the last line matters most: what it does not do.',
+    { type: 'explorer', diagram: {
+      label: 'Building blocks of a company’s defence: mail protection, zones, devices with an agent, identity, data store, collection of logs, patching and copies.',
+      nodes: { mail: ['Mail protection', 0, 0, 'connection'], zones: ['Zones', 1, 0, 'connection'], device: ['Devices with an agent', 0, 1, 'machines'], ident: ['Identity', 1, 1, 'logic'], servers: ['Servers and data', 2, 1, 'code'], siem: ['SIEM and people', 1, 2, 'logic'], patch: ['Assets and patches', 0, 2, 'code'], copy: ['Copies', 2, 2, 'logic'] },
+      links: ['mail>device', 'zones>servers', 'device<>ident', 'ident>servers', 'patch>device', 'ident>siem', 'servers>copy', 'zones>ident'],
+      frames: [{ name: 'Protected most', from: [1, 1], to: [2, 2] }],
+    }, components: [
+      { id: 'mail', name: 'Mail protection', purpose: 'Sorts out false senders and dangerous attachments.', how: 'Checks of the sender, a test of links and files, a button “this looks odd”.', technical: 'The button is the best sensor. One report can lead to the same mail being removed from all mailboxes.', inputs: 'All mail', outputs: 'Less mail', connects: 'Devices', topic: 'enterprise-security', fails: 'It does not recognise a well-written request without a link. A rule for payments does.' },
+      { id: 'zones', name: 'Zones', purpose: 'Limit how far trouble goes.', how: 'Guests, workstations, servers, devices, administration, copies: each with a border.', inputs: 'Traffic', outputs: 'Allowed traffic', connects: 'Everything', topic: 'network-architecture', fails: 'They do not help against somebody who uses an allowed way with a valid account.' },
+      { id: 'device', name: 'Devices with an agent', purpose: 'Run programs, and tell what they do.', how: 'Managed settings, an encrypted disk, EDR.', technical: 'The agent can be switched off by somebody with the highest rights. So its silence is an alarm too.', inputs: 'People, files, web', outputs: 'Work, events', connects: 'Identity, SIEM', topic: 'windows-security', fails: 'It is blind for everything on which it does not run.' },
+      { id: 'ident', name: 'Identity', purpose: 'Decides who gets in where.', how: 'One directory, strong proof, roles, short privileges.', inputs: 'Proofs', outputs: 'Tokens', connects: 'Everything', topic: 'enterprise-security', fails: 'It cannot recognise that the right person does the wrong thing.' },
+      { id: 'servers', name: 'Servers and data', purpose: 'Do the work the company lives on.', how: 'Few services, own accounts, encrypted connections.', inputs: 'Requests', outputs: 'Answers', connects: 'Zones, copies', topic: 'servers', fails: 'They trust their programs. A flaw in one of them passes by all walls.' },
+      { id: 'siem', name: 'SIEM and people', purpose: 'Make one story out of many lines.', how: 'Logs in one place, a few good rules, somebody who reacts at night as well.', inputs: 'Events', outputs: 'Decisions', connects: 'All blocks', topic: 'security-operations', fails: 'It prevents nothing. And without people it is an expensive archive.' },
+      { id: 'patch', name: 'Assets and patches', purpose: 'Know what there is, and keep it up to date.', how: 'An automatic inventory, an order of urgency, a date.', inputs: 'Warnings by makers', outputs: 'Updated systems', connects: 'Devices, servers', topic: 'enterprise-security', fails: 'It does not help against holes that nobody knows yet, or against careless settings.' },
+      { id: 'copy', name: 'Copies', purpose: 'Bring the business back.', how: 'Separated, unchangeable, tested.', inputs: 'Data', outputs: 'Data of yesterday', connects: 'Servers', topic: 'redundancy', fails: 'They do not make a secret secret again. What was copied by others stays with them.' },
+    ] },
+  ],
+  system: [
+    'The architecture stands on things you know from elsewhere. Zones are VLANs with a firewall in between. The encrypted disk trusts the TPM on the mainboard, and the agent trusts a kernel that was started properly. If the firmware lies, all the layers above believe it. So a company also needs an answer to the question of which devices it buys, and how it knows that they are genuine.',
+    { type: 'mermaid', label: 'The way of an intruder in a company, and at each step the building block that can stop or notice it.', caption: 'At each arrow a different block has its chance. The intruder needs all arrows, the defence needs one.', code: `flowchart LR
+  A["Stolen<br/>password"] -- "second factor" --> B["Workstation"]
+  B -- "agent, few rights" --> C["Look around"]
+  C -- "zones, sensors" --> D["Administrator<br/>account"]
+  D -- "tiers, short rights" --> E["Servers"]
+  E -- "logs, people" --> F["Damage"]
+  F -- "separated copies" --> G["Back at work"]` },
+    ...technically('The caption holds only if the blocks fail independently of each other. If agent, firewall and copies are managed with the same account from the same console, this console is the true border. Draw it in.'),
+  ],
+  security: [
+    'A threat model for the whole, on five lines:',
+    { type: 'concepts', items: [
+      { name: 'Worth protecting', body: 'The ability to deliver. The directory. Customer data. The management consoles of all the protective products.' },
+      { name: 'Most likely', body: 'A stolen login, a false invoice, a known hole in a device that faces the internet.' },
+      { name: 'Noticed by', body: 'A report by a colleague, a sign-in that does not fit, a workstation that talks to many others, an agent that falls silent.' },
+      { name: 'Limited by', body: 'Few rights, zones, short privileges, the possibility to isolate a device at once.' },
+      { name: 'What remains', body: 'A supplier who is attacked and has access to you. A new hole on the wrong day. For both you need logs, copies and a plan.' },
+    ] },
+    'This order has proved itself, for forty people and for four thousand:',
+    { type: 'concepts', items: [
+      { name: '1. Inventory', body: 'Devices, programs, accounts, ways in from outside.' },
+      { name: '2. Second factor everywhere', body: 'Without exceptions for the management.' },
+      { name: '3. Copies out of reach', body: 'And a restore, with a stopwatch.' },
+      { name: '4. Updates by urgency', body: 'What faces outwards comes first.' },
+      { name: '5. Separate administration', body: 'Own accounts, own machines.' },
+      { name: '6. An agent on every device', body: 'And somebody who answers when it calls.' },
+      { name: '7. Zones', body: 'Begin with devices, guests and copies. Then clients, then servers.' },
+      { name: '8. Logs in one place', body: 'With a few rules that you have tried.' },
+      { name: '9. Gates in front of single applications', body: 'And the VPN for everything is switched off one day.' },
+    ] },
+  ],
+  takeaways: [
+    'Plan as if somebody were already inside: how far, how long, how bad?',
+    'Every building block has a blind spot. An architecture covers each one with another block.',
+    'Zero trust is a way of building in steps. No box contains it.',
+    'The identity system, the consoles and the copies deserve the strongest protection.',
+    'EDR sees devices, a SIEM sees what it is sent, DLP finds mistakes, a SOAR acts faster than you, in the wrong case as well.',
+    'A list, second factors and a separate copy come before every expensive product.',
+  ],
+  check: { questions: [
+    ask('dlp', 'choice', 'What is data loss prevention good at?',
+      right('At catching mistakes, such as a customer list sent to the wrong address', 'It recognises patterns and labels, and asks before something leaves.'),
+      wrong('At stopping a determined thief who is allowed to see the data', 'They can photograph the screen or copy it by hand. Few rights and records help more.'),
+      wrong('At bringing back data after an encryption', 'That is the job of copies.')),
+    ask('zt', 'concept', 'What is the core of zero trust?',
+      wrong('That employees are not trusted as people', 'It is about technical requests, not about character.'),
+      wrong('That there are no firewalls any more', 'Networks are still divided and protected. They only stop being the reason for trust.'),
+      right('That each access is decided anew by identity, device and resource, wherever the request comes from', 'The place in the network counts for nothing.')),
+    ask('blind', 'scenario', 'A company has EDR on all laptops and servers. A camera in the car park has been taken over and scans the network. Which block has the best chance of noticing?',
+      wrong('The EDR on the camera', 'There is none. The agent does not run on such devices.'),
+      right('The border of the zone, or a sensor in the network', 'Refused connections from a camera are a strong sign. If the camera has a zone of its own, it does not get far either.'),
+      wrong('The mail protection', 'It sees only mail. A scan inside the network passes it by.')),
+    ask('path', 'practice', '60 devices in a flat network are divided into 3 equal zones without connections between them. How many ways from one device to another remain?',
+      wrong('1,180, a third of 3,540', 'The number falls a little more than to a third, because no device talks to itself.'),
+      right('1,140', '60 × (60/3 − 1) = 60 × 19 = 1,140. In the flat network it was 60 × 59 = 3,540.'),
+      wrong('20', 'That is the number of devices in one zone.')),
+    ponder('small', 'practice', 'Plan the defence of a practice with six people, one server, an X-ray machine and a Wi-Fi for patients. You have 3,000 euros and ten days. What do you do, and what do you leave out?', 'First the list: eight devices, twelve programs, all accounts. Then second factors for mail and for remote access of the service company, and this access is only switched on when it is needed. Three networks on one good router: practice, X-ray machine, patients. The X-ray machine may only send its pictures to the server. An encrypted copy each night to a drive that fetches the data itself, and one per week that is unplugged and taken elsewhere, with a test of restoring. Automatic updates, an end date for the old computer at the reception. A sheet of paper with phone numbers. Left out for now: a SIEM, because nobody would read it, and DLP. If a service for monitoring devices fits the budget, it is the first thing to add.'),
+    ponder('chain', 'scenario', 'Look at the wholesaler’s Sunday again. You may add only one measure before it happens. Which one, and what do you still lose?', 'There are several good answers, and the reason counts. The second factor at the VPN would have stopped this one way at its beginning, for little money. But another way in, for example a hole in the VPN device itself, would have led to the same end. The separated copy would not have stopped anything and would have limited the harm in every variant: the company would have been back after days instead of weeks. The stolen data would still be gone. If only one is possible, the copy is the better choice, because it helps against all causes, fire included. The second factor follows on the next morning.'),
+  ] },
+  related: [
+    { label: 'A company under attack', to: '/visualizations/company-under-attack', why: 'Switch blocks on and off, and follow the intruder.' },
+    { label: 'Arrange the zones', to: '/lab/defence/security-zones', why: 'Ten arrows between six zones. Which are really needed?' },
+    { label: 'Firewalls and segments', to: '/learn/firewalls-and-segmentation', why: 'How a border between zones is built.' },
+    { label: 'VLANs and spanning tree', to: '/learn/vlans-and-spanning-tree', why: 'Several networks on one switch.' },
+    { label: 'Identity and access', to: '/learn/identity-and-access', why: 'The block on which most others lean.' },
+    { label: 'The security of a company', to: '/security/cases/enterprise', why: 'A case study with all layers.' },
+    { label: 'Wazuh', to: '/security/toolkit#wazuh', why: 'An open tool that collects events from many machines.' },
+  ],
+  references: [
+    cite('nistZeroTrust', 'The principles of zero trust, the policy engine and the enforcement point.'),
+    cite('cisaZeroTrust', 'A maturity model with five pillars and four levels.'),
+    cite('cisControls', 'Inventories first, then settings, accounts, patches, logs and recovery.'),
+    cite('nist80040', 'Patching as preventive maintenance, with plans for the ordinary round and for emergencies.'),
+    cite('cisaRansomware', 'Why copies must be offline, and which measures stop the usual ways in.'),
+    cite('dmarc', 'How SPF, DKIM and a published policy work together.'),
+    cite('msXdr', 'How one maker describes the connection of devices, identities, mail and applications.'),
+    cite('msDlp', 'What data loss prevention analyses, and where.'),
+  ],
+} satisfies Lesson

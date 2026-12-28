@@ -11,6 +11,7 @@ import { Iot } from '../iot/iot'
 import { Micro } from '../microcontroller/micro'
 import { Network, type Action } from '../networking/network'
 import { Robot } from '../robotics/robot'
+import { getScene as getDefence } from '../defence/scenes'
 import { getScene as getInternet } from '../internet/scenes'
 import { getScene as getWireless, withDefaults } from '../wireless/scenes'
 import type { Configs, Experiment, Readings } from './types'
@@ -138,10 +139,11 @@ export class RobotPlayer extends Player<'robot'> {
     return this
   }
 }
-export class ScenePlayer extends Player<'wireless' | 'internet' | 'security'> {
+export class ScenePlayer extends Player<'wireless' | 'internet' | 'security' | 'defence'> {
   set(set: Record<string, Value>) {
     this.config = { ...this.config, set: { ...this.config.set, ...set } }
     if (this.e.sim === 'internet') { const s = getInternet(this.config.scene); this.report({ ...s.read(withDefaults(s.props, this.config.set)), scene: s.id }) }
+    else if (this.e.sim === 'defence') { const s = getDefence(this.config.scene); this.report({ ...s.read(withDefaults(s.props, this.config.set)), scene: s.id }) }
     else if (this.e.sim === 'wireless') { const s = getWireless(this.config.scene); this.report({ ...s.read(withDefaults(s.props, this.config.set)), scene: s.id }) }
     else { const s = getSecurity(this.config.scene); this.report({ ...s.read({ ...this.config.set, ...withDefaults(s.props, this.config.set), chosen: this.config.set.chosen ?? '' }), scene: s.id }) }
     return this

@@ -15,4 +15,5 @@ export const benches: Record<LabRoomId, Configs[keyof Configs]> = {
   iot: { board: board({ TEMP1: ['thermometer', 20, 80], DEV1: ['device', 190, 80], RAD1: ['radio', 360, 80], HUB1: ['gateway', 530, 80, { broker: true }], APP1: ['app', 700, 80] }, 'TEMP1.r DEV1.l', 'DEV1.r RAD1.l', 'RAD1.r HUB1.l', 'HUB1.r APP1.l') },
   robotics: { code: 'void setup() {\n}\n\nvoid loop() {\n  if (robot.distance() < 25) {\n    robot.drive(-90, 90);   // turn left on the spot\n    delay(400);\n  } else {\n    robot.drive(130, 130);\n  }\n  delay(20);\n}\n', world: 'boxes', balance: 100, knobs: {} },
   'hardware-security': { scene: 'boot', set: {} },
+  defence: { scene: 'hashes', set: {} },
 }

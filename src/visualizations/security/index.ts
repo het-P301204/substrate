@@ -1,5 +1,8 @@
 import { systemScene, tell, type Moment, type SystemState } from '../diagrams/SystemScene'
 import { define, type Frame, type SystemPlan, type Visualization } from '../types'
+import { boardExplorer } from './board'
+import { scenes } from './scenes'
+import { stories } from './stories'
 
 const names = ['rom', 'loader', 'kernel', 'apps'] as const
 const plan: SystemPlan = {
@@ -47,4 +50,4 @@ const secureBoot = define<SystemState>({
     { title: 'Old and genuine', text: 'An attacker might bring back an old version with a known gap. Its signature is right, so a version counter is needed as well.', set: { target: 'old' }, frames: [0, -1], offer: ['target', 'checks'] },
   ],
 })
-export const visualizations: Visualization[] = [secureBoot]
+export const visualizations: Visualization[] = [secureBoot, ...stories, ...scenes, boardExplorer]

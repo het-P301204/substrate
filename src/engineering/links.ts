@@ -10,6 +10,13 @@ import { hasTable } from '@/systems/tables/catalogue'
 import { hasTool } from '@/systems/tools/catalogue'
 import { getCase } from '@/devices/device-case-studies'
 import { getScenario } from '@/devices/device-scenarios'
+import { hasFlaw } from '@/security/flaws/catalogue'
+import { getIncident } from '@/security/incidents/catalogue'
+import { getSecurityCase } from '@/security/cases/catalogue'
+import { getSecurityProject } from '@/security/projects/catalogue'
+import { hasSecurityTable } from '@/security/tables/catalogue'
+import { hasSecurityTool } from '@/security/toolkit/catalogue'
+import { securityAreaIds } from '@/security/areas/ids'
 import { getDevice, getLab, getLesson, getTopic, sectionTitles } from '@/content'
 import { getExperiment, getRoom } from '@/labs/experiments'
 import { getVisualization } from '@/visualizations'
@@ -37,6 +44,13 @@ export function resolves(href: string): boolean {
       if (a === 'tools') return !b && (!hash || hasTool(hash))
       if (!a || ((a === 'projects' || a === 'references') && !b)) return true
       return a === 'areas' ? systemAreaIds.includes(b as never) : a === 'projects' && !!getSystemProject(b)
+    case 'security': {
+      const lists: Record<string, (id: string) => boolean> = { tables: hasSecurityTable, toolkit: hasSecurityTool, flaws: hasFlaw }
+      const pages: Record<string, (id: string) => boolean> = { areas: (id) => securityAreaIds.includes(id as never), projects: (id) => !!getSecurityProject(id), cases: (id) => !!getSecurityCase(id), soc: (id) => !!getIncident(id) }
+      if (a in lists) return !b && (!hash || lists[a](hash))
+      if (b) return !!pages[a]?.(b)
+      return !a || ['projects', 'cases', 'soc', 'references', 'threat-model', 'risk', 'crypto'].includes(a)
+    }
     case 'lab': return b && b !== 'bench' ? getExperiment(b)?.lab === a : !!(getLab(a) ?? getRoom(a))
     case 'engineering':
       if (!a || ((a === 'lifecycle' || a === 'references' || a === 'handbook' || a === 'design' || a === 'projects') && !b)) return true

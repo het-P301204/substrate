@@ -95,7 +95,7 @@ describe('the projects', () => {
 describe('what was asked for in the lab', () => {
   it('has all thirty experiments', () => {
     const thirty = ['simple-lan', 'switch-forwarding', 'vlans', 'spanning-tree', 'ip-addressing', 'subnetting', 'ipv6-addressing', 'arp-resolution', 'dhcp-assignment', 'dns-resolution', 'router-forwarding', 'longest-prefix', 'nat-gateway', 'tcp-handshake', 'tcp-or-udp', 'udp-messages', 'http-requests', 'tls-exchange', 'wifi-network', 'interference', 'home-network', 'firewall-rules', 'vpn-tunnel', 'multi-router', 'bgp-announcements', 'data-centre-fabric', 'load-balancing', 'mqtt-messaging', 'loss-and-latency', 'broken-network']
-    expect(thirty).toHaveLength(30); for (const id of thirty) expect(getExperiment(id), id).toBeTruthy(); expect(experiments).toHaveLength(100)
+    expect(thirty).toHaveLength(30); for (const id of thirty) expect(getExperiment(id), id).toBeTruthy(); expect(experiments).toHaveLength(117)
   })
   it('has all drawings', () => { for (const id of ['encapsulation', 'media-signals', 'spanning-tree', 'tcp-connection', 'quic-and-tcp', 'dns-lookup', 'tls-handshake', 'website-request', 'home-topology', 'vpn-packet', 'bgp-paths', 'global-journey', 'streaming-journey', 'spine-leaf', 'wifi-coverage', 'smart-home-network', 'rack-explorer']) expect(getVisualization(id), id).toBeTruthy() })
   it('tells six systems the way an engineer sees them', async () => {

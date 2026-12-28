@@ -17,8 +17,8 @@ import s from '../engineering/engineering.module.css'
 import own from './systems.module.css'
 
 const contents = (plan: boolean) => [['before', 'Before you begin'], ...(plan ? [['plan', 'What you build']] : []), ['steps', 'Step by step'], ['why', 'Why it works'], ['tests', 'Tests'], ['result', 'What you have now'], ['real', 'The real thing'], ['more', 'Going further']]
-/** Network projects also say what is required, and draw what is built. */
-export type AnyProject = SystemProject & { requirements?: string[]; architecture?: Diagram }
+/** Network and security projects also say what is required, and draw what is built. Those of security end with a report. */
+export type AnyProject = SystemProject & { requirements?: string[]; architecture?: Diagram; report?: string[] }
 /** A project page of any hub. `all` is the list it belongs to, `home` the hub. */
 export function ProjectView({ p, summary, all, home }: { p: AnyProject; summary: SystemProjectSummary; all: SystemProjectSummary[]; home: { label: string; to: string } }) {
   const href = (x: { id: string }) => `${home.to}/projects/${x.id}`
@@ -31,7 +31,7 @@ export function ProjectView({ p, summary, all, home }: { p: AnyProject; summary:
         <h1>{summary.title}</h1>
         <p className="lead">{p.objective}</p>
         <div className={s.meta}><span><strong>{systemLevels[summary.level].name}</strong></span><span>{systemPlaces[summary.place].name}</span><span>{summary.tool}</span><span>About {summary.hours} hours</span><span>Project {summary.number} of {all.length}</span></div>
-        {summary.see && <div className={s.buttons}><ButtonLink to={summary.see}>{summary.see.startsWith('/lab') ? 'Open the bench' : summary.see.startsWith('/networks/calculator') ? 'Open the calculator' : 'See the idea first'}</ButtonLink></div>}
+        {summary.see && <div className={s.buttons}><ButtonLink to={summary.see}>{summary.see.startsWith('/lab') ? 'Open the bench' : summary.see.startsWith('/networks/calculator') ? 'Open the calculator' : /^\/security\/(threat|crypto|soc|risk)/.test(summary.see) ? 'Open the workspace' : 'See the idea first'}</ButtonLink></div>}
       </header>
       <div className={`wrap ${s.body}`}>
         <Rail contents={contents(!!p.architecture)} />
@@ -49,7 +49,7 @@ export function ProjectView({ p, summary, all, home }: { p: AnyProject; summary:
           </section>
           <section id="why"><h2>Why it works</h2><ul className={s.list}>{p.explanation.map((x) => <li key={x}><Rich text={x} /></li>)}</ul></section>
           <section id="tests"><h2>Tests</h2><Ticks id={p.id} group="tests" items={p.tests.map((x) => ({ text: x.do, more: `Expect: ${x.expect}` }))} /></section>
-          <section id="result"><h2>What you have now</h2><p style={{ maxWidth: '72ch' }}><Rich text={p.result} /></p></section>
+          <section id="result"><h2>What you have now</h2><p style={{ maxWidth: '72ch' }}><Rich text={p.result} /></p>{p.report && <><h3 style={{ marginBlock: 'var(--s5) var(--s3)', fontSize: '1.1rem' }}>What belongs into the report</h3><ol className={s.list}>{p.report.map((x) => <li key={x}><Rich text={x} /></li>)}</ol></>}</section>
           <section id="real"><h2>What the real thing does differently</h2><ul className={s.list}>{p.real.map((x) => <li key={x}><Rich text={x} /></li>)}</ul></section>
           <section id="more"><h2>Going further</h2><ul className={s.list}>{p.improvements.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
             <ul className={s.rows} style={{ marginTop: 'var(--s6)' }}>

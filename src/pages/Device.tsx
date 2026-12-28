@@ -10,6 +10,7 @@ import { Computing, Electronics } from '@/devices/device-explorer/Electronics'
 import { EvidenceBadge } from '@/devices/device-explorer/EvidenceBadge'
 import { Flows } from '@/devices/device-explorer/Flows'
 import { Security } from '@/devices/device-explorer/Security'
+import { securityCaseHref, securityCases } from '@/security/cases/catalogue'
 import { Software } from '@/devices/device-explorer/Software'
 import { Viewer } from '@/devices/device-explorer/Viewer'
 import e from '@/devices/device-explorer/explorer.module.css'
@@ -124,7 +125,7 @@ function Page({ device, profile }: { device: Device; profile: DeviceProfile }) {
     flow: <Flows profile={profile} />,
     software: <Software software={profile.software} />,
     connections: <Connections profile={profile} mode={mode} />,
-    security: <Security security={profile.security} mode={mode} />,
+    security: <><Security security={profile.security} mode={mode} />{securityCases.filter((x) => x.device === device.id).map((x) => <p key={x.id} style={{ marginTop: 'var(--s5)' }}><Go className="link" to={securityCaseHref(x)}>{x.title}, layer by layer</Go>: borders, threats and what is worth doing.</p>)}</>,
     next: <Onward device={device} profile={profile} />,
   }
   return (

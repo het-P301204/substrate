@@ -32,17 +32,24 @@ export function DiagramView({ diagram, lit, selected, onPick }: { diagram: Diagr
     if (first === undefined || last === undefined || el.scrollWidth <= el.clientWidth) return
     el.scrollTo({ left: ((first + last + 1) / 2 / columns) * el.scrollWidth - el.clientWidth / 2, behavior: 'smooth' })
   }, [first, last, columns])
-  const top = diagram.frames?.some((f) => f.from[1] === 0) ? 20 : 0
+  /** Does a link cross this edge of a frame where its name would stand? */
+  const crossed = (f: NonNullable<Diagram['frames']>[number], row: number) => row > 0 && row < rows && diagram.links.some((l) => {
+    const { from, to } = readLink(l), [, x1, y1] = diagram.nodes[from], [, x2, y2] = diagram.nodes[to], end = f.from[0] + Math.ceil((f.name.length * 6.4 + 16) / CELL.w)
+    return Math.min(y1, y2) < row && Math.max(y1, y2) >= row && [x1, x2].some((x) => x >= f.from[0] && x < end)
+  })
+  // Names stand above a frame. If a link runs there, below it.
+  const frames = diagram.frames?.map((f) => ({ ...f, low: crossed(f, f.from[1]) && !crossed(f, f.to[1] + 1) }))
+  const top = frames?.some((f) => f.from[1] === 0) ? 20 : 0, foot = frames?.some((f) => f.low && f.to[1] === rows - 1) ? 18 : 0
   return (
     <div ref={frame} className={s.scroll} tabIndex={columns > 3 ? 0 : undefined} role="group" aria-label={diagram.label}>
-      <svg viewBox={`0 ${-top} ${columns * CELL.w} ${rows * CELL.h + top}`} className={`art ${s.diagram}`} style={{ minWidth: columns > 3 ? 400 : 0 }}>
+      <svg viewBox={`0 ${-top} ${columns * CELL.w} ${rows * CELL.h + top + foot}`} className={`art ${s.diagram}`} style={{ minWidth: columns > 3 ? 400 : 0 }}>
         <defs>
           {['rest', 'on'].map((state) => <marker key={state} id={`${marker}-${state}`} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5 8.5 5 1 8.5" className={state === 'on' ? s.headOn : s.head} /></marker>)}
         </defs>
-        {diagram.frames?.map((f) => (
+        {frames?.map((f) => (
           <g key={f.name} className={s.frame}>
             <rect x={f.from[0] * CELL.w + 5} y={f.from[1] * CELL.h + 5} width={(f.to[0] - f.from[0] + 1) * CELL.w - 10} height={(f.to[1] - f.from[1] + 1) * CELL.h - 10} rx="14" />
-            <text x={f.from[0] * CELL.w + 16} y={f.from[1] * CELL.h - 4}>{f.name}</text>
+            <text x={f.from[0] * CELL.w + 16} y={f.low ? (f.to[1] + 1) * CELL.h + 11 : f.from[1] * CELL.h - 4}>{f.name}</text>
           </g>
         ))}
         {diagram.links.map((text) => {

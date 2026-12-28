@@ -10,9 +10,9 @@ const K = Array.from({ length: 64 }, (_, n) => {
 const START = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]
 const turn = (x: number, n: number) => (x >>> n) | (x << (32 - n))
 
-/** SHA-256 of a text, as 64 hexadecimal digits. */
-export function sha256(text: string): string {
-  const bytes = new TextEncoder().encode(text), length = Math.ceil((bytes.length + 9) / 64) * 64
+/** SHA-256 of a text or of bytes, as 64 hexadecimal digits. */
+export function sha256(text: string | Uint8Array): string {
+  const bytes = typeof text === 'string' ? new TextEncoder().encode(text) : text, length = Math.ceil((bytes.length + 9) / 64) * 64
   const data = new Uint8Array(length)
   data.set(bytes); data[bytes.length] = 0x80
   new DataView(data.buffer).setUint32(length - 4, bytes.length * 8)

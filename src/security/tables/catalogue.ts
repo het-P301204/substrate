@@ -1,0 +1,40 @@
+import type { CompareTable } from '@/systems/types'
+
+type Row = [id: string, name: string, question: string, topic: string, words: string]
+/** One line for each table, for search and links. `words` repeats the first column. */
+const rows: Row[] = [
+  ['security-goals', 'What security wants', 'Which goal does a protection serve?', 'cybersecurity-basics', 'Confidentiality Integrity Availability Authenticity Accountability Non-repudiation Privacy Resilience'],
+  ['security-words', 'Threat, vulnerability, risk', 'Which word means what?', 'cybersecurity-basics', 'Asset Threat Vulnerability Exploit Attack surface Likelihood Impact Risk Security control'],
+  ['attackers', 'Who attacks', 'What do they want, and how much effort is it worth to them?', 'threat-intelligence', 'Opportunists Criminals Insiders Competitors Activists State-backed groups Researchers'],
+  ['stride', 'STRIDE', 'Which kind of threat breaks which goal?', 'hardware-threat-modelling', 'Spoofing Tampering Repudiation Information disclosure Denial of service Elevation of privilege'],
+  ['risk-answers', 'Four answers to a risk', 'Reduce, share, avoid or accept?', 'risk-governance', 'Reduce Share Avoid Accept'],
+  ['standards', 'Standards and frameworks', 'Which one for which purpose? They do not replace each other.', 'risk-governance', 'ISO/IEC 27001 ISO/IEC 27002 ISO/IEC 27005 NIST Cybersecurity Framework NIST SP 800 series CIS Controls SOC 2 PCI DSS OWASP SAMM'],
+  ['intelligence-levels', 'Four levels of intelligence', 'Who needs to know what?', 'threat-intelligence', 'Strategic Operational Tactical Technical'],
+  ['ciphers', 'Ciphers and modes', 'Which one hides, and which one also notices changes?', 'symmetric-encryption', 'AES AES-ECB AES-CBC AES-CTR AES-GCM AES-XTS ChaCha20-Poly1305'],
+  ['public-key-methods', 'Public-key methods', 'For exchanging, or for signing?', 'public-key-cryptography', 'RSA Diffie-Hellman (DH) ECDH, X25519 ECDSA Ed25519 ML-KEM ML-DSA'],
+  ['hash-functions', 'Hashes, codes, password hashes', 'Which fingerprint for which work?', 'hashing-passwords', 'SHA-256 SHA-3 SHA-1 and MD5 HMAC-SHA-256 HKDF PBKDF2 bcrypt scrypt Argon2id'],
+  ['post-quantum-standards', 'Methods against quantum computers', 'What is a standard, and what is still being worked on?', 'post-quantum', 'ML-KEM (FIPS 203) ML-DSA (FIPS 204) SLH-DSA (FIPS 205) FN-DSA (Falcon, FIPS 206) LMS and XMSS (SP 800-208) HQC Hybrid X25519MLKEM768 Other proposals'],
+  ['trusted-chips', 'Chips that keep keys', 'TPM, secure element, enclave or HSM?', 'root-of-trust', 'TPM Secure element Secure enclave Trusted execution environment (TEE) HSM Root of trust in a microcontroller'],
+  ['boot-protections', 'Secure, measured, verified boot', 'Who refuses, and who only writes down?', 'secure-boot', 'Secure Boot (UEFI) Measured boot Verified Boot (Android) Boot chain of iPhone and iPad Secure boot of a microcontroller Rollback protection Sealed keys'],
+  ['hardware-parts', 'Parts of a computer, seen by security', 'What can go wrong with each part?', 'attack-surfaces', 'CPU GPU RAM ROM Flash memory EEPROM Motherboard Chipset Network card USB controller Embedded controller Sensors HSM'],
+  ['physical-threats', 'Threats by touch', 'How do you notice it, and what stops it?', 'fault-injection', 'Tampering Component replacement Debug interface exposure Firmware extraction Bus probing Voltage glitching Clock glitching Electromagnetic faults Side channels Cold boot Supply chain compromise'],
+  ['bench-instruments', 'Instruments for looking at hardware', 'What does each one show, and what not?', 'hardware-reverse-engineering', 'Multimeter Oscilloscope Logic analyser USB protocol analyser UART adapter JTAG or SWD probe Microscope Thermal camera'],
+  ['device-buses', 'Buses and ports of a device', 'What does each one give away?', 'iot-security', 'GPIO UART JTAG SWD SPI I2C CAN'],
+  ['radio-protection', 'Protection in the radios of small devices', 'How do two devices get their first key?', 'iot-security', 'Bluetooth Low Energy Zigbee Thread Matter LoRaWAN'],
+  ['access-models', 'Ways to decide who may', 'Owner, label, role or attribute?', 'linux-security', 'By the owner (DAC) By labels (MAC) By role (RBAC) By attributes (ABAC) By possession (capabilities)'],
+  ['phone-protections', 'Android and iOS', 'How does each one keep apps apart?', 'mobile-security', 'What keeps apps apart? Who signs an app? Where may apps come from? Who asks before private data is read? Where are keys kept? What protects files on a locked phone? What checks the start? Who delivers updates? What may a company set?'],
+  ['owasp-ten', 'OWASP Top 10:2025', 'What are the most critical risks of applications?', 'application-security', 'A01:2025 Broken access control A02:2025 Security misconfiguration A03:2025 Software supply chain failures A04:2025 Cryptographic failures A05:2025 Injection A06:2025 Insecure design A07:2025 Authentication failures A08:2025 Software or data integrity failures A09:2025 Security logging and alerting failures A10:2025 Mishandling of exceptional conditions'],
+  ['application-flaws', 'Flaws of applications', 'Cause, sign, harm, repair?', 'web-vulnerabilities', 'SQL injection Cross-site scripting (XSS) Cross-site request forgery (CSRF) Server-side request forgery (SSRF) Path traversal Insecure direct object reference (IDOR) File upload flaws Command injection Insecure deserialisation API flaws'],
+  ['code-checks', 'Ways to test software', 'What does each kind of test find, and when?', 'application-security', 'Review by a person Static analysis (SAST) Secret scanning Composition analysis (SCA) Dynamic analysis (DAST) Interactive analysis (IAST) Fuzzing Penetration test'],
+  ['executable-formats', 'PE, ELF, APK', 'How is a program packed?', 'software-reverse-engineering', 'PE ELF APK Mach-O Raw image'],
+  ['malware-kinds', 'Kinds of malware', 'What is it for, and how does it get in?', 'malware-analysis', 'Virus Worm Trojan Ransomware Spyware Rootkit Bootkit Botnet Fileless malware Wiper'],
+  ['assessment-kinds', 'Kinds of assessment', 'What is examined, with what, and what is special?', 'security-assessment', 'Web application API Network Infrastructure Active Directory Cloud Containers Mobile app IoT Hardware'],
+  ['cloud-mistakes', 'Common mistakes in the cloud', 'What was left open, and what closes it?', 'cloud-security', 'Storage open to all Too many rights Keys that never expire Keys in the source code No second factor for the main account Ports open to the world Logs switched off Backups in the same account Containers with full rights'],
+  ['cloud-security-names', 'Security in three clouds', 'What is it called there?', 'cloud-security', 'Who may do what Record of actions Keys Passwords and other secrets Check of settings Notice of threats No public storage Rules for the network'],
+  ['watchers', 'EDR, XDR, SIEM, SOAR and others', 'Which one sees what?', 'enterprise-security', 'Antivirus EDR XDR SIEM SOAR DLP IDS and IPS Web application firewall (WAF) NAC'],
+  ['response-phases', 'Phases of an incident', 'What happens when, and what must not?', 'incident-response', 'Preparation Detection and analysis Containment Eradication Recovery Lessons learned'],
+  ['traces', 'Traces on Windows, Linux and phones', 'Where does a system remember something?', 'digital-forensics', 'Windows: event logs Windows: registry and file table Windows: Sysmon Linux: journal and /var/log Linux: audit records Mobile devices Memory File systems Network'],
+  ['chain-attacks', 'Attacks on the software supply chain', 'Where does it enter, and what notices it?', 'software-supply-chain', 'Typosquatting Dependency confusion Malicious packages Compromised maintainer Compromised build Changed on the way Known hole in an old part'],
+]
+export const securityTableList: (Pick<CompareTable, 'id' | 'name' | 'question' | 'topic'> & { words: string })[] = rows.map(([id, name, question, topic, words]) => ({ id, name, question, topic, words }))
+export const hasSecurityTable = (id: string) => securityTableList.some((t) => t.id === id)

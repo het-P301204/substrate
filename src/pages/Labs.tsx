@@ -68,7 +68,7 @@ function Library() {
       <h2>All experiments</h2>
       <div className={`${t.filters} ${s.filters}`} role="group" aria-label="Filter experiments">
         <label className={t.text}><span>Words</span><input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Such as resistor, packet or sensor" /></label>
-        <label><span>Laboratory</span><select value={get('lab')} onChange={(e) => set('lab', e.target.value)}><option value="">All twelve</option>{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+        <label><span>Laboratory</span><select value={get('lab')} onChange={(e) => set('lab', e.target.value)}><option value="">All thirteen</option>{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
         <label><span>Difficulty</span><select value={get('level')} onChange={(e) => set('level', e.target.value)}><option value="">Any level</option>{[...new Set(experiments.map((e) => e.level))].sort().map((n) => <option key={n} value={n}>{levels[n].name}</option>)}</select></label>
         <label><span>Progress</span><select value={get('state')} onChange={(e) => set('state', e.target.value)}><option value="">Everything</option><option value="new">Not tried</option><option value="started">Started</option><option value="done">Finished</option></select></label>
       </div>
@@ -89,7 +89,7 @@ export function Component() {
     <>
       <header className={`wrap ${c.head}`}>
         <RisingText>Turn it on and see</RisingText>
-        <p className="lead">Twelve laboratories with {experiments.length} experiments. Build it, run it, break it, and find out why it behaves that way. Everything here is simulated, so nothing can be damaged, and each lab says what its simulation leaves out.</p>
+        <p className="lead">Thirteen laboratories with {experiments.length} experiments. Build it, run it, break it, and find out why it behaves that way. Everything here is simulated, so nothing can be damaged, and each lab says what its simulation leaves out.</p>
       </header>
       <YourWork />
       <section className={`wrap ${c.section}`}>

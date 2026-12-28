@@ -1,0 +1,187 @@
+import type { Lesson } from '../../types'
+import { cite } from '../../sources'
+import { ask, ponder, right, simply, technically, wrong } from '../../write'
+
+export default {
+  id: 'silicon-security',
+  intro: {
+    what: 'Before a chip lies on a board, it was an idea, a few million lines of description, a set of masks, a wafer, a die and a package. This lesson follows it through these stations and asks at each: what could be changed, copied or lost here, and who would notice?',
+    why: 'All other protection rests on the chip. If the chip itself is not what it claims to be, neither Secure Boot nor encryption can help. And nobody can look inside with bare eyes.',
+    problem: 'Hardly any company does all steps itself. The design uses blocks from other firms, the factory is on another continent, the packaging on a third. Every hand-over is a place where trust is needed, and most buyers know only the last seller.',
+    where: 'In car makers who search for old parts, in cloud companies that have chips built for themselves, in public agencies, and in every repair shop that buys a chip from an unknown dealer.',
+    engineer: 'The most likely trouble is not a spy. It is a used or relabelled part that fails after a year. Learn to tell the frequent dangers from the famous ones, and place your checks accordingly.',
+  },
+  simple: [
+    { type: 'statement', text: 'You bake a cake from a recipe with forty ingredients. The flour comes from one mill, the filling from a factory, the oven belongs to somebody else, and a driver brings the cake to the feast. It tastes good. What exactly do you know about it?' },
+    'A chip comes about in the same way. Somebody writes the recipe: which circuits it has and how they are joined. Not everything is written anew. A company buys finished blocks, such as a USB unit, as one buys filling. Then a factory prints the pattern on silicon. Another one saws, packs and tests. Then come dealers.',
+    'What can go wrong? Let us sort it by how often it happens.',
+    { type: 'concepts', items: [
+      { name: 'Often: a false label', body: 'An old chip from scrap is cleaned, polished and printed with a better name. It works for a while. That is an ordinary fraud, for money.' },
+      { name: 'Sometimes: an honest mistake', body: 'A block contains an error that nobody noticed. In a chip it cannot be erased. It stays for the whole life of the product.' },
+      { name: 'Sometimes: a copy', body: 'A factory makes more pieces than were ordered and sells the rest, or somebody copies the design.' },
+      { name: 'Hardly ever shown in public: a hidden circuit', body: 'Somebody adds a small part that waits for a sign and then does something else. This is called a hardware Trojan.', term: 'hardware-trojan' },
+    ] },
+    'The last one fills newspapers and laboratories. It is worth knowing about, and in important places it is tested for. But if you buy ten chips for a repair, think of the first one. It costs you a machine that stops in winter.',
+    'What helps? The same as with food. **Buy from somebody who can say where it comes from.** Keep the papers. Take a sample from each delivery, look at it, weigh it, measure it. And let the chip itself help: modern ones can carry a key from their birth, with which they prove who they are.',
+  ],
+  fundamentals: [
+    { type: 'concepts', items: [
+      { name: 'Hardware description', body: 'The design as text, in a language such as Verilog. From it, programs make a plan of gates.' },
+      { name: 'IP block', body: 'A finished part of a design that is licensed, not written. The letters stand for intellectual property, and have nothing to do with internet addresses.' },
+      { name: 'Tape-out', body: 'The moment at which the design is handed to the factory. After it, every correction costs new masks and months.' },
+      { name: 'Foundry', body: 'A factory that makes chips for others.' },
+      { name: 'Provenance', body: 'The documented path of a thing: who had it, when, and what was done.' },
+      { name: 'Counterfeit', body: 'A part that is not what its label says: used, relabelled, rejected, copied or overproduced.' },
+      { name: 'Hardware Trojan', body: 'A deliberate, hidden change in a design. It has a trigger and an effect.', term: 'hardware-trojan' },
+      { name: 'Physically unclonable function', body: 'A circuit that turns tiny differences of manufacture into a number that only this one chip has. Short: PUF.' },
+    ] },
+    'One sum shows why testing everything is impossible. A small block with 64 input lines has 2 to the power of 64 input patterns: about 18 quintillion. A tester that tries a billion each second needs 585 years for them. So tests choose. Whoever hides something hides it where a normal test does not look.',
+    { type: 'formula', tex: 't = \\frac{2^{n}}{r}', inputs: [
+      { symbol: 'n', name: 'input lines of the block', unit: '', min: 8, max: 80, value: 64, step: 1 },
+      { symbol: 'r', name: 'patterns tested each second', unit: '', min: 1e6, max: 1e12, value: 1e9, log: true },
+    ], result: { symbol: 't', name: 'time to try them all', unit: 's', of: (v) => 2 ** v.n / v.r }, say: (_, t) => { const y = t / 31557600; return t < 3600 ? 'Every pattern can be tried. For such a small block, one does.' : y < 1 ? `About ${Math.max(1, Math.round(t / 3600)).toLocaleString('en-GB')} hours. Possible for one sample, not for each chip.` : `About ${y < 1e6 ? Math.round(y).toLocaleString('en-GB') : y.toExponential(1).replace('e+', ' × 10^')} years. Here only chosen tests, proofs and a careful design help.` } },
+  ],
+  inside: [
+    'Follow a small security chip from the idea to the delivery. At each station you see what is handed over, what could go wrong, and which check belongs there.',
+    { type: 'walk', title: 'Seven stations and their checks', diagram: {
+      label: 'Design with bought blocks, verification, foundry, test and packaging, distributor, board maker, device. A record of origin accompanies the parts.',
+      nodes: { design: ['Design', 0, 0, 'code'], blocks: ['Bought blocks', 1, 0, 'code'], verify: ['Verification', 0, 1, 'logic'], fab: ['Foundry', 1, 1, 'machines'], pack: ['Test and packaging', 2, 1, 'machines'], dealer: ['Distributor', 3, 1, 'connection'], record: ['Record of origin', 2, 0, 'logic'], board: ['Board maker', 3, 2, 'machines'], device: ['Finished device', 2, 2, 'code'] },
+      links: ['blocks>design', 'design>verify', 'verify>fab: masks', 'fab>pack: wafers', 'pack>dealer', 'dealer>board', 'board>device', 'pack>record: serial numbers'],
+      frames: [{ name: 'Often in three countries', from: [1, 1], to: [3, 1] }],
+    }, steps: [
+      { title: 'The design', body: 'A team describes the circuit. It buys blocks for what others can do better.', technical: 'A block may arrive as readable source or as a sealed netlist. What cannot be read can only be tested. Ask for source, for documentation of all registers, and for known errors.', at: ['design', 'blocks'] },
+      { title: 'The questions before the masks', body: 'Does it do what it should? And does it do **nothing else**? The second question is much harder.', technical: 'Simulation, coverage, formal proofs of single properties such as “no path leads from the key register to a bus”. Test access and debug modes belong on the list.', at: ['verify', 'design'] },
+      { title: 'In the foundry', body: 'The pattern becomes silicon. The customer sees only the result.', technical: 'Counted wafers, counted dies and destroyed rejects limit overproduction. NIST names techniques for this moment, among them metering, logic locking and split manufacturing, and says that for some of them, measures of their effect are still missing.', at: ['fab'] },
+      { title: 'The birth certificate', body: 'During the test, the chip gets a number and often its first key.', technical: 'This station is one of the most sensitive of all. Whoever can read the keys here has all devices. Better if the chip makes its key itself and hands out only the public half.', at: ['pack', 'record'] },
+      { title: 'The trade', body: 'Rolls of chips travel, are stored, are divided, are sold on. Here most counterfeits enter.', technical: 'Authorised distributors have a contract with the maker. A free broker may be honest and still not know what was in the box before.', at: ['dealer', 'record'] },
+      { title: 'Acceptance', body: 'The board maker looks at a sample: print, legs, weight, X-ray, electrical values.', technical: 'Compare with a known good piece. For a chip with an identity, ask it to sign a random number and check the certificate.', at: ['board', 'dealer'] },
+      { title: 'In the device', body: 'The finished product checks its parts again at each start, as far as they can answer.', at: ['device'] },
+    ] },
+    'Seven stations, and no check covers more than its own. That is why the record of origin matters: it connects them.',
+  ],
+  deep: [
+    ...simply(
+      '**How can a chip prove who it is?** One way is a key that was put into it at birth, like a passport. Another way is astonishing: the chip uses its own small imperfections. No two transistors come out quite alike. If you switch on a memory cell that nobody has written to, it falls to 0 or 1, and most cells have a favourite. The pattern of these favourites is different in every chip, like a fingerprint. It is not stored anywhere. It appears when the power comes on, and disappears afterwards.',
+      '**How do you recognise a false part?** You compare. A real chip and a doubtful one, side by side under a magnifier. Are the letters sharp in the same way? Is the surface equally rough, or was it ground down? Are the legs new, or do they have traces of old solder? Does the date on it make sense, or was this type no longer made then? Often two minutes are enough. And ask why it is so cheap.',
+      '**And the hidden circuit?** Here honest people say: we can make it hard, and we cannot rule it out. One designs so that no single place knows everything. One tests samples very thoroughly, down to grinding a chip away layer by layer and photographing it. And one builds systems so that one dishonest part cannot do everything on its own.',
+      { type: 'expand', title: 'What does “open silicon” change?', text: 'Some security chips are designed in public, so that anybody may read the plans. OpenTitan is such a project. This makes errors easier to find, and it takes away the need to believe one company. But it does not close the gap between plan and piece. The chip in your hand was still made in a factory. Whether it matches the plan must still be checked.' },
+    ),
+    ...technically(
+      '**Threats by station.** The list of common hardware weaknesses keeps a category of its own for faults that arise in manufacturing and during the life cycle. A useful order for a design review:',
+      { type: 'concepts', items: [
+        { name: 'Design', body: 'Undocumented registers, debug paths that survive into the product, keys that are visible on an internal bus, a block with a known flaw.' },
+        { name: 'Theft and copying', body: 'Descriptions, masks or netlists leave the house. Answers: need-to-know, encrypted exchange, logic that only works after activation.' },
+        { name: 'Trojan', body: 'Trigger (a rare value, a counter, a temperature) and payload (leak, change, stop). It can enter through a block, a tool or a changed mask. Small ones are far below what a power measurement resolves.' },
+        { name: 'Counterfeit', body: 'Recycled, relabelled, rejected, cloned, overproduced. NIST reports studies according to which analogue parts are the most commonly counterfeited, because of margins and weak protection.' },
+        { name: 'Leakage', body: 'The chip is genuine and tells its secret through power or time. That is a design matter too, and is treated in the lesson on leaks and faults.' },
+      ] },
+      '**Detecting a Trojan** means comparing with something you trust. Before the masks: reading, proofs, and tools that mark logic which no test ever activates. After production: side-channel comparison with proven pieces, tests with rare patterns, and imaging of layers of a sample. The last one is precise and destroys the piece. No method gives a guarantee for the pieces that were not opened. Publications show such circuits in research. Claims about finished products deserve the question for a source, and for an independent confirmation.',
+      '**A PUF in numbers.** Two demands matter: the same chip must answer nearly the same each time, and two chips must differ in about half of the bits. This program models 256 memory cells with a random lean and a little noise.',
+      { type: 'code', language: 'python', title: 'puf.py: a fingerprint from imperfections, as a model (Python 3, run on this computer)', code: 'import random\n\nBITS = 256\ndef chip(seed):                       # each cell leans a little to 0 or to 1\n    r = random.Random(seed)\n    return [r.gauss(0, 1) for _ in range(BITS)]\ndef switch_on(cells, r):              # noise can turn over a cell that hardly leans\n    return [int(c + r.gauss(0, 0.15) > 0) for c in cells]\ndef apart(a, b):\n    return sum(x != y for x, y in zip(a, b))\n\nnoise = random.Random(7)\none, two = chip(1), chip(2)\nfirst = switch_on(one, noise)\nprint("same chip, five more starts:", [apart(first, switch_on(one, noise)) for _ in range(5)])\nprint("another chip:               ", [apart(first, switch_on(two, noise)) for _ in range(5)])\n\n# same chip, five more starts: [19, 15, 19, 14, 19]\n# another chip:                [132, 135, 136, 131, 128]', notes: [
+        { line: 6, text: 'The lean comes from manufacture. Here a seed stands for it. In reality nobody chooses it.' },
+        { line: 8, text: 'The noise of one start. Its size is an assumption of this model.' },
+        { line: 18, text: '14 to 19 of 256 bits differ: 5 to 7%. Too many for a key, since a key must be exact. So an error correction follows, with helper data that may be public.' },
+        { line: 19, text: 'About half of all bits differ. That is what two independent coins do.' },
+      ] },
+      'The advantage: no key lies in the chip while it is switched off. The disadvantages: ageing and temperature change the answers, the helper data must not reveal too much, and a [[side-channel]] can still betray the key while it is being made.',
+      '**Overproduction, worked out.** A wafer yields 600 good dies, and 100 wafers were ordered. A foundry that starts 103 wafers has 1,800 dies more than anyone knows of. Metering makes each chip useless until the owner of the design has unlocked it with a value that fits only this one piece. Then the count is in the hands of the owner, and not in a delivery note.',
+      '**Trusted foundry** is a word with several meanings. In some states it names an official programme with audits of the site, the staff and the transport. Elsewhere it is advertising. Ask what was audited, by whom, and when.',
+    ),
+  ],
+  world: [
+    { type: 'examples', items: [
+      { title: 'A repair shop', body: 'It needs a chip that has not been made for eight years. A broker has 500 of them “new, in the original bag”. A sample under the microscope costs an hour.', to: '/learn/reading-a-datasheet' },
+      { title: 'A phone', body: 'Its security chip was designed by the maker of the phone, or bought with a certificate. A key from its birth lets a server recognise real devices.', to: '/how-things-work/smartphone' },
+      { title: 'A data centre', body: 'Large operators have small chips of their own on each board that check the firmware of all others, so that they need to trust fewer suppliers.', to: '/how-things-work/rack-server' },
+      { title: 'A hobby project', body: 'A development board for two euros carries a chip of another make than the shop says. It works. You only have to know it when you look for the datasheet.', to: '/learn/choosing-a-microcontroller' },
+    ] },
+    'A worked failure, invented and typical. Northwind Bakery has the control board of its oven repaired. After four months it fails again, and after three more once more.',
+    { type: 'concepts', items: [
+      { name: 'What was seen', body: 'The same power transistor burnt through each time. The current was well below the limit in the datasheet.' },
+      { name: 'What it was', body: 'The replacement parts came from an online market at a third of the price. Opened, their die was less than half as large as that of an original. A smaller type had been printed with the name of a larger one.' },
+      { name: 'What would have prevented it', body: 'An authorised source, and one measurement of the on-resistance of a sample. The value was three times what the datasheet allows.' },
+      { name: 'Status', body: 'The workshop now writes the source of every part into the repair record. That is provenance, in one line.' },
+    ] },
+  ],
+  parts: [
+    { type: 'explorer', diagram: {
+      label: 'Checks and helpers along the way of a chip: design review, proof tools, activation, unique identity, record of origin, incoming inspection, laboratory analysis and field monitoring.',
+      nodes: { review: ['Design review', 0, 0, 'code'], proof: ['Proof and simulation', 1, 0, 'logic'], meter: ['Activation', 2, 0, 'logic'], identity: ['Unique identity', 2, 1, 'matter'], record: ['Record of origin', 1, 1, 'connection'], inspect: ['Incoming inspection', 0, 1, 'machines'], lab: ['Laboratory', 0, 2, 'machines'], field: ['Reports from the field', 1, 2, 'connection'] },
+      links: ['review>proof', 'proof>meter', 'meter>identity', 'identity>record', 'record>inspect', 'inspect>lab: doubtful pieces', 'field>record'],
+    }, components: [
+      { id: 'review', name: 'Design review', purpose: 'Finds what should not be there.', how: 'People who did not write it read it, with a list: debug paths, test modes, unexplained registers.', inputs: 'Source and documents', outputs: 'Questions', connects: 'Verification', topic: 'defensive-analysis' },
+      { id: 'proof', name: 'Proof and simulation', purpose: 'Shows that certain things cannot happen.', how: 'A tool searches all states for a violation of one precise sentence.', technical: 'Useful sentences are about flow: no path from the key to an output, except through the cipher.', inputs: 'Design and property', outputs: 'Proof or counterexample', connects: 'Design', topic: 'chip-fabrication', fails: 'It proves only what somebody thought of asking.' },
+      { id: 'meter', name: 'Activation', purpose: 'Makes unpaid pieces useless.', how: 'The chip stays locked until the owner of the design supplies a value.', inputs: 'A number from the chip', outputs: 'A working chip', connects: 'Foundry and owner', topic: 'supply-chain-security' },
+      { id: 'identity', name: 'Unique identity', purpose: 'Lets each piece prove itself.', how: 'A key from the factory, or one that the chip derives from its own imperfections.', inputs: 'A challenge', outputs: 'A signature', connects: 'All later owners', topic: 'device-identity' },
+      { id: 'record', name: 'Record of origin', purpose: 'Joins all stations.', how: 'Serial numbers, dates, hand-overs, results of tests.', inputs: 'Entries of all owners', outputs: 'A history', connects: 'Maker, dealer, user', topic: 'supply-chain-security', fails: 'Paper can be copied. An entry is worth something only if the piece can be matched with it.' },
+      { id: 'inspect', name: 'Incoming inspection', purpose: 'Stops false parts at the door.', how: 'Look, weigh, measure, compare with a known good piece.', inputs: 'A sample', outputs: 'Accepted or not', connects: 'Purchasing', topic: 'component-datasheets' },
+      { id: 'lab', name: 'Laboratory', purpose: 'Looks inside.', how: 'X-ray, opened packages, pictures of layers.', technical: 'Destructive for the piece and expensive. So it is used for doubtful cases and for samples of critical parts.', inputs: 'A doubtful piece', outputs: 'A finding', connects: 'Inspection', topic: 'chip-fabrication' },
+      { id: 'field', name: 'Reports from the field', purpose: 'Notice what all tests missed.', how: 'Failures are counted by batch and source.', inputs: 'Returns', outputs: 'A pattern', connects: 'Record of origin', topic: 'defensive-analysis', fails: 'Without batch numbers, there is no pattern to see.' },
+    ] },
+  ],
+  system: [
+    'The chip is the lowest link of a chain that you know from other lessons: the boot ROM checks the bootloader, the bootloader checks the kernel. All of them lean on silicon that nobody checks at run time. That is the point where checks end and trust begins. One can only make this point as small as possible, and choose it carefully.',
+    { type: 'mermaid', label: 'Below the chain of trust stands the supply chain: design, foundry, packaging and trade carry the root of trust, which carries firmware, system and applications.', caption: 'A chain of checks stands on a chain of people.', code: `flowchart LR
+  A["Design"] --> B["Foundry"] --> C["Packaging"] --> D["Trade"]
+  D --> E["Root of trust<br/>in the chip"]
+  E --> F["Firmware"] --> G["System"] --> H["Applications"]` },
+    'A threat model for somebody who builds a product, in four lines. Worth protecting: the function of the product, its keys, the reputation. From whom: dishonest sellers first, copiers second, a powerful attacker only for a few products. Main threats: relabelled parts, leaked keys at the test station, a flawed block. What remains: a hidden change that no sample shows. It is accepted, or softened by using two suppliers for the most important function.',
+    'The same idea exists for programs, with other tools. The lesson on the software supply chain shows how a build proves where it came from.',
+  ],
+  security: [
+    'Controls for somebody who buys chips, in the order in which they pay off.',
+    { type: 'concepts', items: [
+      { name: '1. Known sources', body: 'Buy from the maker or from authorised distributors. The maker’s website lists them.' },
+      { name: '2. Papers and batch numbers', body: 'Keep them with the serial numbers of your products. Without them, nobody can trace a fault.' },
+      { name: '3. Samples', body: 'From every delivery of an unknown source: look, compare, measure two or three characteristic values.' },
+      { name: '4. Plan for the end', body: 'Parts are discontinued. A last order in time is cheaper than a hunt among brokers ten years later.' },
+      { name: '5. Identity in the chip', body: 'For critical parts, choose types that can sign a challenge, and really check the answer.' },
+      { name: '6. No key that knows everything', body: 'Keys are made in the chip or in an HSM, counted, and never sent in a file.' },
+      { name: '7. Second supplier', body: 'Against failure as well as against dishonesty.' },
+    ] },
+    ...technically('For your own designs add: a list of all bought blocks with version and known errors, a decision about each test and debug mode, a named person who approves the tape-out, and destroyed rejects with a protocol. NIST’s guide to supply chain risk describes how an organisation anchors this in contracts and purchasing. The table of threats by touch and the project on assessing hardware continue from here.'),
+  ],
+  takeaways: [
+    'A chip passes through design, bought blocks, foundry, packaging and trade. Every hand-over needs a check of its own.',
+    'Counterfeit parts are the common danger, hidden circuits the famous one. Spend accordingly.',
+    'Testing all patterns is impossible beyond small blocks. Proofs, chosen tests and a careful design take its place.',
+    'A chip can prove its identity with a key from its birth or with its own imperfections.',
+    'The station that puts keys into chips deserves the strongest protection of all.',
+    'Trust ends somewhere below the boot ROM. Choose that point knowingly, and write down why.',
+  ],
+  check: { questions: [
+    ask('common', 'choice', 'Which danger is most likely for somebody who buys 50 discontinued chips from an unknown dealer?',
+      wrong('A hidden circuit that waits for a signal', 'Very expensive to make, and pointless in 50 arbitrary parts.'),
+      right('Used or relabelled parts', 'This is ordinary fraud with a good profit. Look at print, legs and measured values of a sample.'),
+      wrong('That the chips were made in too modern a process', 'Old types stay in their old process.')),
+    ask('all', 'concept', 'Why does a chip tester not simply try all inputs?',
+      wrong('Because chips would wear out from it', 'Wear is not the obstacle.'),
+      right('Because the number of patterns doubles with each input line', 'With 64 lines and a billion tests a second it would take over 500 years, and memory inside the chip makes it far worse.'),
+      wrong('Because makers forbid it', 'They would gladly do it if it were possible.')),
+    ask('station', 'scenario', 'A maker loads the same master key into all chips at an outside packaging firm, from a file on a USB stick. What is the main objection?',
+      right('Whoever copies the file has the key of every device', 'Let each chip make its own key and export only the public half, or load single keys from an HSM, counted.'),
+      wrong('USB sticks are too slow', 'Speed is not the matter.'),
+      wrong('Keys should be loaded by the customer at home', 'Then no server could tell a genuine device from a copy.')),
+    ask('puf', 'concept', 'In the model, a chip answers with 14 to 19 different bits at each start. Why is an error correction needed?',
+      wrong('Because two chips would otherwise be equal', 'They differ in about 130 bits, which is plenty.'),
+      wrong('Because the noise makes the chip slower', 'It has no influence on speed.'),
+      right('Because a key must be exactly the same each time', 'One wrong bit gives a completely different result in a cipher. The correction uses helper data that may be public.')),
+    ponder('journey', 'practice', 'Choose one chip on a device of yours. Sketch its journey, and place one check at each of four hand-overs.', 'An example: the microcontroller on a development board. Design to foundry: the maker verifies the layout and signs the hand-over. Foundry to packaging: wafers and dies are counted, rejects destroyed. Packaging to dealer: electrical test, serial number, sealed bag with batch number. Dealer to me: I bought from an authorised distributor, compare the marking with the datasheet, and read the chip’s identification with the programming tool. I cannot check the first two myself. I can only choose a maker who describes how it is done.'),
+    ponder('claim', 'scenario', 'An article claims that a certain server board contains a tiny spy chip. Which questions do you ask before you act?', 'Who saw it, and is there a picture with a place on the board and a revision number? Did somebody independent find the same on another piece? What do the maker and the buyer say? What would the part have to be able to do, and is it connected to lines that allow it? Is there an advisory by a public body? Until then I would treat it as an unconfirmed report: list the affected boards that I have, look at whether their network traffic shows anything unusual, and wait for evidence before I throw anything away.'),
+  ] },
+  related: [
+    { label: 'How chips are made', to: '/learn/how-chips-are-made', why: 'The steps that were only named here.' },
+    { label: 'How a chip is made', to: '/visualizations/chip-making', why: 'Layer by layer, in cross-section.' },
+    { label: 'What power gives away', to: '/visualizations/power-trace', why: 'A genuine chip can leak as well.' },
+    { label: 'Prove who you are', to: '/lab/hardware-security/device-identity', why: 'A real device against three impostors.' },
+    { label: 'Chips that keep keys', to: '/security/tables#trusted-chips', why: 'What such a chip is for in the product.' },
+    { label: 'Software supply chain', to: '/learn/software-supply-chain', why: 'The same question for programs.' },
+  ],
+  references: [
+    cite('nistSemis', 'Current work on trust in chips: metering, provenance, detection of Trojans, and which parts are counterfeited most.'),
+    cite('nist800161', 'Managing risks of suppliers, counterfeits and changed products in an organisation.'),
+    cite('cweHwView', 'Weaknesses that arise in manufacturing, integration and life cycle.'),
+    cite('opentitan', 'A security chip whose design is public.'),
+    cite('supplyChain', 'The official page of the guide to supply chain risk.'),
+  ],
+} satisfies Lesson

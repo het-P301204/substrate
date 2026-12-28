@@ -280,6 +280,24 @@ export const paths: LearningPath[] = [
       m('assess', 'Checking your own work', 'security', 'Plan an authorised, isolated assessment', ['defensive-analysis']),
     ],
   },
+  {
+    id: 'security-engineer', name: 'Become a security engineer', group: 'deep', tone: 'connection',
+    promise: 'From the chip to the watch room: protect a whole system, and notice when it did not work.',
+    objectives: ['Decide what is worth protecting, and from what', 'Explain how each layer of a system protects the next', 'Find weaknesses in systems you may examine, and describe them so that they get repaired', 'Read logs, judge alarms, and lead the response to an incident'],
+    completion: ['Write a threat model for a system with at least five parts, and defend your ten most important measures', 'Assess a practice system from scope to retest, with a report', 'Reconstruct an invented incident from its logs, minute by minute'],
+    modules: [
+      m('think', 'Think like a defender', 'security', 'Rank what could go wrong, and decide what to do about it', ['cybersecurity-basics', 'hardware-security', 'attack-surfaces', 'hardware-threat-modelling', 'risk-governance']),
+      m('secrets', 'Secrets and proofs', 'security', 'Choose the right cryptography, and look after its keys', ['cryptography-basics', 'symmetric-encryption', 'public-key-cryptography', 'hashing-passwords', 'key-management']),
+      m('machine', 'Know the machine', 'computer-architecture', 'Follow a computer from power-on to its first program', ['cpu-architecture', 'motherboards-chipsets', 'bios-uefi', 'boot-sequence', 'bootloaders']),
+      m('chip', 'Trust from the chip up', 'security', 'Explain a chain of trust, and look into an image', ['root-of-trust', 'secure-boot', 'firmware-development', 'firmware-security']),
+      m('systems', 'Walls inside the system', 'security', 'Give every program only the rights it needs', ['kernel-architecture', 'user-kernel-space', 'os-security', 'linux-security', 'windows-architecture', 'windows-security', 'mobile-security']),
+      m('network', 'Between the machines', 'networking', 'Separate a network, and notice what does not belong there', ['networking-fundamentals', 'ip-addressing', 'tcp-udp', 'firewalls', 'network-hardware-security', 'network-defence']),
+      m('applications', 'Applications', 'security', 'Find and repair the most common flaws', ['dns', 'http-https', 'application-security', 'web-vulnerabilities', 'secure-communication']),
+      m('organisation', 'A whole organisation', 'security', 'Draw the defence of a company with a cloud', ['cloud-infrastructure', 'cloud-security', 'enterprise-security', 'threat-intelligence']),
+      m('practice', 'Test, watch, respond', 'security', 'Assess with permission, judge an alarm, lead a response', ['security-assessment', 'security-operations', 'incident-response', 'memory-protection', 'digital-forensics']),
+      m('next', 'What comes next', 'security', 'Protect what you build with, and plan for new cryptography', ['containers', 'software-supply-chain', 'tls', 'post-quantum']),
+    ],
+  },
 ]
 
 export const getPath = (id: string) => paths.find((p) => p.id === id)

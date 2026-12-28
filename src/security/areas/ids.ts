@@ -1,0 +1,2 @@
+import type { SecurityAreaId } from '../types'
+export const securityAreaIds: SecurityAreaId[] = ['foundations', 'governance', 'threat-modelling', 'cryptography', 'post-quantum', 'hardware', 'silicon', 'processors', 'firmware', 'embedded-iot', 'hardware-reversing', 'hardware-testing', 'operating-systems', 'mobile', 'networks', 'applications', 'supply-chain', 'cloud', 'enterprise', 'assessment', 'malware', 'operations', 'forensics', 'projects']

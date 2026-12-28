@@ -3,7 +3,7 @@
 A personal, interactive way to learn how technology works, from moving charge to thinking machines.
 For one learner, on one computer. No accounts, no server, no tracking.
 
-**Status:** Phases 1 to 9 complete: interface, curriculum, lesson engine, visualization engine, device explorer, Engineering Lab, hardware engineering, computers and systems, and networks and internet. 125 lessons, 114 visualizations, 33 devices, 9 scenarios, 20 case studies, 100 lab experiments, 57 projects, 67 handbook pages, 8 design exercises, 39 comparison tables, 37 explained tools, 53 protocols and 9 faults to find are written. The rest of the curriculum is planned.
+**Status:** Phases 1 to 10 complete: interface, curriculum, lesson engine, visualization engine, device explorer, Engineering Lab, hardware engineering, computers and systems, networks and internet, and security. 164 lessons, 132 visualizations, 33 devices, 9 scenarios, 26 case studies, 117 lab experiments, 85 projects, 67 handbook pages, 8 design exercises, 71 comparison tables, 83 explained tools, 53 protocols, 9 faults to find, 9 incidents and 11 known flaws are written. The rest of the curriculum is planned.
 **Started:** December 2026
 
 ## Run it
@@ -39,6 +39,7 @@ src/
   engineering/   Hardware engineering: areas, handbook, projects, design exercises, lifecycle and references. Typed data and tested sums.
   systems/       Computers and systems: areas, projects, comparison tables, tools and references. Typed data.
   networks/      Networks and internet: areas, protocols, tables, tools, faults, projects and references. Typed data.
+  security/      Security: areas, tables, toolkit, flaws, incidents, cases, projects, and the engines of the workspaces. Typed data and tested functions.
   labs/          The Engineering Lab: simulation engines, benches and experiments. Also the six quick instruments.
   pages/         One file per route
   styles/        Design tokens and global rules
@@ -56,7 +57,7 @@ Domain > Subject > Chapter > Topic > Subtopic > Lesson, as typed data in `src/cu
 | `subjects/` | One file per domain, with its subjects, chapters, topics and lesson plans |
 | `prerequisites/` | What a topic needs, what it unlocks, what is still missing |
 | `knowledge-graph/` | Every dependency with its reason, links between domains, six threads to follow |
-| `learning-paths/` | Seventeen paths, each made of modules that point at topics |
+| `learning-paths/` | Eighteen paths, each made of modules that point at topics |
 
 A topic exists once. Paths and related links point to it by id, so nothing is written twice.
 
@@ -104,7 +105,7 @@ Everything about devices is in `src/devices/`. One page (`pages/Device.tsx`) sho
 
 ## The visualizations
 
-97 drawings and 3D models at `/visualizations`, in the lessons (section “See it work”), on topic pages and in search. Everything is in `src/visualizations/`.
+132 drawings and 3D models at `/visualizations`, in the lessons (section “See it work”), on topic pages and in search. Everything is in `src/visualizations/`.
 
 | Folder | What it holds |
 |---|---|
@@ -182,9 +183,32 @@ A third way through the curriculum, at `/networks`: from a cable to a service th
 
 `networks.test.ts` checks links, sources, tables, faults, projects, all thirty experiments of the plan, and that a lesson really mentions what the syllabus says it explains.
 
+## Security
+
+A fourth way through the curriculum, at `/security`: from silicon to a whole company, told from the side of those who protect. Topics and lessons are in the domain security, and `src/security/` joins them with everything beside them.
+
+| Folder | What it holds |
+|---|---|
+| `areas/data.ts` | Twenty-four areas, each with a level, a rule to keep in mind and a syllabus of 540 items in all, each with the page that explains it |
+| `tables/` | 32 tables, shown in lessons with `{ type: 'table', id }` as well |
+| `toolkit/` | 46 tools: what goes in and out, a session, a made-up output, limits, licence, and what is needed before it may be used |
+| `flaws/` | Eleven documented flaws on the same points: feature, weakness, border, impact, what helps, what remains, status |
+| `incidents/` | Nine incidents of an invented bakery: events with ordinary ones among them, decisions for each phase, the story, ATT&CK numbers |
+| `cases/` | Six systems layer by layer: diagram, borders, threats, weaknesses, recommendations |
+| `projects/` | 28 projects, on the same page as those of `networks/`, plus what belongs into the report |
+| `references/` | 120 documents by subject |
+| `threats.ts`, `risks.ts`, `crypto.ts`, `store.ts` | The workspaces without their pages: threat model with its report, the risk exercise with its mapping to three frameworks, real cryptography through the Web Crypto API, and what is kept in this browser |
+
+- **Workspaces:** `/security/threat-model`, `/security/risk`, `/security/soc` and `/security/crypto`. A model from a file or from storage passes `readModel` first.
+- **Links in running text:** `[words](/page)` works in every content string, and a test checks that the page exists.
+- **Own cryptography** exists only for drawings and the lab (SHA-256, ChaCha20, AES, HMAC), is tested against published examples, and says that real programs use a library.
+- **Rules:** no working attack on anything real, no way round a protection of a real device, no key and no token, vulnerable code only next to its repair. OWASP Top 10 means the edition of 2025.
+
+`security.test.ts` checks links, sources, licences, incidents, cases, projects, the workspaces, all twenty experiments of the plan, reserved addresses, and that nothing looks like a real key.
+
 ## The Engineering Lab
 
-Twelve laboratories at `/lab`, 100 experiments, and an open bench in each. Everything is in `src/labs/`. The engines are plain TypeScript without React, so they can be tested alone.
+Thirteen laboratories at `/lab`, 117 experiments, and an open bench in each. Everything is in `src/labs/`. The engines are plain TypeScript without React, so they can be tested alone.
 
 | Folder | What it holds |
 |---|---|
@@ -198,8 +222,9 @@ Twelve laboratories at `/lab`, 100 experiments, and an open bench in each. Every
 | `networking/` | Frames, ARP, IP, ICMP, UDP, TCP, DHCP, DNS, NAT, VLANs with trunks, spanning tree and firewall rules, followed step by step |
 | `internet/` | Ten scenes with one calculation each: `web.ts` (HTTP, TLS), `line.ts` (loss, delay, TCP or UDP), `services.ts` (tunnels, balancer, data centre), `bgp.ts`, `wifi.ts`. IPv6 comes from `src/lib/ip.ts`. Several drawings use the same models |
 | `wireless/`, `hardware-security/` | Formulas and checks in `model.ts`, scenes and their settings in `scenes.ts` |
+| `defence/` | Seventeen desks with invented evidence: `files.ts` (hashes, ciphers, a tiny program, a firmware image), `logs.ts`, `settings.ts`, `trust.ts`. `inside` in `scenes.ts` names settings that are chosen in the picture itself |
 | `iot/`, `robotics/` | MQTT-style messages over a drawn system; a two-wheeled robot with the same language as the microcontroller |
-| `experiments/` | `rooms.ts` (the twelve labs), `catalogue.ts` (one line per experiment), `texts/` (one file per lab, loaded when opened. The newer network experiments are in `texts/more/`), `play.ts` (works through an experiment without a screen) |
+| `experiments/` | `rooms.ts` (the thirteen labs), `catalogue.ts` (one line per experiment), `texts/` (one file per lab, loaded when opened. The newer network experiments are in `texts/more/`), `play.ts` (works through an experiment without a screen) |
 | `code-editor/`, `persistence/` | CodeMirror with our own compilers behind it; saving, and checking of files |
 
 - **An experiment** is data. Each step has a `when` that looks at what the simulation reports, so a step ticks itself when it is really done.
@@ -233,12 +258,14 @@ Each lesson's text is its own file and loads only when it is opened, so hundreds
 
 ## What is still a prototype
 
-- 1,009 of 1,134 lessons are plans: a title, an objective and a time, marked "Planned". Times are estimates.
+- 1,029 of 1,193 lessons are plans: a title, an objective and a time, marked "Planned". Times are estimates.
 - Device interiors are representative layouts, not teardowns of real products. 3D models are built from the drawings: positions are as drawn, thickness is simplified.
 - The drone, earbuds and smart bulb have a drawing only, because they are not flat.
 - Visualizations explain; they do not measure. Each one says what it leaves out, on its own page.
 - Projects are designs to build from, not finished products. The hardware programs were compiled, and the beginner ones run in the virtual lab, but none was tried on a real board. The systems projects in Python and C were run on Windows. Those that need Linux were only compiled, and the kernel module not even that. Each page says how it was checked.
 - The network programs were run on Windows, between processes on one computer. None was tried on real network equipment, and no route, provider or measured line on these pages is real.
+- The security programs were run on Windows with invented data. Nothing was tried against a real device, a real network or real malware, and none of the tools in the toolkit was run: their outputs are made up.
+- The numbers in risk exercises and threat models put things in an order. They measure nothing.
 - Lab models are simplified, and each one says how. The microcontroller lab is not a full Arduino or ESP32.
 
-Notes, bookmarks and progress live in this browser's local storage under the key `substrate`, and lab work under `substrate-lab`. Clearing site data removes both.
+Notes, bookmarks and progress live in this browser's local storage under the key `substrate`, lab work under `substrate-lab`, and the security workspaces under `substrate-security`. Clearing site data removes all three.

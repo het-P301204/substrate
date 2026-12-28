@@ -25,6 +25,7 @@ export interface Configs {
   iot: { board: Board }
   robot: RobotSetup
   security: { scene: string; set: Settings }
+  defence: { scene: string; set: Settings }
 }
 /** What each kind of bench reports while it runs. Steps look at this to see whether they are done. */
 export interface Readings {
@@ -39,6 +40,7 @@ export interface Readings {
   iot: IotReading
   robot: RobotReading & { running: boolean; best: { laps: number; bumps: number } }
   security: Record<string, number | string | boolean>
+  defence: Record<string, number | string | boolean>
 }
 
 export interface Step<S extends SimId = SimId> {

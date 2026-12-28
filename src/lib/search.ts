@@ -1,4 +1,4 @@
-import { abbreviations, caseStudies, devices, domains, glossary, labs, lessonsOf, lessons, paths, scenarios, shortFormsIn, subjects, topic, topicHref, topics, type StratumId, domain as findDomain } from '@/content'
+import { abbreviations, getLesson, getTerm, getTopic, unlocks, caseStudies, devices, domains, glossary, labs, lessonsOf, lessons, paths, scenarios, shortFormsIn, subjects, topic, topicHref, topics, type StratumId, domain as findDomain } from '@/content'
 import { deviceComparisons } from '@/devices/device-comparisons'
 import { experimentHref, experiments, room, rooms } from '@/labs/experiments'
 import { visualizationHref, visualizations, visualSubjects } from '@/visualizations'
@@ -6,9 +6,10 @@ import { areaHref, areas, designHref, designs, handbook, handbookHref, kinds, pr
 import { systemAreaHref, systemAreas, systemLevels, systemProjectHref, systemProjects, tableList, toolList } from '@/systems'
 import { flawList, incidentHref, incidents, securityAreaHref, securityAreas, securityCaseHref, securityCases, securityProjectHref, securityProjects, securityTableList, securityTools, toolCategories } from '@/security'
 import { faultHref, faults, networkAreaHref, networkAreas, networkProjectHref, networkProjects, networkTableList, networkTools, protocolLayers, protocolList } from '@/networks'
+import { tracks } from '@/learning/tracks'
 import { normalise } from './text'
 
-export type SearchKind = 'Lesson' | 'Domain' | 'Subject' | 'Topic' | 'Planned lesson' | 'Device' | 'Story' | 'Case study' | 'Comparison' | 'Lab' | 'Experiment' | 'Visualization' | 'Project' | 'Handbook' | 'Design exercise' | 'Exercise' | 'Engineering' | 'Path' | 'Term' | 'Component' | 'Protocol' | 'Language' | 'Page'
+export type SearchKind = 'Lesson' | 'Domain' | 'Subject' | 'Chapter' | 'Note' | 'Saved' | 'My path' | 'My project' | 'Topic' | 'Planned lesson' | 'Device' | 'Story' | 'Case study' | 'Comparison' | 'Lab' | 'Experiment' | 'Visualization' | 'Project' | 'Handbook' | 'Design exercise' | 'Exercise' | 'Engineering' | 'Path' | 'Term' | 'Component' | 'Protocol' | 'Language' | 'Page'
 
 export interface SearchEntry {
   id: string
@@ -23,10 +24,27 @@ export interface SearchEntry {
 
 const termKind = { term: 'Term', component: 'Component', protocol: 'Protocol', language: 'Language' } as const
 
+const learningPages: [id: string, title: string, detail: string, keywords: string][] = [
+  ['', 'My learning', 'What to do next, your path, goals and recent activity.', 'dashboard today progress command centre'],
+  ['paths', 'My learning paths', 'Fifteen paths to start from, and paths of your own.', 'path manager curriculum plan'],
+  ['map', 'Knowledge graph', 'Every topic and what it builds on, with your progress.', 'prerequisites dependencies map'],
+  ['tutor', 'Tutor', 'Ask about a lesson. Works without artificial intelligence, and with it if you set it up.', 'ai assistant claude question chat'],
+  ['revision', 'Revision', 'Cards that come back when they are likely to need another look.', 'spaced repetition flashcards review memory sm-2'],
+  ['assessments', 'Assessments', 'Questions about a topic, a chapter, a domain or a path.', 'quiz test exam questions practice'],
+  ['goals', 'Goals', 'Small and large aims, counted from what you do.', 'target milestones'],
+  ['calendar', 'Learning calendar', 'Sessions, revision and dates by day, week and month.', 'schedule plan sessions agenda'],
+  ['skills', 'Skills', 'Thirty-two practical skills, each with the proof it rests on.', 'abilities competence'],
+  ['portfolio', 'Project portfolio', 'What you built, with notes, pictures and results.', 'projects showcase'],
+  ['analytics', 'Learning analytics', 'Recorded time, progress, assessments and memory in charts, and six reports.', 'statistics charts report'],
+  ['achievements', 'Achievements and timeline', 'Marks along the way, and everything you finished.', 'milestones history badges'],
+  ['preferences', 'Preferences', 'Text size, motion, study days, revision and more.', 'settings accessibility options'],
+  ['data', 'Your data', 'Save, restore, export or delete everything, and use lessons offline.', 'backup export import privacy delete offline'],
+]
 export const searchIndex: SearchEntry[] = [
   ...lessons.map((l) => ({ id: `lesson-${l.id}`, title: l.title, kind: 'Lesson' as const, detail: l.summary, href: `/learn/${l.id}`, tone: findDomain(l.domain).stratum, keywords: topic(l.topic).keywords.join(' ') })),
   ...domains.map((d) => ({ id: `domain-${d.id}`, title: d.name, kind: 'Domain' as const, detail: d.summary, href: `/explore/${d.id}`, tone: d.stratum })),
   ...subjects.map((x) => ({ id: `subject-${x.id}`, title: x.name, kind: 'Subject' as const, detail: x.summary, href: `/explore/${x.domain}?subject=${x.id}`, tone: findDomain(x.domain).stratum })),
+  ...subjects.flatMap((x) => x.chapters.map((c) => ({ id: `chapter-${x.id}-${c.id}`, title: c.name, kind: 'Chapter' as const, detail: `${x.name}: ${c.topics.map((t) => t.name).join(', ')}.`, href: `/explore/${x.domain}?subject=${x.id}`, tone: findDomain(x.domain).stratum }))),
   ...topics.map((t) => ({
     id: `topic-${t.id}`, title: t.name, kind: 'Topic' as const, detail: t.summary, href: topicHref(t), tone: findDomain(t.domain).stratum,
     keywords: [...t.keywords, ...shortFormsIn(t.name).map((form) => abbreviations[form] ?? '')].join(' '),
@@ -63,6 +81,7 @@ export const searchIndex: SearchEntry[] = [
   ...incidents.map((i) => ({ id: `incident-${i.id}`, title: i.title, kind: 'Exercise' as const, detail: `${i.alert}. Read the logs, and decide.`, href: incidentHref(i), tone: 'connection' as const, keywords: `incident alarm soc response ${i.id.replaceAll('-', ' ')}` })),
   ...securityCases.map((x) => ({ id: `seccase-${x.id}`, title: x.title, kind: 'Case study' as const, detail: `${x.question} ${x.summary}`, href: securityCaseHref(x), tone: 'connection' as const, keywords: 'threat model trust boundary layers' })),
   ...paths.map((p) => ({ id: `path-${p.id}`, title: p.name, kind: 'Path' as const, detail: p.promise, href: `/paths?path=${p.id}`, tone: p.tone })),
+  ...tracks.map((t) => ({ id: `track-${t.id}`, title: t.name, kind: 'Path' as const, detail: t.about, href: `/learning/tracks/${t.id}`, tone: t.tone })),
   ...glossary.map((t) => ({ id: `term-${t.id}`, title: t.name, kind: termKind[t.kind], detail: t.definition, href: `/library/glossary?term=${t.id}`, tone: findDomain(t.domain).stratum })),
   { id: 'page-atlas', title: 'Technology atlas', kind: 'Page', detail: 'How every domain connects to the others.', href: '/atlas' },
   { id: 'page-visualizations', title: 'Visualizations', kind: 'Page', detail: 'Drawings and 3D models that explain how things work.', href: '/visualizations' },
@@ -84,10 +103,12 @@ export const searchIndex: SearchEntry[] = [
   { id: 'page-flaws', title: 'Known flaws', kind: 'Page', detail: 'Eleven documented flaws, each on the same points.', href: '/security/flaws', keywords: 'cve spectre meltdown rowhammer vulnerability' },
   { id: 'page-lifecycle', title: 'Engineering lifecycle', kind: 'Page', detail: 'Fourteen stages from a problem to a product, with what each one delivers.', href: '/engineering/lifecycle', keywords: 'requirements components datasheets circuit pcb firmware assembly test debug optimise secure deployment process workflow' },
   { id: 'page-references', title: 'Technical references', kind: 'Page', detail: 'Datasheets, manuals and standards, each with a hint where to begin.', href: '/engineering/references' },
-  { id: 'page-notes', title: 'Your notes', kind: 'Page', detail: 'Everything you have written down.', href: '/library/notes' },
+  { id: 'page-notes', title: 'Your notes', kind: 'Page', detail: 'Everything you have written down.', href: '/learning/notes', keywords: 'write markdown folder tag' },
+  ...learningPages.map(([id, title, detail, keywords]) => ({ id: `page-learning-${id || 'today'}`, title, kind: 'Page' as const, detail, href: `/learning${id && `/${id}`}`, keywords })),
 ]
 
-const prepared = searchIndex.map((entry) => ({ entry, title: normalise(entry.title), squashed: normalise(entry.title).replaceAll(' ', ''), detail: normalise(entry.detail), keywords: normalise(entry.keywords ?? '') }))
+const prepare = (entry: SearchEntry) => ({ entry, title: normalise(entry.title), squashed: normalise(entry.title).replaceAll(' ', ''), detail: normalise(entry.detail), keywords: normalise(entry.keywords ?? '') })
+const prepared = searchIndex.map(prepare)
 
 function score(query: string, item: (typeof prepared)[number]): number {
   const squashedQuery = query.replaceAll(' ', '')
@@ -102,28 +123,51 @@ function score(query: string, item: (typeof prepared)[number]): number {
 }
 
 /** Things to open rank above things to look up when the match is equally good. */
-const weight: Record<SearchKind, number> = { Lesson: 9, Domain: 8, Device: 7, Lab: 6, Experiment: 5.7, Visualization: 4.8, Project: 5.4, Handbook: 4.7, 'Design exercise': 4.6, Exercise: 4.6, Engineering: 3.5, Story: 5.8, 'Case study': 5.2, Comparison: 4.5, Topic: 5.5, Path: 5, Subject: 4, Page: 3, Protocol: 2, Component: 2, Language: 2, Term: 1, 'Planned lesson': 0 }
+const weight: Record<SearchKind, number> = { Lesson: 9, Note: 8.5, 'My path': 8.4, 'My project': 8.3, Saved: 5.6, Chapter: 5.1, Domain: 8, Device: 7, Lab: 6, Experiment: 5.7, Visualization: 4.8, Project: 5.4, Handbook: 4.7, 'Design exercise': 4.6, Exercise: 4.6, Engineering: 3.5, Story: 5.8, 'Case study': 5.2, Comparison: 4.5, Topic: 5.5, Path: 5, Subject: 4, Page: 3, Protocol: 2, Component: 2, Language: 2, Term: 1, 'Planned lesson': 0 }
 
 /** “How does a CPU work” is a question about the CPU. */
 const filler = new Set('a an the how what why when where which who is are was do does did can could should i my me you we it its of to in on for with work works working mean means happen happens explain'.split(' '))
 const askedAbout = (query: string) => query.split(' ').filter((word) => !filler.has(word)).join(' ')
 
 /** Something you can read now beats a near match on a name. Plans come last. */
-const reach: Partial<Record<SearchKind, number>> = { Lesson: 1.25, Visualization: 0.9, Handbook: 0.92, 'Design exercise': 0.9, Engineering: 0.8, 'Planned lesson': 0.4 }
+const reach: Partial<Record<SearchKind, number>> = { Lesson: 1.25, Visualization: 0.9, Handbook: 0.92, 'Design exercise': 0.9, Engineering: 0.8, 'Planned lesson': 0.4, Chapter: 0.7, Saved: 0.95 }
 
-export function search(raw: string, kind?: SearchKind): SearchEntry[] {
-  const query = normalise(raw)
-  const found = lookUp(query, kind)
+/** `mine` holds what belongs to the learner: notes, saved pages, own paths and projects. */
+export function search(raw: string, kind?: SearchKind, mine: SearchEntry[] = []): SearchEntry[] {
+  const query = normalise(raw), own = mine.map(prepare)
+  const found = lookUp(query, kind, own)
   const about = askedAbout(query)
   // Exact matches first, then everything about the same thing.
-  return !about || about === query ? found : [...new Set([...found, ...lookUp(about, kind)])]
+  return !about || about === query ? found : [...new Set([...found, ...lookUp(about, kind, own)])]
 }
-function lookUp(query: string, kind?: SearchKind): SearchEntry[] {
-  const pool = kind ? prepared.filter((item) => item.entry.kind === kind) : prepared
+function lookUp(query: string, kind: SearchKind | undefined, own: typeof prepared): SearchEntry[] {
+  const all = own.length ? [...own, ...prepared] : prepared, pool = kind ? all.filter((item) => item.entry.kind === kind) : all
   if (!query) return kind ? pool.map((item) => item.entry) : []
   return pool
     .map((item) => ({ entry: item.entry, points: score(query, item) * (reach[item.entry.kind] ?? 1) }))
     .filter((hit) => hit.points > 0)
     .sort((a, b) => b.points - a.points || weight[b.entry.kind] - weight[a.entry.kind] || a.entry.title.localeCompare(b.entry.title))
     .map((hit) => hit.entry)
+}
+
+/** Topics and lessons close to a result: what it builds on, what it opens, and what is next to it. */
+export function related(entry: SearchEntry): { title: string; href: string }[] {
+  const id = /^(lesson|topic|term)-(.+)$/.exec(entry.id); if (!id) return []
+  const t = getTopic(id[1] === 'topic' ? id[2] : id[1] === 'lesson' ? getLesson(id[2])?.topic ?? '' : getTerm(id[2])?.topic ?? ''); if (!t) return []
+  const list = [...(id[1] === 'topic' ? [] : [t]), ...unlocks(t.id), ...t.related.flatMap((x) => getTopic(x) ?? []), ...t.prerequisites.flatMap((x) => getTopic(x.topic) ?? [])]
+  return [...new Set(list)].slice(0, 5).map((x) => ({ title: x.name, href: topicHref(x) }))
+}
+/** Letters to change, add, remove or swap until one word becomes the other. Gives up above two. */
+function distance(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 2) return 9
+  let before: number[] = [], last = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) { const now = [i]; for (let j = 1; j <= b.length; j++) now[j] = Math.min(last[j] + 1, now[j - 1] + 1, last[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1), i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? before[j - 2] + 1 : 99); before = last; last = now }
+  return last[b.length]
+}
+let vocabulary: string[] | undefined
+/** What somebody may have meant when nothing was found. */
+export function didYouMean(raw: string): string | undefined {
+  vocabulary ??= [...new Set(prepared.filter((x) => x.entry.kind !== 'Planned lesson').flatMap((x) => x.title.split(' ')))].filter((w) => w.length > 3)
+  const words = normalise(raw).split(' '), better = words.map((w) => { if (w.length < 4 || vocabulary!.includes(w)) return w; const near = vocabulary!.map((v) => [v, distance(w, v)] as const).sort((a, b) => a[1] - b[1])[0]; return near && near[1] <= (w.length > 6 ? 2 : 1) ? near[0] : w }).join(' ')
+  return better !== words.join(' ') && search(better).length ? better : undefined
 }

@@ -11,7 +11,8 @@ import { useNoting, useStore } from '@/lib/store'
 import { Check } from '@/components/lesson/Check'
 import { References } from '@/components/lesson/References'
 import { Expand, Loading, toast } from '@/components/ui/blocks'
-import { Button } from '@/components/ui/controls'
+import { NextStep } from '@/components/learning/NextStep'
+import { Button, ButtonLink } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
 import { Rich } from '@/components/ui/Prose'
 import { RisingText } from '@/components/ui/TextMotion'
@@ -41,7 +42,9 @@ function Finish({ e, summary }: { e: Experiment; summary: ExperimentSummary }) {
       <div className={c.buttons}>
         <Button variant={run?.done ? 'secondary' : 'primary'} onClick={finish}>{run?.done && <Tick size={17} />}{run?.done ? 'Experiment finished' : 'Finish this experiment'}</Button>
         <Button variant="quiet" onClick={note}><NotebookPen size={17} strokeWidth={1.75} />Write a note</Button>
+        <ButtonLink variant="quiet" to={`/learning/tutor?about=${experimentHref(summary)}`}>Ask the tutor</ButtonLink>
       </div>
+      {run?.done && <NextStep not={e.id} />}
       <div className={s.onward}>
         <div>
           <h2>Where to go next</h2>

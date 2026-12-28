@@ -16,6 +16,7 @@
 .pulse { stroke: var(--text); stroke-width: 4; stroke-dasharray: 3 97; animation: travel 5s linear infinite; }
 @keyframes travel { from { stroke-dashoffset: 3; } to { stroke-dashoffset: -97; } }
 @media (prefers-reduced-motion: reduce) { .pulse { display: none; } }
+[data-motion='less'] .pulse { display: none; }
 .station { cursor: pointer; opacity: 0.55; transition: opacity var(--d-steady); outline: none; }
 .station[data-on='true'], .station:hover { opacity: 1; }
 .station rect { fill: var(--bg); stroke: var(--text-2); stroke-width: 2.5; transition: stroke var(--d-quick), fill var(--d-quick); }

@@ -1,9 +1,12 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { mainStorage } from '@/labs/persistence/storage'
+import { isObject, readPlain } from '@/learning/read'
 import type { Mode, SectionId } from '@/content'
+import { toast } from '@/components/ui/blocks'
 import { formerDomains, getDomain } from '@/curriculum/domains'
 
-export type ItemType = 'lesson' | 'domain' | 'topic' | 'device' | 'lab' | 'term' | 'diagram' | 'path' | 'visualization' | 'project' | 'handbook' | 'engineering'
+export type ItemType = 'lesson' | 'domain' | 'topic' | 'device' | 'lab' | 'term' | 'diagram' | 'path' | 'visualization' | 'project' | 'handbook' | 'engineering' | 'experiment' | 'note' | 'learning'
 
 /** Anything that can be bookmarked, noted or remembered. `href` is its identity. */
 export interface Item {
@@ -11,11 +14,25 @@ export interface Item {
   title: string
   type: ItemType
 }
+export type NoteKind = 'quick' | 'explanation' | 'formula' | 'code' | 'research' | 'troubleshooting' | 'project' | 'revision'
 export interface Note {
   id: string
+  /** Empty: the first line of the text stands for it. */
+  title: string
+  kind: NoteKind
   body: string
+  created: number
   updated: number
+  /** The page it was written on. */
   about?: Item
+  /** More pages, projects and other notes that it is connected to. */
+  links: Item[]
+  /** Folders are written as 'Work/Boards'. Empty: none. */
+  folder: string
+  tags: string[]
+  pinned?: boolean
+  /** Ids of pictures in `src/learning/images.ts`. */
+  images: string[]
 }
 /** A topic you are working on, or already understand. Only the learner sets this. */
 export type TopicStatus = 'started' | 'done'
@@ -48,11 +65,14 @@ interface State {
   toggleBookmark: (item: Item) => void
   visit: (item: Item) => void
   clearHistory: () => void
-  saveNote: (note: { id?: string; body: string; about?: Item }) => string
+  /** Changes the parts that are given, or makes a new note. */
+  saveNote: (note: Partial<Omit<Note, 'created' | 'updated'>>) => string
   deleteNote: (id: string) => void
   setTopic: (id: string, status?: TopicStatus) => void
   seeSection: (lesson: string, section: string) => void
   finishLesson: (lesson: string, topic: string, done: boolean) => void
+  /** Forgets how far a lesson was read, and its answers. Assessments, cards and notes stay. */
+  resetLesson: (lesson: string) => void
   answer: (question: string, option?: number) => void
   tick: (project: string, item: string, on: boolean) => void
 }
@@ -71,7 +91,7 @@ interface SavedV1 {
   modules?: Record<string, TopicStatus>
   bookmarks?: SavedItem[]
   history?: (SavedItem & { at: number })[]
-  notes?: (Omit<Note, 'about'> & { about?: SavedItem })[]
+  notes?: (Pick<Note, 'id' | 'body' | 'updated'> & { about?: SavedItem })[]
 }
 
 /** Points a saved link to a former subject or concept at the domain that now holds it. */
@@ -95,16 +115,32 @@ export function upgrade({ modules = {}, bookmarks = [], history = [], notes = []
 /** Until Phase 3 there was one lesson, with section names of its own. */
 const formerSections: Record<string, SectionId> = { idea: 'simple', 'see-it': 'fundamentals', parts: 'parts', how: 'inside', everyday: 'world', deep: 'deep', words: 'deep', security: 'security', check: 'check', next: 'next' }
 interface SavedV2 { lessons?: Record<string, LessonProgress>; answers?: Record<string, number> }
+/** A damaged record must not take the others down. */
+const seenIn = (l?: LessonProgress) => (Array.isArray(l?.seen) ? l.seen : [])
 export const upgradeLessons = <T extends SavedV2>({ lessons = {}, ...rest }: T) => ({
   ...rest,
-  lessons: Object.fromEntries(Object.entries(lessons).map(([id, l]) => [id, { ...l, at: formerSections[l.at] ?? 'intro', seen: [...new Set(l.seen.flatMap((x) => formerSections[x] ?? []))] }])),
+  lessons: Object.fromEntries(Object.entries(lessons).map(([id, l]) => [id, { ...l, at: formerSections[l?.at] ?? 'intro', seen: [...new Set(seenIn(l).flatMap((x) => formerSections[x] ?? []))] }])),
   // The questions were rewritten, so old answers no longer match them.
   answers: {},
 })
 
 /** Phase 4 put visualizations into lessons that may have been read before. A lesson that was read to the end stays read. */
 const always: SectionId[] = ['intro', 'simple', 'fundamentals', 'inside', 'deep', 'world', 'system', 'takeaways', 'check', 'next']
-export const upgradeVisuals = <T extends SavedV2>({ lessons = {}, ...rest }: T) => ({ ...rest, lessons: Object.fromEntries(Object.entries(lessons).map(([id, l]) => [id, always.every((x) => l.seen.includes(x)) && !l.seen.includes('visual') ? { ...l, seen: [...l.seen, 'visual'] } : l])) })
+export const upgradeVisuals = <T extends SavedV2>({ lessons = {}, ...rest }: T) => ({ ...rest, lessons: Object.fromEntries(Object.entries(lessons).map(([id, l]) => [id, always.every((x) => seenIn(l).includes(x)) && !seenIn(l).includes('visual') ? { ...l, seen: [...seenIn(l), 'visual'] } : l])) })
+
+/** Phase 11 gave notes a kind, folders, tags and links. Older notes keep their text and their page. */
+const emptyNote: Omit<Note, 'id' | 'created' | 'updated'> = { title: '', kind: 'quick', body: '', links: [], folder: '', tags: [], images: [] }
+export const upgradeNotes = <T extends { notes?: Partial<Note>[] }>({ notes = [], ...rest }: T) => ({ ...rest, notes: (Array.isArray(notes) ? notes : []).filter((n) => isObject(n) && typeof n.body === 'string').map((n) => ({ ...emptyNote, created: n.updated ?? 0, ...n }) as Note) })
+
+/** Text that could not be read any more. The page “Your data” gives it out as a file. */
+export const DAMAGED = 'substrate-damaged'
+function keepDamaged() {
+  try {
+    const raw = localStorage.getItem('substrate'); if (!raw) return
+    const before = localStorage.getItem(DAMAGED); if (before !== raw) localStorage.setItem(before === null ? DAMAGED : `${DAMAGED}-${Date.now()}`, raw)
+    toast('Your earlier progress could not be read. It is kept as it was, under “Your data”.')
+  } catch { /* A browser that gives no access has nothing to lose here. */ }
+}
 
 export const useStore = create<State>()(
   persist(
@@ -134,10 +170,9 @@ export const useStore = create<State>()(
           history: [{ ...item, at: Date.now() }, ...s.history.filter((h) => h.href !== item.href)].slice(0, 60),
         })),
       clearHistory: () => set({ history: [] }),
-      saveNote: ({ id = crypto.randomUUID(), body, about }) => {
+      saveNote: ({ id = crypto.randomUUID(), ...change }) => {
         set((s) => {
-          const existing = s.notes.find((n) => n.id === id)
-          const note: Note = { id, body, updated: Date.now(), about: about ?? existing?.about }
+          const now = Date.now(), note: Note = { ...emptyNote, created: now, ...s.notes.find((n) => n.id === id), ...change, id, updated: now }
           return { notes: [note, ...s.notes.filter((n) => n.id !== id)] }
         })
         return id
@@ -166,6 +201,7 @@ export const useStore = create<State>()(
           // One finished lesson starts a topic. Only the learner can say that a topic is understood.
           topics: done && !s.topics[topic] ? { ...s.topics, [topic]: 'started' } : s.topics,
         })),
+      resetLesson: (lesson) => set((s) => { const lessons = { ...s.lessons }; delete lessons[lesson]; return { lessons, answers: Object.fromEntries(Object.entries(s.answers).filter(([k]) => !k.startsWith(`${lesson}.`))) } }),
       answer: (question, option) =>
         set((s) => {
           const answers = { ...s.answers }
@@ -175,9 +211,12 @@ export const useStore = create<State>()(
         }),
       tick: (project, item, on) => set((s) => { const others = (s.projects[project] ?? []).filter((x) => x !== item); return { projects: { ...s.projects, [project]: on ? [...others, item] : others } } }),
     }),
-    { name: 'substrate', version: 4, migrate: (saved, version) => {
+    { name: 'substrate', version: 5, storage: createJSONStorage(() => mainStorage), migrate: (saved, version) => {
       const topics = version < 2 ? upgrade(saved as SavedV1) : saved
-      return upgradeVisuals((version < 3 ? upgradeLessons(topics as SavedV2) : topics) as SavedV2) as unknown as State
-    } },
+      return upgradeNotes(upgradeVisuals((version < 3 ? upgradeLessons(topics as SavedV2) : topics) as SavedV2) as { notes?: Partial<Note>[] }) as unknown as State
+    },
+    merge: (saved, now) => (isObject(saved) ? { ...now, ...readPlain(saved), sidebarOpen: saved.sidebarOpen !== false } : now),
+    // Nothing could be read at all. The app begins empty, and what was there is kept under another name before anything is written over it.
+    onRehydrateStorage: () => (_, error) => { if (error) keepDamaged() } },
   ),
 )

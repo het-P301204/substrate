@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Plus } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Navigate, useParams, useSearchParams } from 'react-router'
-import { devicesUsing, domain, formatHours, formerDomains, getDomain, glossary, labs, lessons, lessonsOf, paths, stages, stratum, subjectsIn, topicHref, topicsIn, topicsInPath, topicsOf, type Domain, type Relation, type Stage } from '@/content'
+import { devicesUsing, domain, formatHours, formerDomains, getDomain, glossary, labs, lessons, lessonsIn, lessonsOf, paths, stages, stratum, subjectsIn, topicHref, topicsIn, topicsInPath, topicsOf, type Domain, type Relation, type Stage, type Topic } from '@/content'
 import { experimentsIn, rooms } from '@/labs/experiments'
 import { relationsOf } from '@/lib/atlas'
 import { visualizations, visualSubjects } from '@/visualizations'
@@ -24,6 +24,9 @@ function Subjects({ d }: { d: Domain }) {
   const [params, setParams] = useSearchParams()
   const open = params.get('subject')
   const list = useRef<HTMLUListElement>(null)
+  const read = useStore((state) => state.lessons)
+  /** Finished lessons among the written ones. Nothing is said where none is written. */
+  const of = (topics: Topic[]) => { const own = topics.flatMap((t) => lessonsIn(t.id)); return own.length ? `, ${own.filter((l) => read[l.id]?.done).length} of ${own.length} ${own.length === 1 ? 'lesson' : 'lessons'} finished` : '' }
   const linked = useRef(open)
   useEffect(() => { if (linked.current) list.current?.querySelector('[data-open="true"]')?.scrollIntoView({ block: 'start' }) }, [])
   return (
@@ -34,13 +37,13 @@ function Subjects({ d }: { d: Domain }) {
         return (
           <li key={subject.id} data-open={isOpen}>
             <button type="button" aria-expanded={isOpen} onClick={() => setParams(isOpen ? {} : { subject: subject.id }, { replace: true, preventScrollReset: true })}>
-              <span>{subject.name}</span><small>{topics.length} topics, {formatHours(topics.reduce((sum, t) => sum + t.minutes, 0))}</small><Plus size={20} strokeWidth={1.5} aria-hidden />
+              <span>{subject.name}</span><small>{topics.length} topics, {formatHours(topics.reduce((sum, t) => sum + t.minutes, 0))}{of(topics)}</small><Plus size={20} strokeWidth={1.5} aria-hidden />
             </button>
             <AnimatePresence initial={false}>
               {isOpen && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
                   <p>{subject.summary}</p>
-                  {subject.chapters.map((chapter) => <section key={chapter.id} className={s.chapter}>{subject.chapters.length > 1 && <h3>{chapter.name}</h3>}<TopicList topics={chapter.topics} /></section>)}
+                  {subject.chapters.map((chapter) => <section key={chapter.id} className={s.chapter}>{(subject.chapters.length > 1 || of(chapter.topics)) && <h3>{chapter.name}<small>{of(chapter.topics)}</small></h3>}<TopicList topics={chapter.topics} /></section>)}
                 </motion.div>
               )}
             </AnimatePresence>

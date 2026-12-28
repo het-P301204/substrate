@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Search, Shuffle } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useNavigate } from 'react-router'
-import { devices, domain, domains, domainsIn, getLesson, lessons, sectionTitles, strata, stratum, topicsIn, type DomainId, type SectionId } from '@/content'
+import { devices, domain, domains, domainsIn, getLesson, sectionTitles, strata, stratum, topicsIn, type DomainId, type SectionId } from '@/content'
 import { usePage, timeAgo } from '@/lib/hooks'
 import { gateCircuits } from '@/lib/logic'
 import { useStore } from '@/lib/store'
+import { recommend } from '@/learning/recommend'
+import { useRecords } from '@/learning/records'
 import { readyNext } from '@/lib/topics'
 import { TopicList } from '@/components/curriculum/TopicRow'
 import { ScaleZoom } from '@/components/diagrams/ScaleZoom'
@@ -48,9 +50,8 @@ function Continue() {
   const last = latest && getLesson(latest[0])
   const lesson = latest && !latest[1].done ? last : undefined
   const at = lesson && sectionTitles[latest[1].at as SectionId] ? latest[1].at as SectionId : undefined
-  // After a finished lesson, the next one in order that is not finished yet.
-  const waiting = lessons.filter((l) => !progress[l.id]?.done)
-  const first = waiting.find((l) => last && lessons.indexOf(l) > lessons.indexOf(last)) ?? waiting[0] ?? lessons[0]
+  // The same suggestion as in My learning: it follows the path, and never jumps over something that is still needed.
+  const records = useRecords(), first = useMemo(() => recommend(records, 1)[0], [records])
   const recent = history.filter((h) => h.type !== 'lesson').slice(0, 5)
   return (
     <section className={`wrap ${s.resume}`}>
@@ -64,14 +65,15 @@ function Continue() {
           </>
         ) : (
           <>
-            <p className="muted">{latest ? `You finished ${last!.title}. Next in line` : 'A good place to begin'}</p>
-            <h2><Go to={`/learn/${first.id}`}>{first.title}</Go></h2>
-            <p className="lead">{first.summary}</p>
-            <ButtonLink variant="primary" to={`/learn/${first.id}`}>Start the lesson</ButtonLink>
+            <p className="muted">{latest ? `You finished ${last!.title}. Next for you` : 'A good place to begin'}</p>
+            <h2><Go to={first?.href ?? '/learning'}>{first?.title ?? 'Everything that is written is finished'}</Go></h2>
+            <p className="lead">{first?.why ?? 'A project of your own is a good next step.'}</p>
+            <ButtonLink variant="primary" to={first?.href ?? '/learning/portfolio'}>{first?.kind === 'lesson' ? 'Start the lesson' : first ? 'Open it' : 'Open the portfolio'}</ButtonLink>
           </>
         )}
       </div>
       <div className={s.recent}>
+        <p style={{ marginBottom: 'var(--s5)' }}><Go className="link" to="/learning">Your path, goals and revision</Go></p>
         <h3>Recently explored</h3>
         {recent.length ? (
           <ul>{recent.map((h) => <li key={h.href}><Go to={h.href}><span>{h.title}</span><time>{timeAgo(h.at)}</time></Go></li>)}</ul>

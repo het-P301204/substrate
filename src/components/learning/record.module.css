@@ -1,0 +1,7 @@
+.record { display: grid; gap: var(--s2); padding-block: var(--s4); border-block: 1px solid var(--line); max-width: 820px; }
+.record > p:first-child { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); font-size: var(--t-small); color: var(--text-2); }
+.tools { display: flex; flex-wrap: wrap; gap: var(--s1); margin-left: calc(-1 * var(--s3)); }
+.topic { display: grid; gap: var(--s2); justify-items: start; }
+.topic > p { color: var(--text-2); font-size: var(--t-small); }
+.after { max-width: 66ch; }
+.after span { color: var(--text-2); }

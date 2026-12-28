@@ -1,0 +1,11 @@
+{
+  "name": "Substrate",
+  "short_name": "Substrate",
+  "description": "A personal place to understand engineering, from electrons to intelligent machines.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [{ "src": "/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

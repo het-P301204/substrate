@@ -1,0 +1,28 @@
+.stack { display: grid; gap: var(--s5); }
+.stack > *, .gap { min-width: 0; }
+.gap { margin-top: var(--s4); }
+.text { max-width: 66ch; color: var(--text-2); }
+.small { font-size: var(--t-body); font-weight: 500; letter-spacing: 0; margin-bottom: var(--s2); }
+.found { display: grid; gap: var(--s4); padding: var(--s5); border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); }
+.found table { border-collapse: collapse; width: 100%; max-width: 520px; font-size: var(--t-small); }
+.found th, .found td { padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+.found th:first-child { text-align: left; }
+.found thead th { color: var(--text-2); }
+.ways { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s3); min-width: 0; }
+.ways label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); cursor: pointer; }
+.ways input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--violet); }
+.ways strong { display: block; font-weight: 500; }
+.ways small { display: block; color: var(--text-2); font-size: var(--t-small); max-width: 62ch; }
+.last { display: grid; gap: var(--s3); padding-left: var(--s4); border-left: 2px solid var(--violet); }
+.links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+.links a { display: inline-block; padding-block: var(--s2); }
+.state { display: flex; align-items: baseline; gap: var(--s3); }
+.state strong { font-weight: 500; }
+.state i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--amber); }
+.state i[data-on='true'] { border-color: var(--mint); background: var(--mint); }
+.save { display: grid; gap: var(--s3); }
+.progress { display: grid; gap: var(--s1); max-width: 360px; font-size: var(--t-small); }
+.progress progress { width: 100%; height: 8px; accent-color: var(--violet); }
+.list { display: grid; gap: var(--s2); color: var(--text-2); font-size: var(--t-small); }
+.list li { padding-left: var(--s4); text-indent: calc(-1 * var(--s4)); }
+.list li::before { content: '–'; display: inline-block; width: var(--s4); text-indent: 0; }

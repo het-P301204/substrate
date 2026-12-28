@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { create } from 'zustand'
 import type { StratumId } from '@/content'
+import { useLearning } from '@/learning/store'
 import { useStore, type Item } from './store'
 
 export function useMedia(query: string) {
@@ -13,7 +14,10 @@ export function useMedia(query: string) {
     () => matchMedia(query).matches,
   )
 }
-export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)')
+/** The system asks for less movement, or the learner does. */
+export function useReducedMotion() { const system = useMedia('(prefers-reduced-motion: reduce)'), own = useLearning((s) => s.preferences.motion === 'less'); return system || own }
+/** The same, outside of a component. */
+export const isStill = () => useLearning.getState().preferences.motion === 'less' || matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function useTheme(): 'dark' | 'light' {
   const choice = useStore((s) => s.theme)
@@ -23,13 +27,13 @@ export function useTheme(): 'dark' | 'light' {
 
 /** Reads design tokens for canvas, WebGL and chart code, which cannot use CSS variables. */
 export function useTokens<K extends string>(names: readonly K[]): Record<K, string> {
-  const theme = useTheme()
+  const theme = useTheme(), contrast = useLearning((s) => s.preferences.contrast)
   const read = () => {
     const style = getComputedStyle(document.documentElement)
     return Object.fromEntries(names.map((n) => [n, style.getPropertyValue(`--${n}`).trim()])) as Record<K, string>
   }
   const [tokens, setTokens] = useState(read)
-  useLayoutEffect(() => setTokens(read()), [theme])
+  useLayoutEffect(() => setTokens(read()), [theme, contrast])
   return tokens
 }
 
@@ -80,7 +84,7 @@ export function usePage(title: string, crumbs: Crumb[], item?: Item, stratum?: S
 
 /** Scrolls to something that has just opened. Opening changes the page height, and scroll stories then measure again, which would cancel a glide started too early. */
 export const glideTo = (find: () => Element | null | undefined, block: ScrollLogicalPosition) =>
-  setTimeout(() => find()?.scrollIntoView({ block, behavior: 'smooth' }), 160)
+  setTimeout(() => find()?.scrollIntoView({ block, behavior: isStill() ? 'auto' : 'smooth' }), 160)
 
 export function timeAgo(then: number) {
   const minutes = Math.round((Date.now() - then) / 60000)

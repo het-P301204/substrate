@@ -78,3 +78,8 @@ main:focus { outline: none; }
   .flow, .breathe, .spin, .ripple { animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* The same, when the learner asks for it here and not in the system. Written twice because a media query and a selector cannot share a rule. */
+[data-motion='less'] *, [data-motion='less'] *::before, [data-motion='less'] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+[data-motion='less'] :is(.flow, .breathe, .spin, .ripple) { animation: none !important; }
+[data-motion='less']::view-transition-group(*), [data-motion='less']::view-transition-old(*), [data-motion='less']::view-transition-new(*) { animation: none !important; }

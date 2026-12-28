@@ -15,6 +15,7 @@
 .intro { display: grid; gap: var(--s4); align-content: start; }
 .concepts > li { scroll-margin-top: calc(var(--header) + var(--s4)); }
 .chapter { padding-bottom: var(--s6); }
+.chapter h3 small { font-weight: 400; font-size: var(--t-small); color: var(--text-3); }
 .chapter h3 { font-size: 1rem; letter-spacing: 0; color: var(--tone); margin-bottom: var(--s3); }
 .questions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s6) var(--s6); counter-reset: q; }
 .questions li { counter-increment: q; padding-top: var(--s3); border-top: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); }

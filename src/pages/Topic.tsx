@@ -9,6 +9,7 @@ import { areaHref, areasWith, designHref, designs, handbook, handbookHref, proje
 import { usePage } from '@/lib/hooks'
 import { useStore, type TopicStatus } from '@/lib/store'
 import { StatusMark, TopicStatusMark } from '@/components/curriculum/TopicRow'
+import { TopicTools } from '@/components/learning/TopicTools'
 import { ButtonLink, Segmented } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
 import { RisingText } from '@/components/ui/TextMotion'
@@ -87,6 +88,7 @@ function Page({ t }: { t: Topic }) {
           </dl>
           <Segmented<TopicStatus | 'todo'> label={`Progress on ${t.name}`} value={progress[t.id] ?? 'todo'} onChange={(v) => setTopic(t.id, v === 'todo' ? undefined : v)}
             options={[{ value: 'todo', label: 'Not yet' }, { value: 'started', label: 'Started' }, { value: 'done', label: 'Understood' }]} />
+          <TopicTools topic={t} />
           <section>
             <h2>Learn first</h2>
             {t.prerequisites.length

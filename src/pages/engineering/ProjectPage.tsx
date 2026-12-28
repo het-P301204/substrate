@@ -9,6 +9,7 @@ import { usePage } from '@/lib/hooks'
 import { DiagramView } from '@/components/lesson/DiagramView'
 import { readLink } from '@/components/lesson/links'
 import { References } from '@/components/lesson/References'
+import { KeepProject } from '@/components/learning/KeepProject'
 import { Expand } from '@/components/ui/blocks'
 import { CodeBlock } from '@/components/ui/CodeBlock'
 import { Button, ButtonLink } from '@/components/ui/controls'
@@ -59,8 +60,9 @@ function Page({ p, summary }: { p: Project; summary: ProjectSummary }) {
       <header className={`wrap ${s.head}`}>
         <h1>{summary.title}</h1>
         <p className="lead">{p.objective}</p>
-        <div className={s.meta}><span><strong>{projectLevels[summary.level].name}</strong></span><span>{projectModes[summary.mode].name}</span><span>{summary.board}</span><span>About {summary.hours} hours</span><span>Project {summary.number} of {projects.length}</span></div>
+        <div className={s.meta}><span><strong>{projectLevels[summary.level].name}</strong></span><span>{projectModes[summary.mode].name}</span><span>{summary.board}</span><span>About {summary.hours} {summary.hours === 1 ? 'hour' : 'hours'}</span><span>Project {summary.number} of {projects.length}</span></div>
         <div className={s.buttons}>{p.bench && <OpenInLab p={p} title={summary.title} />}{experiment && <ButtonLink to={experimentHref(experiment)}>First try: {experiment.title}</ButtonLink>}</div>
+        <KeepProject id={p.id} />
         {p.virtual && <p className="muted small" style={{ maxWidth: '70ch' }}>What the lab version leaves out: {p.virtual}</p>}
       </header>
       <div className={`wrap ${s.body}`}>
@@ -85,7 +87,7 @@ function Page({ p, summary }: { p: Project; summary: ProjectSummary }) {
           <section id="tests"><h2>Tests</h2><Ticks id={p.id} group="tests" items={p.tests.map((x) => ({ text: x.do, more: `Expect: ${x.expect}` }))} /></section>
           <section id="faults"><h2>When it does not work</h2><dl className={s.papers} style={{ maxWidth: 820 }}>{p.debugging.map((x) => <div key={x.symptom}><dt>{x.symptom}</dt><dd><Rich text={x.check} /></dd></div>)}</dl></section>
           <section id="security"><h2>Security</h2><ul className={s.list}>{p.security.map((x) => <li key={x}><Rich text={x} /></li>)}</ul></section>
-          <section id="more"><h2>Going further</h2><ul className={s.list}>{p.improvements.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
+          <section id="more"><KeepProject id={p.id} /><h2 style={{ marginTop: 'var(--s5)' }}>Going further</h2><ul className={s.list}>{p.improvements.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
             <ul className={s.rows} style={{ marginTop: 'var(--s6)' }}>
               {reading.map((l) => <li key={l.id}><Go to={`/learn/${l.id}`}><strong>{l.title}</strong><span>Lesson</span></Go></li>)}
               {summary.topics.filter((t) => !lessonsIn(t).length).map(topic).map((t) => <li key={t.id}><Go to={topicHref(t)}><strong>{t.name}</strong><span>Topic</span></Go></li>)}

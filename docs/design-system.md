@@ -96,6 +96,17 @@ In scenarios, a mint square means the stage works without the internet, and a cy
 - The watch room is a page and not a control centre: no blinking, no maps, no counters that run. Numbers are counted from the events on the page.
 - An incident keeps no score. It shows what was missed, with the reasons, and the better answer.
 
+## My learning
+
+- Pages share one frame: a rail of 172 px with four groups, which becomes a line that scrolls sideways below 1100 px. The page title is of section size, because these are pages to work on, not to arrive at.
+- One thing per page has a surface: the next step on Today, the card in revision, the form that starts a path. Everything else is rows with a hairline.
+- Numbers stand in a line with their name and a note, without boxes. The note says what the number does not say ("Recorded, not estimated").
+- State has a shape and a word: ring *Not started*, half *In progress*, violet dot *Completed*, amber square *Needs revision*, mint dot *Mastered*.
+- A share is a bar 5 px high with its number beside it. Charts use `--series-1` to `--series-3`, and each has a sentence, a tooltip and a table.
+- Nothing is red for being late, and nothing celebrates. A missed week begins again as a new week. The streak is a sentence, not a flame.
+- What can be undone is done at once and offers an undo. Only what cannot be undone asks first.
+- An answer of the tutor always says where it comes from, before its first word.
+
 ## The lab
 
 - A bench has a wide work area and a column of 340 px: first the steps, then the selected part, then readings. On a phone the steps come first.

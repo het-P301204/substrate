@@ -4,6 +4,10 @@ import { useLoaderData, type LoaderFunctionArgs } from 'react-router'
 import { abbreviations, domain, getLesson, lessons, lessonsIn, loadLesson, sectionsOf, shortFormsIn, topic, topicHref, unlocks, type Lesson, type LessonSection, type LessonSummary, type Mode, type Topic } from '@/content'
 import { usePage } from '@/lib/hooks'
 import { useNoting, useStore } from '@/lib/store'
+import { LessonRecord } from '@/components/learning/LessonRecord'
+import { NextStep } from '@/components/learning/NextStep'
+import { cardsOf } from '@/learning/cards'
+import { useLearning } from '@/learning/store'
 import { Blocks } from '@/components/lesson/Blocks'
 import { Check } from '@/components/lesson/Check'
 import { Contents, useReading } from '@/components/lesson/Reading'
@@ -47,12 +51,14 @@ function Next({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
   return (
     <div className={s.next}>
       <div className={s.finish}>
-        <Button variant={done ? 'secondary' : 'primary'} onClick={() => { finishLesson(lesson.id, t.id, !done); toast(done ? 'Marked as unfinished' : 'Lesson finished') }}>
+        <Button variant={done ? 'secondary' : 'primary'} onClick={() => { finishLesson(lesson.id, t.id, !done); const { preferences, learn } = useLearning.getState(), added = !done && preferences.revision.auto ? learn(cardsOf(lesson, t.id)) : 0; toast(done ? 'Marked as unfinished' : added ? `Lesson finished. ${added} ${added === 1 ? 'card' : 'cards'} added to your revision` : 'Lesson finished') }}>
           {done && <Tick size={17} />}{done ? 'Lesson finished' : 'Finish this lesson'}
         </Button>
         <Button variant="quiet" onClick={note}><NotebookPen size={17} strokeWidth={1.75} />Write a note</Button>
-        {mine.length > 0 && <Go to={`/library/notes?note=${mine[0].id}`} className="link small">{mine.length === 1 ? 'Your note on this lesson' : `Your ${mine.length} notes on this lesson`}</Go>}
+        {mine.length > 0 && <Go to={`/learning/notes?note=${mine[0].id}`} className="link small">{mine.length === 1 ? 'Your note on this lesson' : `Your ${mine.length} notes on this lesson`}</Go>}
       </div>
+      {done && <NextStep not={lesson.id} />}
+      <LessonRecord id={lesson.id} topic={t.id} />
       <ul className={s.related}>{lesson.related.map((r) => <li key={r.to}><Go to={r.to}><strong>{r.label}</strong><span>{r.why}</span></Go></li>)}</ul>
       <div className={s.topics}>
         {t.prerequisites.length > 0 && <div><h3>This built on</h3><ul>{t.prerequisites.map((p) => <TopicLink key={p.topic} t={topic(p.topic)} why={p.why} />)}</ul></div>}
@@ -76,7 +82,7 @@ function Section({ section, lesson, summary, mode }: { section: LessonSection; l
       {section.id === 'intro' ? <Intro intro={lesson.intro} />
         : section.id === 'visual' ? <LessonVisuals lesson={lesson.id} />
         : section.id === 'takeaways' ? <ul className={s.takeaways}>{lesson.takeaways.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
-          : section.id === 'check' ? <Check lesson={lesson.id} questions={lesson.check.questions} />
+          : section.id === 'check' ? <Check lesson={lesson.id} topic={summary.topic} questions={lesson.check.questions} />
             : section.id === 'next' ? <Next lesson={lesson} summary={summary} />
               : <Blocks blocks={section.blocks} mode={mode} />}
     </section>

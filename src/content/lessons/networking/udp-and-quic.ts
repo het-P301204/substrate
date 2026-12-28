@@ -47,7 +47,7 @@ export default {
     'On a good line without loss, there is hardly any difference. The advantage grows with loss and with distance, for example in a train.',
     { type: 'code', language: 'text', title: 'What stands on the outside', code: 'UDP header, 8 bytes, complete:\nbytes 0-1   source port\nbytes 2-3   destination port\nbytes 4-5   length, header included\nbytes 6-7   checksum\n\nQUIC, short header, inside UDP:\nbyte  0     flags, most of them hidden\nbytes 1-n   connection ID of the receiver, 0 to 20 bytes\n1-4 bytes   packet number, hidden\nthe rest    frames, encrypted', notes: [
       { line: 5, text: 'Over IPv4 a sender may leave it out and write 0. Over IPv6 it is required.' },
-      { line: 9, text: 'The only thing that a router or load balancer can still use to recognise the connection.' },
+      { line: 9, text: 'It stays readable, so a load balancer can recognise the connection even after the address of the client has changed.' },
       { line: 10, text: 'Even the number of the packet is masked, so that nobody on the way can count along.' },
     ] },
   ],

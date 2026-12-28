@@ -5,6 +5,7 @@ import { systemLevels, systemPlaces, type SystemProject, type SystemProjectSumma
 import { usePage } from '@/lib/hooks'
 import { DiagramView } from '@/components/lesson/DiagramView'
 import { References } from '@/components/lesson/References'
+import { KeepProject } from '@/components/learning/KeepProject'
 import { Expand } from '@/components/ui/blocks'
 import { CodeBlock } from '@/components/ui/CodeBlock'
 import { ButtonLink } from '@/components/ui/controls'
@@ -30,8 +31,9 @@ export function ProjectView({ p, summary, all, home }: { p: AnyProject; summary:
       <header className={`wrap ${s.head}`}>
         <h1>{summary.title}</h1>
         <p className="lead">{p.objective}</p>
-        <div className={s.meta}><span><strong>{systemLevels[summary.level].name}</strong></span><span>{systemPlaces[summary.place].name}</span><span>{summary.tool}</span><span>About {summary.hours} hours</span><span>Project {summary.number} of {all.length}</span></div>
+        <div className={s.meta}><span><strong>{systemLevels[summary.level].name}</strong></span><span>{systemPlaces[summary.place].name}</span><span>{summary.tool}</span><span>About {summary.hours} {summary.hours === 1 ? 'hour' : 'hours'}</span><span>Project {summary.number} of {all.length}</span></div>
         {summary.see && <div className={s.buttons}><ButtonLink to={summary.see}>{summary.see.startsWith('/lab') ? 'Open the bench' : summary.see.startsWith('/networks/calculator') ? 'Open the calculator' : /^\/security\/(threat|crypto|soc|risk)/.test(summary.see) ? 'Open the workspace' : 'See the idea first'}</ButtonLink></div>}
+        <KeepProject id={p.id} />
       </header>
       <div className={`wrap ${s.body}`}>
         <Rail contents={contents(!!p.architecture)} />
@@ -51,7 +53,7 @@ export function ProjectView({ p, summary, all, home }: { p: AnyProject; summary:
           <section id="tests"><h2>Tests</h2><Ticks id={p.id} group="tests" items={p.tests.map((x) => ({ text: x.do, more: `Expect: ${x.expect}` }))} /></section>
           <section id="result"><h2>What you have now</h2><p style={{ maxWidth: '72ch' }}><Rich text={p.result} /></p>{p.report && <><h3 style={{ marginBlock: 'var(--s5) var(--s3)', fontSize: '1.1rem' }}>What belongs into the report</h3><ol className={s.list}>{p.report.map((x) => <li key={x}><Rich text={x} /></li>)}</ol></>}</section>
           <section id="real"><h2>What the real thing does differently</h2><ul className={s.list}>{p.real.map((x) => <li key={x}><Rich text={x} /></li>)}</ul></section>
-          <section id="more"><h2>Going further</h2><ul className={s.list}>{p.improvements.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
+          <section id="more"><KeepProject id={p.id} /><h2 style={{ marginTop: 'var(--s5)' }}>Going further</h2><ul className={s.list}>{p.improvements.map((x) => <li key={x}><Rich text={x} /></li>)}</ul>
             <ul className={s.rows} style={{ marginTop: 'var(--s6)' }}>
               {summary.topics.flatMap((t) => lessonsIn(t)).map((l) => <li key={l.id}><Go to={`/learn/${l.id}`}><strong>{l.title}</strong><span>Lesson</span></Go></li>)}
               {summary.topics.filter((t) => !lessonsIn(t).length).map(topic).map((t) => <li key={t.id}><Go to={topicHref(t)}><strong>{t.name}</strong><span>Topic</span></Go></li>)}

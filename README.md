@@ -1,9 +1,9 @@
 # Substrate
 
 A personal, interactive way to learn how technology works, from moving charge to thinking machines.
-For one learner, on one computer. No accounts, no server, no tracking.
+For one learner, on one computer. No accounts, no server, no tracking. It remembers what you read, try and build, in this browser only.
 
-**Status:** Phases 1 to 10 complete: interface, curriculum, lesson engine, visualization engine, device explorer, Engineering Lab, hardware engineering, computers and systems, networks and internet, and security. 164 lessons, 132 visualizations, 33 devices, 9 scenarios, 26 case studies, 117 lab experiments, 85 projects, 67 handbook pages, 8 design exercises, 71 comparison tables, 83 explained tools, 53 protocols, 9 faults to find, 9 incidents and 11 known flaws are written. The rest of the curriculum is planned.
+**Status:** Phases 1 to 11 complete: interface, curriculum, lesson engine, visualization engine, device explorer, Engineering Lab, hardware engineering, computers and systems, networks and internet, security, and personal learning. 164 lessons, 132 visualizations, 33 devices, 9 scenarios, 26 case studies, 117 lab experiments, 85 projects, 67 handbook pages, 8 design exercises, 71 comparison tables, 83 explained tools, 53 protocols, 9 faults to find, 9 incidents, 11 known flaws and 565 further questions are written. The rest of the curriculum is planned.
 **Started:** December 2026
 
 ## Run it
@@ -32,6 +32,7 @@ src/
   components/shell     Sidebar, header, search palette, quick note
   components/lesson    Lesson blocks: diagrams, walkthroughs, formulas, comparisons, questions, visuals
   components/curriculum  Topic lists, filters and status marks
+  components/learning  Parts of My learning, and what lessons, topics and projects show of it
   components/diagrams  Scroll stories, wave field, charts, the 3D stage
   illustrations/ Line drawings of devices, domains and gates
   three/         3D scenes, each loaded only when needed
@@ -40,6 +41,8 @@ src/
   systems/       Computers and systems: areas, projects, comparison tables, tools and references. Typed data.
   networks/      Networks and internet: areas, protocols, tables, tools, faults, projects and references. Typed data.
   security/      Security: areas, tables, toolkit, flaws, incidents, cases, projects, and the engines of the workspaces. Typed data and tested functions.
+  learning/      My learning: progress, paths, revision, goals, skills, assessments, portfolio, analytics, backup and the optional tutor. Functions without components, tested.
+  offline/       The service worker of the production build, and what it keeps.
   labs/          The Engineering Lab: simulation engines, benches and experiments. Also the six quick instruments.
   pages/         One file per route
   styles/        Design tokens and global rules
@@ -206,6 +209,48 @@ A fourth way through the curriculum, at `/security`: from silicon to a whole com
 
 `security.test.ts` checks links, sources, licences, incidents, cases, projects, the workspaces, all twenty experiments of the plan, reserved addresses, and that nothing looks like a real key.
 
+## My learning
+
+At `/learning`: what to do next, and a record of what was done. Everything is optional, and nothing leaves the browser unless the learner sets up a tutor that needs it.
+
+| Page | What it does |
+|---|---|
+| Today | The next step with its reason, path, revision, goals, projects, dates, recent activity, totals. Its parts can be hidden |
+| Paths | Fifteen predefined paths (`tracks.ts`) and eighteen that answer one question, copied into a personal path that can be changed freely. Milestones, dates, pause, difficulty, gaps |
+| Knowledge graph | All 306 topics and what they build on, by path, domain, level or topic, with the learner's state on each |
+| Tutor | Answers from the lessons without artificial intelligence. Optionally Claude, or a model on this computer (Ollama, LM Studio) |
+| Revision | Cards from lessons, glossary and the learner, with intervals after the idea of SM-2 |
+| Assessments | Eleven kinds of questions about a topic, chapter, domain or path, for practice or with a clock |
+| Notes | Markdown with formulas, code, diagrams and pictures, in folders, with tags and links in both directions |
+| Goals, Calendar | Aims counted from the records. Planned sessions next to what follows from goals, paths and revision. Export as `.ics` |
+| Skills, Portfolio | 32 skills, each with the proof it rests on. Projects in eleven categories, with export |
+| Analytics, Achievements | Charts with their tables, six reports, thirteen marks, and a timeline |
+| Preferences, Your data | Everything adjustable. Copies, export, deletion, offline use |
+
+**Who keeps what.** Every fact has one home, and whatever can be worked out is worked out each time.
+
+| Home | What |
+|---|---|
+| `substrate` (`lib/store.ts`) | Lesson progress, topics, answers, ticks on projects, bookmarks, notes, history, theme |
+| `substrate-learning` (`learning/store.ts`) | Profile, preferences, paths, goals, sessions, recorded time, cards, attempts, evidence of skills, portfolio, searches |
+| `substrate-lab`, `substrate-security` | Experiments and saved benches, the security workspaces |
+| IndexedDB `substrate-files` | Pictures |
+| `substrate-tutor` | Settings of the tutor, and its key only if the learner asks for it. Never part of a copy |
+
+Progress, mastery, skill levels, achievements, the timeline and all charts are functions of these records (`progress.ts`, `skills.ts`, `history.ts`), read through `useRecords()`.
+
+- **Finished is not mastered.** Mastered asks for right answers on different days, or for cards known over three weeks. A guess never counts.
+- **Recommendations** (`recommend.ts`) never point past an open prerequisite, unless the learner skipped it. Each says why.
+- **A skill** is never set by hand. "Demonstrated" needs a finished project that shows something: words about the result, a picture or a link.
+- **Time** counts only while the page is in front and somebody is active. Everything else is called an estimate.
+- **A question** is written in `learning/questions/bank/<domain>.ts`. The checks of the lessons join them on their own. `bank.test.ts` checks their form.
+- **When the browser is full,** changes wait in one queue, a notice says so, and nothing is claimed to be saved. Data that cannot be read is put aside as `substrate-damaged`.
+- **Two windows** are joined entry by entry against the last state both knew (`tabs.ts`).
+- **From storage or a file** nothing gets in without `read.ts` or `readMain` in `backup.ts`.
+- **A new version of the data** gets a number in its store and a step in `migrate`.
+- **The tutor** knows its providers through one interface (`tutor/types.ts`). Links in an answer are checked against the pages that exist.
+- **Offline** works in the production build only (`npm run build`, `npm run preview`): what was opened, or all lessons after one click on Your data. A server must answer unknown addresses with `index.html`.
+
 ## The Engineering Lab
 
 Thirteen laboratories at `/lab`, 117 experiments, and an open bench in each. Everything is in `src/labs/`. The engines are plain TypeScript without React, so they can be tested alone.
@@ -268,4 +313,7 @@ Each lesson's text is its own file and loads only when it is opened, so hundreds
 - The numbers in risk exercises and threat models put things in an order. They measure nothing.
 - Lab models are simplified, and each one says how. The microcontroller lab is not a full Arduino or ESP32.
 
-Notes, bookmarks and progress live in this browser's local storage under the key `substrate`, lab work under `substrate-lab`, and the security workspaces under `substrate-security`. Clearing site data removes all three.
+- The times of revision come from a rule, not from a measurement of memory. The tutor with Claude or a local model was tested with made-up answers only, never with a real provider.
+- Reminders come only while the app is open.
+
+Everything the learner does lives in this browser: see "Who keeps what" above. Clearing site data removes it, so save a copy on the page Your data now and then.

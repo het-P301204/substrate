@@ -7,6 +7,13 @@ import './styles/base.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
+import { startPreferences } from './learning/apply'
+import { startTabs } from './learning/tabs'
+import { startOffline } from './offline/offline'
 import { router } from './router'
+
+startPreferences()
+startTabs()
+startOffline()
 
 createRoot(document.getElementById('root')!).render(<StrictMode><RouterProvider router={router} /></StrictMode>)

@@ -1,0 +1,4 @@
+.notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); padding: var(--s3) var(--gutter); border-block: 1px solid var(--rose); background: color-mix(in srgb, var(--rose) 12%, var(--bg)); font-size: var(--t-small); }
+.notice p { flex: 1 1 320px; max-width: 80ch; }
+.notice > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); }
+@media print { .notice { display: none; } }

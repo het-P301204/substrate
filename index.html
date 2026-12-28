@@ -4,14 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0b1020" />
     <meta name="description" content="A personal place to understand engineering, from electrons to intelligent machines." />
     <title>Substrate</title>
     <script>
-      // Runs before first paint so the saved theme never flashes.
+      // Runs before first paint so the saved theme and text size never flash.
       try {
         const saved = JSON.parse(localStorage.getItem('substrate') || '{}').state?.theme ?? 'dark'
         const light = saved === 'light' || (saved === 'system' && matchMedia('(prefers-color-scheme: light)').matches)
         document.documentElement.dataset.theme = light ? 'light' : 'dark'
+        const wish = JSON.parse(localStorage.getItem('substrate-learning') || '{}').state?.preferences ?? {}
+        for (const key of ['density', 'contrast', 'motion']) if (typeof wish[key] === 'string') document.documentElement.dataset[key] = wish[key]
+        if (wish.text === 1.125 || wish.text === 1.25) document.documentElement.style.fontSize = `${wish.text * 100}%`
       } catch {}
     </script>
   </head>

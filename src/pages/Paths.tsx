@@ -103,6 +103,7 @@ export function Component() {
         <div>
           <h2>{path.name}</h2>
           <p className="lead">{path.promise}</p>
+          <p style={{ marginTop: 'var(--s4)' }}><Go className="link" to={`/learning/tracks/${path.id}`}>Follow it in My learning, with its experiments, dates and your own order</Go></p>
           <div className={s.summary}>
             <Meter label={path.name} steps={path.modules.map((m) => moduleStatus(m.topics, progress) ?? 'todo')} />
             <p className="small muted">{left === total ? `About ${formatHours(total)} in all` : left ? `About ${formatHours(left)} left of ${formatHours(total)}` : 'Complete'}. {all.length} topics, {low === high ? levels[low].name.toLowerCase() : `from ${levels[low].name.toLowerCase()} to ${levels[high].name.toLowerCase()}`}.</p>

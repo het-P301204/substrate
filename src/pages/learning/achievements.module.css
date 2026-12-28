@@ -1,0 +1,17 @@
+.mark { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding-block: var(--s3); min-height: 60px; }
+.mark > i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--text-3); }
+.mark[data-reached] > i { background: var(--mint); border-color: var(--mint); }
+.mark strong { display: block; font-weight: 500; }
+.mark div span, .mark time, .count { color: var(--text-2); font-size: var(--t-small); }
+.count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.timeline { display: grid; gap: var(--s5); justify-items: start; }
+.timeline > * { width: 100%; }
+.timeline > button { width: auto; }
+.filters { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: var(--s4); align-items: start; }
+.month h3 { font-size: var(--t-body); font-weight: 550; letter-spacing: 0; margin-bottom: var(--s2); }
+.event { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s3); align-items: baseline; padding-block: var(--s3); min-height: 48px; }
+.event time { color: var(--text-3); font-size: var(--t-small); }
+.event strong { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.event div span { color: var(--text-2); font-size: var(--t-small); }
+.event:hover strong { color: var(--violet); }
+@media (max-width: 560px) { .filters { grid-template-columns: minmax(0, 1fr); } .mark { grid-template-columns: 10px minmax(0, 1fr); } .mark > :last-child { grid-column: 2; } .event { grid-template-columns: 52px minmax(0, 1fr); } }

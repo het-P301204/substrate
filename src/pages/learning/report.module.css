@@ -1,0 +1,39 @@
+.report { max-width: 920px; }
+.tools { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.turn { display: flex; flex-wrap: wrap; gap: var(--s2); margin: calc(-1 * var(--s4)) 0 var(--s4) calc(-1 * var(--s4)); }
+.intro { font-size: var(--t-lead); line-height: 1.55; max-width: 62ch; }
+.section { padding-top: var(--s6); display: grid; gap: var(--s4); }
+.section > * { min-width: 0; }
+.section h2 { font: 500 var(--t-title) / 1.3 var(--font-ui); letter-spacing: -0.012em; overflow-wrap: anywhere; }
+.text { color: var(--text-2); max-width: var(--measure); white-space: pre-line; overflow-wrap: anywhere; }
+.text strong { color: var(--text); font-weight: 550; }
+.list li { padding-block: var(--s2); border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.list a:hover { color: var(--violet); }
+.scroll { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
+.table :is(th, td) { text-align: left; font-weight: 400; padding: var(--s2) var(--s4) var(--s2) 0; vertical-align: top; min-width: 76px; }
+.table thead th { color: var(--text-3); }
+.table tbody th { min-width: 130px; }
+.table td { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.table td[data-number] { color: var(--text); }
+.table tbody tr { border-top: 1px solid var(--line); }
+.end { margin-block: var(--s6); color: var(--text-3); font-size: var(--t-small); }
+.files, .links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); }
+.links li { min-height: 40px; display: flex; align-items: center; }
+.others { font: 500 var(--t-body) / 1.4 var(--font-ui); letter-spacing: 0; margin: var(--s5) 0 var(--s2); }
+
+/* On paper only the report is left: no sidebar, no header, no buttons. The rule holds only while a report is open. */
+@media print {
+  @page { margin: 16mm; }
+  .tools, .turn { display: none !important; }
+  .report { max-width: none; }
+  .intro, .text, .table td { color: var(--text); }
+  .section { break-inside: auto; padding-top: var(--s5); }
+  .section h2 { break-after: avoid; }
+  .table tr, .list li { break-inside: avoid; }
+  .table thead { display: table-header-group; }
+  .scroll { overflow: visible; }
+  .table :is(th, td) { min-width: 0; }
+  :global(body):has(.report) :global(aside), :global(body):has(.report) :global(div):has(> :global(main)) > :global(header) { display: none; }
+  :global(body):has(.report) :global(div):has(> :global(main)) { margin: 0; }
+}

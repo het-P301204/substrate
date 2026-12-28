@@ -4,7 +4,7 @@
 ## Project
 
 **Type:** Development  
-**Status:** Active. Phases 1 (interface), 2 (curriculum), 3 (lesson engine), 4 (visualization engine; built after 6), 5 (device explorer: 33 devices, now 9 scenarios and 20 case studies), 6 (Engineering Lab: now 13 labs, 117 experiments), 7 (hardware engineering: 20 projects, 67 handbook entries, 8 design exercises), 8 (computers and systems: 15 projects, RISC-V bench, 12 tables, 19 tools), 9 (networks and internet: 22 projects, 53 protocols, 27 tables, 18 tools, 9 faults, address calculator) and 10 (security: 28 projects, 32 tables, 46 tools, 11 flaws, 9 incidents, 6 case studies, four workspaces) done. In all 164 lessons and 132 visualizations. Phase 11 needs explicit instruction  
+**Status:** Active. Phases 1 (interface), 2 (curriculum), 3 (lesson engine), 4 (visualization engine; built after 6), 5 (device explorer: 33 devices, now 9 scenarios and 20 case studies), 6 (Engineering Lab: now 13 labs, 117 experiments), 7 (hardware engineering: 20 projects, 67 handbook entries, 8 design exercises), 8 (computers and systems: 15 projects, RISC-V bench, 12 tables, 19 tools), 9 (networks and internet: 22 projects, 53 protocols, 27 tables, 18 tools, 9 faults, address calculator), 10 (security: 28 projects, 32 tables, 46 tools, 11 flaws, 9 incidents, 6 case studies, four workspaces) and 11 (personal learning at `/learning`: 15 paths, knowledge graph, revision, 565 questions, notes, goals, calendar, 32 skills, portfolio, analytics, optional tutor, backup, offline) done. In all 164 lessons and 132 visualizations. Phase 12 needs explicit instruction  
 
 ## Project-Specific Rules
 
@@ -26,7 +26,10 @@
 - Real cryptography goes through the Web Crypto API (`src/security/crypto.ts`). The small implementations for drawings and the lab are tested against published examples, and are never used for anything else.
 - Commands shown to the learner only look. Anything that changes a system belongs in a virtual machine that can be thrown away, and says so.
 - Project code is compiled before it is published, and `checked` says exactly what was done. Never claim a test on real hardware. Values of real parts come from a datasheet that was opened, and carry its source.
-- One learner: no accounts, social features, points, streaks or rankings.
+- One learner: no accounts, social features, points or rankings. The user asked in Phase 11 for a revision streak and a few achievements: they stay quiet, never ask for a daily visit, and nothing is lost by a break.
+- My learning (`src/learning/`): every fact has one home, listed in `README.md`. What can be worked out is never stored. Read through `useRecords()`. Anything from storage or a file passes `read.ts`. A change to stored data needs a new version and a migration.
+- Finishing is not mastering, a guess never counts, and a skill is never set by hand. Recorded time and estimates are never mixed. Recommendations respect prerequisites and say why.
+- The tutor stays optional. No key in the code, in a copy, in an error or in a log. Its answers are labelled, and links are checked. For code that calls Claude, read the current documentation first.
 - Before finishing: `npm test`, `npm run typecheck`, `npm run build`.
 
 ## Notes

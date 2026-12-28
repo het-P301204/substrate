@@ -32,3 +32,9 @@
   .results { grid-template-columns: 1fr; height: min(60dvh, 480px); }
   .preview { display: none; }
 }
+.past { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s5) 0; color: var(--text-3); overflow-x: auto; scrollbar-width: none; }
+.past button { white-space: nowrap; font-size: var(--t-small); color: var(--text-2); padding: 5px var(--s2); border-radius: var(--r-xs); }
+.past > button:not([aria-label]):hover { color: var(--text); background: var(--hover); }
+.near { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); font-size: var(--t-small); }
+.near span { width: 100%; color: var(--text-3); font-size: var(--t-micro); }
+.page .past { padding-inline: 0; }

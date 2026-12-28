@@ -1,0 +1,58 @@
+.ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s4); counter-reset: step; }
+.ladder li { border-top: 2px solid var(--line-strong); padding-top: var(--s2); font-size: var(--t-small); }
+.ladder li:last-child { border-color: var(--mint); }
+.ladder strong { display: block; font-weight: 550; }
+.ladder span { color: var(--text-2); }
+
+.groups > li { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(0, 2fr) minmax(0, 1.4fr); gap: var(--s4); align-items: center; min-height: 48px; border-top: 1px solid var(--line); }
+.groups > li:last-child { border-bottom: 1px solid var(--line); }
+.groups a { min-height: 40px; display: inline-flex; align-items: center; }
+.groups a:hover { color: var(--violet); }
+.groups span { color: var(--text-2); font-size: var(--t-small); }
+.marks { display: flex; gap: var(--s4); flex-wrap: wrap; }
+
+/* Four small steps. Filled ones are reached, and the word stands beside or below them. */
+.steps { display: inline-flex; gap: 3px; align-items: flex-end; }
+.steps i { width: 6px; border-radius: 2px; background: var(--line-strong); }
+.steps i:nth-child(1) { height: 6px; }
+.steps i:nth-child(2) { height: 9px; }
+.steps i:nth-child(3) { height: 12px; }
+.steps i:nth-child(4) { height: 15px; }
+.steps i[data-on='true'] { background: var(--violet); }
+.steps[data-level='demonstrated'] i { background: var(--mint); }
+
+.skill { border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header) + var(--s4)); }
+.skill:last-child { border-bottom: 1px solid var(--line); }
+.skill > summary { display: flex; align-items: center; gap: var(--s4); min-height: 60px; padding-block: var(--s3); cursor: pointer; list-style: none; }
+.skill > summary::-webkit-details-marker { display: none; }
+.skill > summary > div { flex: 1; min-width: 0; }
+.skill > summary strong { display: block; font-weight: 500; }
+.skill > summary:hover strong { color: var(--violet); }
+.skill > summary span { color: var(--text-2); font-size: var(--t-small); }
+.level { display: inline-flex; align-items: center; gap: var(--s3); text-align: right; }
+.skill > summary > svg { flex: none; color: var(--text-3); transition: rotate var(--d-quick) var(--ease-out); }
+.skill[open] > summary > svg { rotate: 45deg; }
+.body { display: grid; gap: var(--s5); padding: var(--s2) 0 var(--s6); }
+.next { border-left: 2px solid var(--violet); padding-left: var(--s4); }
+.next[data-level='demonstrated'] { border-color: var(--mint); }
+.proof { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s5) var(--s6); }
+.proof h3 { font-size: var(--t-small); color: var(--text-2); font-weight: 500; margin-bottom: var(--s1); }
+.proof li { display: flex; align-items: center; gap: var(--s2); min-height: 40px; font-size: var(--t-small); }
+.proof li svg { flex: none; color: var(--mint); }
+.proof li > i { flex: none; width: 15px; height: 15px; border: 1.5px solid var(--line-strong); border-radius: 50%; }
+.proof li a { overflow-wrap: anywhere; }
+.proof p { font-size: var(--t-small); color: var(--text-2); }
+.evidence li { display: flex; align-items: flex-start; gap: var(--s3); border-top: 1px solid var(--line); padding-block: var(--s3); }
+.evidence li:last-child { border-bottom: 1px solid var(--line); }
+.evidence li > div { flex: 1; min-width: 0; }
+.evidence p { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 68ch; }
+.evidence span { color: var(--text-2); font-size: var(--t-small); }
+
+@media (max-width: 760px) {
+  .ladder { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .ladder li { border-top: 0; border-left: 2px solid var(--line-strong); padding: 0 0 0 var(--s3); }
+  .groups > li { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: var(--s2) var(--s3); }
+  .skill > summary { flex-wrap: wrap; gap: var(--s1) var(--s3); }
+  .skill > summary > div { flex-basis: calc(100% - 40px); }
+  .level { order: 3; text-align: left; }
+}

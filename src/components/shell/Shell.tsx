@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Bookmark, BookOpen, Boxes, ChartNetwork, CircuitBoard, Cpu, Network, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass, ShieldCheck } from 'lucide-react'
+import { Bookmark, BookOpen, Boxes, ChartNetwork, CircuitBoard, Cpu, Network, FlaskConical, House, Menu, Monitor, Moon, NotebookPen, PanelLeft, Route, Search, Sun, Waypoints, Compass, ShieldCheck, GraduationCap } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { strata } from '@/content'
-import { usePageState, useTheme } from '@/lib/hooks'
+import { useReminders } from '@/learning/reminders'
+import { useStudyTime } from '@/learning/time'
+import { isStill, usePageState, useReducedMotion, useTheme } from '@/lib/hooks'
 import { useNoting, useStore, type ThemeChoice } from '@/lib/store'
+import { useUnsaved } from '@/labs/persistence/storage'
+import { UnsavedNotice } from './UnsavedNotice'
+import { OfflineMark } from '@/offline/OfflineMark'
 import { Dialog, Toasts, toast } from '../ui/blocks'
 import { Button, IconButton } from '../ui/controls'
 import { Go } from '../ui/Go'
@@ -15,6 +20,7 @@ import s from './shell.module.css'
 const nav = [
   { to: '/', label: 'Home', icon: House },
   { to: '/explore', label: 'Explore', icon: Compass },
+  { to: '/learning', label: 'My learning', icon: GraduationCap },
   { to: '/paths', label: 'Learning paths', icon: Route },
   { to: '/engineering', label: 'Hardware engineering', icon: CircuitBoard },
   { to: '/systems', label: 'Computers and systems', icon: Cpu },
@@ -26,6 +32,9 @@ const nav = [
   { to: '/atlas', label: 'Technology atlas', icon: Waypoints },
   { to: '/library', label: 'Library', icon: BookOpen },
 ]
+
+/** The browser took the last change. Otherwise the notice under the header says what is wrong. */
+const isSafe = () => !useUnsaved.getState().names.includes('substrate')
 
 const themes: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
   { value: 'dark', label: 'Dark theme', icon: Moon },
@@ -113,7 +122,7 @@ function QuickNote({ open, onClose }: { open: boolean; onClose: () => void }) {
     const id = saveNote({ body: body.trim(), about: item })
     setBody('')
     onClose()
-    toast('Note saved', { label: 'Open it', run: () => navigate(`/library/notes?note=${id}`, { viewTransition: true }) })
+    toast(isSafe() ? 'Note saved' : 'This note is only in this window', { label: 'Open it', run: () => navigate(`/learning/notes?note=${id}`, { viewTransition: true }) })
   }
   return (
     <Dialog title={item ? `Note on ${item.title}` : 'New note'} open={open} onClose={onClose}>
@@ -155,13 +164,14 @@ function Header({ onMenu }: { onMenu: () => void }) {
         </ol>
       </nav>
       <div className={s.tools}>
+        <OfflineMark />
         <div id="header-tools" className={s.slot} />
         <button type="button" className={s.searchButton} onClick={openPalette} aria-label="Search" aria-keyshortcuts="Control+K">
           <Search size={17} strokeWidth={1.75} aria-hidden /><span>Search anything</span><kbd>Ctrl K</kbd>
         </button>
         <IconButton label="Write a note" onClick={writeNote}><NotebookPen size={18} strokeWidth={1.6} /></IconButton>
         {item && (
-          <IconButton label={saved ? 'Remove from library' : 'Save to library'} aria-pressed={saved} onClick={() => { toggleBookmark(item); toast(saved ? 'Removed from library' : 'Saved to library') }}>
+          <IconButton label={saved ? 'Remove from library' : 'Save to library'} aria-pressed={saved} onClick={() => { toggleBookmark(item); if (isSafe()) toast(saved ? 'Removed from library' : 'Saved to library') }}>
             <Bookmark size={18} strokeWidth={1.6} />
           </IconButton>
         )}
@@ -173,7 +183,9 @@ function Header({ onMenu }: { onMenu: () => void }) {
 
 export function Shell() {
   const { sidebarOpen, toggleSidebar } = useStore()
-  const theme = useTheme()
+  const theme = useTheme(), still = useReducedMotion()
+  useStudyTime()
+  useReminders()
   const [menu, setMenu] = useState(false)
   const main = useRef<HTMLElement>(null)
   const { pathname, hash } = useLocation()
@@ -186,17 +198,18 @@ export function Shell() {
     else main.current?.focus({ preventScroll: true })
   }, [pathname])
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' })
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: isStill() ? 'auto' : 'smooth' })
   }, [hash, pathname])
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={still ? 'always' : 'user'}>
       <div className={s.layout} data-open={sidebarOpen}>
         <a href="#main" className={s.skip} onClick={(e) => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
         <aside className={s.sidebar}><SidebarContent id="side" onToggle={toggleSidebar} /></aside>
         <Drawer open={menu} onClose={() => setMenu(false)} />
         <div className={s.body}>
           <Header onMenu={() => setMenu(true)} />
+          <UnsavedNotice />
           <main ref={main} id="main" className={s.main} tabIndex={-1}><Outlet /></main>
         </div>
         <CommandPalette />

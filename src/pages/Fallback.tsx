@@ -21,11 +21,20 @@ export function Broken() {
   const error = useRouteError()
   const { pathname } = useLocation(), [, lab, experiment] = pathname.match(/^\/lab\/([^/]+)\/([^/]+)/) ?? []
   const restart = useLab((x) => x.restart)
-  usePage('Something broke', [{ label: 'Something broke' }])
+  // Without a connection, a page that was never opened or saved has no files here. Nothing is broken then.
+  const missing = error instanceof Error && /preload CSS|dynamically imported module|Importing a module|Failed to fetch/i.test(error.message), away = missing && !navigator.onLine
+  usePage(away ? 'Not saved here' : 'Something broke', [{ label: away ? 'Not saved here' : 'Something broke' }])
+  if (away) return (
+    <div className="wrap">
+      <Empty title="This page is not saved on this device" action={<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><Button variant="primary" onClick={() => location.reload()}>Try again</Button><ButtonLink to="/learning/data">What works without a connection</ButtonLink></div>}>
+        You are offline, and this page has not been opened since the last update. Your notes and progress are here. With a connection, “Your data” can save all lessons for times like this.
+      </Empty>
+    </div>
+  )
   return (
     <div className="wrap">
       <Empty title="This page could not be shown" action={<div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><Button variant="primary" onClick={() => location.reload()}>Reload the page</Button>{experiment && <Button onClick={() => { restart(runKey(lab, experiment)); location.reload() }}>Start this bench again</Button>}</div>}>
-        Your notes and progress are safe in this browser. {experiment && 'If reloading does not help, start this bench again. That clears the unfinished work on it, and leaves your saved copies alone. '}{error instanceof Error && <code>{error.message}</code>}
+        {missing ? 'Part of the app could not be loaded. After an update, reloading usually helps. ' : 'Your notes and progress are safe in this browser. '}{experiment && 'If reloading does not help, start this bench again. That clears the unfinished work on it, and leaves your saved copies alone. '}{error instanceof Error && <code>{error.message}</code>}
       </Empty>
     </div>
   )

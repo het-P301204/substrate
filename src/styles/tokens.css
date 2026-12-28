@@ -126,3 +126,8 @@
 [data-tone='code'] { --tone: var(--blue); }
 [data-tone='connection'] { --tone: var(--cyan); }
 [data-tone='machines'] { --tone: var(--mint); }
+
+/* Preferences of the learner, set on <html> by src/learning/apply.ts. Text size is the font size of <html>, because all type is in rem. */
+[data-density='compact'] { --s4: 12px; --s5: 18px; --s6: 24px; --s7: 34px; --s8: 50px; --s9: 80px; --s10: 112px; }
+[data-contrast='more'] { --text: #ffffff; --text-2: #cbd4e3; --text-3: #b4c0d3; --line: #9ca9bf66; --line-strong: #b4c0d3b3; }
+[data-contrast='more'][data-theme='light'] { --text: #000000; --text-2: #2b3547; --text-3: #3a465c; --line: #1c274859; --line-strong: #1c2748a6; }

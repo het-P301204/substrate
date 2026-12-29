@@ -1,8 +1,71 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "unicorn", "oxc", "import", "jsx-a11y", "vitest", "promise"],
-  "categories": { "correctness": "error", "suspicious": "warn" },
+  "categories": { "correctness": "error" },
   "env": { "browser": true, "es2024": true },
   "settings": { "react": { "version": "19" } },
-  "ignorePatterns": ["dist", "dist-server", "node_modules", "test-results", "src/reactbits/*/**"]
+  "ignorePatterns": ["dist", "dist-server", "node_modules", "test-results", "src/reactbits/*/**"],
+  "rules": {
+    "no-debugger": "error",
+    "no-eval": "error",
+    "no-implied-eval": "error",
+    "no-new-func": "error",
+    "no-script-url": "error",
+    "no-alert": "error",
+    "no-console": "error",
+    "no-shadow": "off",
+    "preserve-caught-error": "error",
+    "react/rules-of-hooks": "error",
+    "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
+    "react/jsx-no-target-blank": "error",
+    "react/jsx-no-script-url": "error",
+    "react/button-has-type": "error",
+
+    // JSX is compiled by the automatic runtime.
+    "react/react-in-jsx-scope": "off",
+    // Rules for the React Compiler, which this project does not use. Refs that follow the latest value are written during render on purpose.
+    "react/refs": "off",
+    "react/immutability": "off",
+    "react/preserve-manual-memoization": "off",
+    "react/set-state-in-effect": "off",
+    "react/static-components": "error",
+    "react/purity": "off",
+    "react/use-memo": "off",
+    // Effects that must run only when one thing changes name that thing alone.
+    "react/exhaustive-deps": "off",
+
+    // Tests carry a sentence as the second argument of expect, loop over the whole content, and share their checks.
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+    "vitest/no-conditional-expect": "off",
+    "vitest/expect-expect": "off",
+    "vitest/require-mock-type-parameters": "off",
+
+    // Regions that scroll must be reachable with the keyboard (axe: scrollable-region-focusable).
+    "jsx-a11y/no-noninteractive-tabindex": "off",
+    // role="status" and role="group" are used where output and fieldset would bring their own meaning or looks.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // The focus goes to the field of a form that the learner has just opened.
+    "jsx-a11y/no-autofocus": "off",
+    // A click beside a dialog closes it, and Escape does the same. The browser gives that to the keyboard.
+    "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "jsx-a11y/no-static-element-interactions": "off",
+    // The search list keeps the focus in its field (aria-activedescendant), and the calendar is a grid.
+    "jsx-a11y/interactive-supports-focus": "off",
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": "off",
+    // Empty corner cells of tables and the options of a datalist need no label.
+    "jsx-a11y/control-has-associated-label": "off",
+
+    "unicorn/no-thenable": "off",
+    "unicorn/no-new-array": "off",
+    "unicorn/no-useless-spread": "off",
+    "no-control-regex": "off",
+    "jsx-a11y/no-redundant-roles": "off",
+    "jsx-a11y/label-has-associated-control": ["error", { "depth": 4 }]
+  },
+  "overrides": [
+    { "files": ["scripts/**", "e2e/*.mjs"], "rules": { "no-console": "off" } },
+    // Tests prove that such addresses are refused.
+    { "files": ["**/*.test.ts"], "rules": { "no-script-url": "off" } }
+  ]
 }

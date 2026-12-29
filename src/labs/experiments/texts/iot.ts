@@ -111,7 +111,7 @@ export default [
     simplified: 'The light of the lamp does not reach the sensor. In a real garden it would, and the rule would switch the lamp off again. Two different limits for on and off help, or a sensor that faces away.',
     challenges: [
       { text: 'Add a second lamp that listens to the same topic. Do you need another rule?', hint: 'The lamp needs a microcontroller beside it. It can share the one that is there.', when: (r, c) => has(c.board, 'lamp', 2) && c.board.items.filter((i) => i.kind === 'lamp').every((i) => r.acts[i.id] === 'on') },
-      { text: 'Let the rule react to motion instead of light, with a motion sensor on DEV1.', hint: 'The rule compares with “exactly”, and the value is on.', when: (r, c) => has(c.board, 'motion') && /motion$/.test(value(c.board, 'RULE1', 'filter')) && r.acts.LAMP1 === 'on' && r.events.some((e) => e.kind === 'rule' && !!e.topic?.endsWith('/motion') && e.text.includes('It sends')) },
+      { text: 'Let the rule react to motion instead of light, with a motion sensor on DEV1.', hint: 'The rule compares with “exactly”, and the value is on.', when: (r, c) => has(c.board, 'motion') && value(c.board, 'RULE1', 'filter').endsWith('motion') && r.acts.LAMP1 === 'on' && r.events.some((e) => e.kind === 'rule' && !!e.topic?.endsWith('/motion') && e.text.includes('It sends')) },
     ],
     questions: [
       ask('q1', 'choice', 'The rule fires, and the lamp stays dark. The list shows that the broker found no subscriber. What is wrong?', right('The rule sends to another topic than the lamp listens to', 'A single different letter is enough. Topics must match exactly.'), wrong('The lamp has no power', 'Possible in real life, but then the broker would still have found a subscriber.'), wrong('The sensor is too slow', 'The rule has already fired.')),
@@ -199,7 +199,7 @@ export default [
     ],
     simplified: 'The two rooms share one radio module, to keep the drawing small. In reality each device has its own. The values are set by you, and do not drift by themselves.',
     challenges: [
-      { text: 'Let a fan in room 2 start when its air is above 1,000 ppm, with a rule in the cloud.', when: (r, c) => has(c.board, 'fan') && Object.values(r.acts).includes('on') && c.board.items.some((i) => i.kind === 'rule' && /co2$/.test(value(c.board, i.id, 'filter'))) },
+      { text: 'Let a fan in room 2 start when its air is above 1,000 ppm, with a rule in the cloud.', when: (r, c) => has(c.board, 'fan') && Object.values(r.acts).includes('on') && c.board.items.some((i) => i.kind === 'rule' && value(c.board, i.id, 'filter').endsWith('co2')) },
       { text: 'Rename room 1 to room 2 by mistake. What do app and database see?', when: (r, c) => value(c.board, 'DEV1', 'topic') === value(c.board, 'DEV2', 'topic') && r.time > 500 },
     ],
     questions: [

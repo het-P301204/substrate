@@ -48,8 +48,12 @@ test('studying: from Learn down to a lesson, on to a drawing and an experiment, 
   await page.goto('/learn'); await page.locator('main').getByRole('link', { name: /Computer architecture/ }).first().click(); await expect(page).toHaveURL('/learn/computer-architecture')
   await page.goto('/learn/how-a-cpu-executes-instructions'); const go = page.getByRole('region', { name: 'Keep going' }); await go.scrollIntoViewIfNeeded()
   await go.getByRole('link', { name: /Fetch, decode, execute/ }).click(); await expect(page).toHaveURL('/visualizations/cpu-cycle')
+  // The address changes a moment before the page is redrawn, and both pages have a "Keep going".
+  await expect(heading(page)).toHaveText(/Fetch, decode, execute/)
   const again = page.getByRole('region', { name: 'Keep going' }); await again.scrollIntoViewIfNeeded(); await again.locator('[data-place=labs] a').first().click(); await expect(page).toHaveURL(/\/lab\//)
-  await page.goBack(); await expect(page).toHaveURL('/visualizations/cpu-cycle'); await page.goBack(); await expect(page).toHaveURL('/learn/how-a-cpu-executes-instructions'); await page.goForward(); await expect(page).toHaveURL('/visualizations/cpu-cycle')
+  await page.goBack(); await expect(page).toHaveURL('/visualizations/cpu-cycle'); await expect(heading(page)).toHaveText(/Fetch, decode, execute/)
+  await page.goBack(); await expect(page).toHaveURL('/learn/how-a-cpu-executes-instructions'); await expect(heading(page)).toHaveText(/How a CPU executes/)
+  await page.goForward(); await expect(page).toHaveURL('/visualizations/cpu-cycle'); await expect(heading(page)).toHaveText(/Fetch, decode, execute/)
 })
 
 test('exploring: from a device to a lesson and to a bench', async ({ page }) => {

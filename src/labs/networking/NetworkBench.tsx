@@ -30,6 +30,9 @@ function Packet({ event, before }: { event: Event; before?: Event }) {
   )
 }
 
+/** One table that a device keeps. A device without such a table shows nothing. */
+const Rows = ({ title, rows, heads, none }: { title: string; rows?: [string, string][]; heads: [string, string]; none: string }) => rows ? <div><h3 style={{ marginTop: 14 }}>{title}</h3>{rows.length ? <table className={b.table}><thead><tr><th scope="col">{heads[0]}</th><th scope="col">{heads[1]}</th></tr></thead><tbody>{rows.map((r) => <tr key={r.join()}><td>{r[0]}</td><td>{r[1]}</td></tr>)}</tbody></table> : <p className={b.note}>{none}</p>}</div> : null
+
 export default function NetworkBench({ config, onChange, undo, redo, report, palette, guide }: BenchProps<'network'>) {
   const { board, action, lose } = config
   const [selected, select] = useState<string>()
@@ -66,7 +69,6 @@ export default function NetworkBench({ config, onChange, undo, redo, report, pal
   const table = selected ? reading.tables[selected] : undefined
   const before = event?.frame && events.slice(0, at).findLast((e) => e.kind === 'travel' && (event.frame!.ip ? e.frame?.ip?.id === event.frame!.ip.id : false))
   const facts: [string, string][] = table ? [...(table.address !== undefined ? [['Uses', table.address] as [string, string]] : []), ...(table.mac ? [['MAC', table.mac] as [string, string]] : [])] : []
-  const Rows = ({ title, rows, heads, none }: { title: string; rows?: [string, string][]; heads: [string, string]; none: string }) => rows ? <div><h3 style={{ marginTop: 14 }}>{title}</h3>{rows.length ? <table className={b.table}><thead><tr><th scope="col">{heads[0]}</th><th scope="col">{heads[1]}</th></tr></thead><tbody>{rows.map((r) => <tr key={r.join()}><td>{r[0]}</td><td>{r[1]}</td></tr>)}</tbody></table> : <p className={b.note}>{none}</p>}</div> : null
   const names = useMemo(() => [...new Set(board.items.flatMap((i) => (i.kind === 'server' && typeof i.set?.names === 'string' ? i.set.names.split('\n').map((l) => l.trim().split(/\s+/)[0]) : [])).filter(Boolean))], [board])
   return (
     <BenchFrame guide={guide} side={<>

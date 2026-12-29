@@ -48,6 +48,9 @@ export function Runner({ run, questions, onRun, onStop }: { run: Run; questions:
   })
   // The question in front takes the focus, so a screen reader reads it. Not on arrival: the page heading comes first.
   useEffect(() => { const here = `${run.at}:${run.ended === undefined}`; if (shown.current === here) return; shown.current = here; box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [run.at, run.ended === undefined])
+  // The buttons that were pressed are gone. The focus goes to the question with its result.
+  const said = step.checked ? run.at : -1
+  useEffect(() => { if (practice && said >= 0) document.getElementById('question-result')?.focus({ preventScroll: true }) }, [said])
 
   if (run.ended !== undefined) return (
     <div className={s.runner} ref={box} tabIndex={-1}>
@@ -60,9 +63,6 @@ export function Runner({ run, questions, onRun, onStop }: { run: Run; questions:
 
   const ready = complete(q, step.given), done = answered(run, questions), mayGo = settled(run, q), here = kept.some((c) => c.id === `question:${q.id}` && c.hard)
   const wrongHere = practice && !!step.checked && q.form !== 'lab' && q.form !== 'short' && judge(q, step.given) < 1
-  // The buttons that were pressed are gone. The focus goes to the question with its result.
-  const said = step.checked ? run.at : -1
-  useEffect(() => { if (practice && said >= 0) document.getElementById('question-result')?.focus({ preventScroll: true }) }, [said])
   const next = () => (last ? save(run) : onRun((r) => go(r, r.at + 1, Date.now())))
   return (
     <div className={s.runner}>

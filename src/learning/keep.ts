@@ -17,12 +17,12 @@ export function now(): Data {
   }
 }
 /** Puts data in the place of everything that is here. */
-export function use(d: Data) { useLearning.setState({ ...emptyLearning(), current: undefined, ...d.learning }); useStore.setState(d.main); useLab.setState(d.lab); useSecurity.setState(d.security) }
+export function fill(d: Data) { useLearning.setState({ ...emptyLearning(), current: undefined, ...d.learning }); useStore.setState(d.main); useLab.setState(d.lab); useSecurity.setState(d.security) }
 /** The same, but only if the browser takes all of it. Otherwise everything is as before, and the answer is false. */
 export function put(d: Data): boolean {
   const before = now()
-  try { use(d); if (flush()) return true } catch { /* put back below */ }
-  use(before); flush(); return false
+  try { fill(d); if (flush()) return true } catch { /* put back below */ }
+  fill(before); flush(); return false
 }
 
 /* ---- Parts that can be deleted ---- */

@@ -212,7 +212,7 @@ export default [
       { text: 'One side of the button already goes to pin 2. Join the other side to GND.', when: (_, c) => joined(c.board, 'BTN1.b', GND) },
       { text: 'Press Run without touching the button. The serial monitor shows zeros and ones in no order, and the LED flickers.', when: (r) => r.running && /0/.test(r.serial) && /1/.test(r.serial) && r.millis > 800 },
       { text: 'Hold the button down. Now the pin is firmly at 0 V, and the monitor shows only zeros.', hint: 'Press the button on the board, and keep it pressed.', when: (r, c) => !!value(c.board, 'BTN1', 'on') && /(^|\n)0\n0\n0\n0\n$/.test(r.serial) },
-      { text: 'Change INPUT to INPUT_PULLUP, and run the new version. Without the button the monitor shows 1, steadily.', when: (r, c) => r.running && /INPUT_PULLUP/.test(c.code) && !value(c.board, 'BTN1', 'on') && r.millis > 600 && /1\n1\n1\n1\n1\n$/.test(r.serial) },
+      { text: 'Change INPUT to INPUT_PULLUP, and run the new version. Without the button the monitor shows 1, steadily.', when: (r, c) => r.running && /INPUT_PULLUP/.test(c.code) && !value(c.board, 'BTN1', 'on') && r.millis > 600 && r.serial.endsWith('1\n1\n1\n1\n1\n') },
       { text: 'Press the button once more. The LED obeys, and does nothing else.', when: (r, c) => r.running && /INPUT_PULLUP/.test(c.code) && !!value(c.board, 'BTN1', 'on') && !!r.parts.LED1?.on },
     ],
     explanation: [

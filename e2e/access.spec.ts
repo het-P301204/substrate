@@ -10,6 +10,6 @@ for (const path of pages) for (const theme of ['dark', 'light']) test(`${path}, 
   // The third-party canvas of React Flow and drawings that are described as a whole are left to the tests by hand.
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).exclude('.react-flow__attribution').analyze()
   // Parts of drawings are named in full where the drawing has room for a short form only, such as “Resolver” for the recursive resolver.
-  const left = violations.map((v) => (v.id === 'label-content-name-mismatch' ? { ...v, nodes: v.nodes.filter((n) => !/data-part|^g[[.]|\bg\[|svg/.test(n.target.join(' ')) && !/^<g /.test(n.html)) } : v)).filter((v) => v.nodes.length)
+  const left = violations.map((v) => (v.id === 'label-content-name-mismatch' ? { ...v, nodes: v.nodes.filter((n) => !/data-part|^g[[.]|\bg\[|svg/.test(n.target.join(' ')) && !n.html.startsWith('<g ')) } : v)).filter((v) => v.nodes.length)
   expect(left.map((v) => `${v.id} (${v.impact}): ${v.nodes.length}x ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')} ${v.nodes[0].any[0]?.message ?? ''}`.slice(0, 420))).toEqual([])
 })

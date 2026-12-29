@@ -28,7 +28,7 @@ async function fetched(name) {
       if (!answer.ok) throw new Error(`the server answered ${answer.status}`)
       return await answer.text()
     } catch (error) {
-      if (attempt === 3) throw new Error(`React Bits, ${name}: ${error.message}. The components are needed to build. Try again with a connection: node scripts/react-bits.mjs --missing`)
+      if (attempt === 3) throw new Error(`React Bits, ${name}: ${error.message}. The components are needed to build. Try again with a connection: node scripts/react-bits.mjs --missing`, { cause: error })
       await new Promise((r) => setTimeout(r, attempt * 800))
     }
   }

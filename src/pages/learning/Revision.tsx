@@ -3,7 +3,6 @@ import { ArrowRight } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { getLesson, getTopic, glossary, lessons, loadLesson } from '@/content'
 import { usePage } from '@/lib/hooks'
-import { useStore } from '@/lib/store'
 import { cardsOf, termCard } from '@/learning/cards'
 import { addDays, dayOf, nameOf } from '@/learning/days'
 import { byDay, retention } from '@/learning/history'
@@ -45,12 +44,12 @@ function Pile({ now, due, most, weakCards, onStart }: { now: RevisionCard[]; due
 
 export function Component() {
   usePage('Revision', [], { href: '/learning/revision', title: 'Revision', type: 'learning' })
-  const all = useRecords(), r = useMemo(() => ({ ...all, cards: all.cards.filter((c) => getTopic(c.topic)) }), [all]), learn = useLearning((x) => x.learn), seen = useStore((x) => x.lessons), [params, setParams] = useSearchParams(), today = dayOf(), most = r.preferences.revision.most
+  const all = useRecords(), r = useMemo(() => ({ ...all, cards: all.cards.filter((c) => getTopic(c.topic)) }), [all]), learn = useLearning((x) => x.learn), [params, setParams] = useSearchParams(), today = dayOf(), most = r.preferences.revision.most
   const [sitting, setSitting] = useState<string[]>(), [making, setMaking] = useState(false), [editing, setEditing] = useState<RevisionCard>(), [more, setMore] = useState(14), [adding, setAdding] = useState(false), [ask, setAsk] = useState(false)
   const view = (params.get('view') ?? 'due') as View, topic = params.get('topic') ?? '', active = r.cards.filter((c) => !c.paused), due = active.filter((c) => isDue(c, today)), now = queue(r.cards, most, today), late = due.filter((c) => c.history.length && c.schedule.due < today)
   const recent = active.filter((c) => settled(c)).sort((a, b) => (b.history.at(-1)?.at ?? 0) - (a.history.at(-1)?.at ?? 0))
   const lists: Record<View, RevisionCard[]> = useMemo(() => ({ due, upcoming: active.filter((c) => c.schedule.due > today).sort((a, b) => a.schedule.due.localeCompare(b.schedule.due)), weak: r.cards.filter(weak), settled: recent, hard: r.cards.filter((c) => c.hard), all: [...r.cards].sort((a, b) => b.created - a.created) }), [r.cards, today])
-  const list = (lists[view] ?? lists.due).filter((c) => !topic || c.topic === topic), known = retention(r), row = streak(r.cards, today), weakOnes = weakTopics(r), done = useMemo(() => { const st = lessonStates(r); return lessons.filter((l) => finished(st.get(l.id))) }, [seen])
+  const list = (lists[view] ?? lists.due).filter((c) => !topic || c.topic === topic), known = retention(r), row = streak(r.cards, today), weakOnes = weakTopics(r), done = useMemo(() => { const st = lessonStates(r); return lessons.filter((l) => finished(st.get(l.id))) }, [r])
   const has = new Set(r.cards.map((c) => c.id)), waiting = done.filter((l) => !r.cards.some((c) => c.id.startsWith(`question:${l.id}.`)))
   const own = [...new Set(r.cards.map((c) => c.topic))].sort((a, b) => getTopic(a)!.name.localeCompare(getTopic(b)!.name)), set = (k: string, x: string) => { const n = new URLSearchParams(params); if (x) n.set(k, x); else n.delete(k); setParams(n, { replace: true, preventScrollReset: true }); setMore(14) }
   const addLessons = async () => { setAdding(true); try { const all = await Promise.all(waiting.map(async (l) => { const x = await loadLesson(l.id); return x ? cardsOf(x, getLesson(l.id)!.topic) : [] })); const n = learn(all.flat()); toast(`${n} cards added`) } catch { toast('Some lessons could not be loaded. Try again with a connection.') } finally { setAdding(false) } }

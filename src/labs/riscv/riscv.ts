@@ -132,7 +132,7 @@ export function assemble(source: string): Assembled {
       const put = (n: number, bytes: number) => { for (let k = 0; k < bytes; k++) data.push((n >>> (8 * k)) & 255) }
       if (word === '.text') inData = false
       else if (word === '.data') inData = true
-      else if (word === '.section') inData = !/^\.text/.test(args[0] ?? '')
+      else if (word === '.section') inData = !(args[0] ?? '').startsWith('.text')
       else if (['.globl', '.global', '.option'].includes(word)) return
       else if (!['.word', '.half', '.byte', '.asciz', '.string', '.ascii', '.zero', '.space'].includes(word)) fault(`This bench does not know the directive ${word}. It knows .text, .data, .word, .half, .byte, .asciz and .zero.`)
       else if (!inData) fault(`${word} belongs into the data part. Write .data on a line before it.`)

@@ -38,6 +38,7 @@ test('every page says where it stands, and every step of the way is a real page'
   test.setTimeout(120_000); const steps = new Map<string, string>()
   for (const path of deep) {
     await page.goto(path); await expect(heading(page), path).toBeVisible(); await expect(heading(page), path).not.toHaveText(/nothing/i)
+    await expect(crumbs(page).first(), path).toHaveText('Home')
     const list = await crumbs(page).evaluateAll((all) => all.map((li) => ({ name: li.textContent!, to: li.querySelector('a')?.getAttribute('href') ?? '' }))); expect(list[0]).toEqual({ name: 'Home', to: '/' }); expect(list.length, path).toBeGreaterThan(1); expect(list.at(-1)!.to, `${path}: the last step is the page itself`).toBe('')
     for (const x of list.slice(0, -1)) { expect(x.to, `${path}: ${x.name}`).not.toBe(''); steps.set(x.to, x.name) }
   }

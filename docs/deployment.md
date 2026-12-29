@@ -2,7 +2,13 @@
 
 [Back to the overview](../README.md)
 
-The app runs entirely on your own computer. Putting it on a server is optional, needs nothing that costs money, and changes nothing about where the data is kept.
+The app runs entirely in the browser. It works from your own computer or from any host for plain files, needs nothing that costs money, and keeps the data of each learner in their own browser either way.
+
+## Configuration
+
+None is needed. There are no environment variables, no keys and no settings files, and nothing secret may ever be put into the build: everything in `dist/` can be read by everybody. `.env.example` says the same and lists two variables that change only how the browser tests run. The tutor is set up by each learner inside the app.
+
+`npm ci` fetches the components of React Bits from GitHub, at a fixed commit, and compares each file with a fingerprint. That is the only connection besides the npm registry.
 
 ## On this computer
 
@@ -27,6 +33,7 @@ Then open `http://localhost:4173`. The address matters: the browser keeps data f
 | `dist/` | The files to serve, with `index.html`, `sw.js`, `robots.txt` and the fingerprinted files in `assets/` |
 | `dist/_headers`, `dist/_redirects` | Hosts that read them, such as Netlify and Cloudflare Pages |
 | `dist-server/nginx.conf`, `dist-server/Caddyfile` | Your own server. Copy them, and set the folder and the name |
+| `vercel.json` (in the repository) | Vercel. It holds the same headers, and a test keeps it in step |
 
 A server has to do four things. The files above do them already:
 
@@ -37,9 +44,11 @@ A server has to do four things. The files above do them already:
 
 The app must stand at the root of its address, not in a folder.
 
+**A model on another computer.** The content policy lets the tutor reach only `api.anthropic.com` and models on the same computer as the browser. To allow another address in your own copy, add it to `connect-src` in `src/deploy/headers.ts`, run `npm test -- src/deploy -u`, and build again. Use HTTPS for it: browsers do not let a page with HTTPS ask an address without.
+
 **Checked:** the preview server sends the same headers, and all tests run against it. The settings for nginx, Caddy, Netlify and Cloudflare were written from their documentation and **not tried on a real server**. After the first upload, look at the headers, open a lesson address directly, and try it without a connection.
 
-**Search engines:** `robots.txt` asks them to stay away, because this is a personal site. Change `public/robots.txt` if that should be different.
+**Search engines:** `public/robots.txt` lets them in. A copy that should not be found needs `Disallow: /` there.
 
 **Logs and monitoring:** there is nothing to run, so there is nothing to watch except the web server. The app keeps its technical log in the browser and sends it nowhere. To learn about faults, look at Your data, “If something goes wrong”.
 
@@ -62,4 +71,4 @@ The app must stand at the root of its address, not in a folder.
 - **Another device:** save there, open here. Adding joins both and loses nothing.
 - **To read without the app:** Markdown for everything, CSV for tables, `.ics` for the calendar.
 - **If the app says that data could not be read:** it is put aside, not deleted. Save it as a file on Your data before removing it.
-- **The program itself** is in the git repository. Keep a copy of it on another disk or on a private host: at present there is only one.
+- **The program itself** is in the git repository.

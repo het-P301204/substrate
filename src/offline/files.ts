@@ -64,9 +64,13 @@ export function run(version: string, base: string, shell: string[], assets: stri
   self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil((async () => { const [page] = await self.clients.matchAll({ type: 'window' }); if (page) await page.focus(); else await self.clients.openWindow(base + 'learning') })()) })
   // A server for pages answers unknown addresses with the start page. That must never be kept under the name of a script.
   const fits = (r: Response, path: string) => r.ok && r.type === 'basic' && (path.endsWith('.html') || !(r.headers.get('content-type') ?? '').includes('text/html'))
-  const page = async (request: Request) => {
-    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 5000)
-    try { const r = await fetch(request, { signal: stop.signal }); if (r.ok || r.type === 'opaqueredirect') return r } catch { /* no connection, or a very slow one */ } finally { clearTimeout(timer) }
+  /** Every page is the same file, so only that file is asked for. What stands in the address, such as words to search for, stays in the browser. */
+  const page = async (request: Request, path: string) => {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 5000), plain = /\.\w+$/.test(path)
+    try {
+      const r = await fetch(plain ? request : base + 'index.html', { signal: stop.signal, cache: 'no-cache' }); if (plain && r.type === 'opaqueredirect') return r
+      if (r.ok) return r.redirected && !plain ? new Response(await r.blob(), { headers: r.headers }) : r
+    } catch { /* no connection, or a very slow one */ } finally { clearTimeout(timer) }
     return (await caches.match(base + 'index.html', { cacheName: own })) ?? Response.error()
   }
   const file = async (request: Request, path: string) => {
@@ -78,7 +82,7 @@ export function run(version: string, base: string, shell: string[], assets: stri
     const url = new URL(e.request.url)
     // Other places on the internet, and everything that is not a plain read, pass by untouched.
     if (e.request.method !== 'GET' || url.origin !== self.location.origin || e.request.headers.has('range')) return
-    if (e.request.mode === 'navigate') e.respondWith(page(e.request))
+    if (e.request.mode === 'navigate') e.respondWith(page(e.request, url.pathname))
     else if (known.has(url.pathname) || shell.includes(url.pathname)) e.respondWith(file(e.request, url.pathname))
   })
 }

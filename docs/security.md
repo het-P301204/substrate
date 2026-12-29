@@ -6,7 +6,7 @@ What is protected, against whom, and how. The assessment with its findings: [sec
 
 ## What there is to protect
 
-Notes, pictures, progress and, if the learner enters one, an API key. All of it lies in the browser of one person. There is no server that could lose the data of many.
+Notes, pictures, progress and, if the learner enters one, an API key. All of it lies in the browser of one person. A host that delivers the files sees only that they were asked for, so there is no server that could lose the data of many.
 
 ## Borders
 
@@ -40,7 +40,7 @@ flowchart LR
 
 ## Privacy
 
-No account, no cookie, no analytics, no fonts or scripts from elsewhere. A test (`e2e/routes.spec.ts`) follows a tour through the app and fails on the first request to another address. The page `/about` says all this to the learner in plain words.
+No account, no cookie, no analytics, no fonts or scripts from elsewhere. A test (`e2e/routes.spec.ts`) follows a tour through the app and fails on the first request to another address. The page `/about` says all this to the learner in plain words, and [PRIVACY.md](../PRIVACY.md) to visitors of the repository.
 
 ## Security content
 
@@ -48,4 +48,4 @@ Lessons and labs explain attacks from the side of those who protect: how they ar
 
 ## Reporting a weakness
 
-This is a personal project without a public address. Tell its owner directly, with the page, the steps and what you expected.
+See [SECURITY.md](../SECURITY.md).

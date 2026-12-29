@@ -7,7 +7,7 @@
  *    node scripts/react-bits.mjs --missing    only what is not there yet
  *    node scripts/react-bits.mjs --update <commit>    move to another commit and write new fingerprints. Look at the pages afterwards. */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const root = new URL('../src/reactbits/', import.meta.url), listed = new URL('components.json', root), list = JSON.parse(readFileSync(listed, 'utf8'))
 /** What this project does not accept: four things the compiler refuses, and a font from another server. Everything else stays as it is. */
@@ -19,7 +19,10 @@ const fixes = {
 }
 const at = process.argv.indexOf('--update'), commit = at > 0 ? process.argv[at + 1] : list.commit
 if (!/^[0-9a-f]{40}$/.test(commit ?? '')) throw new Error('A full commit of 40 characters is needed.')
-const names = Object.keys(list.components), wanted = process.argv.includes('--missing') ? names.filter((n) => !existsSync(new URL(`${n}/${n}.tsx`, root))) : names
+const names = Object.keys(list.components), print = (text) => createHash('sha256').update(text).digest('hex')
+/** The fingerprint of what lies in the folder now, so that a changed or half written component is noticed too. */
+const here = (n) => { const dir = new URL(`${n}/`, root); return existsSync(dir) ? print(readdirSync(dir).sort().map((f) => `${f}\n${readFileSync(new URL(f, dir), 'utf8').replace(/\r\n/g, '\n')}`).join('\n')) : undefined }
+const wanted = process.argv.includes('--missing') ? names.filter((n) => here(n) !== list.written?.[n]) : names
 
 async function fetched(name) {
   for (let attempt = 1; ; attempt++) {
@@ -34,11 +37,15 @@ async function fetched(name) {
   }
 }
 await Promise.all(wanted.map(async (name) => {
-  const text = await fetched(name), print = createHash('sha256').update(text).digest('hex')
-  if (at > 0) list.components[name] = print
-  else if (print !== list.components[name]) throw new Error(`React Bits, ${name}: the file is not the one this project was tested with. Nothing was written.`)
+  const text = await fetched(name)
+  if (at > 0) list.components[name] = print(text)
+  else if (print(text) !== list.components[name]) throw new Error(`React Bits, ${name}: the file is not the one this project was tested with. Nothing was written.`)
+  const files = JSON.parse(text).files.map((f) => ({ name: f.path.split('/').at(-1), content: f.content }))
+  if (!files.every((f) => /^\w[\w.-]*\.(tsx|ts|css)$/.test(f.name))) throw new Error(`React Bits, ${name}: a file has a name that is not expected. Nothing was written.`)
   mkdirSync(new URL(`${name}/`, root), { recursive: true })
-  for (const f of JSON.parse(text).files) writeFileSync(new URL(`${name}/${f.path.split('/').at(-1)}`, root), (fixes[name] ?? []).reduce((t, [from, to]) => t.replace(from, () => to), f.content).replace(/\r\n/g, '\n').replace(/\s*$/, '\n'))
+  for (const f of files) writeFileSync(new URL(`${name}/${f.name}`, root), (fixes[name] ?? []).reduce((t, [from, to]) => t.replace(from, () => to), f.content).replace(/\r\n/g, '\n').replace(/\s*$/, '\n'))
+  if (at > 0) (list.written ??= {})[name] = here(name)
+  else if (here(name) !== list.written[name]) throw new Error(`React Bits, ${name}: what was written is not what was tested. Empty the folder src/reactbits/${name} and try again.`)
 }))
 if (at > 0) writeFileSync(listed, JSON.stringify({ ...list, commit }, null, 2) + '\n')
 console.log(wanted.length ? `React Bits: ${wanted.length} components fetched and compared.` : 'React Bits: all components are there.')

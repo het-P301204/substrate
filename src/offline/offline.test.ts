@@ -38,7 +38,10 @@ describe('the worker', () => {
   it('is written as one text with its lists', () => { const code = worker({ version: 'v7', base: '/', shell: ['/index.html'], assets: ['/assets/a.js'] }); expect(code).toContain('Version v7.'); expect(code).toContain('("v7", "/", ["/index.html"], ["/assets/a.js"], "substrate-visited", "substrate-shell-", "substrate-all-lessons")') })
   it('serves the start page when there is no connection', async () => {
     let up = true; const w = start((p) => { if (!up) throw new TypeError('offline'); return answer(p, 'text/html') }); await w.wait('install'); await w.wait('activate')
-    expect(await (await w.ask('/learn/dns', 'navigate'))!.text()).toBe('/learn/dns'); up = false; expect(await (await w.ask('/learn/dns', 'navigate'))!.text()).toBe('/index.html')
+    expect(await (await w.ask('/learn/dns', 'navigate'))!.text()).toBe('/index.html')
+    // What stands in an address, such as words to search for, does not reach the server.
+    await w.ask('/search?q=my+private+words', 'navigate'); expect(w.fetched).not.toContain('/search'); expect(w.fetched).not.toContain('/learn/dns')
+    expect(await (await w.ask('/licences.md', 'navigate'))!.text()).toBe('/licences.md'); up = false; expect(await (await w.ask('/learn/dns', 'navigate'))!.text()).toBe('/index.html')
   })
   it('keeps a file after the first time, and never a page in its place', async () => {
     const w = start((p) => (p === '/assets/a.js' ? answer('code') : answer('<!doctype html>', 'text/html'))); await w.wait('install'); await w.ask('/assets/a.js'); await w.ask('/assets/a.js'); expect(w.fetched.filter((x) => x === '/assets/a.js')).toHaveLength(1); expect(w.stores.get('substrate-visited')!.size).toBe(1)

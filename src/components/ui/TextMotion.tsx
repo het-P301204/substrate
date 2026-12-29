@@ -1,6 +1,5 @@
-/* Three text effects after ideas from React Bits (reactbits.dev, MIT + Commons Clause):
-   SplitText, ScrollReveal and DecryptedText. The first two run on the browser's own
-   animations, so that a heading does not wait for an animation library. All are readable without motion. */
+/* Three effects for text, written for this app: words that arrive one after another, words that light up while scrolling, and letters that settle.
+   The first two run on the browser's own animations, so that a heading does not wait for an animation library. All are readable without motion. */
 import { useEffect, useLayoutEffect, useRef, useState, type ElementType } from 'react'
 import { useReducedMotion } from '@/lib/hooks'
 import s from './motion.module.css'

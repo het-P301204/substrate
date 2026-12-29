@@ -37,6 +37,17 @@ export const caching = { assets: 'public, max-age=31536000, immutable', other: '
 
 /** For Netlify and Cloudflare Pages. */
 export const forPages = (html: string) => `/*\n${headers(html).map(([k, v]) => `  ${k}: ${v}`).join('\n')}\n  Cache-Control: ${caching.other}\n\n/assets/*\n  ! Cache-Control\n  Cache-Control: ${caching.assets}\n`
+/** For Vercel, which reads `vercel.json` from the repository, before anything is built. The file is written by its test: `npm test -- src/deploy -u`.
+ *  Of two rules that set the same header, the later one counts. Files that exist are served first, and a missing one under /assets/ stays missing. */
+export const forVercel = (html: string) => JSON.stringify({
+  $schema: 'https://openapi.vercel.sh/vercel.json',
+  framework: 'vite', installCommand: 'npm ci', buildCommand: 'npm run build', outputDirectory: 'dist',
+  headers: [
+    { source: '/(.*)', headers: [...headers(html), ['Cache-Control', caching.other]].map(([key, value]) => ({ key, value })) },
+    { source: '/assets/(.*)', headers: [{ key: 'Cache-Control', value: caching.assets }] },
+  ],
+  rewrites: [{ source: '/((?!assets/).*)', destination: '/index.html' }],
+}, null, 2) + '\n'
 /** For nginx, inside a `server` block that already has its name and its certificate. */
 export const forNginx = (html: string) => `# Written by the build. Include it in a server block that listens with TLS:  include /path/to/substrate/nginx.conf;
 root /path/to/substrate;   # the folder with index.html
@@ -46,7 +57,7 @@ add_header Cache-Control "${caching.other}" always;
 gzip on; gzip_types text/css application/javascript application/json image/svg+xml application/manifest+json; gzip_min_length 1024;
 location /assets/ {
 ${headers(html).map(([k, v]) => `  add_header ${k} "${v}" always;`).join('\n')}
-  add_header Cache-Control "${caching.assets}" always;
+  add_header Cache-Control "${caching.assets}";   # without "always", so that nobody keeps the news that a file is missing
   try_files $uri =404;
 }
 # Every address of the app is answered with the same page.

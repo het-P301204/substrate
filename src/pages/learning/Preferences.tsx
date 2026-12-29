@@ -49,7 +49,7 @@ export function Component() {
         <Line title="Days for learning" about="The calendar suggests sessions on these days. None is a good answer too."><div className={s.chips} role="group" aria-label="Days for learning">{days.map(([n, name]) => <button key={n} type="button" className={`${s.chip} ${own.chip}`} aria-pressed={p.days.includes(n)} onClick={() => prefer({ days: flip(p.days, n as number) })}><span aria-hidden>{name.slice(0, 3)}</span><span className="sr-only">{name}</span></button>)}</div></Line>
         <Line title="Time on such a day" about="Used for suggestions in the calendar and for estimates."><Slider label="Minutes" value={p.minutes} min={5} max={240} step={5} show={(m) => `${m} min`} onChange={(minutes) => prefer({ minutes })} /></Line>
         <div className={own.block}>
-          <h3>Paths you like</h3><p>They stand first on the page of paths.</p>
+          <h3>Paths you like</h3><p>They stand first among the paths you can choose in My paths.</p>
           {chosen(tracks)}
           <Expand title="Shorter paths of the curriculum">{chosen(curriculumPaths)}</Expand>
         </div>

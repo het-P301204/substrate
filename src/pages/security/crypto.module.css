@@ -1,7 +1,7 @@
 .benches { display: grid; gap: var(--s6); }
 /* A bench: the words on the left are short, the tool on the right has the light. */
 .bench { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s4) var(--s6); align-items: start; }
-.bench > div { display: grid; gap: var(--s3); min-width: 0; }
+.bench > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
 .bench > div:first-child { position: sticky; top: calc(var(--header) + var(--s4)); justify-items: start; }
 .bench h2 { font-size: 1.6rem; }
 .bench > div:first-child :is(p, a) { font-size: var(--t-dense); }

@@ -18,12 +18,12 @@
 @keyframes laid { from { opacity: 0; scale: 0.965; } }
 
 .film { grid-column: 1 / -1; position: relative; min-width: 0; margin-inline: calc(-1 * var(--gutter)); padding-top: var(--s2); border-top: 1px solid var(--line); }
-.film > div > ul { margin-inline: 0; gap: 2px; mask-image: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - 130px), transparent calc(100% - 80px)); padding-right: 140px; }
+.film > div > ul { margin-inline: 0; gap: 2px; mask-image: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter) - 104px), transparent calc(100% - var(--gutter) - 58px)); padding-right: calc(var(--gutter) + 110px); }
 .film > div > div { position: absolute; right: calc(var(--gutter) - 10px); top: 26px; margin: 0; gap: 0; }
 .film > div > div button { width: 32px; }
 .film label { position: relative; display: grid; justify-items: center; gap: 3px; width: 96px; padding: 7px 4px 6px; border-radius: var(--r-md); color: var(--text-2); font-size: var(--t-micro); line-height: 1.2; text-align: center; cursor: pointer; transition: background var(--d-quick), color var(--d-quick); }
 .film label svg { width: 58px; height: 58px; stroke-width: 3; opacity: 0.75; transition: opacity var(--d-quick); }
-.film label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.film label span { max-width: 100%; text-wrap: balance; }
 .film label:hover { color: var(--text); background: var(--hover); }
 .film label:has(:checked) { color: var(--text); background: color-mix(in srgb, var(--violet) 17%, transparent); }
 .film label:has(:checked) svg { opacity: 1; }

@@ -7,6 +7,7 @@
 .skip:focus { translate: 0 0; }
 
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); padding: var(--s5) var(--gutter) calc(var(--s5) + var(--foot)); border-top: 1px solid var(--line); font-size: var(--t-small); color: var(--text-2); }
+.foot > a { display: grid; place-items: center; min-width: 32px; min-height: 32px; margin-inline: -5px; }
 .foot p { margin-right: auto; }
 .foot nav { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); }
 .foot nav a { padding-block: var(--s2); }

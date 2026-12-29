@@ -20,7 +20,7 @@ export const about: AboutPart[] = [
       '**Who can see it:** anybody who uses this browser profile on this device. The app does not encrypt it.',
       '**What can leave:** only what you ask the [tutor](/learn/tutor), and only after you have chosen a provider. The page says before the first message what is sent, and to whom. A provider follows its own privacy rules.',
       '**Loading the pages:** as with every website, the server that delivers the files sees your internet address, the time and the file that was asked for. The app itself sends nothing about you. The address of a page can say something, though: it holds the words of a search, or the number of a note that is open. After the first visit, a part of the app that works in the background asks for the same file whatever the address is, so this stays in the browser.',
-      '**Time:** minutes are recorded while a page is in front and you use it. You can switch that off in the [preferences](/settings).',
+      '**Time:** minutes are recorded while a page is in front and you use it. You can switch that off in the [Settings](/settings).',
       '**Your rights over it:** copy, export and delete everything at any time on the page [Your data](/settings/data). Clearing the data of the browser deletes it too, so keep a copy.',
       '**Links to sources** lead to other websites, which have rules of their own.',
     ],

@@ -22,7 +22,7 @@ function spread(parts: Part[]) {
 export function Callouts({ plan, count = 6, active }: { plan: Plan; count?: number; active?: string }) {
   const chosen = telling(plan, count).sort((a, b) => a.x - b.x), half = Math.ceil(chosen.length / 2)
   // Without the measures of a case, the names stand outside of the whole drawing.
-  const edge = plan.cases ? { left: Math.min(...plan.cases.map(([x]) => x)) - 16, right: Math.max(...plan.cases.map(([x, , w]) => x + w)) + 16 } : { left: 8, right: 312 }
+  const edge = plan.cases?.length ? { left: Math.min(...plan.cases.map(([x]) => x)) - 16, right: Math.max(...plan.cases.map(([x, , w]) => x + w)) + 16 } : { left: 8, right: 312 }
   return (
     <svg viewBox="0 0 320 320" className={s.callouts} aria-hidden>
       {(['left', 'right'] as const).flatMap((side) => spread(side === 'left' ? chosen.slice(0, half) : chosen.slice(half)).map(({ part, y }, i) => {

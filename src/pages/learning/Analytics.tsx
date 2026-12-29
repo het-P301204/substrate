@@ -51,7 +51,7 @@ export function Component() {
       <div className={s.top}>
         <div className={s.ribbon}>
           {w.minutes >= 1 ? <ActivityRibbon key={now.value} label={`Each ${by}, ${nameOf(x.points[0].from, { ...short, year: 'numeric' })} to today`} data={x.points.map((p) => ({ label: p.label, value: Math.round(p.minutes) }))} unit="" formatValue={hours} color="var(--series-1)" height={190} showDelta={false} />
-            : <div className={s.still}><h2>Recorded time</h2><p>{r.preferences.time ? `No time was recorded in ${now.words}. It begins as soon as you spend a minute with a lesson or an experiment.` : <>Recording of time is switched off. You can switch it on in your <Go className="link" to="/settings">preferences</Go>.</>}</p></div>}
+            : <div className={s.still}><h2>Recorded time</h2><p>{r.preferences.time ? `No time was recorded in ${now.words}. It begins as soon as you spend a minute with a lesson or an experiment.` : <>Recording of time is switched off. You can switch it on in the <Go className="link" to="/settings">Settings</Go>.</>}</p></div>}
         </div>
         <Stats items={[{ name: 'Recorded time', value: hours(w.minutes) }, { name: 'Active days', value: w.days }, { name: 'Lessons finished', value: w.lessons }, { name: 'Experiments finished', value: w.experiments }, { name: 'Projects finished', value: w.projects, note: ownDone ? `${ownDone} of your own since you began` : undefined }, { name: 'Questions answered', value: w.questions }, { name: 'Cards revised', value: w.reviews }]} />
       </div>

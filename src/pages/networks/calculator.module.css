@@ -32,7 +32,7 @@
 .work code i { font-style: normal; color: var(--violet); }
 .work output { font-family: var(--font-mono); font-size: 1.05rem; }
 
-.split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s4) var(--s6); align-items: start; }
+.split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: var(--s4) var(--s5); align-items: start; }
 .split > * { min-width: 0; }
 .split p { color: var(--text-2); font-size: var(--t-dense); }
 .field { display: grid; gap: 5px; margin-top: var(--s4); color: var(--text-2); font-size: var(--t-small); }
@@ -46,10 +46,12 @@
 .strip ~ p { margin-top: var(--s3); font-size: var(--t-small); }
 .scroll { overflow-x: auto; }
 .nets { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
-.nets :is(th, td) { padding: 7px var(--s4) 7px 0; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; }
+.nets :is(th, td) { padding: 7px var(--s3) 7px 0; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; }
 .nets thead th { padding-top: 0; border-top: 0; font-weight: 400; color: var(--text-2); }
 .nets tbody th { font-weight: 570; }
 .nets td { font-family: var(--font-mono); }
+/* Five columns of addresses need the whole width, so the words stand above them. */
+@media (max-width: 1700px) { .split { grid-template-columns: minmax(0, 1fr); } .split p { max-width: 78ch; } .wants { max-width: 420px; } }
 @media (max-width: 1240px) { .answer { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 860px) { .sums > li, .split { grid-template-columns: minmax(0, 1fr); } .bench { padding: var(--s4); } }
 @media (max-width: 560px) { .work { padding-inline: var(--s3); } .work > div { grid-template-columns: minmax(0, 1fr); gap: 0; } .work > div > span:empty { display: none; } .work code { font-size: 0.79rem; } .answer dd { font-size: var(--t-small); } .answer { grid-template-columns: repeat(2, minmax(0, 1fr)); } .answer[data-two] { grid-template-columns: minmax(0, 1fr); } }

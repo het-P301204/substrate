@@ -1,3 +1,5 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { abbreviations, casesOf, caseIds, caseStudies, categories, devices, devicesIn, getCase, getComparison, getDevice, getLab, getLesson, getTerm, getTopic, loadCase, loadProfile, loadScenario, profileIds, scenarioIds, scenarios, shortFormsIn, type Block, type CaseStudy, type DeviceProfile, type DeviceScenario, type Diagram, type Plan } from '@/content'
 import { readLink } from '@/components/lesson/links'
@@ -6,6 +8,7 @@ import { getExperiment } from '@/labs/experiments'
 import { search } from '@/lib/search'
 import { layersOf } from '@/three/layers'
 import { getVisualization } from '@/visualizations'
+import { Callouts } from './device-explorer/Callouts'
 import { deviceComparisons } from './device-comparisons'
 import { play } from './device-explorer/play'
 import { recommend } from './device-explorer/recommend'
@@ -93,6 +96,9 @@ describe('the device library', () => {
       expect(p.hardware.components.map((c) => c.id).sort(), p.id).toEqual(Object.keys(p.hardware.diagram.nodes).sort())
       for (const c of p.hardware.components) for (const key of ['what', 'purpose', 'how', 'connects', 'inputs', 'outputs', 'fails'] as const) expect(c[key].length, `${p.id} ${c.id} ${key}`).toBeGreaterThan(3)
     }
+  })
+  it('writes the names beside every drawing, with lines that end somewhere', () => {
+    for (const p of profiles) { const d = getDevice(p.id)!; for (const plan of [d, d.inner].filter((x): x is Plan => !!x)) { const drawn = renderToStaticMarkup(createElement(Callouts, { plan })); expect(drawn, plan.id).toContain('<text'); expect(drawn, plan.id).not.toMatch(/Infinity|NaN|undefined/) } }
   })
   it('leads from each part of the model to its explanation', () => {
     const lost: string[] = []

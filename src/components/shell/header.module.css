@@ -1,7 +1,6 @@
-.header { position: sticky; top: 0; z-index: var(--z-header); view-transition-name: header; height: var(--header); display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s4) 0 var(--gutter); isolation: isolate; }
+.header { position: sticky; top: 0; z-index: var(--z-header); view-transition-name: header; height: var(--header); display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s4) 0 var(--gutter); border-bottom: 1px solid var(--line); transition: background var(--d-steady), backdrop-filter var(--d-steady), border-color var(--d-steady); }
 /* Nothing at the top of a page. Glass, once something passes below, and denser the further it is. */
-.pane { position: absolute; inset: 0; z-index: -1; border-bottom: 1px solid var(--line); opacity: 0; transition: opacity var(--d-steady), background var(--d-steady); }
-.header[data-scrolled='true'] .pane { opacity: 1; }
+.header[data-clear='true'] { border-color: transparent; }
 .mark, .back { display: none; }
 .crumbs { flex: 1; min-width: 0; }
 .crumbs ol { display: flex; gap: var(--s2); font-size: var(--t-small); color: var(--text-2); white-space: nowrap; overflow: hidden; }

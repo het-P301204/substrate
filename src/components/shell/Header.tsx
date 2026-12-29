@@ -35,8 +35,7 @@ export function Header() {
     return () => removeEventListener('scroll', onScroll)
   }, [])
   return (
-    <header className={s.header} data-scrolled={scrolled > 0}>
-      <i className={s.pane} data-glass="navigation" data-over={scrolled > 1} aria-hidden />
+    <header className={s.header} data-glass="navigation" data-clear={scrolled === 0} data-over={scrolled > 1}>
       {front || !back?.to ? <Go to="/" className={s.mark} aria-label="Substrate, home"><Mark size={26} /></Go> : <Go to={back.to} className={s.back} aria-label={`Back to ${back.label}`}><ChevronLeft size={22} strokeWidth={1.8} aria-hidden /><span>{back.label}</span></Go>}
       <nav className={s.crumbs} aria-label="Breadcrumb" data-front={front}>
         <ol>{crumbs.map((crumb, i) => <li key={i} data-short={crumb.label.length < 16} aria-current={i === crumbs.length - 1 ? 'page' : undefined}>{crumb.to && i < crumbs.length - 1 ? <Go to={crumb.to}>{crumb.label}</Go> : crumb.label}</li>)}</ol>

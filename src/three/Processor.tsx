@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { RoundedBox } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { Object3D, type InstancedMesh, type MeshStandardMaterial } from 'three'
-import { useTheme, useTokens } from '@/lib/hooks'
+import { useMedia, useTheme, useTokens } from '@/lib/hooks'
 import { Label, Studio, useLift } from './Studio'
 import type { SceneProps } from './types'
 
@@ -81,5 +81,7 @@ function Package({ explode = 1 }: { explode?: number }) {
 }
 
 export default function Processor({ active, explode }: SceneProps) {
-  return <Studio active={active} camera={[0, 2.9, 6.9]} fit={[6, 5]} shift={0.55} target={[0, 0.45, 0]} fov={28} spin refresh={explode}><Package explode={explode} /></Studio>
+  // A narrow screen needs more of its width for the words.
+  const narrow = useMedia('(max-width: 480px)')
+  return <Studio active={active} camera={[0, 2.9, 6.9]} fit={[narrow ? 6.4 : 6, 5]} shift={narrow ? 0.95 : 0.55} target={[0, 0.45, 0]} fov={28} spin refresh={explode}><Package explode={explode} /></Studio>
 }

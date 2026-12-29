@@ -8,6 +8,9 @@ The first public version.
 - A timed assessment stopped with an error when the time ran out while a written answer was still open.
 - The glass at the top of a page was only tinted: words stayed sharp behind it. Now it blurs what passes below.
 - On a phone a name beside the processor of Home was cut off.
+- The drawing of the single-board computer showed its names in a heap, without lines.
+- The address calculator hid the last column of its table, and a long name in the way from Home left a hole.
+- Lessons are printed on white, without the controls that float above them.
 - After a reload, the words of a search were sent to the server as part of the address. The app now asks for the same file whatever the address is.
 
 **New**

@@ -75,6 +75,12 @@ plain('a part that cannot be loaded gives a clear message, and is noted without 
   await page.goto('/settings/data'); const faults = page.locator('#faults, section:has(h2:text("If something goes wrong"))').first(); await expect(faults).toContainText('/atlas'); await faults.getByRole('button', { name: 'Clear it' }).click(); await expect(faults).toContainText('No fault has been noted')
 })
 
+test('a page is printed on white, without what floats above it, and the screen is as before', async ({ page }) => {
+  await page.goto('/learn/how-dns-works'); const root = page.locator('html'); await expect(root).toHaveAttribute('data-theme', 'dark'); await page.emulateMedia({ media: 'print' })
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint'))); await expect(root).toHaveAttribute('data-theme', 'light'); await expect(page.locator('header[data-glass]')).toBeHidden(); expect(await page.locator('[data-glass=floating]:visible').count()).toBe(0)
+  await page.evaluate(() => dispatchEvent(new Event('afterprint'))); await page.emulateMedia({ media: null }); await expect(root).toHaveAttribute('data-theme', 'dark')
+})
+
 plain.describe('without a connection', () => {
   plain.use({ serviceWorkers: 'allow' })
   plain('pages that were opened still work, and others say why they do not', async ({ page, context }) => {
@@ -83,5 +89,12 @@ plain.describe('without a connection', () => {
     await context.setOffline(true)
     await page.goto('/learn/how-dns-works'); await expect(page.locator('main h1')).toHaveText(/How a name is looked up/)
     await page.goto('/security/crypto'); await expect(page.getByRole('heading', { level: 1, name: /not saved on this device/ })).toBeVisible()
+  })
+  plain('the words of a search stay in the browser, also after a reload', async ({ page, context }) => {
+    await page.goto('/'); await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+    // What the worker asks for is what reaches the server. The page itself is answered by the worker.
+    const sent: string[] = []; context.on('request', (r) => { if (r.serviceWorker()) sent.push(new URL(r.url()).pathname + new URL(r.url()).search) })
+    const answer = await page.goto('/search?q=my+private+words'); expect(answer!.fromServiceWorker()).toBe(true); await expect(page.locator('main input').first()).toHaveValue('my private words'); expect(new URL(page.url()).search).toBe('?q=my+private+words')
+    await page.reload(); await page.goto('/learning/notes?note=1234'); expect(sent).toContain('/index.html'); expect(sent.filter((x) => /private|1234|\?/.test(x))).toEqual([])
   })
 })

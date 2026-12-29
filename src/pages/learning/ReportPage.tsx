@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Download, Printer } from 'lucide-react'
 import { useParams, useSearchParams } from 'react-router'
 import { useRecords } from '@/learning/records'
@@ -28,13 +28,6 @@ function PartView({ part }: { part: Part }) {
 function Page({ id }: { id: ReportId }) {
   const r = useRecords(), [params] = useSearchParams(), of = params.get('of'), x = useMemo(() => report(id, r, of), [id, r, of]), about = reportList.find((y) => y.id === id)!, tables = tablesOf(x)
   usePage(x.title, [{ label: about.name }])
-  useEffect(() => {
-    // Paper is white, so a report is printed in the light theme, whichever one is on the screen.
-    const root = document.documentElement; let was: string | undefined
-    const before = () => { was = root.dataset.theme; root.dataset.theme = 'light' }, after = () => { if (was) root.dataset.theme = was }
-    addEventListener('beforeprint', before); addEventListener('afterprint', after)
-    return () => { removeEventListener('beforeprint', before); removeEventListener('afterprint', after) }
-  }, [])
   const unit = about.period === 'week' ? 'week' : 'month'
   return (
     <article className={s.report} data-report>

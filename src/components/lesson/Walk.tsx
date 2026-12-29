@@ -19,7 +19,7 @@ export function Walk({ title, diagram, steps }: { title: string; diagram: Diagra
         <div className={s.say}>
           <h3>{title}</h3>
           <ol className={s.steps} aria-live="polite">
-            {steps.map((step, i) => <li key={step.title} data-here={i === at}><h5>{step.title}</h5><p><Rich text={(mode === 'technical' && step.technical) || step.body} /></p></li>)}
+            {steps.map((step, i) => <li key={step.title} data-here={i === at}><h4>{step.title}</h4><p><Rich text={(mode === 'technical' && step.technical) || step.body} /></p></li>)}
           </ol>
           <div>
             <div className={s.turn}>

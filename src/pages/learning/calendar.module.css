@@ -1,6 +1,9 @@
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-bottom: var(--s4); }
-.bar h2 { font: 500 var(--t-title) / 1.3 var(--font-ui); letter-spacing: -0.012em; margin-right: auto; }
-.turn { display: flex; align-items: center; }
+/* The month and the chosen day stand side by side. The other views use the whole width. */
+.calendar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3) var(--s7); padding-block: var(--s2) var(--s6); }
+.calendar[data-view='month'] { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+.bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-bottom: var(--s2); }
+.bar h2 { font-size: var(--t-section); }
+.turn { display: flex; align-items: center; margin-right: auto; }
 .kind { --ink: var(--text-3); display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 50%; border: 2px solid var(--ink); }
 .kind[data-kind='study'] { --ink: var(--violet); }
 .kind[data-kind='revision'] { --ink: var(--cyan); }
@@ -9,35 +12,51 @@
 .kind[data-kind='milestone'] { --ink: var(--amber); }
 .kind[data-kind='done'], .kind[data-done='true'] { --ink: var(--mint); background: var(--ink); }
 
-/* Month: a table that behaves as one control. One day is chosen, and its list stands below. */
-.month { width: 100%; table-layout: fixed; border-collapse: collapse; }
-.month th { padding: var(--s1) var(--s2); text-align: left; font: 500 var(--t-micro) / 1.4 var(--font-ui); color: var(--text-3); }
-.month td { padding: 0; border: 1px solid var(--line); vertical-align: top; }
-.month button { display: flex; flex-direction: column; gap: 3px; width: 100%; min-height: 92px; padding: var(--s1) var(--s2); }
-.month button:hover { background: var(--hover); }
-.month button:focus-visible { outline-offset: -2px; }
-.month td[aria-selected='true'] { background: color-mix(in srgb, var(--violet) 13%, transparent); }
-.month td[data-out='true'] { color: var(--text-3); }
-.num { font-size: var(--t-small); font-variant-numeric: tabular-nums; min-width: 24px; line-height: 24px; }
+/* Month: a table that behaves as one control. One day is chosen, and its list stands beside it. */
+.month { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; margin: 0 -4px; }
+.month th { padding: var(--s1) 10px; text-align: left; font: 500 var(--t-micro) / 1.4 var(--font-ui); color: var(--text-3); }
+.month td { padding: 0; vertical-align: top; border-radius: var(--r-md); background: color-mix(in srgb, var(--text) 4%, transparent); transition: background var(--d-quick); }
+.month td:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.month button { position: relative; display: flex; flex-direction: column; gap: 3px; width: 100%; min-height: 104px; padding: 7px 10px 14px; border-radius: inherit; overflow: hidden; }
+.month button:focus-visible { outline-offset: -2px; border-radius: var(--r-md); }
+.month td[aria-selected='true'] { background: color-mix(in srgb, var(--violet) 20%, transparent); box-shadow: inset 0 0 0 1.5px var(--violet); }
+.month td[data-out='true'] { color: var(--text-3); background: none; }
+.num { font-size: var(--t-small); font-weight: 560; font-variant-numeric: tabular-nums; min-width: 24px; line-height: 24px; }
 .num[data-today='true'] { align-self: flex-start; text-align: center; border-radius: var(--r-full); background: var(--violet); color: var(--on-accent); padding: 0 5px; }
 .brief { display: flex; align-items: center; gap: 6px; max-width: 100%; font-size: var(--t-micro); line-height: 1.35; color: var(--text-2); }
 .brief span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .more { font-size: var(--t-micro); color: var(--text-3); }
+/* Recorded time as a line at the foot of the day. */
+.spent { position: absolute; left: 10px; bottom: 7px; max-width: calc(100% - 20px); height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--series-1) 75%, transparent); }
 
-.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-.week > li { min-width: 0; min-height: 220px; padding: var(--s2) var(--s2) var(--s4); border-left: 1px solid var(--line); }
-.week > li:last-child { border-right: 1px solid var(--line); }
-.week h3 { display: flex; align-items: center; gap: var(--s1); margin-bottom: var(--s2); font: 500 var(--t-small) / 1.4 var(--font-ui); letter-spacing: 0; }
-.week h3 button { min-height: 32px; }
-.week h3 button:hover { color: var(--violet); }
-.item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 7px; width: 100%; padding: 6px 4px; border-radius: var(--r-xs); font-size: var(--t-small); line-height: 1.35; overflow-wrap: anywhere; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.week > li { min-width: 0; min-height: 420px; padding: var(--s3) var(--s2) var(--s4); border-radius: var(--r-md); background: color-mix(in srgb, var(--text) 4%, transparent); }
+.week > li[data-today='true'] { background: linear-gradient(color-mix(in srgb, var(--violet) 22%, transparent), color-mix(in srgb, var(--text) 4%, transparent) 46%); }
+.week h3 { margin-bottom: var(--s3); font: 500 var(--t-small) / 1.3 var(--font-ui); letter-spacing: 0; }
+.week h3 button { display: grid; width: 100%; padding: 0 6px; color: var(--text-2); }
+.week h3 b { font: 600 1.6rem / 1.1 var(--font-display); letter-spacing: -0.04em; color: var(--text); }
+.week h3 button:hover b { color: var(--violet); }
+.item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 7px; width: 100%; padding: 6px; border-radius: var(--r-xs); font-size: var(--t-small); line-height: 1.35; overflow-wrap: anywhere; }
 .item:hover { background: var(--hover); }
 .item .kind { margin-top: 5px; }
 .item small { grid-column: 2; color: var(--text-2); font-size: var(--t-micro); }
 
-.day { padding-block: var(--s4); }
-.day > h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); font: 500 1rem / 1.4 var(--font-ui); letter-spacing: 0; margin-bottom: var(--s2); }
-.day > h3 span { color: var(--text-2); font-weight: 400; font-size: var(--t-small); }
+.day { min-width: 0; align-content: start; }
+.day > h3 { display: grid; gap: 2px; font: 600 var(--t-title) / 1.2 var(--font-display); font-stretch: 108%; letter-spacing: -0.02em; margin-bottom: var(--s3); }
+.day > h3 span { color: var(--text-2); font: 400 var(--t-small) / 1.4 var(--font-ui); letter-spacing: 0; }
+.day > button { margin: var(--s2) 0 0 calc(-1 * var(--s3)); }
+.calendar[data-view='month'] .day { position: sticky; top: calc(var(--header) + var(--s4)); align-self: start; max-height: calc(100dvh - var(--header) - var(--s5)); overflow-y: auto; padding: var(--s5); margin-top: 30px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 80%, transparent); box-shadow: var(--edge); }
+.calendar[data-view='day'] .day { max-width: 860px; }
+.agenda { display: grid; gap: var(--s5); }
+.agenda .day > h3 { align-content: start; }
+.agenda .day { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--line); }
+/* Beside the month the list is narrow: the time goes above the name, and the tools below it. */
+.calendar[data-view='month'] .entry { grid-template-columns: 24px minmax(0, 1fr); }
+.calendar[data-view='month'] .entry > .time, .calendar[data-view='month'] :is(.what, .do, .move) { grid-column: 2; }
+.calendar[data-view='month'] .entry > .time:empty { display: none; }
+.calendar[data-view='month'] :is(.do, .move) { margin-left: -12px; }
+.calendar[data-view='month'] .entry { row-gap: 0; }
+
 .entry { display: grid; grid-template-columns: 24px 58px minmax(0, 1fr) auto; align-items: center; gap: var(--s1) var(--s3); min-height: 52px; padding-block: var(--s2); }
 .entry > .kind { justify-self: center; }
 .entry input[type='checkbox'] { width: 20px; height: 20px; margin: 0; accent-color: var(--mint); justify-self: center; cursor: pointer; }
@@ -62,16 +81,28 @@
 .preview li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--s3); padding-block: var(--s2); border-top: 1px solid var(--line); font-size: var(--t-small); }
 .preview li > :first-child { color: var(--text-2); }
 
+.reminders { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s4) var(--s7); align-items: center; padding-top: var(--s6); border-top: 1px solid var(--line); }
+.reminders h2 { font-size: var(--t-title); margin-bottom: var(--s2); }
+.reminders p { color: var(--text-2); font-size: var(--t-small); max-width: 60ch; }
+
+@media (max-width: 1100px) {
+  .calendar[data-view='month'] { grid-template-columns: minmax(0, 1fr); }
+  .calendar[data-view='month'] .day { position: static; max-height: none; margin-top: 0; }
+}
 @media (max-width: 860px) {
+  .reminders { grid-template-columns: minmax(0, 1fr); }
+  .agenda .day { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .week { grid-template-columns: minmax(0, 1fr); }
-  .week > li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--s3); min-height: 52px; padding: var(--s2) 0; border-left: 0; border-bottom: 1px solid var(--line); }
-  .week > li:last-child { border-right: 0; }
+  .week > li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: var(--s3); min-height: 52px; padding: var(--s2); }
   .week h3 { align-self: start; margin: 0; }
   .week h3 button { min-height: 40px; }
   .item { min-height: 40px; align-content: center; }
 }
 @media (max-width: 720px) {
-  .month button { min-height: 52px; align-items: center; padding: var(--s1) 0; }
+  .month { border-spacing: 2px; }
+  .month button { min-height: 58px; align-items: center; padding: var(--s1) 0; }
+  .spent { left: 22%; bottom: 5px; max-width: 56%; }
+  .calendar[data-view='month'] .day { padding: var(--s4); }
   .month th { text-align: center; padding-inline: 0; }
   .num[data-today='true'] { align-self: center; }
   .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 34px; }

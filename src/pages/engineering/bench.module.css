@@ -1,0 +1,23 @@
+.bench { display: grid; grid-template-columns: minmax(280px, 4fr) minmax(0, 7fr); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--edge); overflow: clip; }
+.inputs { display: grid; align-content: start; gap: var(--s4); padding: var(--s5); background: linear-gradient(170deg, color-mix(in srgb, var(--tone) 13%, transparent), transparent 70%); border-right: 1px solid var(--line); }
+.results { display: grid; align-content: start; gap: var(--s4); padding: var(--s5); min-width: 0; }
+.sum { display: grid; }
+.sum li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px var(--s4); padding: 11px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.sum li:first-child { border-top: 0; padding-top: 0; }
+.sum strong { font-weight: 560; }
+.sum b { font-family: var(--font-mono); font-weight: 500; font-size: 1.06rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--tone); }
+.sum code { grid-column: 1 / -1; color: var(--text-2); font-size: var(--t-small); }
+.sum span { grid-column: 1 / -1; color: var(--text-2); font-size: var(--t-small); max-width: 72ch; }
+.warn { display: grid; gap: var(--s2); padding: var(--s3) var(--s4); border-radius: var(--r-md); background: color-mix(in srgb, var(--amber) 13%, transparent); font-size: var(--t-dense); }
+.warn h2, .outcome h2 { font-family: var(--font-ui); font-stretch: 100%; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.outcome { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s7); padding: var(--s5); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--sunken) 55%, transparent); }
+.outcome h2 { margin-bottom: var(--s3); }
+.outcome dl { display: grid; gap: var(--s3); margin: 0; }
+.outcome dt { display: flex; justify-content: space-between; gap: var(--s4); font-weight: 560; }
+.outcome dt b { font-family: var(--font-mono); font-weight: 500; color: var(--mint); text-align: right; }
+.outcome dd { margin: 0; color: var(--text-2); font-size: var(--t-small); }
+.outcome ul { display: grid; gap: var(--s2); color: var(--text-2); }
+.outcome li { padding-left: 18px; position: relative; }
+.outcome li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 9px; height: 2px; background: var(--tone); }
+.bench[data-small='true'] .sum li { padding-block: 8px; }
+@media (max-width: 900px) { .bench, .outcome { grid-template-columns: minmax(0, 1fr); } .inputs { border-right: 0; border-bottom: 1px solid var(--line); } .inputs, .results, .outcome { padding: var(--s4); } }

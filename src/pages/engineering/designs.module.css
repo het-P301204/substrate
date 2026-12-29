@@ -1,0 +1,22 @@
+/* Eight questions. The large one is what an engineer asks, the small one what the task is called. */
+.list { display: grid; padding-block: var(--s2) var(--s8); }
+.list a { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2px var(--s7); align-items: baseline; padding: var(--s4) 0 18px; border-top: 1px solid var(--line); }
+.list h2 { grid-row: span 2; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); font-weight: 400; font-style: italic; line-height: 1.1; transition: color var(--d-quick), translate var(--d-steady) var(--ease-out); }
+.list a:hover h2 { color: var(--tone); translate: 10px 0; }
+.list strong { font-weight: 590; }
+.list span { color: var(--text-2); font-size: var(--t-dense); }
+@media (max-width: 720px) { .list a { grid-template-columns: minmax(0, 1fr); } .list h2 { margin-bottom: 5px; } }
+
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s7); padding-block: var(--s6) var(--s4); }
+.notes h2, .on h2 { font-size: 1.2rem; margin-bottom: var(--s3); }
+.notes p, .notes li { color: var(--text-2); font-size: var(--t-dense); }
+.notes ul { display: grid; gap: var(--s2); }
+.notes li { position: relative; padding-left: 20px; }
+.notes li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 10px; height: 2px; background: var(--tone); }
+.on { padding-block: var(--s4) var(--s8); }
+.on ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 0 var(--s6); margin-bottom: var(--s5); }
+.on li a { display: grid; padding: 9px 0; border-top: 1px solid var(--line); }
+.on strong { font-weight: 570; transition: color var(--d-quick); }
+.on a:hover strong { color: var(--tone); }
+.on span { color: var(--text-2); font-size: var(--t-small); }
+@media (max-width: 900px) { .notes { grid-template-columns: minmax(0, 1fr); } }

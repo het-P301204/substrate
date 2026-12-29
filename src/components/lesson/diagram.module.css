@@ -46,7 +46,7 @@
 .steps { display: grid; }
 .steps > li { grid-area: 1 / 1; visibility: hidden; display: grid; gap: var(--s2); align-content: start; }
 .steps > li[data-here='true'] { visibility: visible; }
-.steps h5 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.2; margin: 0; }
+.steps h4 { font-family: var(--font-display); font-weight: 560; font-size: 1.5rem; line-height: 1.2; margin: 0; }
 .steps p { color: var(--text-2); }
 .turn { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .turn > span { font-size: var(--t-small); color: var(--text-2); font-variant-numeric: tabular-nums; }

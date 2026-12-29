@@ -1,0 +1,16 @@
+.page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--s7); min-height: calc(100svh - var(--header) - 180px); }
+.words { display: grid; gap: var(--s4); justify-items: start; max-width: 46ch; }
+.words h1 { font-size: var(--t-page); }
+.words p { color: var(--text-2); }
+.words > div { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+.stack { width: min(100%, 440px); justify-self: center; overflow: visible; }
+.stack path { fill: color-mix(in oklab, var(--ink) 16%, transparent); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; animation: land 0.9s var(--ease-out) backwards; }
+.stack path:nth-child(1) { --ink: var(--amber); }
+.stack path:nth-child(2) { --ink: var(--text-3); fill: none; stroke-dasharray: 5 7; animation-delay: 0.1s; }
+.stack path:nth-child(3) { --ink: var(--violet); animation-delay: 0.2s; }
+@keyframes land { from { opacity: 0; translate: 0 -26px; } }
+@media (max-width: 800px) {
+  .page { grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--s6); }
+  .stack { width: 220px; justify-self: start; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .stack path { animation: none; } }

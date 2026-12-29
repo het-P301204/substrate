@@ -42,10 +42,12 @@ function Page({ id }: { id: ReportId }) {
         <Button variant="primary" onClick={() => print()}><Printer size={17} strokeWidth={1.75} />Print or save as PDF</Button>
         <Button onClick={() => save(`${fileName(x)}.md`, toMarkdown(x), 'text/markdown')}><Download size={17} strokeWidth={1.75} />Markdown</Button>
       </div>}>{x.covers}</Head>
+      <div className={s.paper}>
       {x.span && <nav className={s.turn} aria-label={`Other ${unit}s`}><ButtonLink variant="quiet" to={`?of=${x.span.before}`}>Previous {unit}</ButtonLink>{x.span.after && <ButtonLink variant="quiet" to={`?of=${x.span.after}`}>Next {unit}</ButtonLink>}</nav>}
       <p className={s.intro}>{x.intro}</p>
       {x.sections.map((y, i) => <section key={i} className={s.section}><h2>{y.title}</h2>{y.parts.map((p, j) => <PartView key={j} part={p} />)}</section>)}
       <p className={s.end}>Written on {nameOf(x.made, { day: 'numeric', month: 'long', year: 'numeric' })} from the records in this browser.</p>
+      </div>
       <div className={s.tools} style={{ display: 'block' }}>
         {tables.length > 0 && <Expand title="Tables for a spreadsheet"><p style={{ marginBottom: 'var(--s3)' }}>Each table as a file of comma-separated values.</p><div className={s.files}>{tables.map((t, i) => <Button key={i} onClick={() => save(`${fileName(x, t.name)}.csv`, toCSV(t), 'text/csv')}><Download size={16} strokeWidth={1.75} />{t.name}</Button>)}</div></Expand>}
         <h2 className={s.others}>Other reports</h2>

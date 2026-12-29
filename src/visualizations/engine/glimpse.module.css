@@ -1,0 +1,5 @@
+.glimpse { overflow: hidden; border-radius: inherit; }
+.glimpse > div { display: grid; place-items: center; height: 100%; animation: in 500ms var(--ease-out) both; }
+.glimpse > div > svg { width: 100%; height: 100%; }
+.glimpse > div[data-still='true'] > svg { width: 60%; height: 80%; opacity: 0.55; }
+@keyframes in { from { opacity: 0; } }

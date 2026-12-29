@@ -1,0 +1,8 @@
+.callouts { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; }
+.callouts path { stroke: var(--line-strong); stroke-width: 0.8; }
+.callouts circle { fill: var(--cyan); }
+.callouts text { fill: var(--text-2); font-family: var(--font-ui); font-size: 9.2px; font-weight: 520; }
+.callouts g { animation: arrive var(--d-slow) var(--ease-out) both; }
+.callouts [data-active='true'] text { fill: var(--violet); }
+.callouts [data-active='true'] path { stroke: var(--violet); }
+@keyframes arrive { from { opacity: 0; } }

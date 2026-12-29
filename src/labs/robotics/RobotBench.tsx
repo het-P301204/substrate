@@ -50,7 +50,7 @@ export default function RobotBench({ config, onChange, undo, redo, report, guide
     for (let x = 20; x < floor.w; x += 20) { g.beginPath(); g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(floor.h)); g.stroke() }
     for (let y = 20; y < floor.h; y += 20) { g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(floor.w), Y(y)); g.stroke() }
     g.strokeStyle = c['line-strong']; g.lineWidth = 2; g.strokeRect(X(0), Y(floor.h), floor.w * k, floor.h * k)
-    if (floor.goal) { const a = floor.goal; g.fillStyle = c.mint; g.globalAlpha = 0.18; g.fillRect(X(a.x), Y(a.y + a.h), a.w * k, a.h * k); g.globalAlpha = 1; g.fillStyle = c.mint; g.font = '12px "Instrument Sans Variable", sans-serif'; g.fillText('goal', X(a.x) + 6, Y(a.y + a.h) + 16) }
+    if (floor.goal) { const a = floor.goal; g.fillStyle = c.mint; g.globalAlpha = 0.18; g.fillRect(X(a.x), Y(a.y + a.h), a.w * k, a.h * k); g.globalAlpha = 1; g.fillStyle = c.mint; g.font = '12px "Mona Sans Variable", sans-serif'; g.fillText('goal', X(a.x) + 6, Y(a.y + a.h) + 16) }
     for (const a of floor.walls) { g.fillStyle = c['text-3']; g.fillRect(X(a.x), Y(a.y + a.h), a.w * k, a.h * k) }
     if (floor.line) { g.strokeStyle = night ? c.sunken : c.text; g.lineWidth = 2.4 * k; g.lineJoin = 'round'; g.beginPath(); floor.line.forEach(([x, y], n) => (n ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.closePath(); g.stroke() }
     const { trail } = bot.read()

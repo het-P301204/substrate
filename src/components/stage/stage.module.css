@@ -1,0 +1,33 @@
+/* The ground: a still wash first, the moving part on top once it is there. It fades into the page below, so there is no edge. */
+.ground { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; background: radial-gradient(90% 120% at 82% 0%, color-mix(in srgb, var(--a) 16%, transparent), transparent 62%), radial-gradient(70% 90% at 8% 100%, color-mix(in srgb, var(--b) 8%, transparent), transparent 60%); mask-image: linear-gradient(#000 55%, transparent); }
+/* Words stand on the left, so the ground is quiet there. */
+.ground[data-read='left']::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 78%, transparent), color-mix(in srgb, var(--bg) 40%, transparent) 38%, transparent 62%); pointer-events: none; }
+/* On a phone words take the whole width, so the whole ground is quiet. */
+@media (max-width: 860px) { .ground[data-read='left']::after { background: color-mix(in srgb, var(--bg) 52%, transparent); } }
+.moving { position: absolute; inset: 0; pointer-events: auto; animation: appear 1.6s var(--ease-out) both; }
+@keyframes appear { from { opacity: 0; } }
+
+.stage { position: relative; isolation: isolate; margin-top: calc(-1 * var(--header)); padding-top: calc(var(--header) + clamp(20px, 3.4vw, 52px)); padding-bottom: clamp(28px, 4vw, 60px); }
+.stage[data-size='tall'] { min-height: min(100dvh, 900px); display: grid; }
+.stage[data-size='low'] { padding-top: calc(var(--header) + var(--s5)); padding-bottom: var(--s5); }
+.inner { position: relative; }
+
+.lit { height: 100%; padding: var(--s5) !important; border-radius: var(--r-lg) !important; background-color: color-mix(in srgb, var(--surface) 82%, transparent) !important; box-shadow: var(--edge) !important; transition: background-color var(--d-quick); }
+.litLink { display: block; height: 100%; border-radius: var(--r-lg); min-width: 0; }
+.litLink:hover .lit { background-color: var(--surface) !important; }
+
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s5); margin-bottom: var(--s5); }
+.head p { flex: 1 1 320px; color: var(--text-2); max-width: 62ch; }
+.more { display: inline-flex; align-items: center; min-height: 28px; gap: 6px; margin-left: auto; color: var(--text-2); font-size: var(--t-small); font-weight: 560; white-space: nowrap; transition: color var(--d-quick); }
+.more svg { transition: translate var(--d-quick) var(--ease-out); }
+.more:hover { color: var(--violet); }
+.more:hover svg { translate: 4px 0; }
+
+.strip { position: relative; }
+.strip > ul { display: grid; grid-auto-flow: column; gap: var(--s4); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter) 8px; scroll-padding-inline: var(--gutter); }
+.strip > ul > li { scroll-snap-align: start; }
+.strip > ul:focus-visible { outline-offset: -3px; }
+.turns { display: flex; gap: 4px; justify-content: flex-end; margin-top: var(--s2); }
+.turns button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--text-2); transition: background var(--d-quick), color var(--d-quick); }
+.turns button:hover { background: var(--hover); color: var(--text); }
+@media (hover: none) { .turns { display: none; } }

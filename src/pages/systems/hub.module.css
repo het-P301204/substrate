@@ -1,0 +1,67 @@
+/* Computers and systems: a cut through a running machine. The words stay, the layers pass by. */
+.top { display: grid; grid-template-columns: minmax(0, 4.6fr) minmax(0, 8fr); gap: var(--s7); align-items: start; }
+.words { position: sticky; top: calc(var(--header) + clamp(16px, 4vh, 48px)); display: grid; justify-items: start; gap: var(--s4); }
+.words h1 { font-size: clamp(2.35rem, 1.2rem + 2.9vw, 4rem); font-weight: 620; font-stretch: 118%; }
+.words p { color: color-mix(in srgb, var(--text) 78%, var(--text-2)); }
+.buttons { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.sum { display: grid; gap: var(--s2); width: 100%; padding-top: var(--s5); }
+.sum h2 { font-size: 1.12rem; letter-spacing: -0.015em; }
+.sum p { color: var(--text-2); font-size: var(--t-small); padding-bottom: var(--s2); }
+
+.section { position: relative; display: grid; gap: 5px; }
+.layer { --in: calc((5 - var(--i)) * 1.5rem); display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--s3) var(--s5); margin-left: var(--in); padding: var(--s4) var(--s5) var(--s4) var(--s6); border-radius: var(--r-md); background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 21%, transparent), transparent 62%), color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: var(--edge), inset 4px 0 0 var(--tone); backdrop-filter: blur(8px); }
+.layer:last-child { border-radius: var(--r-md) var(--r-md) var(--r-xl) var(--r-xl); }
+.layer h3 { color: var(--tone); font-family: var(--font-display); font-stretch: 112%; font-weight: 620; font-size: 1.18rem; line-height: 1.15; letter-spacing: -0.025em; }
+.layer > div p { color: var(--text-2); font-size: var(--t-small); line-height: 1.42; margin-top: 4px; }
+.layer ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--s4); }
+.layer a { display: grid; align-content: start; height: 100%; padding: 6px 9px; margin-inline: -9px; border-radius: var(--r-sm); transition: background var(--d-quick); }
+.layer a:hover { background: color-mix(in srgb, var(--tone) 14%, transparent); }
+.layer strong { font-weight: 580; font-size: var(--t-dense); line-height: 1.35; }
+.layer a:hover strong { color: var(--tone); }
+.layer span { color: var(--text-2); font-size: 0.84rem; line-height: 1.4; }
+/* A request on its way down to the switches, and its answer on the way up. */
+.shaft { position: absolute; right: -18px; top: 16px; bottom: 16px; width: 2px; background: linear-gradient(var(--mint), var(--blue), var(--violet), var(--amber)); opacity: 0.55; border-radius: 1px; }
+.shaft i { position: absolute; left: -4px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 18%, transparent); animation: descend 14s var(--ease-in-out) infinite alternate; }
+@keyframes descend { to { top: calc(100% - 10px); } }
+
+.see { padding-block: var(--s6) var(--s8); }
+.see ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s7); }
+.see ol a { display: grid; gap: 4px; height: 100%; align-content: start; padding: var(--s4) 0; border-top: 1px solid var(--line); }
+.see strong { font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); font-style: italic; line-height: 1.16; transition: color var(--d-quick), translate var(--d-steady) var(--ease-out); }
+.see ol a:hover strong { color: var(--tone); translate: 8px 0; }
+.see ol span { color: var(--text-2); font-size: var(--t-small); }
+
+.real { background: var(--sunken); padding-block: var(--s7) var(--s5); }
+.chips > li { width: 232px; }
+.chips a { position: relative; display: grid; grid-template-rows: 92px auto 1fr; gap: 4px; height: 100%; padding: var(--s4); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--edge); transition: translate var(--d-steady) var(--ease-out); }
+.chips a:hover { translate: 0 -4px; }
+.chips i { width: 74px; height: 74px; border-radius: 6px; background: conic-gradient(from 45deg, color-mix(in srgb, var(--violet) 55%, var(--surface)), color-mix(in srgb, var(--violet) 18%, var(--surface)), color-mix(in srgb, var(--blue) 45%, var(--surface)), color-mix(in srgb, var(--violet) 55%, var(--surface))) center / 38px 38px no-repeat, var(--raised); box-shadow: 0 0 0 1px var(--line-strong); outline: 5px dotted color-mix(in srgb, var(--amber) 48%, transparent); outline-offset: 2px; margin: 8px; }
+.chips a[data-kind='system'] i { width: 104px; border-radius: 9px; outline: 0; background: linear-gradient(color-mix(in srgb, var(--blue) 40%, var(--surface)) 0 0) 0 0 / 100% 13px no-repeat, linear-gradient(var(--line-strong) 0 0) 12px 28px / 48px 3px no-repeat, linear-gradient(var(--line-strong) 0 0) 12px 40px / 70px 3px no-repeat, linear-gradient(var(--mint) 0 0) 12px 52px / 26px 3px no-repeat, var(--raised); }
+.chips strong { font-family: var(--font-display); font-stretch: 108%; font-weight: 600; font-size: 1.1rem; line-height: 1.18; letter-spacing: -0.02em; }
+.chips a:hover strong { color: var(--tone); }
+.chips span { color: var(--text-2); font-size: var(--t-small); line-height: 1.42; }
+
+.projects { padding-block: var(--s8) var(--s6); }
+.look { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--s6); padding-block: var(--s6) var(--s8); }
+.look h2 { font-size: var(--t-section); }
+.look li { border-top: 1px solid var(--line); }
+.look li:last-child { border-bottom: 1px solid var(--line); }
+.look a { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 2px var(--s5); align-items: baseline; padding: var(--s4) 0; }
+.look strong { font-family: var(--font-display); font-stretch: 108%; font-weight: 580; font-size: 1.2rem; letter-spacing: -0.02em; transition: color var(--d-quick); }
+.look a:hover strong { color: var(--tone); }
+.look span { color: var(--text-2); }
+.look code { grid-column: 2; color: var(--text-3); font-size: var(--t-small); white-space: pre-wrap; }
+
+@media (max-width: 1240px) { .layer { grid-template-columns: minmax(0, 1fr); } .layer { --in: calc((5 - var(--i)) * 0.8rem); } }
+@media (max-width: 960px) {
+  .top { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+  .words { position: static; }
+  .shaft { right: -10px; }
+  .look { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+}
+@media (max-width: 640px) {
+  .layer { --in: calc((5 - var(--i)) * 6px); padding: var(--s4) var(--s3) var(--s3) var(--s4); }
+  .layer ul { grid-template-columns: minmax(0, 1fr); }
+  .see ol, .look a { grid-template-columns: minmax(0, 1fr); }
+  .look code { grid-column: 1; }
+}

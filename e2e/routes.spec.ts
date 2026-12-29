@@ -1,5 +1,5 @@
 import { test as plain } from '@playwright/test'
-import { expect, test, wide } from './help'
+import { expect, test, wide, writeNote } from './help'
 
 const pages = ['/', '/explore', '/explore/wireless', '/paths', '/projects', '/about', '/lab', '/lab/memory-scheduling', '/visualizations', '/engineering', '/engineering/handbook', '/systems', '/systems/tables', '/networks', '/networks/calculator', '/security', '/security/soc', '/how-things-work', '/how-things-work/compare', '/atlas', '/search', '/library/saved', '/library/glossary', '/library/history',
   '/learning', '/learning/paths', '/learning/map', '/learning/tutor', '/learning/revision', '/learning/assessments', '/learning/notes', '/learning/goals', '/learning/calendar', '/learning/skills', '/learning/portfolio', '/learning/analytics', '/learning/achievements', '/learning/preferences', '/learning/data']
@@ -39,7 +39,21 @@ test('nothing leaves the device while somebody learns', async ({ page, baseURL }
 
 test('without 3D graphics a drawing takes the place of the model', async ({ page }) => {
   await page.addInitScript(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return kind.startsWith('webgl') ? null : (real as (...x: unknown[]) => unknown).call(this, kind, ...rest) } as typeof real })
-  await page.goto('/'); await expect(page.getByRole('group', { name: /A processor, separated/ }).locator('svg').first()).toBeVisible(); await expect(page.locator('main canvas')).toHaveCount(0)
+  const model = page.getByRole('group', { name: /A processor, separated/ })
+  await page.goto('/'); await expect(model.locator('svg').first()).toBeVisible(); await expect(model.locator('canvas')).toHaveCount(0)
+  // The moving ground of the page needs the same graphics, and stays a still wash.
+  await page.waitForTimeout(1500); await expect(page.locator('main section').first().locator('canvas')).toHaveCount(0)
+})
+
+test('leaving the start page from its end takes the 3D labels away without an error', async ({ page }) => {
+  await page.goto('/'); await page.getByRole('heading', { name: 'Nothing here stands alone' }).scrollIntoViewIfNeeded(); await page.waitForTimeout(2500)
+  await page.locator('main').getByRole('link', { name: 'The atlas' }).click(); await expect(page).toHaveURL(/\/atlas$/); await expect(page.locator('main h1')).toBeVisible(); await page.waitForTimeout(1200)
+})
+
+test('a page does without its decoration when that cannot be loaded', async ({ page }) => {
+  await page.route(/assets\/(RippleGrid|ScrollReveal|SplitText|ScrollVelocity|Topography)-.*\.js/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw 0' }))
+  await page.goto('/'); await expect(page.locator('main h1')).toBeVisible(); await page.getByRole('heading', { name: 'Nothing here stands alone' }).scrollIntoViewIfNeeded(); await expect(page.getByRole('heading', { name: /Every device you own/ })).toBeAttached()
+  await page.goto('/explore'); await expect(page.locator('main h1')).toBeVisible(); await page.waitForTimeout(1500); await expect(page.locator('main h1')).toHaveText(/Everything rests/)
 })
 
 test('damaged data does not stop the app, and is not thrown away', async ({ page }) => {
@@ -48,7 +62,7 @@ test('damaged data does not stop the app, and is not thrown away', async ({ page
 })
 
 test('a note that is not saved yet survives closing and reloading', async ({ page }) => {
-  const open = () => page.locator('header').getByRole('button', { name: 'Write a note' }).click(), box = page.getByRole('textbox', { name: 'Note' })
+  const open = () => writeNote(page), box = page.getByRole('textbox', { name: 'Note' })
   await page.goto('/learn/how-dns-works'); await open(); await box.fill('Half a thought'); await page.keyboard.press('Escape'); await page.reload(); await open(); await expect(box).toHaveValue('Half a thought')
   await page.getByRole('button', { name: 'Save note' }).click(); await page.reload(); await open(); await expect(box).toHaveValue('')
 })

@@ -1,4 +1,10 @@
-.body { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--s7); }
+.top { position: relative; isolation: isolate; margin-top: calc(-1 * var(--header)); padding-top: calc(var(--header) + var(--s6)); padding-bottom: var(--s7); }
+/* The name presses against the pointer: its letters are one variable font. */
+.word { height: clamp(96px, 17vw, 260px); padding-bottom: var(--s4); overflow: hidden; box-sizing: content-box; }
+.top h1 { font-size: clamp(4rem, 15vw, 13rem); font-stretch: 125%; line-height: 1; }
+.top p { font-size: clamp(1.3rem, 1rem + 1.1vw, 2rem); font-style: italic; line-height: 1.25; margin-top: var(--s4); max-width: 30em; }
+.buttons { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.body { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--s7); padding-bottom: var(--s8); }
 .body > nav { position: sticky; top: calc(var(--header) + var(--s5)); align-self: start; }
 .body > nav a { display: block; padding-block: 7px; color: var(--text-2); font-size: var(--t-small); }
 .body > nav a:hover { color: var(--text); }

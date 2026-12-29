@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Plus } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Navigate, useParams, useSearchParams } from 'react-router'
-import { devicesUsing, domain, formatHours, formerDomains, getDomain, glossary, labs, lessons, lessonsIn, lessonsOf, paths, stages, stratum, subjectsIn, topicHref, topicsIn, topicsInPath, topicsOf, type Domain, type Relation, type Stage, type Topic } from '@/content'
+import { devicesUsing, domain, formatHours, formerDomains, getDomain, glossary, labs, lessons, lessonsIn, lessonsOf, paths, stages, stratum, subjectsIn, topicHref, topicsIn, topicsInPath, topicsOf, type Domain, type DomainId, type Relation, type Stage as QuestionNo, type Topic } from '@/content'
 import { experimentsIn, rooms } from '@/labs/experiments'
 import { relationsOf } from '@/lib/atlas'
 import { visualizations, visualSubjects } from '@/visualizations'
@@ -16,6 +16,8 @@ import { TermLink } from '@/components/ui/Prose'
 import { RisingText } from '@/components/ui/TextMotion'
 import { DeviceArt } from '@/illustrations/DeviceArt'
 import { DomainArt } from '@/illustrations/DomainArt'
+import { groundOf } from '@/components/stage/Atmosphere'
+import { Rise, Stage } from '@/components/stage/kit'
 import { NotFound } from './Fallback'
 import c from './common.module.css'
 import s from './domain.module.css'
@@ -59,10 +61,10 @@ function Questions({ d }: { d: Domain }) {
   const all = topicsIn(d.id).flatMap((t) => lessonsOf(t).map((lesson) => ({ lesson, t })))
   return (
     <ol className={s.questions}>
-      {(Object.keys(stages) as unknown as Stage[]).map((n) => {
+      {(Object.keys(stages) as unknown as QuestionNo[]).map((n) => {
         const here = all.filter((x) => x.lesson.stage === Number(n))
         const { lesson, t } = here[0]
-        return <li key={n}><h3>{stages[n].question}</h3><p>{here.length} {here.length === 1 ? 'lesson' : 'lessons'}, starting with <Go className="link" to={`${topicHref(t)}#${lesson.id}`}>{lesson.title}</Go></p></li>
+        return <Rise as="li" key={n} order={Number(n) - 1}><h3>{stages[n].question}</h3><p>{here.length} {here.length === 1 ? 'lesson' : 'lessons'}, starting with <Go className="link" to={`${topicHref(t)}#${lesson.id}`}>{lesson.title}</Go></p></Rise>
       })}
     </ol>
   )
@@ -84,6 +86,19 @@ function Neighbours({ d }: { d: Domain }) {
 }
 
 const count = (n: number) => (n === 1 ? 'One' : String(n))
+interface Door { to: string; kind: string; name: string; about: string }
+/** Everything beside the lessons that belongs to this domain: laboratories, drawings, and the fields that pass through. */
+const doors = (d: Domain): Door[] => [
+  ...rooms.filter((r) => r.domain === d.id).map((r) => ({ to: `/lab/${r.id}`, kind: 'Laboratory', name: r.name, about: `${experimentsIn(r.id).length} experiments` })),
+  ...visualSubjects.filter((x) => x.domain === d.id).map((x) => ({ to: `/visualizations#${x.id}`, kind: 'Visualizations', name: x.name, about: `${count(visualizations.filter((v) => v.subject === x.id).length)} to look at and change` })),
+  ...fields.filter(([ids]) => ids.includes(d.id)).map(([, door]) => door),
+]
+const fields: [DomainId[], Door][] = [
+  [['electronics', 'embedded'], { to: '/engineering', kind: 'Field', name: 'Hardware engineering', about: 'Design a circuit, make a board, write its firmware' }],
+  [['computer-architecture', 'operating-systems', 'digital-logic', 'infrastructure'], { to: '/systems', kind: 'Field', name: 'Computers and systems', about: 'From a gate to a running application' }],
+  [['networking', 'wireless', 'infrastructure', 'iot', 'security'], { to: '/networks', kind: 'Field', name: 'Networks and internet', about: 'From a voltage on a cable to a service for millions' }],
+  [['security', 'iot', 'infrastructure'], { to: '/security', kind: 'Field', name: 'Security', about: 'From silicon to a whole company' }],
+]
 function Page({ d }: { d: Domain }) {
   usePage(d.name, [{ label: 'Explore', to: '/explore' }, { label: stratum(d.stratum).name, to: `/explore#${d.stratum}` }, { label: d.name }], { href: `/explore/${d.id}`, title: d.name, type: 'domain' }, d.stratum)
   const progress = useStore((state) => state.topics)
@@ -96,11 +111,12 @@ function Page({ d }: { d: Domain }) {
   const terms = glossary.filter((t) => t.domain === d.id)
   return (
     <div data-tone={d.stratum}>
-      <header className={`wrap ${c.split} ${s.head}`}>
+      <Stage ground={groundOf[d.id]} tone={d.stratum} b={d.stratum === 'connection' ? 'violet' : d.stratum === 'matter' ? 'rose' : 'cyan'} size="tall" className={s.top}>
         <div>
+          <Go to={`/explore#${d.stratum}`} className={s.layer}><i aria-hidden />{stratum(d.stratum).name}</Go>
           <RisingText>{d.name}</RisingText>
-          <p className={s.question}>{d.question}</p>
-          <p className="lead">{d.intro}</p>
+          <p className={`voice ${s.question}`}>{d.question}</p>
+          <p className={s.about}>{d.intro}</p>
           {(lesson || lab.length > 0) && (
             <div className={c.buttons}>
               {lesson && <ButtonLink variant="primary" to={`/learn/${lesson.id}`}>Read: {lesson.title}</ButtonLink>}
@@ -109,13 +125,8 @@ function Page({ d }: { d: Domain }) {
           )}
         </div>
         <DomainArt id={d.id} />
-      </header>
-      {rooms.filter((r) => r.domain === d.id).map((r) => <div key={r.id} className={`wrap ${s.lab}`}><p><strong>{r.name} lab.</strong> {r.question} {experimentsIn(r.id).length} experiments.</p><ButtonLink to={`/lab/${r.id}`}>Open the lab</ButtonLink></div>)}
-      {visualSubjects.filter((x) => x.domain === d.id).map((x) => <div key={x.id} className={`wrap ${s.lab}`}><p><strong>Visualizations.</strong> {x.about} {count(visualizations.filter((v) => v.subject === x.id).length)} to look at and change.</p><ButtonLink to={`/visualizations#${x.id}`}>See them</ButtonLink></div>)}
-      {['security', 'iot', 'infrastructure'].includes(d.id) && <div className={`wrap ${s.lab}`}><p><strong>Security.</strong> From silicon to a whole company. Twenty-four areas, four workspaces, a toolkit with licences, and nine incidents to lead.</p><ButtonLink to="/security">See the way through</ButtonLink></div>}
-      {['networking', 'wireless', 'infrastructure', 'iot', 'security'].includes(d.id) && <div className={`wrap ${s.lab}`}><p><strong>Networks and internet.</strong> From a voltage on a cable to a service that millions reach. Twenty-six areas, a library of protocols, an address calculator, and faults to find.</p><ButtonLink to="/networks">See the way through</ButtonLink></div>}
-      {['computer-architecture', 'operating-systems', 'digital-logic', 'infrastructure'].includes(d.id) && <div className={`wrap ${s.lab}`}><p><strong>Computers and systems.</strong> From a gate to a running application, across the domains. Twenty-two areas, fifteen projects, and tables to compare things.</p><ButtonLink to="/systems">See the way through</ButtonLink></div>}
-      {['electronics', 'embedded'].includes(d.id) && <div className={`wrap ${s.lab}`}><p><strong>Hardware engineering.</strong> Design a circuit, make a board, write its firmware. Sixteen areas, twenty projects and a handbook.</p><ButtonLink to="/engineering">See the way through</ButtonLink></div>}
+        <ul className={s.doors} aria-label="Ways into this domain">{doors(d).map((x) => <li key={x.to}><Go to={x.to}><small className="data">{x.kind}</small><strong>{x.name}</strong><span>{x.about}</span></Go></li>)}</ul>
+      </Stage>
       {d.note && <div className="wrap"><Panel title={d.note.title}><p>{d.note.text}</p></Panel></div>}
       <section className={`wrap ${s.main}`}>
         <div className={s.intro}>

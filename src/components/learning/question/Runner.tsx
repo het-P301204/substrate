@@ -30,7 +30,7 @@ function Timer({ run }: { run: Run }) {
 }
 
 export function Runner({ run, questions, onRun, onStop }: { run: Run; questions: BankQuestion[]; onRun: (change: (r: Run) => Run) => void; onStop: () => void }) {
-  const navigate = useNavigate(), put = useLearning((x) => x.put), kept = useLearning((x) => x.cards), saved = useRef(false), box = useRef<HTMLDivElement>(null), first = useRef(true)
+  const navigate = useNavigate(), put = useLearning((x) => x.put), kept = useLearning((x) => x.cards), saved = useRef(false), box = useRef<HTMLDivElement>(null), shown = useRef(`${run.at}:${run.ended === undefined}`)
   const [asking, ask] = useState(false)
   const q = questions[run.at], step = run.steps[run.at], practice = run.mode === 'practice', last = run.at === questions.length - 1, open = useMemo(() => waiting(run, questions), [run, questions])
   const save = (r: Run) => {
@@ -47,7 +47,7 @@ export function Runner({ run, questions, onRun, onStop }: { run: Run; questions:
     check(); const t = setInterval(check, 500); return () => clearInterval(t)
   })
   // The question in front takes the focus, so a screen reader reads it. Not on arrival: the page heading comes first.
-  useEffect(() => { if (first.current) { first.current = false; return } box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [run.at, run.ended === undefined])
+  useEffect(() => { const here = `${run.at}:${run.ended === undefined}`; if (shown.current === here) return; shown.current = here; box.current?.focus({ preventScroll: true }); box.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }, [run.at, run.ended === undefined])
 
   if (run.ended !== undefined) return (
     <div className={s.runner} ref={box} tabIndex={-1}>

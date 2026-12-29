@@ -1,9 +1,18 @@
+/* The file that holds everything: out on the left, in on the right */
+.copies { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); border-radius: var(--r-xl); background: radial-gradient(80% 140% at 0 0, color-mix(in srgb, var(--violet) 19%, transparent), transparent 62%), var(--surface); box-shadow: var(--edge); overflow: hidden; }
+.make, .take { display: grid; align-content: start; justify-items: start; gap: var(--s4); padding: var(--s6); }
+.take { border-left: 1px solid var(--line); }
+.copies h2 { font-size: var(--t-section); }
+.copies p { color: var(--text-2); max-width: 60ch; }
+.make > div, .take > div { align-self: end; }
+.after { grid-column: 1 / -1; display: grid; gap: var(--s4); }
+.after:not(:empty) { padding: var(--s5) var(--s6) var(--s6); border-top: 1px solid var(--line); }
+.columns { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 var(--s8); padding-top: var(--s5); }
 .stack { display: grid; gap: var(--s5); }
-.stack > *, .gap { min-width: 0; }
-.gap { margin-top: var(--s4); }
+.stack > * { min-width: 0; }
 .text { max-width: 66ch; color: var(--text-2); }
-.small { font-size: var(--t-body); font-weight: 500; letter-spacing: 0; margin-bottom: var(--s2); }
-.found { display: grid; gap: var(--s4); padding: var(--s5); border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); }
+.small { font-size: var(--t-body); font-weight: 560; letter-spacing: 0; margin-bottom: var(--s2); }
+.found { display: grid; gap: var(--s4); }
 .found table { border-collapse: collapse; width: 100%; max-width: 520px; font-size: var(--t-small); }
 .found th, .found td { padding: var(--s2) var(--s3) var(--s2) 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
 .found th:first-child { text-align: left; }
@@ -23,6 +32,12 @@
 .save { display: grid; gap: var(--s3); }
 .progress { display: grid; gap: var(--s1); max-width: 360px; font-size: var(--t-small); }
 .progress progress { width: 100%; height: 8px; accent-color: var(--violet); }
+.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--s2) var(--s5); }
+.tables button { display: grid; width: 100%; padding: 8px 0; }
+.tables strong { display: flex; align-items: center; gap: var(--s2); font-weight: 560; transition: color var(--d-quick); }
+.tables strong svg { color: var(--text-3); }
+.tables button:hover strong { color: var(--violet); }
+.tables span { color: var(--text-2); font-size: var(--t-small); line-height: 1.45; }
 .list { display: grid; gap: var(--s2); color: var(--text-2); font-size: var(--t-small); }
 .list li { padding-left: var(--s4); text-indent: calc(-1 * var(--s4)); }
 .list li::before { content: '–'; display: inline-block; width: var(--s4); text-indent: 0; }
@@ -30,3 +45,12 @@
 .faults li { display: grid; gap: var(--s1); }
 .faults span { color: var(--text-2); }
 .faults code { font-family: var(--font-mono); overflow-wrap: anywhere; }
+
+/* Apart, with an outline that says what it is */
+.danger { margin-top: var(--s6); padding: var(--s6); border-radius: var(--r-xl); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--rose) 48%, transparent); }
+.danger h2 { font-size: var(--t-section); margin-bottom: var(--s2); }
+.danger ul { columns: 2; column-gap: var(--s7); margin-top: var(--s4); }
+.danger li { break-inside: avoid; }
+.danger li:last-child { column-span: all; margin-top: var(--s3); border-top: 1px solid var(--line); }
+@media (max-width: 1000px) { .copies, .columns { grid-template-columns: minmax(0, 1fr); } .take { border-left: 0; border-top: 1px solid var(--line); } .danger ul { columns: 1; } }
+@media (max-width: 640px) { .make, .take, .danger { padding: var(--s5) var(--s4); } }

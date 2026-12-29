@@ -1,19 +1,13 @@
-import { Component, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useOnScreen } from '@/lib/hooks'
 import { Loading } from '@/components/ui/blocks'
 import { Go } from '@/components/ui/Go'
 import { experimentHref, getExperiment } from '@/labs/experiments/catalogue'
 import { getVisualization, loadVisualization, visualizationHref, visualsFor } from '..'
 import type { Visualization } from '../types'
+import { Guard } from './Guard'
 import { Player } from './Player'
 import s from './embed.module.css'
-
-/** One broken drawing must not take the page down. */
-export class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError = () => ({ failed: true })
-  render() { return this.state.failed ? <p className="muted">This drawing could not be shown. The text around it covers the same idea.</p> : this.props.children }
-}
 
 /** A visualization inside another page. Its code and texts are fetched when it comes near. */
 export function Visual({ id, link = true }: { id: string; link?: boolean }) {

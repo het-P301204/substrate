@@ -13,8 +13,8 @@ import { TopicTools } from '@/components/learning/TopicTools'
 import { ButtonLink, Segmented } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
 import { RisingText } from '@/components/ui/TextMotion'
+import { DomainArt } from '@/illustrations/DomainArt'
 import { NotFound } from './Fallback'
-import c from './common.module.css'
 import s from './topic.module.css'
 
 function Lessons({ t }: { t: Topic }) {
@@ -56,15 +56,21 @@ function Page({ t }: { t: Topic }) {
   const forms = shortFormsIn(JSON.stringify([t.name, t.summary, t.application, t.security, t.completion, t.prerequisites.map((p) => p.why), lessonsOf(t).map((l) => [l.title, l.objectives])])).filter((f) => abbreviations[f])
   return (
     <div data-tone={d.stratum}>
-      <header className={`wrap ${c.head}`}>
-        <RisingText>{t.name}</RisingText>
-        <p className="lead">{t.summary}</p>
-        <div className={c.buttons}>
-          {written && <ButtonLink variant="primary" to={`/learn/${written.content}`}>Read: {written.title}</ButtonLink>}
-          {lab && <ButtonLink variant={written ? 'secondary' : 'primary'} to={`/lab/${lab.id}`}>Try it: {lab.name}</ButtonLink>}
-          {!lab && tries[0] && <ButtonLink variant={written ? 'secondary' : 'primary'} to={experimentHref(tries[0])}>Try it: {tries[0].title}</ButtonLink>}
-          {seen[0] && <ButtonLink variant={written || lab || tries.length ? 'secondary' : 'primary'} to={visualizationHref(seen[0])}>See it work</ButtonLink>}
-          <ButtonLink variant={written || lab || seen.length || tries.length ? 'quiet' : 'secondary'} to={`/atlas?topic=${t.id}`}>See it in the atlas</ButtonLink>
+      <header className={s.head}>
+        <div className="wrap">
+          <div>
+            <Go to={`/explore/${d.id}?subject=${subject.id}`} className={s.subject}><i aria-hidden />{subject.name}</Go>
+            <RisingText>{t.name}</RisingText>
+            <p>{t.summary}</p>
+            <div className={s.buttons}>
+              {written && <ButtonLink variant="primary" to={`/learn/${written.content}`}>Read: {written.title}</ButtonLink>}
+              {lab && <ButtonLink variant={written ? 'secondary' : 'primary'} to={`/lab/${lab.id}`}>Try it: {lab.name}</ButtonLink>}
+              {!lab && tries[0] && <ButtonLink variant={written ? 'secondary' : 'primary'} to={experimentHref(tries[0])}>Try it: {tries[0].title}</ButtonLink>}
+              {seen[0] && <ButtonLink variant={written || lab || tries.length ? 'secondary' : 'primary'} to={visualizationHref(seen[0])}>See it work</ButtonLink>}
+              <ButtonLink variant={written || lab || seen.length || tries.length ? 'quiet' : 'secondary'} to={`/atlas?topic=${t.id}`}>See it in the atlas</ButtonLink>
+            </div>
+          </div>
+          <DomainArt id={d.id} />
         </div>
       </header>
       <div className={`wrap ${s.body}`}>
@@ -76,7 +82,7 @@ function Page({ t }: { t: Topic }) {
           </section>
           <section className={s.pair}>
             <div><h2>Where it is used</h2><p>{t.application}</p></div>
-            <div><h2>How it can go wrong</h2><p>{t.security}</p></div>
+            <div data-wrong><h2>How it can go wrong</h2><p>{t.security}</p></div>
           </section>
           <section className={s.check}><h2>You have finished when you can</h2><p>{t.completion}</p></section>
         </div>
@@ -103,7 +109,7 @@ function Page({ t }: { t: Topic }) {
           </section>
         </aside>
       </div>
-      <section className={`wrap ${c.section} ${s.foot}`}>
+      <section className={`wrap ${s.foot}`} aria-label="Everything else about it">
         {t.related.length > 0 && <div><h2>Related</h2><ul>{t.related.map((id) => <li key={id}><Go className="link" to={topicHref(topic(id))}>{topic(id).name}</Go></li>)}</ul></div>}
         {seen.length > 0 && <div><h2>Visualizations</h2><ul>{seen.map((v) => <li key={v.id}><Go className="link" to={visualizationHref(v)}>{v.title}</Go></li>)}</ul></div>}
         {tries.length > 0 && <div><h2>Experiments</h2><ul>{tries.map((e) => <li key={e.id}><Go className="link" to={experimentHref(e)}>{e.title}</Go></li>)}</ul></div>}
@@ -121,7 +127,6 @@ function Page({ t }: { t: Topic }) {
         {through.length > 0 && <div><h2>On these paths</h2><ul>{through.map((p) => <li key={p.id}><Go className="link" to={`/paths?path=${p.id}&module=${p.modules.find((m) => m.topics.includes(t.id))!.id}`}>{p.name}</Go></li>)}</ul></div>}
         {forms.length > 0 && <div><h2>Short forms used here</h2><dl>{forms.map((f) => <div key={f}><dt>{f}</dt><dd>{abbreviations[f]}</dd></div>)}</dl></div>}
       </section>
-      <div className={c.end} />
     </div>
   )
 }

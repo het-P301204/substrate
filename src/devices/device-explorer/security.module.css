@@ -1,0 +1,13 @@
+.security { display: grid; gap: var(--s5); }
+.guards li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) 24px minmax(0, 5fr); gap: var(--s5); align-items: start; padding: var(--s5) 0; border-top: 1px solid var(--line-strong); }
+.guards h3 { font-family: var(--font-display); font-stretch: 112%; font-weight: 590; font-size: 1.34rem; line-height: 1.15; letter-spacing: -0.03em; }
+.guards > li > svg { margin-top: 4px; color: var(--text-3); }
+.guards p { display: grid; grid-template-columns: 30px minmax(0, 1fr); color: var(--text-2); }
+.guards p strong { display: block; font-weight: 600; font-size: var(--t-small); color: var(--rose); }
+.guards p svg { margin-top: 2px; color: var(--rose); }
+.guards p:last-child :is(svg, strong) { color: var(--mint); }
+.guards p:last-child { color: color-mix(in srgb, var(--text) 82%, var(--text-2)); }
+.guards small { display: block; margin-top: 6px; font-size: var(--t-small); color: var(--text-2); }
+.guards a { display: block; width: fit-content; margin-top: 6px; }
+@container lesson (max-width: 860px) { .guards li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s3) var(--s5); } .guards h3 { grid-column: 1 / -1; } .guards > li > svg { display: none; } }
+@container lesson (max-width: 560px) { .guards li { grid-template-columns: minmax(0, 1fr); } }

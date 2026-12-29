@@ -16,11 +16,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4 { font-weight: 500; line-height: 1.12; text-wrap: balance; }
-h1, h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.022em; font-optical-sizing: auto; }
-h1 { font-size: var(--t-page); line-height: 1.02; letter-spacing: -0.03em; }
+h1, h2, h3, h4 { font-weight: 560; line-height: 1.14; text-wrap: balance; }
+h1, h2 { font-family: var(--font-display); font-stretch: 112%; font-weight: 580; letter-spacing: -0.026em; }
+h1 { font-size: var(--t-page); line-height: 1.03; letter-spacing: -0.034em; }
 h2 { font-size: var(--t-section); }
-h3 { font-size: var(--t-title); letter-spacing: -0.012em; line-height: 1.22; }
+h3 { font-size: var(--t-title); letter-spacing: -0.014em; line-height: 1.25; }
 p { text-wrap: pretty; }
 ul, ol { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
@@ -37,6 +37,10 @@ main:focus { outline: none; }
 .wrap { width: 100%; max-width: calc(var(--page) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 .lead { font-size: var(--t-lead); color: var(--text-2); line-height: 1.55; max-width: 58ch; }
 .muted { color: var(--text-2); }
+/* A question, a statement to stop at, a quotation. Nothing else is set in the serif. */
+.voice { font-family: var(--font-voice); font-optical-sizing: auto; font-weight: 400; font-stretch: normal; letter-spacing: -0.016em; }
+/* Facts about a thing: how many, how long, which one. */
+.data { font-family: var(--font-mono); font-size: var(--t-micro); color: var(--text-2); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .small { font-size: var(--t-small); }
 .link { color: var(--violet); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--violet) 40%, transparent); text-underline-offset: 0.2em; transition: text-decoration-color var(--d-instant); }
 .link:hover { text-decoration-color: currentColor; }

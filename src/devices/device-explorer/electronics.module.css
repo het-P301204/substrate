@@ -1,0 +1,28 @@
+.pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s7); align-items: start; }
+.pair[data-swap] { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.words { display: grid; gap: var(--s4); min-width: 0; container: lesson / inline-size; }
+.tables { display: grid; gap: var(--s6); }
+.table { width: 100%; border-collapse: collapse; font-size: var(--t-dense); }
+.table caption { text-align: left; font-weight: 600; padding-bottom: var(--s3); }
+.table :is(th, td) { text-align: left; vertical-align: top; font-weight: 400; padding: 10px var(--s4) 10px 0; border-top: 1px solid var(--line); }
+.table thead th { color: var(--text-2); font-size: var(--t-small); padding-block: 0 8px; border: 0; }
+.table tbody th { width: 27%; font-weight: 560; }
+.table td { color: var(--text-2); }
+.table td:nth-child(2) { width: 31%; color: var(--text); }
+/* Units of a processor, laid out like the districts of a chip. */
+.units { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0; padding: var(--s3); border-radius: var(--r-xl); background: color-mix(in srgb, var(--violet) 9%, var(--sunken)); box-shadow: var(--edge); }
+.units div { padding: var(--s4); border-radius: var(--r-lg); background: color-mix(in srgb, var(--violet) 9%, var(--surface)); }
+.units div:first-child, .units div:last-child:nth-child(even) { grid-column: 1 / -1; }
+.units dt { font-family: var(--font-display); font-stretch: 108%; font-weight: 590; letter-spacing: -0.02em; }
+.units dd { margin: 0; color: var(--text-2); font-size: var(--t-small); }
+@container lesson (max-width: 860px) {
+  .pair, .pair[data-swap] { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+  .pair[data-swap] .words { order: -1; }
+}
+@container lesson (max-width: 560px) {
+  .units { grid-template-columns: minmax(0, 1fr); }
+  .table, .table :is(tbody, tr) { display: grid; }
+  .table thead { display: none; }
+  .table tr { padding: 10px 0; border-top: 1px solid var(--line); }
+  .table :is(tbody th, td, td:nth-child(2)) { border: 0; padding: 0; width: auto; }
+}

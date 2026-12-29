@@ -114,6 +114,7 @@ export function NoteEditor({ note, fresh, notes, view, onView, onKind, onBack }:
       </div>
       {mode !== 'read' && <p className={s.hint}>Written in Markdown: <code>## headline</code>, <code>- list</code>, <code>- [ ] task</code>, <code>**bold**</code>, <code>$formula$</code>. Paste or drop a picture into the text.</p>}
 
+      <div className={s.around}>
       <Section title="Where it belongs">
         <div className={l.fields}>
           <Choice label="Kind" value={note.kind} options={kindList.map((k) => ({ value: k, label: noteKinds[k].name }))} onValue={(k) => (fresh ? onKind(k) : keep({ kind: k }))} />
@@ -125,6 +126,7 @@ export function NoteEditor({ note, fresh, notes, view, onView, onKind, onBack }:
         {links.length ? <ul className={l.rows}>{links.map((x) => <li key={x.href} className={l.row}><Go to={x.href}><strong>{x.title}</strong><span>{note.about?.href === x.href ? 'Written on this page' : typeName(x.type)}</span></Go><IconButton label={`Disconnect ${x.title}`} onClick={() => unlink(x)}><X size={17} strokeWidth={1.75} /></IconButton></li>)}</ul> : <p className="muted small">A lesson, a project, an experiment, or another note.</p>}
       </Section>
       {from.length > 0 && <Section title="Linked from"><ul className={l.rows}>{from.map((n) => <li key={n.id}><Go className={l.row} to={noteHref(n.id)}><div><strong>{titleOf(n)}</strong><span>{noteKinds[n.kind].name}</span></div></Go></li>)}</ul></Section>}
+      </div>
 
       <Dialog title={picking === 'text' ? 'Link to a page' : 'Connect this note'} open={!!picking} onClose={() => setPicking(undefined)}><LinkPicker onPick={pick} not={picking === 'link' ? [noteHref(note.id), ...links.map((x) => x.href)] : [noteHref(note.id)]} action={picking === 'text' ? 'Insert' : 'Connect'} /></Dialog>
       {printing && <Sheet note={now()} onDone={() => setPrinting(false)} />}

@@ -1,0 +1,39 @@
+.opening { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--s5) var(--s6); }
+.words { display: grid; align-content: center; justify-items: start; gap: var(--s4); }
+.words h1 { font-size: var(--t-hero); font-weight: 620; font-stretch: 118%; line-height: 0.98; letter-spacing: -0.045em; max-width: 6.2em; }
+.about { color: var(--text-2); max-width: 44ch; }
+.chosen { display: grid; gap: 4px; margin-top: var(--s3); min-height: 5.4em; align-content: end; }
+.question { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.3rem); font-style: italic; line-height: 1.12; color: var(--mint); max-width: 14em; }
+.buttons { margin-top: var(--s1); }
+.ways { display: flex; flex-wrap: wrap; gap: 0 var(--s5); font-size: var(--t-small); font-weight: 540; }
+.ways a { padding-block: 6px; color: var(--text-2); transition: color var(--d-quick); }
+.ways a:hover { color: var(--text); }
+
+/* A light table: the device lies on it, lit from below. */
+.specimen { position: relative; align-self: center; justify-self: center; height: min(56dvh, 520px); aspect-ratio: 1; --tc-rim-color: transparent; --tc-rim-light: transparent; animation: laid 0.7s var(--ease-out) both; }
+.specimen::before { content: ''; position: absolute; inset: -12% -21%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--mint) 13%, transparent), transparent); }
+.specimen :global(.tilted-card__face) { overflow: visible; }
+.shell svg { stroke: var(--text); }
+.shell svg :global(.solid) { fill: color-mix(in srgb, var(--mint) 5%, transparent); }
+@keyframes laid { from { opacity: 0; scale: 0.965; } }
+
+.film { grid-column: 1 / -1; position: relative; min-width: 0; margin-inline: calc(-1 * var(--gutter)); padding-top: var(--s2); border-top: 1px solid var(--line); }
+.film > div > ul { margin-inline: 0; gap: 2px; mask-image: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - 130px), transparent calc(100% - 80px)); padding-right: 140px; }
+.film > div > div { position: absolute; right: calc(var(--gutter) - 10px); top: 26px; margin: 0; gap: 0; }
+.film > div > div button { width: 32px; }
+.film label { position: relative; display: grid; justify-items: center; gap: 3px; width: 96px; padding: 7px 4px 6px; border-radius: var(--r-md); color: var(--text-2); font-size: var(--t-micro); line-height: 1.2; text-align: center; cursor: pointer; transition: background var(--d-quick), color var(--d-quick); }
+.film label svg { width: 58px; height: 58px; stroke-width: 3; opacity: 0.75; transition: opacity var(--d-quick); }
+.film label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.film label:hover { color: var(--text); background: var(--hover); }
+.film label:has(:checked) { color: var(--text); background: color-mix(in srgb, var(--violet) 17%, transparent); }
+.film label:has(:checked) svg { opacity: 1; }
+.film label:has(:focus-visible) { outline: 2px solid var(--violet); outline-offset: -2px; }
+
+@media (max-width: 1100px) { .specimen { height: min(46dvh, 400px); } .specimen > svg { display: none; } .opening { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .opening { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--s4); }
+  .words { gap: var(--s3); }
+  .words h1 { max-width: none; }
+  .specimen { order: -1; height: auto; width: min(62vw, 270px); }
+  .chosen { margin-top: 0; min-height: 4.8em; }
+}

@@ -1,17 +1,20 @@
-.steps { overflow-wrap: anywhere; display: grid; gap: var(--s3); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.steps { overflow-wrap: anywhere; display: grid; align-content: start; gap: var(--s3); }
+.steps[data-free] { padding: var(--s5); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--edge); }
 .steps h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
-.steps h3 span { font-size: var(--t-small); font-weight: 400; color: var(--text-2); }
-.steps ol { display: grid; }
-.steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--s3); padding: 9px 0; font-size: var(--t-dense); line-height: 1.5; }
-.steps li[data-state='later'] { color: var(--text-3); }
+.steps h3 span { font-family: var(--font-mono); font-size: var(--t-micro); font-weight: 400; color: var(--text-2); }
+.steps ol { display: grid; gap: 2px; margin-inline: -10px; }
+.steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--s3); padding: 9px 10px; border-radius: var(--r-sm); font-size: var(--t-dense); line-height: 1.5; transition: background var(--d-steady), color var(--d-steady); }
+.steps li[data-state='later'] { color: var(--text-2); }
 .steps li[data-state='done'] { color: var(--text-2); }
 .steps li[data-state='now'] p { color: var(--text); }
-.mark { display: grid; place-items: center; width: 24px; height: 24px; margin-top: 0; border-radius: 50%; border: 1.5px solid var(--line-strong); font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-2); position: relative; }
-.mark::after { content: ''; position: absolute; inset: -8px; }
-.mark:hover { border-color: var(--text-2); }
-.steps li[data-state='now'] .mark { border-color: var(--violet); color: var(--text); background: color-mix(in srgb, var(--violet) 22%, transparent); }
-.steps[data-free] li[data-state='now'] .mark { background: none; border-color: var(--line-strong); }
-.steps li[data-state='done'] .mark { background: var(--mint); border-color: var(--mint); color: var(--on-accent); }
+/* The step one is at has light on it. */
+.steps:not([data-free]) li[data-state='now'] { background: color-mix(in srgb, var(--violet) 13%, transparent); }
+.mark { position: relative; width: 26px; height: 26px; margin-top: -1px; border-radius: 50%; color: var(--text-3); }
+.mark::after { content: ''; position: absolute; inset: -6px; }
+.mark b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; color: var(--text-2); }
+.mark:hover { color: var(--text); }
+.steps li[data-state='now'] .mark { color: var(--violet); }
+.steps li[data-state='now'] .mark b { color: var(--text); }
 .ask { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: var(--t-small); color: var(--violet); width: fit-content; }
 .ask:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hint { margin-top: var(--s2); padding-left: var(--s3); border-left: 2px solid var(--violet); font-size: var(--t-small); color: var(--text-2) !important; }

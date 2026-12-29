@@ -28,7 +28,7 @@ const work = async () => {
       const r = await page.evaluate(() => {
         const w = document.documentElement.clientWidth, over = document.documentElement.scrollWidth > w + 1
         const culprits = over ? [...document.querySelectorAll('main *')].filter((e) => { const b = e.getBoundingClientRect(); if (b.right <= w + 1 || !b.width) return false; for (let q = e.parentElement; q; q = q.parentElement) if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(q).overflowX)) return false; return true }).slice(0, 2).map((e) => `${e.tagName}.${e.getAttribute('class')}`) : []
-        const dead = [...document.querySelectorAll('main button:not([disabled]), main a')].filter((e) => !(e.textContent?.trim() || e.getAttribute('aria-label') || e.title || e.querySelector('[aria-label], title, img[alt]') || e.closest('[aria-hidden=true]') || e.getAttribute('aria-hidden') || e.closest('[inert]'))).length
+        const dead = [...document.querySelectorAll('main button:not([disabled]), main a')].filter((e) => !(e.textContent?.trim() || e.getAttribute('aria-label') || e.labels?.length || e.title || e.querySelector('[aria-label], title, img[alt]') || e.closest('[aria-hidden=true]') || e.getAttribute('aria-hidden') || e.closest('[inert]'))).length
         return { over, culprits, dead, text: document.querySelector('main')?.innerText.slice(0, 200) ?? '', title: document.title, links: [...document.querySelectorAll('main a[href]')].map((a) => a.getAttribute('href')) }
       })
       if (/There is nothing at this address/.test(r.text)) problems.push(`MISSING ${path}  linked from ${found.get(path)}`)

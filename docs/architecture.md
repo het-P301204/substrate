@@ -27,7 +27,8 @@ flowchart LR
 | `visualizations/`, `labs/` | Engines without React, drawings, texts | Content, `lib`, `components/ui` |
 | `learning/` | Records of the learner and everything worked out from them. Functions without components | Content, `lib`, stores |
 | `lib/` | Search, state, small models, the technical log | Content |
-| `components/` | `ui` (controls), `shell` (frame), `lesson`, `curriculum`, `diagrams`, `learning` | Everything above |
+| `components/` | `ui` (controls), `shell` (frame), `stage` (grounds and the pieces pages are composed of), `lesson`, `curriculum`, `diagrams`, `learning` | Everything above |
+| `reactbits/` | Components of React Bits, unchanged, fetched by `scripts/react-bits.mjs` | Nothing of ours |
 | `illustrations/`, `three/` | Line drawings, and 3D scenes that load when needed | `lib` |
 | `pages/` | One file for each route | Everything |
 | `offline/`, `deploy/` | The service worker, and headers for web servers. Used by the build | Node only, except `offline.ts` |
@@ -51,12 +52,13 @@ Rules that keep it that way: no text in components, no React in engines, no impo
 | `/learning/…` | My learning: 20 pages in a frame of their own |
 | `/library/…`, `/search`, `/atlas`, `/about` | Look up, and what this is |
 
-`/settings`, `/library` and `/library/notes` lead on to where these things are now. The navigation is one list in `Shell.tsx`. Breadcrumbs, the title of the window and the history come from `usePage`.
+`/settings`, `/library` and `/library/notes` lead on to where these things are now. The navigation is one list, `components/shell/nav.ts`: seven places and what lies in each. The rail, its panels, the bar of the phone and its menu are drawn from it. Breadcrumbs, the title of the window and the history come from `usePage`.
 
 ## Loading only what is needed
 
 - The start loads the frame, the curriculum (names, order and reasons, 108 kB compressed) and the page. Texts of lessons, experiments, devices, projects and handbook entries are chunks, one for each entry or group.
 - Three.js, Mermaid, KaTeX, CodeMirror, Recharts and the Anthropic library load with the first page that needs them.
+- The moving grounds of the stages (`components/stage/Atmosphere.tsx`) are one chunk each. They wait until the page has settled, pause out of sight, and are left out with reduced motion or without WebGL. GSAP comes only with the few effects that need it.
 - `Stage3D` waits until the page has settled and the model is near the screen, pauses when it is out of sight, and shows a drawing if there is no WebGL or the scene fails.
 - Nothing runs on a page at rest. `useFrameLoop` and scroll effects stop when there is nothing to move, and with reduced motion they never start.
 

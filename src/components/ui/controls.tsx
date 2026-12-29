@@ -1,6 +1,7 @@
 import { useId, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
-import { motion } from 'motion/react'
 import type { To } from 'react-router'
+import RubberSegment from '@/reactbits/RubberSegment/RubberSegment'
+import SquishSwitch from '@/reactbits/SquishSwitch/SquishSwitch'
 import { Go } from './Go'
 import s from './ui.module.css'
 
@@ -18,26 +19,9 @@ export function IconButton({ label, className = '', ...rest }: ButtonHTMLAttribu
   return <button type="button" className={`${s.icon} ${className}`} aria-label={label} title={label} {...rest} />
 }
 
-/** Built on radio inputs, so arrow keys and screen readers work without extra code. */
-export function Segmented<T extends string>({ label, value, options, onChange }: {
-  label: string
-  value: T
-  options: { value: T; label: ReactNode }[]
-  onChange: (value: T) => void
-}) {
-  const id = useId()
-  return (
-    <fieldset className={s.segmented} style={{ minWidth: 0, margin: 0 }}>
-      <legend className="sr-only">{label}</legend>
-      {options.map((option) => (
-        <label key={option.value} className={s.segment}>
-          <input type="radio" name={id} checked={option.value === value} onChange={() => onChange(option.value)} />
-          {option.value === value && <motion.span layoutId={id} className={s.thumb} transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }} />}
-          {option.label}
-        </label>
-      ))}
-    </fieldset>
-  )
+/** RubberSegment of React Bits: a group of radio buttons whose thumb stretches to the next choice. Arrow keys and swiping work as well. */
+export function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: ReactNode }[]; onChange: (value: T) => void }) {
+  return <RubberSegment aria-label={label} className={s.segmented} items={options} value={value} onChange={(x) => onChange(x as T)} equalSlots={options.length < 4} size="sm" radius={12} inset={3} trackColor="color-mix(in srgb, var(--text) 7%, var(--bg))" thumbColor="var(--chosen)" textColor="var(--text-2)" activeTextColor="var(--text)" />
 }
 
 export function Slider({ label, value, min, max, step = 1, show, onChange }: {
@@ -63,12 +47,7 @@ export function Slider({ label, value, min, max, step = 1, show, onChange }: {
   )
 }
 
+/** SquishSwitch of React Bits. It can be pressed or pushed. */
 export function Switch({ label, checked, onChange }: { label: ReactNode; checked: boolean; onChange: (on: boolean) => void }) {
-  return (
-    <label className={s.switch}>
-      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span className={s.track} />
-      {label}
-    </label>
-  )
+  return <SquishSwitch className={s.switch} label={label as string} checked={checked} onChange={onChange} width={42} height={25} trackColor="color-mix(in srgb, var(--text) 16%, var(--bg))" trackOnColor="var(--mint)" thumbColor="var(--text-2)" thumbOnColor="var(--on-accent)" />
 }

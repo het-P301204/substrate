@@ -8,7 +8,7 @@ export function Component() {
   const { bookmarks, notes, history, topics } = useStore()
   return (
     <div className={`wrap ${s.library}`}>
-      <h1>Your library</h1>
+      <header><h1>Library</h1><p>Words, lessons and drawings to look up, and what you want to find again.</p></header>
       <Tabs label="Library sections" items={[
         { to: '/library/saved', label: 'Saved', count: bookmarks.length },
         { to: '/library/lessons', label: 'Lessons', count: lessons.length },

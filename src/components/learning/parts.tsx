@@ -10,6 +10,9 @@ import s from '@/pages/learning/learning.module.css'
 export const Head = ({ title, children, actions }: { title: ReactNode; children?: ReactNode; actions?: ReactNode }) => <header className={s.head}><h1>{title}</h1>{children && <p>{children}</p>}{actions && <div className={s.actions}>{actions}</div>}</header>
 export const Section = ({ title, actions, children, id }: { title: ReactNode; actions?: ReactNode; children: ReactNode; id?: string }) => <section className={s.section} id={id}>{actions ? <div className={s.bar}><h2>{title}</h2><div className={s.actions}>{actions}</div></div> : <h2>{title}</h2>}{children}</section>
 
+/** Says what will be here, and offers the first step. Like `Empty`, with the heading that follows a page title. */
+export const Nothing = ({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) => <div className={s.nothing}><h2>{title}</h2><p>{children}</p>{action}</div>
+
 /** Numbers with a name. `note` says what a number does not say. */
 export const Stats = ({ items }: { items: { name: string; value: ReactNode; note?: ReactNode }[] }) => <dl className={s.stats}>{items.map((x) => <div key={x.name}><dt>{x.name}</dt><dd>{x.value}{x.note && <small>{x.note}</small>}</dd></div>)}</dl>
 export function Share({ name, share, tone, mastered = 0, unit }: { name: ReactNode; share: ShareOf; tone?: StratumId; mastered?: number; unit?: string }) {

@@ -1,14 +1,38 @@
+/* The room: the conversation in the middle, what helps beside it. */
+.room { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: var(--s7); align-items: start; min-height: calc(100dvh - var(--header) - 190px); }
+.main { display: grid; gap: var(--s5); width: 100%; max-width: 880px; min-width: 0; }
+.main[data-empty='true'] { align-content: center; min-height: calc(100dvh - var(--header) - 190px); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+.head h1 { font-size: var(--t-section); }
+.main[data-empty='true'] .head { justify-content: flex-start; }
+.orb { position: relative; display: block; flex: none; border-radius: 50%; background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--cyan) 55%, transparent), color-mix(in srgb, var(--violet) 60%, transparent) 48%, transparent 71%); }
+/* The still disc gives way when the moving one is there. */
+.orb:has(canvas) { background: none; }
+.orb > * { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
+.question { font-size: clamp(2rem, 1.4rem + 2.3vw, 3.3rem); font-style: italic; line-height: 1.05; }
+.speak { display: grid; gap: var(--s5); min-width: 0; }
+.speak > h2:not(.question, :global(.sr-only)), .asks h2 { font-size: var(--t-title); }
+.asks { display: grid; gap: var(--s4); padding: var(--s6); border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 82%, transparent); box-shadow: var(--edge); }
+.thinking { display: flex; align-items: center; gap: var(--s3); color: var(--text-2); }
+
+.aside { position: sticky; top: calc(var(--header) + var(--s4)); display: grid; gap: var(--s5); max-height: calc(100dvh - var(--header) - var(--s5)); overflow-y: auto; scrollbar-width: thin; margin-inline: -12px -8px; padding-inline: 12px 8px; }
+.aside h2 { font-size: 1.05rem; font-stretch: 104%; margin-bottom: var(--s2); }
+.aside section > p { color: var(--text-2); font-size: var(--t-small); }
+.aside section > p + p { margin-top: var(--s2); }
+.ready { display: grid; margin: 0 -10px var(--s2); }
+.ready button { min-height: 36px; padding: 6px 10px; border-radius: var(--r-sm); font-size: var(--t-dense); transition: background var(--d-quick), color var(--d-quick); }
+.ready button:hover:not(:disabled) { background: color-mix(in srgb, var(--violet) 15%, transparent); }
+.ready button:disabled { opacity: 0.5; }
 .open { color: var(--amber); font-weight: 400; }
 .warn { padding-left: var(--s3); border-left: 2px solid var(--amber); color: var(--text); }
-.about { padding-top: var(--s5); }
 
-.quiz { display: grid; gap: var(--s4); max-width: 760px; }
+.quiz { display: grid; gap: var(--s4); }
 .quiz:focus, .end:focus, .said:focus { outline: none; }
 .said { font-weight: 550; }
 
-.talk { display: grid; gap: var(--s6); margin-bottom: var(--s6); }
+.talk { display: grid; gap: var(--s6); }
 .turn { display: grid; gap: var(--s4); min-width: 0; }
-.mine { justify-self: end; max-width: min(600px, 88%); padding: var(--s3) var(--s4); border-radius: var(--r-md); background: color-mix(in srgb, var(--violet) 13%, transparent); overflow-wrap: anywhere; }
+.mine { justify-self: end; max-width: min(600px, 88%); padding: var(--s3) var(--s4); border-radius: 20px 20px 6px 20px; background: color-mix(in srgb, var(--violet) 20%, transparent); overflow-wrap: anywhere; }
 .mine p { white-space: pre-wrap; }
 .theirs { display: grid; gap: var(--s3); min-width: 0; max-width: 760px; overflow-wrap: anywhere; }
 .by { display: flex; align-items: center; gap: var(--s2); color: var(--text-2); font-size: var(--t-small); }
@@ -18,14 +42,17 @@
 .related { padding-top: var(--s3); border-top: 1px solid var(--line); font-size: var(--t-small); }
 .related > span:first-child { color: var(--text-2); }
 
-.ask { max-width: 760px; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--sunken); }
-.ask:focus-within { border-color: var(--violet); outline: 1px solid var(--violet); }
-.ask textarea { display: block; width: 100%; min-height: 92px; padding: var(--s3) var(--s4); border: 0; background: none; line-height: 1.55; resize: vertical; field-sizing: content; max-height: 46dvh; }
+/* Where one writes. Below the text stands what it is about and how the tutor should work. */
+.ask { border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: var(--edge), 0 24px 60px -40px #000; transition: box-shadow var(--d-quick); }
+.ask:focus-within { box-shadow: 0 0 0 2px var(--violet); }
+.ask textarea { display: block; width: 100%; min-height: 76px; padding: var(--s5) var(--s5) var(--s3); border: 0; background: none; font-size: var(--t-lead); line-height: 1.5; resize: none; field-sizing: content; max-height: 42dvh; }
+.main[data-empty='true'] .ask textarea { min-height: 112px; }
+.main:not([data-empty='true']) .ask { position: sticky; bottom: calc(var(--foot) + 14px); z-index: 2; background: var(--surface); /* The answers that pass behind do not look out below it. */ box-shadow: var(--edge), 0 16px 0 1px var(--bg); }
+.main:not([data-empty='true']) .ask:focus-within { box-shadow: 0 0 0 2px var(--violet), 0 16px 0 2px var(--bg); }
 .ask textarea:focus { outline: none; }
-.askEnd { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 0 var(--s3) var(--s3) var(--s4); }
-.askEnd button { flex: none; }
-.sent { max-width: 760px; margin-top: var(--s2); color: var(--text-2); font-size: var(--t-small); }
-.ready { display: grid; gap: var(--s3); margin-block: var(--s6) var(--s4); }
-.ready h3 { font-size: var(--t-body); }
-.ready button { min-height: 40px; }
-.ready button:disabled { opacity: 0.5; }
+.askEnd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: var(--s3); padding: 0 var(--s4) var(--s4) var(--s5); }
+.askEnd label { font-size: var(--t-micro); }
+.askEnd button { min-height: 42px; }
+.sent { color: var(--text-2); font-size: var(--t-small); margin-top: calc(-1 * var(--s2)); padding-inline: var(--s5); }
+@media (max-width: 1100px) { .room { grid-template-columns: minmax(0, 1fr); } .aside { position: static; max-height: none; } .ready { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } .main[data-empty='true'] { min-height: 0; padding-block: var(--s4); } }
+@media (max-width: 560px) { .askEnd { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: var(--s4); } .askEnd > button { grid-column: 1 / -1; } .ask textarea { padding: var(--s4) var(--s4) var(--s2); } .asks { padding: var(--s4); } .sent { padding-inline: var(--s2); } }

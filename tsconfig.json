@@ -14,7 +14,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["vite/client"],
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "@/*": ["./src/*"], "@hugeicons/react": ["./src/reactbits/icons.tsx"], "@hugeicons/core-free-icons": ["./src/reactbits/icons.tsx"] }
   },
   "include": ["src", "e2e", "vite.config.ts", "playwright.config.ts"]
 }

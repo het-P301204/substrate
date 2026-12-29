@@ -1,15 +1,15 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { Check } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { assumedBy, domain, domainsIn, formatHours, formatMinutes, levels, lessonsOf, minutesOf, pathGroups, paths, strata, topic, topicHref, topicsInPath, type LearningPath, type PathModule } from '@/content'
-import { usePage } from '@/lib/hooks'
+import { usePage, useTokens } from '@/lib/hooks'
 import { useStore } from '@/lib/store'
 import { moduleStatus } from '@/lib/topics'
 import { Meter } from '@/components/ui/blocks'
-import { Button } from '@/components/ui/controls'
+import { Stage } from '@/components/stage/kit'
+import { Button, ButtonLink } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
-import { RisingText } from '@/components/ui/TextMotion'
-import c from './common.module.css'
+import OptionWheel from '@/reactbits/OptionWheel/OptionWheel'
 import s from './paths.module.css'
 
 /** Modules run left to right. Height shows the layer, with two tracks in each so that neighbours do not collide. */
@@ -55,7 +55,12 @@ function PathMap({ path, selected, onSelect }: { path: LearningPath; selected: P
   )
 }
 
+/** The wheel needs a mouse and room. Elsewhere the list of the browser is better. */
+const roomy = typeof matchMedia === 'undefined' ? undefined : matchMedia('(min-width: 1240px) and (hover: hover)')
+const useWheel = () => useSyncExternalStore((f) => { roomy?.addEventListener('change', f); return () => roomy?.removeEventListener('change', f) }, () => !!roomy?.matches, () => false)
+
 export function Component() {
+  const wheel = useWheel(), ink = useTokens(['text', 'text-2'])
   const [params, setParams] = useSearchParams()
   const path = paths.find((p) => p.id === params.get('path')) ?? paths[0]
   usePage(params.has('path') ? path.name : 'Learning paths', [{ label: 'Learning paths', to: '/paths' }, ...(params.has('path') ? [{ label: path.name }] : [])], params.has('path') ? { href: `/paths?path=${path.id}`, title: path.name, type: 'path' } : undefined, path.tone)
@@ -81,33 +86,30 @@ export function Component() {
 
   return (
     <>
-      <header className={`wrap ${c.head}`}>
-        <RisingText>Eighteen ways through</RisingText>
-        <p className="lead">Each path crosses several domains to answer one question. Topics are shared between paths, so nothing you learn is wasted.</p>
-      </header>
-      <div className={`wrap ${s.groups}`} role="group" aria-label="Choose a path">
-        {(Object.keys(pathGroups) as LearningPath['group'][]).map((group) => (
-          <div key={group}>
-            <h2>{pathGroups[group]}</h2>
-            <div className={s.choices}>
-              {paths.filter((p) => p.group === group).map((p) => {
-                const count = p.modules.filter((m) => moduleStatus(m.topics, progress) === 'done').length
-                return <button key={p.id} type="button" data-tone={p.tone} aria-pressed={p.id === path.id} onClick={() => choose(p.id)}><i aria-hidden />{p.name}<small>{count}/{p.modules.length}</small></button>
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
+      <Stage ground="strings" read="all" tone={path.tone} className={s.top}>
+        <div className={s.choose} ref={(box) => box?.querySelector('[role=listbox]')?.setAttribute('aria-label', 'Learning paths')}>
+          <p id="choose-path" className={s.hint}>{paths.length} paths. Each crosses several domains to answer one question.</p>
+          {wheel ? <OptionWheel items={paths.map((p) => p.name)} defaultSelected={paths.indexOf(path)} onChange={(i) => { if (paths[i].id !== path.id) choose(paths[i].id) }} side="left" textColor={ink['text-2']} activeColor={ink.text} fontSize={1.4} spacing={1.8} curve={0.5} tilt={2.2} blur={0} fade={0.13} inset={14} minOpacity={0.3} loop className={s.wheel} />
+            : <label className={s.pick}><span className="sr-only">Path</span><select value={path.id} onChange={(e) => choose(e.target.value)}>{(Object.keys(pathGroups) as LearningPath['group'][]).map((g) => <optgroup key={g} label={pathGroups[g]}>{paths.filter((p) => p.group === g).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>)}</select></label>}
+        </div>
+        <div className={s.about} aria-live="polite">
+          <p className="data">{pathGroups[path.group]}</p>
+          <h1>{path.name}</h1>
+          <p className="voice">{path.promise}</p>
+          <dl className={s.facts}>
+            <div><dt>{left === total ? 'In all' : 'Left'}</dt><dd>{left ? formatHours(left) : 'Complete'}</dd></div>
+            <div><dt>Stops</dt><dd>{path.modules.filter((m) => moduleStatus(m.topics, progress) === 'done').length} of {path.modules.length}</dd></div>
+            <div><dt>Topics</dt><dd>{all.length}</dd></div>
+            <div><dt>Level</dt><dd>{low === high ? levels[low].name : `${levels[low].name} to ${levels[high].name.toLowerCase()}`}</dd></div>
+          </dl>
+          <div className={s.go}><ButtonLink variant="primary" to={`/learning/tracks/${path.id}`}>Follow it</ButtonLink><p className="small muted">With its experiments, dates and an order of your own.</p></div>
+        </div>
+      </Stage>
       <PathMap path={path} selected={current} onSelect={setPicked} />
       <section className={`wrap ${s.detail}`} data-tone={path.tone}>
         <div>
-          <h2>{path.name}</h2>
-          <p className="lead">{path.promise}</p>
-          <p style={{ marginTop: 'var(--s4)' }}><Go className="link" to={`/learning/tracks/${path.id}`}>Follow it in My learning, with its experiments, dates and your own order</Go></p>
-          <div className={s.summary}>
-            <Meter label={path.name} steps={path.modules.map((m) => moduleStatus(m.topics, progress) ?? 'todo')} />
-            <p className="small muted">{left === total ? `About ${formatHours(total)} in all` : left ? `About ${formatHours(left)} left of ${formatHours(total)}` : 'Complete'}. {all.length} topics, {low === high ? levels[low].name.toLowerCase() : `from ${levels[low].name.toLowerCase()} to ${levels[high].name.toLowerCase()}`}.</p>
-          </div>
+          <h2>Stop by stop</h2>
+          <Meter label={path.name} steps={path.modules.map((m) => moduleStatus(m.topics, progress) ?? 'todo')} />
           <div className={s.before}>
             <h3>Before you start</h3>
             {before.length
@@ -154,7 +156,6 @@ export function Component() {
         <div><h2>What you will be able to do</h2><ul>{path.objectives.map((x) => <li key={x}>{x}</li>)}</ul></div>
         <div><h2>You have finished when you can</h2><ul>{path.completion.map((x) => <li key={x}>{x}</li>)}</ul></div>
       </section>
-      <div className={c.end} />
     </>
   )
 }

@@ -47,9 +47,8 @@ export function Meter({ label, steps }: { label: string; steps: StepState[] }) {
 }
 
 /** `page` marks the message that takes the place of a whole page, and so carries its heading. */
-export function Empty({ title, children, action, page }: { title: string; children: ReactNode; action?: ReactNode; page?: boolean }) {
-  const Title = page ? 'h1' : 'h3'
-  return <div className={s.empty}><Title>{title}</Title><p>{children}</p>{action}</div>
+export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+  return <div className={s.empty}><h3>{title}</h3><p>{children}</p>{action}</div>
 }
 
 export function Loading({ label = 'Loading' }: { label?: string }) {

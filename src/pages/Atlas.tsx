@@ -1,93 +1,16 @@
 import '@xyflow/react/dist/base.css'
-import { createContext, useContext, useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, type Edge, type Node, type NodeProps } from '@xyflow/react'
+import { Background, BackgroundVariant, Controls, ReactFlow, type Edge } from '@xyflow/react'
 import { useSearchParams } from 'react-router'
-import { allBefore, domain, domains, domainsIn, getTopic, inSentence, relations, strata, threads, topic, topicHref, topics, topicsIn, unlocks, type DomainId, type Relation, type Thread, type Topic } from '@/content'
+import { allBefore, domain, domains, domainsIn, getTopic, inSentence, relations, strata, threads, topic, topicHref, topics, topicsIn, type DomainId, type Relation } from '@/content'
 import { connect, relationsOf } from '@/lib/atlas'
-import { usePage } from '@/lib/hooks'
+import { glideTo, useMedia, usePage } from '@/lib/hooks'
 import { Button, ButtonLink, IconButton, Segmented } from '@/components/ui/controls'
+import { along, around, domainNodes, narrowNodes, nodeTypes, Pick, room, sides } from './machines/atlasMap'
 import s from './atlas.module.css'
 
-/** Column order chosen by hand so that few relations cross. */
-const order: Record<string, DomainId[]> = {
-  matter: ['electronics'],
-  logic: ['computer-architecture', 'digital-logic'],
-  code: ['operating-systems', 'embedded'],
-  connection: ['infrastructure', 'security', 'networking', 'wireless'],
-  machines: ['emerging', 'robotics', 'iot'],
-}
-const WIDTH = 1060
-const ROW = 218
-const Pick = createContext<{ selected?: string; lit: Set<string>; pick: (id: string) => void }>({ lit: new Set(), pick: () => {} })
-
-/** A domain, or a topic when the atlas is zoomed in. Ids never overlap. */
-function IdeaNode({ id }: NodeProps) {
-  const { selected, lit, pick } = useContext(Pick)
-  const t = getTopic(id)
-  const d = t ? domain(t.domain) : domain(id as DomainId)
-  const dim = lit.size > 0 && !lit.has(id)
-  return (
-    <button type="button" className={s.node} data-tone={d.stratum} data-selected={selected === id} data-dim={dim} aria-pressed={selected === id} onClick={() => pick(id)}>
-      {/* Links climb from bottom to top. Domains in the same layer connect sideways. */}
-      <Handle id="in" type="target" position={Position.Bottom} isConnectable={false} />
-      <Handle id="in-l" type="target" position={Position.Left} isConnectable={false} />
-      <Handle id="in-r" type="target" position={Position.Right} isConnectable={false} />
-      <i aria-hidden />{(t ?? d).name}
-      <Handle id="out" type="source" position={Position.Top} isConnectable={false} />
-      <Handle id="out-l" type="source" position={Position.Left} isConnectable={false} />
-      <Handle id="out-r" type="source" position={Position.Right} isConnectable={false} />
-    </button>
-  )
-}
-function LayerNode({ data }: NodeProps<Node<{ name: string }>>) {
-  return <span className={s.layer}>{data.name}</span>
-}
-const nodeTypes = { idea: IdeaNode, layer: LayerNode }
-
-const domainNodes: Node[] = strata.flatMap((layer, level) => {
-  const row = order[layer.id]
-  const y = (strata.length - 1 - level) * ROW
-  return [
-    { id: `layer-${layer.id}`, type: 'layer', position: { x: 0, y: y - 52 }, data: { name: layer.name }, initialWidth: 130, initialHeight: 36, draggable: false, selectable: false, focusable: false, domAttributes: { 'data-tone': layer.id } as never },
-    ...row.map((id, i) => ({ id, type: 'idea', position: { x: ((i + 0.5) / row.length) * WIDTH - 108 + (level % 2 ? 14 : -8), y }, data: {}, focusable: false, initialWidth: 216, initialHeight: 66 })),
-  ]
-})
-
-function sides({ from, to }: Relation) {
-  const layer = domain(from).stratum
-  if (domain(to).stratum !== layer) return { sourceHandle: 'out', targetHandle: 'in' }
-  const rightwards = order[layer].indexOf(from) < order[layer].indexOf(to)
-  return rightwards ? { sourceHandle: 'out-r', targetHandle: 'in-l' } : { sourceHandle: 'out-l', targetHandle: 'in-r' }
-}
-
 const sentence = (r: Relation) => <><strong>{domain(r.from).name}</strong> {r.verb} <strong>{inSentence(domain(r.to).name)}</strong>.</>
-
-const COLUMN = 250
-const TIER = 150
-const node = (id: string, x: number, y: number): Node => ({ id, type: 'idea', position: { x, y }, data: {}, focusable: false, initialWidth: 216, initialHeight: 66 })
-const link = (from: string, to: string, on: boolean): Edge => ({ id: `${from}-${to}`, source: from, target: to, sourceHandle: 'out', targetHandle: 'in', focusable: false, animated: on, className: on ? s.edgeOn : s.edge })
-/** Lays topics out in centred rows of four, starting at `y` and moving away from the middle. */
-const tiers = (list: string[], y: number, direction: 1 | -1) => list.map((id, i) => {
-  const row = Math.floor(i / 4)
-  const width = Math.min(4, list.length - row * 4)
-  return node(id, ((i % 4) - (width - 1) / 2) * COLUMN, y + direction * row * TIER)
-})
-
-/** One topic: what it needs below, what it opens up above. */
-function around(t: Topic) {
-  const needs = t.prerequisites.map((p) => p.topic)
-  const next = unlocks(t.id).map((x) => x.id)
-  return {
-    nodes: [node(t.id, 0, 0), ...tiers(needs, TIER * 1.2, 1), ...tiers(next, -TIER * 1.2, -1)],
-    edges: [...needs.map((id) => link(id, t.id, true)), ...next.map((id) => link(t.id, id, false))],
-  }
-}
-/** A thread climbs from left to right. */
-const along = (thread: Thread) => ({
-  nodes: thread.topics.map((id, i) => node(id, i * COLUMN * 0.8, -i * TIER)),
-  edges: thread.topics.slice(1).map((id, i) => link(thread.topics[i], id, true)),
-})
 
 function TopicView() {
   const [params, setParams] = useSearchParams()
@@ -101,7 +24,7 @@ function TopicView() {
     <>
       <div className={s.canvas}>
         <Pick value={{ selected: t?.id, lit: new Set(), pick: show }}>
-          <ReactFlow key={t?.id ?? thread!.id} nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: { x: '4%', y: '5%' }, maxZoom: 1.1 }} minZoom={0.2} maxZoom={1.8} nodesConnectable={false} nodesDraggable={false} aria-label={t ? `${t.name}, what it needs and what it opens up` : thread!.name}>
+          <ReactFlow key={t?.id ?? thread!.id} nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: room(), maxZoom: 1.1 }} minZoom={0.2} maxZoom={1.8} nodesConnectable={false} nodesDraggable={false} aria-label={t ? `${t.name}, what it needs and what it opens up` : thread!.name}>
             <Background variant={BackgroundVariant.Dots} gap={28} size={1} color="var(--line-strong)" />
             <Controls showInteractive={false} />
           </ReactFlow>
@@ -152,10 +75,11 @@ function DomainView() {
   const [ends, setEnds] = useState<{ from: DomainId; to: DomainId }>()
   usePage('Technology atlas', [{ label: 'Technology atlas' }], undefined, selected && domain(selected).stratum)
 
+  const narrow = useMedia('(max-width: 700px)'), about = useRef<HTMLElement>(null)
   const route = ends && connect(ends.from, ends.to)
   const links = route ? route.links : selected ? relationsOf(selected) : []
   const lit = new Set<string>(route ? route.stops : selected ? [selected, ...links.flatMap((r) => [r.from, r.to])] : [])
-  const pick = (id: string) => { setEnds(undefined); setSelected(id === selected && !ends ? undefined : id as DomainId) }
+  const pick = (id: string) => { setEnds(undefined); setSelected(id === selected && !ends ? undefined : id as DomainId); if (narrow) glideTo(() => about.current, 'nearest') }
 
   const edges = useMemo<Edge[]>(() => relations.map((r) => {
     const on = links.includes(r)
@@ -174,15 +98,15 @@ function DomainView() {
 
   return (
     <>
-      <div className={s.canvas}>
+      <div className={s.canvas} data-narrow={narrow}>
         <Pick value={{ selected: ends ? undefined : selected, lit, pick }}>
-          <ReactFlow nodes={domainNodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: { x: '4%', y: '5%' } }} minZoom={0.3} maxZoom={1.8} nodesConnectable={false} nodesDraggable={false} onPaneClick={() => { setSelected(undefined); setEnds(undefined) }} aria-label={`${domains.length} domains and how they connect`}>
+          <ReactFlow key={String(narrow)} nodes={narrow ? narrowNodes : domainNodes} panOnDrag={!narrow} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: room() }} minZoom={0.3} maxZoom={1.8} nodesConnectable={false} nodesDraggable={false} onPaneClick={() => { setSelected(undefined); setEnds(undefined) }} aria-label={`${domains.length} domains and how they connect`}>
             <Background variant={BackgroundVariant.Dots} gap={28} size={1} color="var(--line-strong)" />
             <Controls showInteractive={false} />
           </ReactFlow>
         </Pick>
       </div>
-      <aside className={s.panel} data-tone={d?.stratum}>
+      <aside ref={about} className={s.panel} data-tone={d?.stratum}>
         <ViewSwitch />
         {route ? (
           <>

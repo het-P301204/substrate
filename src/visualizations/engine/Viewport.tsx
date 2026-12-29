@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type R
 import { useStage } from './context'
 import s from './player.module.css'
 
-/** The drawing area. Enlarged, it scrolls inside its own frame, so touch, wheel, keys and dragging all work without catching the page. */
+/** The drawing area. A page may limit its height with `--tall`, so that the controls stay on the screen. Enlarged, it scrolls inside its own frame, so touch, wheel, keys and dragging all work without catching the page. */
 export function Viewport({ size: [w, h], zoom, label, children }: { size: [number, number]; zoom: number; label: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   const { lit, still, playing } = useStage()
@@ -34,7 +34,7 @@ export function Viewport({ size: [w, h], zoom, label, children }: { size: [numbe
   const move = (e: PointerEvent) => { const g = grab.current; if (g) { box.current!.scrollLeft = g.left - (e.clientX - g.x); box.current!.scrollTop = g.top - (e.clientY - g.y) } }
   return (
     <div ref={box} className={s.viewport} data-zoomed={zoom > 1} data-paused={!playing} style={{ height }} role="group" aria-label={label} tabIndex={0} onPointerDown={down} onPointerMove={move} onPointerUp={() => { grab.current = undefined }} onPointerCancel={() => { grab.current = undefined }}>
-      <svg viewBox={`0 0 ${w} ${h}`} className={`art ${s.svg}`} style={{ width: `calc(max(100%, ${Math.min(w, 600)}px) * ${zoom})` }}>{children}</svg>
+      <svg viewBox={`0 0 ${w} ${h}`} className={`art ${s.svg}`} style={{ width: `calc(min(max(100%, ${Math.min(w, 600)}px), var(--tall, 9999px) * ${(w / h).toFixed(4)}) * ${zoom})` }}>{children}</svg>
     </div>
   )
 }

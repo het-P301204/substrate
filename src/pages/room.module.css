@@ -1,20 +1,47 @@
-.head { padding-block: clamp(28px, 4.4vw, 64px) var(--s6); }
-.head > div { display: grid; gap: var(--s4); }
-.head > svg { max-width: 460px; justify-self: center; }
-.question { font-family: var(--font-display); font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.9rem); line-height: 1.25; letter-spacing: -0.015em; color: var(--tone); }
-.main { display: grid; grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr); gap: var(--s8); align-items: start; padding-block: var(--s5); }
-.list { display: grid; gap: var(--s4); }
-.list h2 { font-size: 1.9rem; }
-.side { display: grid; gap: var(--s6); }
-.side h3 { font-size: 1rem; font-weight: 600; letter-spacing: 0; margin-bottom: var(--s2); }
-.side p, .side ul:not(.links) li { color: var(--text-2); }
-.side ul:not(.links) { display: grid; gap: 4px; }
-.side ul:not(.links) li { position: relative; padding-left: 26px; }
-.side ul:not(.links) li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 14px; height: 7px; background: var(--tone); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.links a { display: flex; justify-content: space-between; gap: var(--s3); padding: 9px 0; border-top: 1px solid var(--line); font-weight: 550; }
-.links a:hover { color: var(--violet); }
-.links span { font-weight: 400; font-size: var(--t-small); color: var(--text-2); white-space: nowrap; }
-.after { display: grid; padding-top: var(--s6); }
-.after a { font-family: var(--font-display); font-size: 1.9rem; letter-spacing: -0.02em; line-height: 1.2; width: fit-content; }
-.after a:hover { color: var(--violet); }
-@media (max-width: 1000px) { .main { grid-template-columns: minmax(0, 1fr); gap: var(--s7); } .head > svg { display: none; } }
+.top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(340px, 4.4fr); gap: var(--s6) var(--s8); align-items: center; }
+.words { display: grid; align-content: center; gap: var(--s3); }
+.words h1 { max-width: 9em; font-size: var(--t-hero); font-weight: 620; font-stretch: 118%; line-height: 0.98; }
+.question { font-size: clamp(1.35rem, 1.05rem + 1.1vw, 2rem); font-style: italic; line-height: 1.2; color: var(--tone); }
+.intro { max-width: 54ch; color: color-mix(in srgb, var(--text) 82%, var(--text-2)); font-size: var(--t-lead); }
+.words ul { display: grid; gap: 4px; margin-top: var(--s2); color: color-mix(in srgb, var(--text) 74%, var(--text-2)); font-size: var(--t-dense); }
+.words li { position: relative; padding-left: 26px; }
+.words li::before { content: ''; position: absolute; left: 0; top: 0.58em; width: 15px; height: 8px; background: var(--tone); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+/* The bench that waits, seen through glass. */
+.waits { display: grid; gap: 4px; padding: var(--s5); border-radius: var(--r-xl); background: linear-gradient(200deg, color-mix(in srgb, var(--tone) 14%, transparent), transparent 60%), color-mix(in srgb, var(--surface) 82%, transparent); box-shadow: var(--edge); backdrop-filter: blur(16px); }
+.art { display: grid; place-items: center; height: 220px; margin-bottom: var(--s3); border-radius: var(--r-md); background: color-mix(in srgb, var(--sunken) 80%, transparent); }
+.art svg { width: 88%; height: 190px; }
+.waits h2 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.95rem); }
+.waits p:not(:global(.data)) { color: var(--text-2); }
+.buttons { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+
+.main { display: grid; grid-template-columns: minmax(0, 8fr) minmax(260px, 3fr); gap: var(--s8); align-items: start; padding-block: var(--s7) var(--s8); }
+.main > section { display: grid; gap: var(--s3); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); }
+.side { display: grid; gap: var(--s6); position: sticky; top: calc(var(--header) + var(--s5)); }
+.side h2 { margin-bottom: var(--s2); font-family: var(--font-ui); font-stretch: 100%; font-size: 0.95rem; font-weight: 600; letter-spacing: 0; line-height: 1.35; }
+.side p { color: var(--text-2); font-size: var(--t-small); line-height: 1.55; }
+.side li + li { border-top: 1px solid var(--line); }
+.side a { display: flex; justify-content: space-between; gap: var(--s3); padding: 8px 0; font-size: var(--t-small); line-height: 1.4; transition: color var(--d-quick); }
+.side a:hover { color: var(--tone); }
+.side a span { color: var(--text-2); white-space: nowrap; }
+.lessons { max-height: 340px; overflow-y: auto; padding-right: 10px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* The door to the next room, across the whole page. */
+.after { display: block; background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 12%, var(--sunken)), var(--sunken) 60%); transition: background var(--d-quick); }
+.after > span { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s5); align-items: center; padding-block: var(--s6); }
+.after small { color: var(--text-2); font-size: var(--t-small); }
+.after strong { grid-column: 1; font-family: var(--font-display); font-stretch: 116%; font-weight: 600; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.9rem); line-height: 1.04; letter-spacing: -0.035em; transition: color var(--d-quick); }
+.after em { grid-column: 1; color: var(--text-2); font-size: 1.15rem; font-style: italic; }
+.after svg { grid-area: 1 / 2 / 4 / 3; color: var(--tone); transition: translate var(--d-steady) var(--ease-out); }
+.after:hover strong { color: var(--tone); }
+.after:hover svg { translate: 10px 0; }
+.after:focus-visible { outline-offset: -4px; }
+@media (max-width: 1000px) {
+  .top, .main { grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+  .art { height: 160px; }
+  .art svg { height: 140px; }
+  .side { position: static; }
+  .lessons { max-height: none; }
+}
+@media (max-width: 640px) { .waits { margin-inline: calc(8px - var(--gutter)); padding: var(--s4); } }

@@ -1,0 +1,59 @@
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s8); }
+.stack h3 { font-size: var(--t-section); font-family: var(--font-display); font-stretch: 110%; font-weight: 580; letter-spacing: -0.03em; line-height: 1.1; }
+
+.specs { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 10fr); gap: var(--s6); padding-block: var(--s6) var(--s7); }
+.specs h2 { margin-bottom: var(--s2); }
+.specs > div > p { color: var(--text-2); font-size: var(--t-small); }
+.specs dl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s5) 0; margin: 0; }
+.specs dl > div { padding: 2px var(--s4) 2px var(--s4); border-left: 1px solid var(--line-strong); }
+.specs dl > div:first-child { grid-column: span 2; }
+.specs dl > div:first-child dd { font-size: 1.2rem; line-height: 1.32; }
+.specs dt { color: var(--tone); font-size: var(--t-small); }
+.specs dd { margin: 0; font-weight: 530; font-size: var(--t-dense); line-height: 1.42; }
+
+/* What it is, in one large sentence. The three reasons stand below it. */
+.about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6) var(--s7); margin: 0; }
+.about > div:first-child { grid-column: 1 / -1; max-width: 60rem; }
+.about dt { font-style: italic; font-size: 1.24rem; color: var(--tone); margin-bottom: 4px; }
+.about dd { margin: 0; color: color-mix(in srgb, var(--text) 84%, var(--text-2)); }
+.about > div:first-child dd { font-family: var(--font-display); font-stretch: 106%; font-size: clamp(1.4rem, 1rem + 1.7vw, 2.4rem); font-weight: 530; line-height: 1.2; letter-spacing: -0.03em; color: var(--text); }
+
+/* One action, played in the dark from edge to edge. */
+.tour { padding-top: var(--s7); background: var(--sunken); box-shadow: 0 0 0 100vmax var(--sunken); clip-path: inset(0 -100vmax); }
+.tour > div:first-child { display: grid; gap: var(--s1); }
+.tour > div:first-child h3 { font-size: var(--t-page); }
+.tour > div:first-child p { color: var(--text-2); }
+.tour > div:last-child > div { padding-block: 4vh 12vh; }
+.tour > div:last-child > div:last-child { padding: 0; }
+.tour article[data-step] { min-height: 46vh; }
+.tour article[data-step] h3 { font-size: var(--t-section); font-family: var(--font-display); }
+.tour article[data-step] { opacity: 1; }
+.tour article[data-step][data-active='false'] h3 { color: var(--text-2); }
+.actor { max-height: min(640px, 100%); }
+
+.history h3 { margin-bottom: var(--s5); }
+.history ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s5); }
+.history li { position: relative; display: grid; align-content: start; gap: var(--s2); padding-top: var(--s4); }
+.history li::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--s5)) auto 0; height: 1px; background: var(--line-strong); }
+.history li:last-child::before { right: 0; }
+.history li::after { content: ''; position: absolute; left: 0; top: -4px; width: 1px; height: 9px; background: var(--tone); }
+.history strong { font-family: var(--font-display); font-stretch: 116%; font-weight: 620; font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.55rem); letter-spacing: -0.035em; line-height: 1.1; color: var(--tone); }
+.history span { color: var(--text-2); font-size: var(--t-dense); }
+
+.plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+.trade { display: grid; gap: var(--s4); }
+
+@container lesson (max-width: 860px) {
+  .stack { gap: var(--s7); }
+  .history ol { grid-auto-flow: row; gap: 0; }
+  .history li { grid-template-columns: 8rem minmax(0, 1fr); padding-block: var(--s3); }
+  .history li::before { right: 0; }
+  .tour article[data-step] { min-height: 40vh; }
+}
+@media (max-width: 1100px) { .specs { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } }
+@media (max-width: 860px) {
+  .specs dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .tour > div:last-child > div:last-child { background: var(--sunken); }
+}
+@media (max-width: 480px) { .history li { grid-template-columns: minmax(0, 1fr); gap: 2px; } .specs dl > div { padding-right: var(--s2); padding-left: var(--s3); } }

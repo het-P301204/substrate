@@ -6,3 +6,14 @@ output/*
 test-results
 playwright-report
 *.tsbuildinfo
+
+# Fetched by scripts/react-bits.mjs. Their licence does not allow handing them on.
+src/reactbits/*/
+
+# Local only
+.env
+.env.*
+!.env.example
+.vercel
+.claude
+CLAUDE.local.md

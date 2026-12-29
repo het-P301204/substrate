@@ -1,14 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { Copy, Download, FolderOpen, Pencil, RotateCcw, Save as SaveIcon, Trash2, Upload } from 'lucide-react'
 import { timeAgo } from '@/lib/hooks'
-import { Dialog, Loading, toast } from '@/components/ui/blocks'
+import { Dialog, toast } from '@/components/ui/blocks'
 import { Button, IconButton } from '@/components/ui/controls'
+import WarmTooltip, { WarmTooltipGroup } from '@/reactbits/WarmTooltip/WarmTooltip'
 import type { Configs, Readings } from '../experiments/types'
 import { checkConfig, download, readFile } from '../persistence/files'
 import { runKey, useLab, type Save } from '../persistence/store'
 import type { BenchProps } from './Bench'
 import type { SimId } from './types'
 import { useUndo } from './useUndo'
+import { Waiting } from './Waiting'
 import s from './workbench.module.css'
 
 const benches: { [S in SimId]: ComponentType<BenchProps<S>> } = {
@@ -32,6 +34,8 @@ export interface WorkbenchProps<S extends SimId = SimId> {
   /** 'bench' for the open bench of a lab. */
   experiment: string
   title: string
+  /** What stands at the left of the tools: the heading of the page. */
+  head: ReactNode
   sim: S
   start: Configs[S]
   solution?: Configs[S]
@@ -63,8 +67,10 @@ function Saves({ list, onOpen, onClose }: { list: Save[]; onOpen: (save: Save) =
   )
 }
 
+const Tool = ({ name, onClick, children }: { name: string; onClick: () => void; children: ReactNode }) => <WarmTooltip side="bottom" content={name}><IconButton label={name} title={undefined} className={s.saved} onClick={onClick}>{children}</IconButton></WarmTooltip>
+
 /** A bench with everything around it: it remembers your work, keeps named copies, and reads and writes files. */
-export function Workbench<S extends SimId>({ lab, experiment, title, sim, start, solution, palette, report, open, onOpened, guide }: WorkbenchProps<S>) {
+export function Workbench<S extends SimId>({ lab, experiment, title, head, sim, start, solution, palette, report, open, onOpened, guide }: WorkbenchProps<S>) {
   const key = runKey(lab, experiment)
   const { saves, keep, restart, save } = useLab()
   const [version, setVersion] = useState(0)
@@ -114,19 +120,28 @@ export function Workbench<S extends SimId>({ lab, experiment, title, sim, start,
   }
   const Bench = benches[sim] as ComponentType<BenchProps<S>>
   return (
+    <div className={s.holder}>
     <div className={s.workbench}>
-      <div className={s.tools} role="group" aria-label="Your work">
-        <span className={s.kept}>Your work is kept in this browser.</span>
-        <Button variant="quiet" onClick={back}><RotateCcw size={16} strokeWidth={1.75} />Start again</Button>
-        <Button variant="quiet" onClick={() => setNaming(true)}><SaveIcon size={16} strokeWidth={1.75} />Save</Button>
-        <Button variant="quiet" onClick={() => setListing(true)}><FolderOpen size={16} strokeWidth={1.75} />Saved{mine.length > 0 && ` (${mine.length})`}</Button>
-        <Button variant="quiet" onClick={() => download({ name: title, lab, experiment, sim, config })}><Download size={16} strokeWidth={1.75} />Export</Button>
-        <Button variant="quiet" onClick={() => file.current!.click()}><Upload size={16} strokeWidth={1.75} />Open a file</Button>
-        <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { void read(e.target.files); e.target.value = '' }} />
-      </div>
-      <Suspense fallback={<div style={{ minHeight: 560 }}><Loading label="Setting up the bench" /></div>}>
+      <header className={s.top}>
+        <div className={s.title}>{head}</div>
+        <div className={s.own}>
+          <WarmTooltipGroup>
+            <div className={s.tools} role="group" aria-label="Your work">
+              <button type="button" className={s.word} onClick={back}><RotateCcw size={16} strokeWidth={1.75} aria-hidden />Start again</button>
+              <button type="button" className={s.word} onClick={() => setNaming(true)}><SaveIcon size={16} strokeWidth={1.75} aria-hidden />Save</button>
+              <Tool name={`Saved copies${mine.length ? ` (${mine.length})` : ''}`} onClick={() => setListing(true)}><FolderOpen size={17} strokeWidth={1.75} aria-hidden />{mine.length > 0 && <b aria-hidden>{mine.length}</b>}</Tool>
+              <Tool name="Export" onClick={() => download({ name: title, lab, experiment, sim, config })}><Download size={17} strokeWidth={1.75} aria-hidden /></Tool>
+              <Tool name="Open a file" onClick={() => file.current!.click()}><Upload size={17} strokeWidth={1.75} aria-hidden /></Tool>
+              <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { void read(e.target.files); e.target.value = '' }} />
+            </div>
+          </WarmTooltipGroup>
+          <span className={s.kept}>Your work is kept in this browser.</span>
+        </div>
+      </header>
+      <Suspense fallback={<Waiting />}>
         <Bench key={version} config={config} onChange={change} undo={undo} redo={redo} report={onReading} palette={palette} guide={guide?.({ showSolution: solution && (() => { replace(solution); toast('A finished version is on the bench', undoLater) }) })} />
       </Suspense>
+    </div>
       <Dialog title="Save a copy" open={naming} onClose={() => setNaming(false)}>
         <form className={s.name} onSubmit={(e) => { e.preventDefault(); const name = String(new FormData(e.currentTarget).get('name')).trim().slice(0, 80) || title; save({ experiment, lab, sim, name, config }); setNaming(false); toast(`Saved as ${name}`) }}>
           <label>Name<input name="name" autoFocus defaultValue={mine.length ? `${title} ${mine.length + 1}` : title} maxLength={80} onFocus={(e) => e.target.select()} /></label>

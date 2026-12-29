@@ -1,0 +1,9 @@
+/* What it does stands above the drawing, as a line of large words. The chosen one is lit. */
+.flows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+.choices { display: flex; flex-wrap: wrap; gap: 2px var(--s5); }
+.choices button { position: relative; padding: 6px 0; font-family: var(--font-display); font-stretch: 110%; font-weight: 580; font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.36rem); line-height: 1.2; letter-spacing: -0.025em; color: var(--text-3); transition: color var(--d-quick); }
+.choices button::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; border-radius: 1px; background: var(--cyan); scale: 0 1; transform-origin: left; transition: scale var(--d-steady) var(--ease-out); }
+.choices button:hover { color: var(--text-2); }
+.choices button[aria-pressed='true'] { color: var(--text); }
+.choices button[aria-pressed='true']::after { scale: 1; }
+.flows > figure > div:first-child { border-radius: var(--r-xl); }

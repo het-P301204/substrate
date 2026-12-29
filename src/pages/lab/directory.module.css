@@ -1,0 +1,31 @@
+.directory { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--s5) var(--s7); padding-block: var(--s7) var(--s8); }
+.directory > h2 { grid-column: 1 / -1; }
+.directory li { border-top: 1px solid var(--line); }
+.directory li:last-child { border-bottom: 1px solid var(--line); }
+.directory li a { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) minmax(0, 1.02fr) 7.4rem 18px; gap: var(--s4); align-items: center; min-height: 58px; padding: 10px 0; transition: padding var(--d-steady) var(--ease-out), background var(--d-quick); }
+.directory li i { width: 14px; height: 7px; background: var(--tone); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); transition: scale var(--d-quick) var(--ease-out); }
+.directory li strong { font-family: var(--font-display); font-stretch: 112%; font-weight: 580; font-size: clamp(1.15rem, 0.9rem + 0.75vw, 1.55rem); line-height: 1.12; letter-spacing: -0.026em; transition: color var(--d-quick); }
+.directory li span { color: var(--text-2); font-size: var(--t-dense); line-height: 1.35; }
+.directory li small { text-align: right; }
+.directory li svg { color: var(--tone); opacity: 0; translate: -8px 0; transition: opacity var(--d-quick), translate var(--d-quick) var(--ease-out); }
+.directory li a:is(:hover, :focus-visible) { padding-left: 10px; background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 14%, transparent), transparent 70%); }
+.directory li a:is(:hover, :focus-visible) strong { color: var(--tone); }
+.directory li a:is(:hover, :focus-visible) i { scale: 1.4; }
+.directory li a:is(:hover, :focus-visible) svg { opacity: 1; translate: 0 0; }
+.window { position: sticky; top: calc(var(--header) + var(--s5)); align-self: start; border-radius: var(--r-xl); background: radial-gradient(120% 90% at 100% 0, color-mix(in srgb, var(--tone) 24%, transparent), transparent 70%), var(--surface); box-shadow: var(--edge); overflow: hidden; }
+.window > div { display: grid; gap: var(--s4); padding: var(--s5); animation: open 460ms var(--ease-out) both; }
+@keyframes open { from { opacity: 0; transform: translateY(10px); } }
+.art { display: grid; place-items: center; height: 300px; }
+.art svg { width: 100%; height: 100%; }
+.window p { min-height: 7.6em; color: var(--text-2); line-height: 1.52; }
+@media (max-width: 1100px) {
+  .directory { grid-template-columns: minmax(0, 1fr); }
+  .window { display: none; }
+}
+@media (max-width: 720px) {
+  .directory { padding-block: var(--s6); }
+  .directory li a { grid-template-columns: 14px minmax(0, 1fr); gap: 2px var(--s3); padding: 13px 0; }
+  .directory li strong { font-size: 1.22rem; }
+  .directory li :is(span, small) { grid-column: 2; text-align: left; }
+  .directory li svg { display: none; }
+}

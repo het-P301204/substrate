@@ -1,11 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Html, Line } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { Color, Object3D, type Group, type InstancedMesh } from 'three'
 import { domains, domainsIn, relations, strata, subjectsIn, type DomainId, type StratumId } from '@/content'
 import { useReducedMotion, useTokens } from '@/lib/hooks'
 import s from './universe.module.css'
-import { Studio, pickable } from './Studio'
+import { Overlay, Studio, pickable } from './Studio'
 import type { SceneProps } from './types'
 
 const toneToken = { matter: 'amber', logic: 'violet', code: 'blue', connection: 'cyan', machines: 'mint' } as const satisfies Record<StratumId, string>
@@ -49,7 +49,7 @@ function Subjects({ focus }: { focus?: string }) {
 
 function Galaxy({ selected, onSelect, known = [], active }: SceneProps) {
   const c = useTokens(['amber', 'violet', 'blue', 'cyan', 'mint', 'text-3', 'text'])
-  const reduced = useReducedMotion()
+  const reduced = useReducedMotion(), overlay = useContext(Overlay)
   const [hover, setHover] = useState<string>()
   const focus = selected ?? hover
   const group = useRef<Group>(null)
@@ -80,7 +80,7 @@ function Galaxy({ selected, onSelect, known = [], active }: SceneProps) {
               <sphereGeometry args={[known.includes(d.id) ? 0.135 : 0.1, 24, 24]} />
               <meshStandardMaterial color={color} emissive={color} emissiveIntensity={known.includes(d.id) ? 0.75 : 0.25} transparent opacity={dim ? 0.3 : 1} roughness={0.4} />
             </mesh>
-            <Html center position={[0, 0.27, 0]} zIndexRange={[4, 0]} style={{ pointerEvents: 'none' }}>
+            <Html portal={overlay as RefObject<HTMLElement>} center position={[0, 0.27, 0]} zIndexRange={[4, 0]} style={{ pointerEvents: 'none' }}>
               <span className={s.name} data-lit={lit || linked.has(d.id)} data-dim={dim}>{d.name}</span>
             </Html>
           </group>

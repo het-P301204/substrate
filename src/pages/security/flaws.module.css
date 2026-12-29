@@ -1,0 +1,17 @@
+/* One flaw after the other: a sentence to keep, what went wrong on the left, what helps on the right. */
+.flaw { display: grid; gap: var(--s4); padding-block: var(--s5) var(--s7); border-top: 1px solid var(--line); }
+.flaw:first-child { border-top: 0; padding-top: 0; }
+.flaw header { display: grid; gap: 3px; }
+.flaw h2 { font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem); }
+.flaw header p:last-child { font-style: italic; font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); line-height: 1.25; color: var(--rose); }
+.story { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s5) var(--s6); align-items: start; }
+.story dl { display: grid; gap: var(--s3); margin: 0; }
+.story dt, .story h3 { font-family: var(--font-ui); font-stretch: 100%; font-size: var(--t-dense); font-weight: 590; letter-spacing: 0; }
+.story dd, .story .help :is(p, li) { margin: 1px 0 0; color: var(--text-2); font-size: var(--t-dense); line-height: 1.58; }
+.help { display: grid; gap: 3px; padding: var(--s4) var(--s5); border-radius: var(--r-lg); background: linear-gradient(170deg, color-mix(in srgb, var(--mint) 13%, var(--surface)), var(--surface) 70%); box-shadow: var(--edge); }
+.help h3:not(:first-child) { margin-top: var(--s3); }
+.help h3:first-child { color: var(--mint); }
+.help ul { display: grid; gap: 4px; }
+.help li { position: relative; padding-left: 18px; }
+.help li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 9px; height: 5px; border-left: 2px solid var(--mint); border-bottom: 2px solid var(--mint); rotate: -45deg; }
+@media (max-width: 900px) { .story { grid-template-columns: minmax(0, 1fr); } }

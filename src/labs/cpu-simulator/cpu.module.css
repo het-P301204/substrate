@@ -1,4 +1,4 @@
-.stage { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.stage { background: var(--surface); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); }
 .drawing { width: 100%; height: auto; padding: var(--s3); background: var(--sunken); }
 .unit { stroke: var(--line-strong); transition: stroke var(--d-quick); }

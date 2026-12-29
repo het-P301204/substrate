@@ -1,18 +1,50 @@
-.goal { display: grid; gap: var(--s3); padding-block: var(--s4); }
-.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s1) var(--s4); }
-.top h3 { font-size: 1.05rem; font-weight: 550; line-height: 1.35; overflow-wrap: anywhere; }
-.top span { color: var(--text-2); font-size: var(--t-small); }
-.why { color: var(--text-2); max-width: var(--measure); overflow-wrap: anywhere; }
-.do { display: flex; flex-wrap: wrap; margin-left: calc(-1 * var(--s3)); }
-.steps { display: grid; }
+.dials { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--s6) var(--s7); padding-block: var(--s2) var(--s5); }
+.dial { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s5); align-items: center; }
+.dial b { font: 620 3.1rem / 0.95 var(--font-display); font-stretch: 112%; letter-spacing: -0.05em; }
+.dial small { color: var(--text-2); font-size: var(--t-small); }
+.dial > div:last-child { display: grid; gap: 5px; justify-items: start; min-width: 0; overflow-wrap: anywhere; }
+.dial h3 { font: 600 1.3rem / 1.18 var(--font-display); font-stretch: 108%; letter-spacing: -0.024em; }
+.dial > div > p { color: var(--text-2); font-size: var(--t-small); }
+.why { max-width: 46ch; font-size: 1.12rem !important; font-style: italic; line-height: 1.35; overflow-wrap: anywhere; }
+.tools { display: flex; margin-left: -11px; opacity: 0.75; transition: opacity var(--d-quick); }
+:is(.dial, .far):is(:hover, :focus-within) .tools { opacity: 1; }
+
+.fars { display: grid; gap: var(--s5); }
+.far { display: grid; gap: var(--s4); padding: var(--s5) var(--s6) var(--s5); border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: var(--edge); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+.top h3 { font: 600 var(--t-title) / 1.2 var(--font-display); font-stretch: 108%; letter-spacing: -0.022em; overflow-wrap: anywhere; }
+.line { display: grid; gap: var(--s2); }
+.line > p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s4); font-size: var(--t-small); color: var(--text-2); }
+.line b { color: var(--text); font-weight: 560; }
+.way { position: relative; height: 10px; border-radius: 5px; background: var(--line); }
+.way i { position: absolute; inset: 0; border-radius: inherit; background: var(--violet); transform-origin: left; }
+.far[data-reached='true'] .way i { background: var(--mint); }
+/* Where today is between the first day and the last. It is a place in time and not a judgement. */
+.way em { position: absolute; top: -5px; bottom: -5px; width: 2px; translate: -1px 0; border-radius: 1px; background: var(--text); }
+.dates { position: relative; display: flex; justify-content: space-between; color: var(--text-3); font: 400 var(--t-micro) / 1.4 var(--font-mono); }
+.dates [style] { position: absolute; translate: -50% 0; color: var(--text-2); }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 var(--s6); }
 .steps label { display: flex; align-items: center; gap: var(--s3); min-height: 40px; cursor: pointer; overflow-wrap: anywhere; }
 .steps input { flex: none; width: 18px; height: 18px; accent-color: var(--violet); }
 .steps [data-done='true'] { color: var(--text-2); }
 .steps small { color: var(--text-3); margin-left: auto; white-space: nowrap; }
+
+.first { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s6) var(--s7); padding-block: var(--s4) var(--s6); }
+.first h2 { font-size: var(--t-section); margin-bottom: var(--s3); }
+.first p { color: var(--text-2); }
+.first li + li { border-top: 1px solid var(--line); }
+.first button { display: flex; align-items: center; gap: var(--s5); width: 100%; padding: var(--s3) 0; }
+.first b { font: 620 1.7rem / 1 var(--font-display); letter-spacing: -0.04em; }
+.first strong { display: block; font: 600 var(--t-title) / 1.25 var(--font-display); font-stretch: 108%; letter-spacing: -0.02em; transition: color var(--d-quick); }
+.first button:hover strong { color: var(--violet); }
+.first span > span { color: var(--text-2); font-size: var(--t-small); }
+
 .editStep { display: flex; gap: var(--s2); align-items: center; }
 .editStep > input { flex: 1; min-width: 0; }
 .group { border: 0; padding: 0; min-width: 0; display: grid; gap: var(--s2); }
 .group legend { font-size: var(--t-small); color: var(--text-2); padding: 0; margin-bottom: var(--s1); }
-.away { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); padding-block: var(--s2); color: var(--text); }
+.away { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); padding-block: var(--s2); }
 .away > div:first-child { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
 .away span { display: block; color: var(--text-2); font-size: var(--t-small); }
+@media (max-width: 860px) { .first { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .dial { gap: var(--s4); align-items: start; } .dial > :first-child { width: 112px !important; height: 112px !important; } .dial b { font-size: 2rem; } .far { padding: var(--s4); } }

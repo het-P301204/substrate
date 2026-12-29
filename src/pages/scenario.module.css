@@ -1,0 +1,33 @@
+/* The whole window is the stage of the story. What there is to read follows below. */
+.work { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s4); height: max(700px, min(calc(100dvh - var(--header)), 960px)); padding-block: var(--s3) var(--s5); }
+.title { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--s6); align-items: end; }
+.title h1 { font-size: clamp(1.9rem, 1.2rem + 2vw, 3.1rem); font-style: italic; line-height: 1.02; letter-spacing: -0.035em; }
+.title p { grid-row: 2; color: var(--text-2); }
+.title > :last-child { grid-row: 1 / 3; grid-column: 2; }
+
+.behind { container: lesson / inline-size; display: grid; gap: var(--s7); padding-block: var(--s6) var(--s8); }
+.lead, .part { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--s7); }
+.lead h2 { font-size: var(--t-title); margin-bottom: var(--s4); }
+.lead { align-items: start; }
+.lead ul { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: var(--s3); font-size: var(--t-small); }
+.part { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); padding-top: var(--s5); border-top: 1px solid var(--line); }
+
+.onward { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s7); padding-block: var(--s7); }
+.onward h2 { font-size: var(--t-title); margin-bottom: var(--s3); }
+.onward > details { grid-column: 1 / -1; }
+.onward section li { padding: 10px 0; border-top: 1px solid var(--line); }
+.onward section a { font-weight: 570; transition: color var(--d-quick); }
+.onward section a:hover { color: var(--violet); }
+.onward section span { display: block; color: var(--text-2); font-size: var(--t-small); }
+
+.next { background: linear-gradient(100deg, color-mix(in srgb, var(--mint) 16%, var(--sunken)), var(--sunken) 70%); }
+.next > div { display: grid; justify-items: start; gap: var(--s4); padding-block: var(--s7); }
+.next a:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--s6); align-items: center; width: 100%; }
+.next a:first-child span { grid-column: 1 / -1; color: var(--text-2); }
+.next strong { font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.6rem); font-style: italic; line-height: 1.04; letter-spacing: -0.035em; transition: color var(--d-steady); }
+.next a:first-child:hover strong { color: var(--mint); }
+.next svg { transition: translate var(--d-steady) var(--ease-out); }
+.next a:first-child:hover svg { translate: 10px 0; }
+
+@media (max-width: 1000px) { .work { height: auto; } .lead, .part { grid-template-columns: minmax(0, 1fr); gap: var(--s5); } .part { gap: var(--s3); } }
+@media (max-width: 700px) { .title { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } .title p, .title > :last-child { grid-area: auto; } .title > :last-child { justify-self: start; } .onward { grid-template-columns: minmax(0, 1fr); } }

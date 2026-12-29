@@ -17,7 +17,7 @@
 .index { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
 .filters { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: var(--s3); }
 .filters label { display: grid; gap: 5px; min-width: 0; font-size: var(--t-small); color: var(--text-2); }
-.filters input, .filters select { width: 100%; min-width: 0; height: 44px; padding: 0 var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: 1rem; }
+.filters input, .filters select { width: 100%; min-width: 0; height: 44px; padding: 0 var(--s4); border: 0; box-shadow: var(--edge); border-radius: 12px; background: var(--raised); color: var(--text); font-size: 1rem; }
 .count { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); color: var(--text-2); }
 .none { padding-block: var(--s6); color: var(--text-2); }
 @media (max-width: 1100px) { .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

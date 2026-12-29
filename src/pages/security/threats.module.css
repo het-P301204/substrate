@@ -1,0 +1,16 @@
+/* A wide table. On a phone each row is a block, with the name of the column before each value. */
+.scroll { overflow-x: auto; }
+.threats { width: 100%; border-collapse: collapse; font-size: var(--t-dense); }
+.threats :is(th, td) { padding: 10px var(--s4) 10px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.threats thead th { padding-top: 0; border-top: 0; font-weight: 400; font-size: var(--t-small); color: var(--text-2); }
+.threats tbody th { font-weight: 570; min-width: 12em; line-height: 1.45; }
+.threats td { color: var(--text-2); font-size: var(--t-small); line-height: 1.5; }
+.threats tr[data-on='true'] th { color: var(--mint); }
+@media (max-width: 640px) {
+  .threats :is(tbody, tr) { display: grid; }
+  .threats thead { display: none; }
+  .threats tr { gap: 4px; padding-block: var(--s3); border-top: 1px solid var(--line); }
+  .threats :is(th, td) { border: 0; padding: 0; }
+  .threats td { display: flow-root; padding-left: 6.4rem; }
+  .threats td::before { content: attr(data-name); float: left; width: 6rem; margin-left: -6.4rem; color: var(--text-3); }
+}

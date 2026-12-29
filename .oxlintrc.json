@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "unicorn", "oxc", "import", "jsx-a11y", "vitest", "promise"],
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "env": { "browser": true, "es2024": true },
+  "settings": { "react": { "version": "19" } },
+  "ignorePatterns": ["dist", "dist-server", "node_modules", "test-results", "src/reactbits/*/**"]
+}

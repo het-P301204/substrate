@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, kept, test } from './help'
+import { expect, kept, test, writeNote } from './help'
 
 /** The journeys of a learner, in the order of the plan. Each begins with an empty browser. */
 test('home, a domain, a lesson, both ways of explaining it', async ({ page }) => {
@@ -42,7 +42,7 @@ test('an experiment is worked through, reset, and stays finished', async ({ page
 
 test('a note, a bookmark and a goal', async ({ page }) => {
   await page.goto('/learn/how-dns-works'); await page.getByRole('button', { name: 'Save to library' }).click()
-  await page.locator('header').getByRole('button', { name: 'Write a note' }).click(); await page.getByRole('textbox', { name: 'Note' }).fill('The root knows only the top.'); await page.getByRole('button', { name: 'Save note' }).click()
+  await writeNote(page); await page.getByRole('textbox', { name: 'Note' }).fill('The root knows only the top.'); await page.getByRole('button', { name: 'Save note' }).click()
   const main = await kept(page, 'substrate'); expect(main.notes[0]).toMatchObject({ body: 'The root knows only the top.', about: { href: '/learn/how-dns-works' } }); expect(main.bookmarks[0].href).toBe('/learn/how-dns-works')
   await page.goto('/learning/notes'); await expect(page.locator('main')).toContainText('The root knows only the top.')
   await page.goto('/library/saved'); await expect(page.locator('main')).toContainText('How a name')

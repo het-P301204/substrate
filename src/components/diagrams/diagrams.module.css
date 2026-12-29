@@ -8,6 +8,9 @@
 .label3d[data-beside='false'] { padding: 3px 9px; border-radius: var(--r-xs); background: var(--surface); border: 1px solid var(--line-strong); }
 .labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
 .label3d[data-beside='true'] { translate: 0 -50%; }
+/* The names wait until the layers have moved apart, or they would start in a pile. */
+.label3d { animation: named 0.5s 0.7s var(--ease-out) backwards; }
+@keyframes named { from { opacity: 0; } }
 .label3d small { display: block; color: var(--text-2); font-size: 12px; }
 @media (max-width: 700px) { .label3d small, .label3d[data-minor='true'] { display: none; } }
 
@@ -19,7 +22,7 @@
 .steps { padding-block: 12vh 22vh; }
 .step { min-height: 72vh; display: grid; align-content: center; gap: var(--s3); opacity: 0.94; transition: opacity var(--d-steady); }
 .step[data-active='true'] { opacity: 1; }
-.step h3 { font-family: var(--font-display); font-weight: 400; font-size: var(--t-section); letter-spacing: -0.02em; line-height: 1.08; }
+.step h3 { font-family: var(--font-display); font-weight: 560; font-size: var(--t-section); letter-spacing: -0.02em; line-height: 1.08; }
 .step p { color: var(--text-2); font-size: var(--t-lead); line-height: 1.55; max-width: 38ch; }
 .step .meta { font-family: var(--font-mono); font-size: var(--t-small); color: var(--tone, var(--text-2)); }
 .compact { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 3vw, 48px); }

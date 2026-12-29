@@ -1,30 +1,15 @@
-.live { background: var(--sunken); }
-.liveInner { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--s7); align-items: center; padding-block: var(--s6); }
-.liveInner > div { display: grid; gap: var(--s4); }
-.sum { font-family: var(--font-mono); font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
-.sum small { display: block; font-size: var(--t-dense); color: var(--text-2); }
-.instruments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7) var(--s6); }
-.instruments a { display: grid; gap: var(--s2); border-radius: var(--r-md); }
-.screen { background: var(--surface); border-radius: var(--r-md); padding: var(--s5); margin-bottom: var(--s2); border: 1px solid var(--line); transition: border-color var(--d-quick), background var(--d-quick); }
-.instruments a:hover .screen { border-color: var(--violet); background: var(--raised); }
-.instruments a:not(:hover, :focus-visible) .screen :global(:is(.flow, .breathe)) { animation-play-state: paused; }
-.instruments p { color: var(--text-2); }
-@media (max-width: 1000px) { .liveInner { grid-template-columns: minmax(0, 1fr); } .instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s4); } }
-@media (max-width: 560px) { .instruments { grid-template-columns: minmax(0, 1fr); } }
-.work { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s8); padding-bottom: var(--s4); }
-.work h2 { font-size: 1.5rem; margin-bottom: var(--s3); }
-.work li a { display: grid; padding: 10px 0; border-top: 1px solid var(--line); }
-.work li strong { font-weight: 550; transition: color var(--d-quick); }
-.work li a:hover strong { color: var(--violet); }
-.work li span { color: var(--text-2); font-size: var(--t-small); }
-.rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 212px), 1fr)); gap: var(--s6) var(--s5); }
-.rooms a { display: grid; gap: 4px; align-content: start; border-radius: var(--r-md); }
-.rooms .screen { padding: var(--s4); display: grid; place-items: center; aspect-ratio: 5 / 3; overflow: hidden; }
-.rooms .screen { position: relative; }
-.rooms .screen svg { position: absolute; inset: var(--s3); width: calc(100% - 2 * var(--s3)); height: calc(100% - 2 * var(--s3)); max-width: none; }
-.rooms a:hover .screen { border-color: var(--violet); background: var(--raised); }
-.rooms a:not(:hover, :focus-visible) .screen :global(:is(.flow, .breathe, .spin, .ripple)) { animation-play-state: paused; }
-.rooms p { color: var(--text-2); }
-.rooms small { color: var(--text-3); font-size: var(--t-small); }
-div.filters { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); max-width: 980px; }
-@media (max-width: 760px) { .work { grid-template-columns: minmax(0, 1fr); } div.filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s3); } .rooms .screen { padding: var(--s2); } }
+.top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s5) var(--s7); align-items: center; }
+.words { display: grid; gap: var(--s4); }
+.words h1 { max-width: 7em; font-size: var(--t-hero); font-weight: 620; font-stretch: 118%; line-height: 0.98; }
+.words p { max-width: 50ch; color: color-mix(in srgb, var(--text) 78%, var(--text-2)); font-size: var(--t-lead); line-height: 1.55; }
+/* The machine itself: glass over the ground, and its answer beside it. */
+.adder { display: grid; grid-template-columns: minmax(0, 1fr) 208px; align-items: center; border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: var(--edge); backdrop-filter: blur(10px); }
+.adder > svg { padding: var(--s3) 0 var(--s3) var(--s3); }
+.about { display: grid; justify-items: start; gap: var(--s3); padding: var(--s5) var(--s5) var(--s5) var(--s2); }
+.about h2 { font-size: 1.05rem; line-height: 1.2; }
+.about p:not(.sum) { color: var(--text-2); font-size: var(--t-small); line-height: 1.5; }
+.sum { font-family: var(--font-mono); font-size: 1.62rem; line-height: 1.2; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sum small { display: block; margin-top: 2px; font-size: var(--t-small); letter-spacing: 0; color: var(--text-2); }
+.work { grid-column: 1 / -1; }
+@media (max-width: 1100px) { .top { grid-template-columns: minmax(0, 1fr); } .words h1 { max-width: none; } }
+@media (max-width: 640px) { .adder { grid-template-columns: minmax(0, 1fr); margin-inline: calc(8px - var(--gutter)); } .adder > svg { padding: var(--s2); } .about { padding: 0 var(--s4) var(--s4); gap: var(--s2); } }

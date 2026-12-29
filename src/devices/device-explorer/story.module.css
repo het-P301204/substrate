@@ -1,0 +1,56 @@
+/* The drawing in the middle, the narrator beside it, and all stages on one line below. */
+.player { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 400px); grid-template-rows: minmax(0, 1fr) auto; gap: var(--s4); min-height: 0; }
+.board { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--edge); overflow: hidden; }
+.switches { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s5); padding: 10px var(--s5) 6px; border-bottom: 1px solid var(--line); }
+.board > div:last-child { display: grid; align-items: center; padding: var(--s3) var(--s5); }
+.board > div:last-child > svg { height: 100%; min-height: 0; max-height: none; }
+
+.say { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--s4); padding: var(--s5); border-radius: var(--r-xl); background: linear-gradient(200deg, color-mix(in srgb, var(--cyan) 17%, var(--surface)), var(--surface) 55%); box-shadow: var(--edge); min-height: 0; transition: background var(--d-steady); }
+.say:is([data-state='stops'], [data-state='never']) { background: linear-gradient(200deg, color-mix(in srgb, var(--rose) 18%, var(--surface)), var(--surface) 55%); }
+.say[data-state='changed'] { background: linear-gradient(200deg, color-mix(in srgb, var(--amber) 18%, var(--surface)), var(--surface) 55%); }
+.say h2 { font-size: clamp(1.4rem, 1rem + 1.1vw, 1.95rem); line-height: 1.1; }
+.say > div:first-child { display: grid; gap: var(--s3); align-content: start; overflow-y: auto; }
+.say p { color: color-mix(in srgb, var(--text) 80%, var(--text-2)); }
+.say p:global(.small) { color: var(--text-2); }
+.say [data-changed] { padding: var(--s3); border-radius: var(--r-md); background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+.place { display: inline-flex; align-items: center; gap: 7px; font-size: var(--t-small); color: var(--text-2); }
+.place i, .track button > i { width: 11px; height: 11px; background: var(--mint); border-radius: 2px; }
+.place[data-local='false'] i, .track button > i[data-local='false'] { background: var(--cyan); border-radius: 50%; }
+.turn { display: grid; gap: var(--s2); }
+.turn > div { display: flex; gap: var(--s2); }
+.turn > div > :last-child { flex: 1; }
+
+.track { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.track li { position: relative; }
+.track li::before { content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 2px; background: var(--line-strong); transition: background var(--d-steady); }
+.track li:last-child::before { right: calc(100% - 12px); }
+.track li[data-past='true']::before { background: var(--cyan); }
+.track button { position: relative; display: grid; gap: 2px; align-content: start; width: 100%; height: 100%; padding: 7px var(--s3) 6px 0; border-radius: var(--r-sm); }
+.track button > i { margin-bottom: 7px; box-shadow: 0 0 0 4px var(--bg); transition: scale var(--d-quick) var(--ease-out); }
+.track button:hover > i { scale: 1.25; }
+.track [data-here='true'] button > i { box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--violet); }
+.track strong { font-weight: 540; font-size: var(--t-small); line-height: 1.28; color: var(--text-2); transition: color var(--d-quick); }
+.track button:hover strong { color: var(--text); }
+.track [data-here='true'] strong { color: var(--violet); }
+.track em { display: block; font-style: normal; font-size: var(--t-micro); color: var(--amber); }
+.track [data-state='stops'] em { color: var(--rose); }
+.track [data-state='stops'] button > i { background: var(--rose); }
+.track [data-state='never'] button > i { background: var(--line-strong); }
+.track [data-state='never'] strong { text-decoration: line-through; }
+.where { display: none; }
+
+@media (max-width: 1000px) {
+  .player { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--s3); }
+  .board > div:last-child { padding: var(--s3); }
+  .board > div:last-child > svg { height: auto; }
+  .say { min-height: 280px; padding: var(--s4) var(--s5); }
+  .track { grid-auto-flow: row; margin-top: var(--s3); }
+  .track li::before, .track li:last-child::before { left: 5px; right: auto; top: 22px; bottom: -14px; width: 2px; height: auto; }
+  .track li:last-child::before { display: none; }
+  .track button { grid-template-columns: 11px minmax(0, 1fr) auto; gap: 0 var(--s4); align-items: center; padding: 10px 0; }
+  .track button > i { margin: 0; }
+  .track strong { font-size: var(--t-dense); }
+  .track em { display: inline; }
+  .where { display: block; color: var(--text-2); font-size: var(--t-small); }
+}
+@media (max-width: 560px) { .where { display: none; } .switches { padding-inline: var(--s4); gap: 0 var(--s4); } }

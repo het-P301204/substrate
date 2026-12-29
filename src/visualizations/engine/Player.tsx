@@ -128,6 +128,7 @@ export function Player({ v, title, children }: { v: Visualization; title: string
           <span className="sr-only" role="status">{part && `${part.name}. ${part.purpose}`}</span>
           {guided && (
             <div className={s.tour}>
+              <i className={s.far} style={{ scale: `${(step + 1) / v.steps.length} 1` }} aria-hidden />
               <h3>{stop.title}</h3>
               <p><Rich text={(technical && stop.technical) || stop.text} /></p>
               <div className={s.turn}>

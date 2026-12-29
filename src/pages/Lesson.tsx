@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpDown, Check as Tick, NotebookPen } from 'lucide-react'
 import { useLoaderData, type LoaderFunctionArgs } from 'react-router'
-import { abbreviations, domain, getLesson, lessons, lessonsIn, loadLesson, sectionsOf, shortFormsIn, topic, topicHref, unlocks, type Lesson, type LessonSection, type LessonSummary, type Mode, type Topic } from '@/content'
-import { usePage } from '@/lib/hooks'
+import { abbreviations, domain, getLesson, lessons, lessonsIn, levels, loadLesson, sectionsOf, shortFormsIn, topic, topicHref, unlocks, type Lesson, type LessonSection, type LessonSummary, type Mode, type Topic } from '@/content'
+import { usePage, useTokens } from '@/lib/hooks'
 import { useNoting, useStore } from '@/lib/store'
 import { LessonRecord } from '@/components/learning/LessonRecord'
 import { NextStep } from '@/components/learning/NextStep'
@@ -10,6 +10,7 @@ import { cardsOf } from '@/learning/cards'
 import { useLearning } from '@/learning/store'
 import { Blocks } from '@/components/lesson/Blocks'
 import { Check } from '@/components/lesson/Check'
+import { Companion, ReadingLine } from '@/components/lesson/Companion'
 import { Contents, useReading } from '@/components/lesson/Reading'
 import { References } from '@/components/lesson/References'
 import { LessonVisuals } from '@/visualizations/engine/Embed'
@@ -19,8 +20,9 @@ import { Button, Segmented } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
 import { Rich } from '@/components/ui/Prose'
 import { RisingText } from '@/components/ui/TextMotion'
+import { DomainArt } from '@/illustrations/DomainArt'
+import ClickSpark from '@/reactbits/ClickSpark/ClickSpark'
 import { NotFound } from './Fallback'
-import c from './common.module.css'
 import s from './lesson.module.css'
 
 /** The text of a lesson is fetched before the page opens. */
@@ -41,7 +43,7 @@ function TopicLink({ t, why }: { t: Topic; why?: string }) {
 function Next({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
   const t = topic(summary.topic)
   const { lessons: progress, finishLesson, notes } = useStore()
-  const note = useNoting((x) => x.show)
+  const note = useNoting((x) => x.show), ink = useTokens(['violet', 'cyan', 'mint'])
   const done = !!progress[lesson.id]?.done
   const at = lessons.indexOf(summary)
   const before = lessons[at - 1], after = lessons[at + 1]
@@ -51,9 +53,9 @@ function Next({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
   return (
     <div className={s.next}>
       <div className={s.finish}>
-        <Button variant={done ? 'secondary' : 'primary'} onClick={() => { finishLesson(lesson.id, t.id, !done); const { preferences, learn } = useLearning.getState(), added = !done && preferences.revision.auto ? learn(cardsOf(lesson, t.id)) : 0; toast(done ? 'Marked as unfinished' : added ? `Lesson finished. ${added} ${added === 1 ? 'card' : 'cards'} added to your revision` : 'Lesson finished') }}>
+        <ClickSpark sparkColor={[ink.violet, ink.cyan, ink.mint]} sparkCount={12} sparkRadius={34} disabled={done} className={s.spark}><Button variant={done ? 'secondary' : 'primary'} onClick={() => { finishLesson(lesson.id, t.id, !done); const { preferences, learn } = useLearning.getState(), added = !done && preferences.revision.auto ? learn(cardsOf(lesson, t.id)) : 0; toast(done ? 'Marked as unfinished' : added ? `Lesson finished. ${added} ${added === 1 ? 'card' : 'cards'} added to your revision` : 'Lesson finished') }}>
           {done && <Tick size={17} />}{done ? 'Lesson finished' : 'Finish this lesson'}
-        </Button>
+        </Button></ClickSpark>
         <Button variant="quiet" onClick={note}><NotebookPen size={17} strokeWidth={1.75} />Write a note</Button>
         {mine.length > 0 && <Go to={`/learning/notes?note=${mine[0].id}`} className="link small">{mine.length === 1 ? 'Your note on this lesson' : `Your ${mine.length} notes on this lesson`}</Go>}
       </div>
@@ -75,9 +77,11 @@ function Next({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
   )
 }
 
-function Section({ section, lesson, summary, mode }: { section: LessonSection; lesson: Lesson; summary: LessonSummary; mode: Mode }) {
+/** Parts to look at stand on a ground of their own and use the whole width. Parts to read keep to the measure. */
+function Section({ n, section, lesson, summary, mode }: { n: number; section: LessonSection; lesson: Lesson; summary: LessonSummary; mode: Mode }) {
   return (
     <section id={section.id} data-section={section.id} className={s.section} aria-labelledby={`${section.id}-title`}>
+      <span className={s.number} aria-hidden>{String(n).padStart(2, '0')}</span>
       <h2 id={`${section.id}-title`}>{section.title}</h2>
       {section.id === 'intro' ? <Intro intro={lesson.intro} />
         : section.id === 'visual' ? <LessonVisuals lesson={lesson.id} />
@@ -97,7 +101,7 @@ function Page({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
   const seeSection = useStore((state) => state.seeSection)
   const { mode, change, current } = useReading(sections, useCallback((section) => seeSection(lesson.id, section), [seeSection, lesson.id]))
   const progress = useStore((state) => state.lessons[lesson.id])
-  const [contents, setContents] = useState(false)
+  const [contents, setContents] = useState(false), text = useRef<HTMLDivElement>(null)
   const switcher = <Segmented label="Explanation level" value={mode} onChange={change} options={[{ value: 'simple', label: 'Simple' }, { value: 'technical', label: 'Technical' }]} />
   const index = sections.findIndex((x) => x.id === current)
   const seen = sections.filter((x) => progress?.seen.includes(x.id)).length
@@ -105,25 +109,32 @@ function Page({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
   const meter = <div className={s.progress}><Meter label="Sections read" steps={sections.map((x) => (progress?.seen.includes(x.id) ? 'done' : 'todo'))} /><span>{progress?.done ? 'Finished' : seen === sections.length ? 'All read' : `About ${left} min left`}</span></div>
   return (
     <article data-tone={d.stratum}>
+      <ReadingLine of={text} />
       <HeaderTools><div className={s.headerSwitch}>{switcher}</div></HeaderTools>
-      <header className={`wrap ${s.head}`}>
-        <RisingText>{summary.title}</RisingText>
-        <p className="lead">{summary.summary}</p>
-        <div className={s.meta}>
-          <span>About {summary.minutes} minutes</span>
-          {t.prerequisites.length > 0 && <span>Helps to know: {t.prerequisites.map((p, i) => { const other = topic(p.topic); const first = lessonsIn(other.id)[0]; return <span key={p.topic}>{i > 0 && ', '}<Go className="link" to={first ? `/learn/${first.id}` : topicHref(other)}>{other.name}</Go></span> })}</span>}
+      <header className={s.head}>
+        <div className="wrap">
+          <div>
+            <RisingText>{summary.title}</RisingText>
+            <p>{summary.summary}</p>
+            <dl className={s.facts}>
+              <div><dt>Reading</dt><dd>{summary.minutes} min</dd></div>
+              <div><dt>Level</dt><dd>{levels[t.level].name}</dd></div>
+              {t.prerequisites.length > 0 && <div><dt>Helps to know</dt><dd>{t.prerequisites.map((p, i) => { const other = topic(p.topic), first = lessonsIn(other.id)[0]; return <span key={p.topic}>{i > 0 && ', '}<Go className="link" to={first ? `/learn/${first.id}` : topicHref(other)}>{other.name}</Go></span> })}</dd></div>}
+            </dl>
+          </div>
+          <DomainArt id={d.id} />
         </div>
       </header>
       <div className={`wrap ${s.body}`}>
         <nav className={s.rail} aria-label="In this lesson">{meter}<Contents sections={sections} seen={progress?.seen} current={current} /></nav>
-        <div className={s.sections}>{sections.map((section) => <Section key={section.id} section={section} lesson={lesson} summary={summary} mode={mode} />)}</div>
+        <div ref={text} className={s.sections}>{sections.map((section, i) => <Section key={section.id} n={i + 1} section={section} lesson={lesson} summary={summary} mode={mode} />)}</div>
+        <Companion lesson={lesson} topic={t.id} section={sections[index] ?? sections[0]} />
       </div>
       <div className={s.float}>
         <button type="button" onClick={() => setContents(true)} aria-label={`Section ${index + 1} of ${sections.length}: ${sections[index].title}. Show all sections.`}><ArrowUpDown size={16} strokeWidth={1.75} /><span>{sections[index].title}</span></button>
         {switcher}
       </div>
       <Dialog title="In this lesson" open={contents} onClose={() => setContents(false)}>{meter}<Contents sections={sections} seen={progress?.seen} current={current} onPick={() => setContents(false)} /></Dialog>
-      <div className={c.end} />
     </article>
   )
 }

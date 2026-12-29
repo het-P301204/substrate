@@ -1,18 +1,57 @@
-.bench { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s5); align-items: start; }
-.main { display: grid; gap: var(--s4); min-width: 0; }
-.side { display: grid; gap: var(--s5); min-width: 0; }
-.panel { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); padding: var(--s4); min-width: 0; }
-.panel > h3, .head h3 { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+/* One surface, divided by light into panes: the task, the work, and what is known about it.
+   Below 800 px the panes stand one below the other. From there on each scrolls by itself, and the whole is as tall as the window. */
+.bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; height: 100%; min-width: 0; border-radius: var(--r-lg); background: var(--line-strong); box-shadow: var(--edge), 0 0 0 1px var(--line); overflow: clip; }
+.guide, .main, .side { min-width: 0; background: var(--surface); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.guide:focus-visible, .main:focus-visible, .side:focus-visible { outline-offset: -3px; }
+.guide { background: linear-gradient(170deg, color-mix(in srgb, var(--tone, var(--violet)) 9%, var(--surface)), var(--surface) 260px); }
+.main { container-type: inline-size; }
+.work { display: flex; flex-direction: column; gap: 1px; min-height: 100%; background: var(--line); }
+.work > * { flex: none; min-width: 0; }
+.work > :first-child { flex: 1 0 auto; }
+.work > .panel { align-content: start; }
+.work > .note { padding: var(--s3) var(--s4); background: var(--surface); }
+.work > details { border: 0; padding-inline: var(--s4); background: var(--surface); }
+@container (min-width: 800px) {
+  .guide, .main, .side { overflow: hidden auto; overscroll-behavior: contain; }
+  .bench[data-side] { grid-template-columns: minmax(0, 1fr) 320px; }
+  .bench[data-guided] { grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: fit-content(56%) minmax(0, 1fr); }
+  .bench[data-guided]:not([data-side]) { grid-template-rows: minmax(0, 1fr); }
+  .bench[data-guided] .main { grid-area: 1 / 1 / -1 / 2; }
+  .bench[data-guided] :is(.guide, .side) { grid-column: 2; }
+}
+@container (min-width: 1240px) {
+  .bench[data-guided][data-side] { grid-template-columns: 312px minmax(0, 1fr) 304px; grid-template-rows: minmax(0, 1fr); }
+  .bench[data-guided]:not([data-side]) { grid-template-columns: 340px minmax(0, 1fr); }
+  .bench[data-guided] .guide { grid-area: 1 / 1; }
+  .bench[data-guided] .main { grid-area: 1 / 2; }
+  .bench[data-guided] .side { grid-area: 1 / 3; }
+}
+/* A wide bench with a program has it beside the machine that runs it. */
+@container (min-width: 900px) {
+  .work:has(> .code) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr); grid-template-rows: 1fr auto; }
+  .work:has(> .code) > * { grid-column: 1 / -1; }
+  .work:has(> .code) > :first-child { grid-area: 1 / 1; }
+  .work > .problems { grid-area: 2 / 1; }
+  .work:has(> .code) > .code { grid-area: 1 / 2 / 3 / 3; height: auto !important; min-height: 440px; }
+}
+
+.panel { min-width: 0; padding: var(--s4); background: var(--surface); }
+.panel > h3, .head h3 { font-size: 0.95rem; font-weight: 600; letter-spacing: 0; }
+.panel > h3 + p { margin-top: var(--s1); }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); margin-bottom: var(--s3); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); align-items: start; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; align-items: stretch; }
 .stack { display: grid; gap: var(--s4); }
+/* Panels that lie next to each other are parted by a line. */
+.side > .stack, .work > .stack { gap: 1px; background: var(--line); }
+@container (min-width: 620px) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .note { color: var(--text-2); font-size: var(--t-small); }
 .state { font-size: var(--t-small); color: var(--text-2); font-variant-numeric: tabular-nums; }
 
 /* What the bench noticed */
-.problems { display: grid; gap: var(--s2); }
-.problems li { display: grid; grid-template-columns: auto 1fr; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-sm); font-size: var(--t-dense); line-height: 1.5; background: color-mix(in srgb, var(--tone) 10%, var(--surface)); }
+.problems { display: grid; gap: 1px; }
+.problems:empty { display: none; }
+.problems li { display: grid; grid-template-columns: auto 1fr; gap: var(--s3); padding: 10px var(--s4); font-size: var(--t-dense); line-height: 1.5; background: color-mix(in srgb, var(--tone) 10%, var(--surface)); }
 .problems li[data-level='error'] { --tone: var(--rose); }
 .problems li[data-level='warn'] { --tone: var(--amber); }
 .problems li[data-level='info'] { --tone: var(--cyan); }
@@ -47,8 +86,17 @@
 .modes button:hover { border-color: var(--line-strong); color: var(--text); }
 .modes button[aria-pressed='true'] { color: var(--text); border-color: var(--violet); background: color-mix(in srgb, var(--violet) 20%, transparent); }
 
+/* With room it lies flat below the board, like an instrument on a table. */
+@container (min-width: 560px) {
+  .meter { grid-template-columns: minmax(0, 1.25fr) minmax(130px, 0.8fr) minmax(0, 1.35fr); grid-template-rows: auto auto 1fr; gap: var(--s2) var(--s4); }
+  .meter .display { grid-area: 1 / 2 / 3 / 3; align-self: stretch; font-size: 1.7rem; }
+  .meter .probes { grid-area: 1 / 3 / 3 / 4; align-content: center; }
+  .meter .modes { align-self: end; }
+  .meter > .note { grid-column: 1 / -1; }
+}
+
 /* Oscilloscope and charts */
-.scope { width: 100%; height: 300px; display: block; border-radius: var(--r-sm); background: var(--sunken); }
+.scope { width: 100%; height: 236px; display: block; border-radius: var(--r-sm); background: var(--sunken); }
 .chart { width: 100%; height: 170px; display: block; border-radius: var(--r-sm); background: var(--sunken); }
 .dials { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s3); font-size: var(--t-small); color: var(--text-2); }
 .dials label { display: grid; gap: 4px; }
@@ -56,7 +104,7 @@
 .key::before { content: ''; width: 14px; height: 3px; border-radius: 2px; background: var(--c); }
 
 /* Code */
-.code { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: clamp(320px, 46vh, 480px); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--sunken); overflow: hidden; }
+.code { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: clamp(320px, 46vh, 480px); background: var(--sunken); overflow: hidden; }
 .code > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); background: var(--surface); }
 .message { padding: var(--s3) var(--s4); font-size: var(--t-small); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--rose) 11%, var(--surface)); }
 .message[data-ok] { background: var(--surface); color: var(--text-2); }
@@ -75,5 +123,5 @@
 .events li[data-kind='drop'] button, .events li[data-kind='lost'] button { color: var(--rose); }
 .events li[data-kind='done'] button, .events li[data-kind='act'] button { color: var(--mint); }
 
-@media (max-width: 1180px) { .bench { grid-template-columns: minmax(0, 1fr); } .side { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; } .side > [data-guide] { order: -1; grid-column: 1 / -1; } .bench[data-guided] .side { display: contents; } .bench[data-guided] .side > [data-guide] { order: -1; } }
-@media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } .panel { padding: var(--s3); } .scope { height: 230px; } }
+/* Small words that can be pressed are still large enough to be hit. */
+.bench :global(.link) { min-height: 26px; }

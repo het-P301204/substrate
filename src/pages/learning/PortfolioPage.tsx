@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/controls'
 import { Markdown } from '@/components/learning/markdown'
 import { Go } from '@/components/ui/Go'
 import { NotFound } from '../Fallback'
-import { Mark } from './Portfolio'
+import { Mark, Plate } from './Portfolio'
 import { PortfolioForm } from './PortfolioForm'
 import l from './learning.module.css'
 import s from './portfolio.module.css'
@@ -53,17 +53,30 @@ function Entry({ p, onEdit }: { p: PortfolioProject; onEdit: () => void }) {
   const texts = ([['Objectives', p.objectives], ['Build notes', p.notes], ['Challenges', p.challenges], ['Results', p.results]] as const).filter(([, t]) => t.trim()), read = p.lessons.flatMap((id) => getLesson(id) ?? []), shows = p.skills.flatMap((id) => getSkill(id) ?? [])
   return (
     <article>
-      <Head title={<span className={s.name}>{p.name}</span>} actions={<><Button variant="primary" onClick={onEdit}><Pencil size={16} strokeWidth={1.75} />Edit</Button>{p.status !== 'done' && <Button onClick={done}>Mark as finished</Button>}<Button variant="quiet" onClick={remove}><Trash2 size={16} strokeWidth={1.75} />Remove</Button></>}><Mark status={p.status} /></Head>
-      {p.about ? <p className={`lead ${s.text}`}>{p.about}</p> : <p className="muted">No description yet. Two or three sentences for somebody who has never seen it are enough.</p>}
-      {b && <p style={{ marginTop: 'var(--s4)' }}>Built after the guide <Go className="link" to={b.href}>{b.title}</Go>.</p>}
-      <Section title="In short"><dl className={s.facts}>{facts.filter(([, v]) => v).map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl></Section>
-      {p.images.length > 0 && <Section title="Pictures"><div className={s.pictures}>{p.images.map((id, i) => <Picture key={id} id={id} alt={`Picture ${i + 1} of ${p.name}`} />)}</div></Section>}
-      {texts.map(([t, x]) => <Section key={t} title={t}><div className={s.text} style={{ whiteSpace: 'normal' }}><Markdown text={x} /></div></Section>)}
-      {p.links.length > 0 && <Section title="Documentation"><ul className={s.links}>{p.links.filter((x) => isLink(x.url)).map((x, i) => <li key={i}><a className="link" href={x.url} target="_blank" rel="noopener noreferrer">{x.label}<ExternalLink size={14} aria-hidden style={{ marginLeft: 6 }} /><span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></Section>}
-      {shows.length > 0 && <Section title={p.status === 'done' ? 'Skills it shows' : 'Skills it will show once it is finished'}><ul className={l.rows}>{shows.map((k) => <li key={k.id}><Go className={l.row} to={`/learning/skills#${k.id}`}><strong>{k.name}</strong><span>{skillLevels[skillLevel(k.id, r)].name}</span></Go></li>)}</ul></Section>}
-      {read.length > 0 && <Section title="Lessons behind it"><ul className={l.rows}>{read.map((x) => <li key={x.id}><Go className={l.row} to={`/learn/${x.id}`}><strong>{x.title}</strong><span>{r.lessons[x.id]?.done ? 'Completed' : r.lessons[x.id] ? 'In progress' : 'Not started'}</span></Go></li>)}</ul></Section>}
-      <Notes p={p} />
-      <Section title="Take it with you"><p className="muted small" style={{ maxWidth: '64ch', marginBottom: 'var(--s4)' }}>The page is a single file with the pictures inside. Any browser opens it, and can print it or save it as a PDF.</p><div className={l.actions}><Button onClick={() => void page()}><Printer size={16} strokeWidth={1.75} />Printable page</Button><Button onClick={() => saveFile(fileName(p.name, 'md'), toMarkdown(p, r.notes), 'text/markdown')}><Download size={16} strokeWidth={1.75} />Text as Markdown</Button></div></Section>
+      <header className={s.hero}>
+        <div>
+          <Mark status={p.status} />
+          <h1 className={s.name}>{p.name}</h1>
+          {p.about ? <p className={`lead ${s.pre}`}>{p.about}</p> : <p className="muted">No description yet. Two or three sentences for somebody who has never seen it are enough.</p>}
+          {b && <p>Built after the guide <Go className="link" to={b.href}>{b.title}</Go>.</p>}
+          <div className={l.actions}><Button variant="primary" onClick={onEdit}><Pencil size={16} strokeWidth={1.75} />Edit</Button>{p.status !== 'done' && <Button onClick={done}>Mark as finished</Button>}<Button variant="quiet" onClick={remove}><Trash2 size={16} strokeWidth={1.75} />Remove</Button></div>
+        </div>
+        {p.images[0] ? <Picture id={p.images[0]} alt={`Picture 1 of ${p.name}`} /> : <Plate p={p} />}
+      </header>
+      <div className={s.story}>
+        <div>
+          {texts.map(([t, x]) => <Section key={t} title={t}><div className={s.text}><Markdown text={x} /></div></Section>)}
+          {p.images.length > 1 && <Section title="More pictures"><div className={s.pictures}>{p.images.slice(1).map((id, i) => <Picture key={id} id={id} alt={`Picture ${i + 2} of ${p.name}`} />)}</div></Section>}
+          <Notes p={p} />
+        </div>
+        <aside>
+          <Section title="In short"><dl className={s.facts}>{facts.filter(([, v]) => v).map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl></Section>
+          {p.links.length > 0 && <Section title="Documentation"><ul className={s.links}>{p.links.filter((x) => isLink(x.url)).map((x, i) => <li key={i}><a className="link" href={x.url} target="_blank" rel="noopener noreferrer">{x.label}<ExternalLink size={14} aria-hidden style={{ marginLeft: 6 }} /><span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></Section>}
+          {shows.length > 0 && <Section title={p.status === 'done' ? 'Skills it shows' : 'Skills it will show once it is finished'}><ul className={s.tied}>{shows.map((k) => <li key={k.id}><Go to={`/learning/skills#${k.id}`}><strong>{k.name}</strong><span>{skillLevels[skillLevel(k.id, r)].name}</span></Go></li>)}</ul></Section>}
+          {read.length > 0 && <Section title="Lessons behind it"><ul className={s.tied}>{read.map((x) => <li key={x.id}><Go to={`/learn/${x.id}`}><strong>{x.title}</strong><span>{r.lessons[x.id]?.done ? 'Completed' : r.lessons[x.id] ? 'In progress' : 'Not started'}</span></Go></li>)}</ul></Section>}
+          <Section title="Take it with you"><p className="muted small" style={{ marginBottom: 'var(--s4)' }}>The page is a single file with the pictures inside. Any browser opens it, and can print it or save it as a PDF.</p><div className={l.actions}><Button onClick={() => void page()}><Printer size={16} strokeWidth={1.75} />Printable page</Button><Button onClick={() => saveFile(fileName(p.name, 'md'), toMarkdown(p, r.notes), 'text/markdown')}><Download size={16} strokeWidth={1.75} />Text as Markdown</Button></div></Section>
+        </aside>
+      </div>
     </article>
   )
 }

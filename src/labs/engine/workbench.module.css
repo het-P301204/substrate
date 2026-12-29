@@ -1,7 +1,21 @@
-.workbench { display: grid; gap: var(--s3); }
-.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
-.tools button { min-height: 36px; font-size: var(--t-small); padding-inline: 10px; }
-.kept { margin-right: auto; font-size: var(--t-small); color: var(--text-2); }
+/* As tall as the window, so that the task, the bench and the readings are seen together. */
+.holder { container-type: inline-size; min-width: 0; }
+.workbench { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--s3); }
+@container (min-width: 800px) { .workbench { height: clamp(640px, calc(100dvh - var(--header) - 14px), 1180px); } }
+
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s2) var(--s5); padding: var(--s2) var(--s4) 0; }
+.title { flex: 1 1 420px; min-width: 0; }
+.own { display: grid; justify-items: end; gap: 1px; }
+.tools { display: flex; align-items: center; gap: 2px; margin-right: -6px; }
+.word { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding-inline: 12px; border-radius: 12px; font-size: var(--t-small); font-weight: 550; color: var(--text-2); transition: background var(--d-quick), color var(--d-quick); }
+.word:hover { background: var(--hover); color: var(--text); }
+.tools b { position: absolute; top: 0; right: -1px; min-width: 16px; padding: 1px 4px; border-radius: 8px; background: var(--violet); color: var(--on-accent); font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; line-height: 14px; text-align: center; }
+.saved { position: relative; }
+.kept { font-size: var(--t-micro); color: var(--text-2); }
+@container (max-width: 799px) { .own { justify-items: start; width: 100%; } .tools { margin-left: -10px; } }
+
+.waiting { display: grid; place-content: center; height: 100%; min-height: 480px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--edge); color: var(--text-2); }
+
 .saves li { display: flex; align-items: center; border-top: 1px solid var(--line); min-height: 56px; }
 .saves li:first-child { border-top: 0; }
 .saves form { flex: 1; }
@@ -13,4 +27,3 @@
 .name { display: grid; gap: var(--s4); justify-items: start; }
 .name label { display: grid; gap: 6px; width: 100%; font-size: var(--t-small); color: var(--text-2); }
 .name input { font-size: 1rem; color: var(--text); }
-@media (max-width: 700px) { .kept { width: 100%; } .tools button { padding-inline: 8px; } }

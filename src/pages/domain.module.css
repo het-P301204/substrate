@@ -1,6 +1,18 @@
-.head { padding-block: clamp(32px, 5vw, 72px) var(--s7); }
-.head > div { display: grid; gap: var(--s4); }
-.question { font-family: var(--font-display); font-size: var(--t-title); color: var(--tone); line-height: 1.25; }
+.top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--s5) var(--s7); }
+.top > div { display: grid; align-content: center; justify-items: start; gap: var(--s4); padding-block: var(--s5); }
+.top h1 { font-size: var(--t-hero); font-weight: 620; font-stretch: 118%; max-width: 12em; }
+.top > svg { align-self: center; width: 100%; max-height: 420px; }
+.layer { display: inline-flex; align-items: center; gap: 10px; color: var(--tone); font-size: var(--t-small); font-weight: 560; }
+.layer i { width: 22px; height: 11px; background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.question { font-size: clamp(1.35rem, 1.05rem + 1.1vw, 2rem); font-style: italic; color: var(--tone); line-height: 1.2; }
+.about { color: color-mix(in srgb, var(--text) 80%, var(--text-2)); font-size: var(--t-lead); max-width: 56ch; }
+/* Doors stand side by side at the foot of the stage, as many as there are. */
+.doors { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 74%, transparent); box-shadow: var(--edge); backdrop-filter: blur(14px); overflow: hidden; }
+.doors li + li { border-left: 1px solid var(--line); }
+.doors a { display: grid; align-content: start; gap: 3px; height: 100%; padding: var(--s4) var(--s5); transition: background var(--d-quick); }
+.doors a:hover { background: color-mix(in srgb, var(--tone) 12%, transparent); }
+.doors strong { font-weight: 580; }
+.doors span { color: var(--text-2); font-size: var(--t-small); line-height: 1.4; }
 .main { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s7); padding-block: var(--s7); }
 .concepts > li { border-top: 1px solid var(--line); }
 .concepts > li:last-child { border-bottom: 1px solid var(--line); }
@@ -20,7 +32,7 @@
 .questions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s6) var(--s6); counter-reset: q; }
 .questions li { counter-increment: q; padding-top: var(--s3); border-top: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); }
 .questions li::before { content: counter(q); font-family: var(--font-mono); font-size: var(--t-small); color: var(--tone); }
-.questions h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; line-height: 1.2; margin-block: 2px var(--s2); }
+.questions h3 { font-family: var(--font-display); font-weight: 560; font-size: 1.35rem; line-height: 1.2; margin-block: 2px var(--s2); }
 .questions p { color: var(--text-2); font-size: var(--t-small); }
 .neighbours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: center; }
 .neighbours h3 { font-size: 1rem; color: var(--text-2); letter-spacing: 0; margin-bottom: var(--s3); }
@@ -41,6 +53,9 @@
 @media (max-width: 1000px) { .main, .neighbours, .foot { grid-template-columns: minmax(0, 1fr); } .here { order: -1; max-width: 360px; } .devices { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 1000px) { .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); } }
 @media (max-width: 520px) { .questions { grid-template-columns: minmax(0, 1fr); } .concepts button { flex-wrap: wrap; } .concepts button small { order: 3; width: 100%; margin-top: calc(var(--s3) * -1); } }
-.lab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); }
-.lab p { color: var(--text-2); max-width: 70ch; }
-.lab strong { color: var(--text); font-weight: 550; }
+@media (max-width: 1000px) {
+  .top { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--s4); }
+  .top > svg { max-height: 220px; order: -1; opacity: 0.9; }
+  .doors { grid-auto-flow: row; }
+  .doors li + li { border-left: 0; border-top: 1px solid var(--line); }
+}

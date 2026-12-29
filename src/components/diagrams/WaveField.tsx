@@ -54,7 +54,7 @@ export function WaveField() {
     g.save(); g.clip(shadow); rings(10 ** (-wall / 20)); g.restore()
     g.globalAlpha = 1
     g.fillStyle = c['text-3']; g.fillRect(wx - 4, WALL.top * h, 8, (WALL.bottom - WALL.top) * h)
-    g.fillStyle = c['text-2']; g.font = '13px "Instrument Sans Variable", sans-serif'
+    g.fillStyle = c['text-2']; g.font = '13px "Mona Sans Variable", sans-serif'
     g.textAlign = 'center'; g.fillText('wall', wx, WALL.bottom * h + 20)
     g.fillStyle = c.surface; g.strokeStyle = c.text; g.lineWidth = 2
     g.beginPath(); g.roundRect(rx - 24, ry - 4, 48, 20, 6); g.fill(); g.stroke()

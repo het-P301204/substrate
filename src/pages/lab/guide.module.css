@@ -1,0 +1,8 @@
+.guide { display: grid; align-content: start; gap: var(--s4); padding: var(--s4); }
+.about { font-size: var(--t-dense); line-height: 1.55; }
+.about h3 { margin: var(--s5) 0 var(--s2); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.about ul { display: grid; gap: var(--s2); color: var(--text-2); }
+.about li { position: relative; padding-left: 22px; }
+.about li::before { content: ''; position: absolute; left: 0; top: 0.58em; width: 13px; height: 7px; background: var(--tone); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.intro { margin-bottom: var(--s4); font-size: 1rem; line-height: 1.6; }
+@media print { .guide > [hidden] { display: block; } }

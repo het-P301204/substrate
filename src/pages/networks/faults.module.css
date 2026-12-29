@@ -1,0 +1,54 @@
+/* The calls, as they were said. */
+.calls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s7); padding-block: var(--s4) var(--s8); }
+.calls li:nth-child(even) { translate: 0 var(--s6); }
+.calls a { position: relative; display: grid; align-content: start; gap: var(--s2); height: 100%; padding: var(--s5); border-radius: var(--r-xl) var(--r-xl) var(--r-xl) 6px; background: color-mix(in srgb, var(--surface) 80%, transparent); box-shadow: var(--edge); transition: background var(--d-quick); }
+.calls li:nth-child(even) a { border-radius: var(--r-xl) var(--r-xl) 6px var(--r-xl); background: color-mix(in srgb, var(--tone) 12%, var(--surface)); }
+.calls a:hover { background: color-mix(in srgb, var(--tone) 20%, var(--surface)); }
+.calls span { font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem); font-style: italic; line-height: 1.22; }
+.calls small { color: var(--text-2); font-size: var(--t-small); }
+
+.head { margin-top: calc(-1 * var(--header)); padding-top: var(--header); background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 11%, transparent), transparent); }
+.head > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s2) var(--s7); align-items: end; padding-block: clamp(14px, 2vw, 28px) var(--s5); }
+.head h1 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.6rem); }
+.head p { font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); font-style: italic; line-height: 1.25; color: var(--tone); }
+.desk { display: grid; grid-template-columns: 250px minmax(0, 1fr) 310px; gap: var(--s6); align-items: start; padding-bottom: var(--s7); }
+.desk h2 { font-size: 1.16rem; }
+.desk section > p { margin-block: 2px var(--s3); color: var(--text-2); font-size: var(--t-small); }
+.tests ul { display: grid; margin-inline: -10px; }
+.tests button { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: 38px; padding: 7px 10px; border-radius: var(--r-sm); font-size: var(--t-dense); line-height: 1.35; transition: background var(--d-instant); }
+.tests li + li { border-top: 1px solid var(--line); }
+.tests button:hover { background: var(--hover); }
+.tests button[aria-pressed='true'] { background: color-mix(in srgb, var(--violet) 20%, transparent); }
+.tests svg { flex: none; color: var(--mint); }
+.middle { display: grid; min-width: 0; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--edge); overflow: clip; }
+.drawing { padding: var(--s3); }
+.answer { display: grid; gap: var(--s3); min-width: 0; min-height: 168px; align-content: start; padding: var(--s5); border-top: 1px solid var(--line); background: color-mix(in srgb, var(--sunken) 45%, transparent); }
+.answer h3 { font-size: 1.05rem; }
+.answer p { color: var(--text-2); }
+.answer > h3 ~ p { color: var(--text); }
+.causes ul { display: grid; gap: var(--s2); }
+.causes button { width: 100%; padding: 11px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--text) 7%, transparent); font-size: var(--t-dense); line-height: 1.4; transition: background var(--d-quick); }
+.causes button:hover { background: color-mix(in srgb, var(--text) 12%, transparent); }
+.causes li[data-state='right'] button { background: color-mix(in srgb, var(--mint) 22%, var(--surface)); box-shadow: inset 3px 0 0 var(--mint); }
+.causes li[data-state='wrong'] button { background: color-mix(in srgb, var(--rose) 14%, var(--surface)); box-shadow: inset 3px 0 0 var(--rose); }
+.causes li p { padding: 6px 14px 4px; color: var(--text-2); font-size: var(--t-small); line-height: 1.5; }
+.solved { background: linear-gradient(180deg, color-mix(in srgb, var(--mint) 11%, transparent), transparent 80%); }
+.solved > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s7); padding-block: var(--s6) var(--s8); }
+.solved h2 { font-size: 1.25rem; margin-bottom: var(--s2); }
+.solved p, .solved li { color: var(--text-2); }
+.solved ol { display: grid; gap: var(--s2); margin-top: var(--s2); counter-reset: way; }
+.solved li { position: relative; padding-left: 28px; }
+.solved li::before { counter-increment: way; content: counter(way); position: absolute; left: 0; color: var(--mint); font-family: var(--font-mono); font-size: var(--t-small); line-height: 1.8; }
+.on { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s2); }
+@media (max-width: 1240px) { .desk { grid-template-columns: 240px minmax(0, 1fr); } .causes { grid-column: 1 / -1; } .causes ul { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+@media (max-width: 860px) {
+  .head > div, .desk, .solved > div, .calls { grid-template-columns: minmax(0, 1fr); }
+  .calls { gap: var(--s4); }
+  .calls li:nth-child(even) { translate: 0 0; margin-left: var(--s5); }
+  .calls li:nth-child(odd) { margin-right: var(--s5); }
+  /* The answer belongs below the test that was chosen. */
+  .middle { display: contents; }
+  .drawing { order: -1; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--edge); }
+  .answer { border: 0; border-radius: var(--r-lg); min-height: 0; background: var(--surface); }
+}
+@media (max-width: 640px) { .causes ul { grid-template-columns: minmax(0, 1fr); } .calls a { padding: var(--s4); } .answer { padding: var(--s4); } }

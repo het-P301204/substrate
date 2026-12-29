@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import type { ExternalView } from '@/content'
-import { Figure } from '@/components/ui/blocks'
 import { Segmented } from '@/components/ui/controls'
 import { Shell } from '@/illustrations/DeviceArt'
-import s from './explorer.module.css'
+import s from './anatomy.module.css'
 
 /** The outside of a device, with numbered marks to choose. */
 export function Anatomy({ device, views }: { device: string; views: ExternalView[] }) {
@@ -12,8 +11,8 @@ export function Anatomy({ device, views }: { device: string; views: ExternalView
   const { name, drawing, parts } = views[Number(side)]
   return (
     <div className={s.anatomy}>
-      <Figure>
-        <svg viewBox="0 0 320 320" role="group" aria-label={`${name}. Choose a number.`} className={s.outside}>
+      <div className={s.plate}>
+        <svg viewBox="0 0 320 320" role="group" aria-label={`${name}. Choose a number.`}>
           <Shell id={drawing ?? device} />
           {parts.map((p, i) => (
             <g key={p.name} transform={`translate(${p.x} ${p.y})`} className={s.pin} role="button" tabIndex={0} aria-label={`${i + 1}: ${p.name}`} aria-pressed={i === open} onClick={() => setOpen(i)}
@@ -22,16 +21,19 @@ export function Anatomy({ device, views }: { device: string; views: ExternalView
             </g>
           ))}
         </svg>
-        {views.length > 1 && <div className={s.sides}><Segmented label="Side" value={side} onChange={(v) => { setSide(v); setOpen(0) }} options={views.map((v, i) => ({ value: String(i), label: v.name }))} /></div>}
-      </Figure>
-      <ol className={s.pins}>
-        {parts.map((p, i) => (
-          <li key={p.name} data-open={i === open}>
-            <button type="button" aria-expanded={i === open} onClick={() => setOpen(i)}><span>{i + 1}</span>{p.name}</button>
-            {i === open && <p>{p.body}</p>}
-          </li>
-        ))}
-      </ol>
+        {views.length > 1 && <Segmented label="Side" value={side} onChange={(v) => { setSide(v); setOpen(0) }} options={views.map((v, i) => ({ value: String(i), label: v.name }))} />}
+      </div>
+      <div>
+        <h3>From the outside</h3>
+        <ol className={s.pins}>
+          {parts.map((p, i) => (
+            <li key={p.name} data-open={i === open}>
+              <button type="button" aria-expanded={i === open} onClick={() => setOpen(i)}><span>{i + 1}</span>{p.name}</button>
+              {i === open && <p>{p.body}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   )
 }

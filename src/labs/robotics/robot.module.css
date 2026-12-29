@@ -1,4 +1,4 @@
-.stage { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.stage { background: var(--surface); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); }
 .floor { display: block; width: 100%; aspect-ratio: 3 / 2; max-height: 66vh; background: var(--sunken); }
 .goal { padding: 3px 10px; border-radius: var(--r-xs); font-size: var(--t-small); background: color-mix(in srgb, var(--mint) 20%, transparent); }

@@ -1,17 +1,42 @@
-.mark { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding-block: var(--s3); min-height: 60px; }
-.mark > i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--text-3); }
-.mark[data-reached] > i { background: var(--mint); border-color: var(--mint); }
-.mark strong { display: block; font-weight: 500; }
-.mark div span, .mark time, .count { color: var(--text-2); font-size: var(--t-small); }
-.count { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.timeline { display: grid; gap: var(--s5); justify-items: start; }
+.columns { display: grid; grid-template-columns: minmax(0, 8fr) minmax(260px, 4fr); gap: var(--s6) var(--s8); align-items: start; }
+.columns > aside { position: sticky; top: calc(var(--header) + var(--s3)); max-height: calc(100dvh - var(--header) - var(--s5)); overflow-y: auto; scrollbar-width: thin; }
+.columns > aside > section:first-child { padding-top: 0; }
+.timeline { display: grid; gap: var(--s5); justify-items: start; min-width: 0; }
 .timeline > * { width: 100%; }
-.timeline > button { width: auto; }
-.filters { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: var(--s4); align-items: start; }
-.month h3 { font-size: var(--t-body); font-weight: 550; letter-spacing: 0; margin-bottom: var(--s2); }
-.event { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s3); align-items: baseline; padding-block: var(--s3); min-height: 48px; }
-.event time { color: var(--text-3); font-size: var(--t-small); }
-.event strong { display: block; font-weight: 500; overflow-wrap: anywhere; }
-.event div span { color: var(--text-2); font-size: var(--t-small); }
-.event:hover strong { color: var(--violet); }
-@media (max-width: 560px) { .filters { grid-template-columns: minmax(0, 1fr); } .mark { grid-template-columns: 10px minmax(0, 1fr); } .mark > :last-child { grid-column: 2; } .event { grid-template-columns: 52px minmax(0, 1fr); } }
+.timeline > button { width: auto; margin-left: 150px; }
+.timeline > h2 { font-size: var(--t-title); font-stretch: 108%; }
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3) var(--s4); }
+.filters > div { width: 200px; }
+.filters > p { min-height: 42px; display: flex; align-items: center; margin-left: auto; }
+
+/* Before anything has happened the marks have the page to themselves. */
+.columns[data-empty='true'] { grid-template-columns: minmax(0, 1fr); }
+.columns[data-empty='true'] > aside { position: static; max-height: none; }
+.columns[data-empty='true'] .marks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s5) var(--s7); }
+
+/* The month stands beside its days. A line runs through all of them. */
+.month { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0; }
+.month h3 { position: sticky; top: calc(var(--header) + var(--s4)); align-self: start; font: 600 1.4rem / 1.1 var(--font-display); font-stretch: 110%; letter-spacing: -0.03em; }
+.month h3 span { display: block; margin-top: 3px; color: var(--text-3); font: 400 var(--t-micro) var(--font-mono); letter-spacing: 0; }
+.month ol { border-left: 1.5px solid var(--line-strong); }
+.month li { position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: var(--s3); padding: 7px 0 7px var(--s5); }
+.month li[data-first='true']:not(:first-child) { margin-top: var(--s3); }
+.month li::before { content: ''; position: absolute; left: -5.5px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: var(--tone, var(--text-3)); box-shadow: 0 0 0 4px var(--bg); }
+.month li[data-kind='review']::before { width: 6px; height: 6px; left: -3.5px; top: 16px; background: var(--text-3); }
+.month li[data-kind='achievement']::before { width: 14px; height: 14px; left: -7.5px; top: 12px; background: var(--mint); }
+.month time { color: var(--text-3); font-size: var(--t-small); line-height: 1.7; }
+.month strong { display: block; font-weight: 550; overflow-wrap: anywhere; transition: color var(--d-quick); }
+.month li[data-kind='review'] strong { color: var(--text-2); font-weight: 450; }
+.month a:hover strong { color: var(--violet); }
+.month a span { color: var(--text-2); font-size: var(--t-small); }
+
+.marks { display: grid; gap: var(--s4); }
+.marks li { display: flex; gap: var(--s4); align-items: center; }
+
+.marks strong { display: block; font-weight: 570; line-height: 1.3; }
+.marks li > div > div { color: var(--mint); }
+.marks small { color: var(--text-2); font: 500 var(--t-micro) var(--font-mono); }
+.marks span, .marks time { display: block; color: var(--text-2); font-size: var(--t-small); line-height: 1.4; }
+.marks time { color: var(--text-3); font-size: var(--t-micro); }
+@media (max-width: 1000px) { .columns { grid-template-columns: minmax(0, 1fr); } .columns > aside { position: static; max-height: none; order: -1; } .marks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); } }
+@media (max-width: 640px) { .month { grid-template-columns: minmax(0, 1fr); gap: var(--s3); } .month h3 { position: static; } .month ol { margin-left: 6px; } .timeline > button { margin-left: 0; } .filters > div { flex: 1 1 140px; width: auto; } }

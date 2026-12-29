@@ -1,0 +1,15 @@
+.head h3 { font-family: var(--font-display); font-stretch: 108%; font-weight: 600; font-size: 1.14rem; letter-spacing: -0.02em; }
+.head small { display: block; }
+.inside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5) var(--s6); align-items: start; }
+.inside ol { display: grid; gap: var(--s3); counter-reset: how; }
+.inside li { position: relative; padding-left: 30px; font-size: var(--t-dense); line-height: 1.55; }
+.inside li::before { counter-increment: how; content: counter(how); position: absolute; left: 0; color: var(--tone); font-family: var(--font-mono); font-size: var(--t-small); }
+/* A message, field below field. */
+.inside table { width: 100%; border-collapse: collapse; border-radius: var(--r-md); overflow: hidden; background: color-mix(in srgb, var(--tone) 8%, var(--surface)); font-size: var(--t-small); }
+.inside :is(th, td) { padding: 8px 12px; text-align: left; vertical-align: top; line-height: 1.45; }
+.inside th { width: 34%; font-weight: 570; }
+.inside td { color: var(--text-2); }
+.inside tr + tr { border-top: 1px solid var(--bg); }
+.links { display: flex; flex-wrap: wrap; gap: 3px var(--s4); color: var(--text-2); font-size: var(--t-small); }
+.links > a { min-height: 24px; }
+@media (max-width: 900px) { .inside { grid-template-columns: minmax(0, 1fr); } }

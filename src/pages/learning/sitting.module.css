@@ -1,0 +1,58 @@
+.sitting { display: grid; gap: var(--s5); max-width: 860px; margin: var(--s3) auto 0; outline: none; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-height: 42px; }
+.top > div { flex: 1 1 240px; }
+.top > span { color: var(--text-2); font-size: var(--t-small); }
+/* One mark for each card. Height and colour together say how it went. */
+.queue { display: flex; align-items: flex-end; gap: 4px; height: 18px; }
+.queue i { flex: 1 1 0; max-width: 26px; height: 6px; border-radius: 3px; background: var(--line-strong); transition: height var(--d-steady) var(--ease-out), background var(--d-steady); }
+.queue i[data-now='true'] { background: var(--text); height: 10px; }
+.queue i[data-grade='again'] { background: var(--amber); height: 6px; }
+.queue i[data-grade='hard'] { background: color-mix(in srgb, var(--violet) 55%, var(--bg)); height: 10px; }
+.queue i[data-grade='good'] { background: var(--violet); height: 14px; }
+.queue i[data-grade='easy'] { background: var(--mint); height: 18px; }
+
+/* The cards that still wait lie below the one in front. */
+.pile { position: relative; isolation: isolate; margin-bottom: 18px; }
+.pile::before, .pile::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--r-xl); background: color-mix(in srgb, var(--raised) 78%, var(--bg)); box-shadow: var(--edge), 0 1px 0 var(--line-strong); }
+.pile::before { translate: 0 9px; scale: 0.972; }
+.pile::after { translate: 0 18px; scale: 0.94; z-index: -2; opacity: 0.6; }
+.pile[data-left='1']::before, .pile[data-left='1']::after, .pile[data-left='2']::after { display: none; }
+.stage { perspective: 1700px; animation: lift 0.42s var(--ease-out); }
+@keyframes lift { from { translate: 0 16px; scale: 0.975; opacity: 0.2; } }
+.card { display: grid; transform-style: preserve-3d; }
+.front, .back, .plain { grid-area: 1 / 1; min-width: 0; min-height: 410px; display: flex; flex-direction: column; gap: var(--s5); padding: clamp(20px, 4vw, 44px); border-radius: var(--r-xl); background: linear-gradient(160deg, color-mix(in srgb, var(--tone, var(--violet)) 13%, var(--surface)), var(--surface) 46%); box-shadow: var(--edge), 0 30px 60px -40px #000; backface-visibility: hidden; }
+.front { cursor: pointer; }
+.back { transform: rotateY(180deg); background: linear-gradient(200deg, color-mix(in srgb, var(--mint) 12%, var(--surface)), var(--surface) 46%); }
+.back:focus { outline: none; }
+/* Without movement the sides simply change places. Opacity and not visibility: that one would still count as hidden in the moment the focus arrives. */
+.card[data-still='true'] .back { transform: none; }
+.card[data-still='true'][data-shown='true'] .front, .card[data-still='true'][data-shown='false'] .back { opacity: 0; pointer-events: none; }
+.plain { justify-content: center; }
+.question { display: grid; gap: var(--s2); font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem); line-height: 1.2; text-wrap: balance; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--s2) var(--s5); }
+.options li { padding: var(--s2) 0; border-top: 1px solid var(--line); color: var(--text-2); }
+.show { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: auto; }
+.show span, .asked { color: var(--text-2); font-size: var(--t-small); }
+.answer { display: grid; gap: var(--s3); font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem); font-weight: 530; line-height: 1.36; letter-spacing: -0.012em; max-width: 40em; }
+.why { color: var(--text-2); max-width: var(--measure); }
+.read { margin-top: auto; }
+
+.grades { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); animation: rise 0.4s 0.16s var(--ease-out) both; }
+@keyframes rise { from { translate: 0 12px; opacity: 0; } }
+.grades legend { padding: 0; margin-bottom: var(--s3); font-weight: 550; }
+.grades button { --c: var(--violet); position: relative; display: grid; gap: 2px; align-content: start; min-height: 96px; padding: var(--s4); border-radius: var(--r-lg); background: color-mix(in srgb, var(--text) 6%, transparent); box-shadow: var(--edge); overflow: hidden; transition: background var(--d-quick); }
+.grades button::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); }
+.grades button[data-grade='again'] { --c: var(--amber); }
+.grades button[data-grade='hard'] { --c: color-mix(in srgb, var(--violet) 55%, var(--bg)); }
+.grades button[data-grade='easy'] { --c: var(--mint); }
+.grades button:hover { background: color-mix(in srgb, var(--c) 18%, transparent); }
+.grades strong { font-weight: 600; }
+.grades span { color: var(--text-2); font-size: var(--t-small); line-height: 1.3; }
+.grades small { display: flex; justify-content: space-between; align-items: end; margin-top: auto; padding-top: var(--s2); color: var(--text-2); font-size: var(--t-micro); }
+
+.done { display: grid; justify-items: start; gap: var(--s4); max-width: 620px; margin: var(--s7) auto; }
+.done > div:nth-of-type(1) { width: 100%; }
+.number { font: 620 clamp(4.5rem, 3rem + 7vw, 8rem) / 0.9 var(--font-display); font-stretch: 116%; letter-spacing: -0.06em; color: var(--mint); }
+.done h2 { font-size: var(--t-page); }
+@media (max-width: 640px) { .front, .back, .plain { min-height: 340px; } .grades { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grades button { padding: var(--s3); } }
+@media (hover: none) { .grades kbd { display: none; } }

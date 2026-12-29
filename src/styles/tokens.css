@@ -7,15 +7,17 @@
 
 :root {
   /* type */
-  --font-display: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
-  --font-ui: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  /* One sans in two widths: wide for statements, normal for everything one reads or presses. The serif is the voice of a question. */
+  --font-display: 'Mona Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-voice: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --font-ui: 'Mona Sans Variable', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
 
-  --t-hero: clamp(2.9rem, 1.5rem + 4.1vw, 5.4rem);
-  --t-page: clamp(2.4rem, 1.7rem + 2.6vw, 4rem);
-  --t-section: clamp(1.75rem, 1.35rem + 1.5vw, 2.625rem);
-  --t-title: clamp(1.3rem, 1.18rem + 0.5vw, 1.625rem);
-  --t-lead: clamp(1.075rem, 1.02rem + 0.28vw, 1.25rem);
+  --t-hero: clamp(2.35rem, 1.3rem + 3.5vw, 4.5rem);
+  --t-page: clamp(1.95rem, 1.4rem + 2vw, 3.1rem);
+  --t-section: clamp(1.45rem, 1.2rem + 0.95vw, 2rem);
+  --t-title: clamp(1.12rem, 1.05rem + 0.3vw, 1.3rem);
+  --t-lead: clamp(1.03rem, 0.99rem + 0.22vw, 1.16rem);
   --t-body: 1rem;
   /* Lists, forms and tables, where many lines stand close together. */
   --t-dense: 0.95rem;
@@ -38,10 +40,11 @@
   --scrim: #04071099;
 
   /* radii grow with the size of the thing they belong to */
-  --r-xs: 4px;
-  --r-sm: 7px;
-  --r-md: 11px;
-  --r-lg: 18px;
+  --r-xs: 5px;
+  --r-sm: 9px;
+  --r-md: 13px;
+  --r-lg: 20px;
+  --r-xl: 28px;
   --r-full: 999px;
 
   /* motion */
@@ -53,12 +56,14 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* layout */
-  --sidebar: 252px;
-  --sidebar-rail: 68px;
-  --header: 60px;
-  --page: 1280px;
+  --sidebar: 256px;
+  --sidebar-rail: 80px;
+  --header: 56px;
+  --page: 1360px;
   --measure: 66ch;
-  --gutter: clamp(20px, 4.2vw, 64px);
+  --gutter: clamp(18px, 3.4vw, 56px);
+  /* Room at the foot for the bar of a phone. */
+  --foot: 0px;
 
   --z-header: 20;
   --z-sidebar: 30;
@@ -93,7 +98,12 @@
   --series-2: #c98a2b;
   --series-3: #2aa3d8;
 
-  --shadow-float: 0 1px 0 #ffffff0a inset, 0 24px 60px -16px #02040dcc;
+  /* Depth comes from light at the upper edge, not from outlines. */
+  --edge: inset 0 1px 0 #ffffff0d;
+  --glass: #0b1020e0;
+  /* What is chosen in a row of choices. */
+  --chosen: #3a3b6b;
+  --shadow-float: 0 1px 0 #ffffff0f inset, 0 24px 60px -16px #02040dcc;
 }
 
 [data-theme='light'] {
@@ -122,6 +132,9 @@
   --series-2: #b06a00;
   --series-3: #0a7fae;
 
+  --edge: 0 1px 2px #1c274812, 0 0 0 1px #1c27480d;
+  --glass: #f4f5fae6;
+  --chosen: #ffffff;
   --shadow-float: 0 24px 60px -20px #1c274859, 0 2px 8px #1c274814;
 }
 

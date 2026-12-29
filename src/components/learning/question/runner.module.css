@@ -1,23 +1,24 @@
 .runner { display: grid; gap: var(--s5); min-width: 0; }
 .runner:focus, .stage:focus { outline: none; }
-.runner > h2 { font: 500 var(--t-title) var(--font-ui); }
+.runner > h2 { font-size: var(--t-section); }
 .top { display: flex; align-items: center; gap: var(--s4); min-height: 44px; }
-.top > h2 { margin-right: auto; font: 550 var(--t-body) / 1.5 var(--font-ui); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.top > h2 { margin-right: auto; font-size: var(--t-section); }
 .clock { color: var(--text-2); font-variant-numeric: tabular-nums; }
-.stage, .later { scroll-margin-top: calc(var(--header) + var(--s5)); min-width: 0; }
-.later { padding-block: var(--s5); border-top: 1px solid var(--line); }
+/* The question stands alone, with air around it. */
+.stage { scroll-margin-top: calc(var(--header) + var(--s5)); min-width: 0; padding-block: var(--s5) var(--s3); }
+.later { scroll-margin-top: calc(var(--header) + var(--s5)); min-width: 0; padding-block: var(--s5); border-top: 1px solid var(--line); }
 .strip { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.strip button { display: grid; place-items: center; min-width: 40px; min-height: 40px; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: var(--t-small); font-variant-numeric: tabular-nums; color: var(--text-2); }
-.strip button:hover { background: var(--hover); }
+.strip button { display: grid; place-items: center; min-width: 40px; min-height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--text) 6%, transparent); font-size: var(--t-small); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.strip button:hover { background: color-mix(in srgb, var(--text) 13%, transparent); }
 /* Answered: filled and underlined, so it is not only a colour. */
-.strip button[data-has='true'] { background: color-mix(in srgb, var(--violet) 16%, transparent); color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.strip button[aria-current] { border-color: var(--violet); border-width: 2px; color: var(--text); }
-.sure { border: 0; padding: var(--s4) 0 0; margin: 0; min-width: 0; border-top: 1px solid var(--line); display: grid; gap: var(--s2); }
-.sure legend { float: left; font-weight: 550; padding: 0; }
-.sure > div { clear: both; display: flex; flex-wrap: wrap; gap: var(--s2); }
-.sure button[aria-pressed='true'] { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 16%, transparent); }
-.sure button:disabled { opacity: 0.5; }
+.strip button[data-has='true'] { background: color-mix(in srgb, var(--violet) 24%, transparent); color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.strip button[aria-current] { box-shadow: inset 0 0 0 2px var(--violet); color: var(--text); }
+.sure { border: 0; padding: var(--s4) var(--s5); margin: 0; min-width: 0; border-radius: var(--r-lg); background: color-mix(in srgb, var(--text) 5%, transparent); display: grid; gap: var(--s3); transition: opacity var(--d-quick); }
+.sure legend { float: left; font-weight: 570; padding: 0; }
+.sure > div { clear: both; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); max-width: 520px; }
+.sure button[aria-pressed='true'] { background: color-mix(in srgb, var(--violet) 26%, transparent); box-shadow: inset 0 0 0 1.5px var(--violet); }
 .sure p, .note { color: var(--text-2); font-size: var(--t-small); max-width: var(--measure); }
 .foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
 .stop { display: grid; gap: var(--s5); }
 .stop > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); }
+@media (max-width: 480px) { .sure { padding: var(--s4); } }

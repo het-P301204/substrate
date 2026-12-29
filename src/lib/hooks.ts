@@ -50,12 +50,13 @@ export function useOnScreen(ref: RefObject<Element | null>, margin = '0px') {
 }
 
 /** True once the browser has drawn the page and has nothing more urgent to do. Heavy extras wait for it. */
-export function useSettled() {
+export function useSettled(later = 0) {
   const [settled, setSettled] = useState(false)
   useEffect(() => {
-    if (!window.requestIdleCallback) { const id = setTimeout(() => setSettled(true), 300); return () => clearTimeout(id) }
-    const id = requestIdleCallback(() => setSettled(true), { timeout: 2000 }); return () => cancelIdleCallback(id)
-  }, [])
+    if (!window.requestIdleCallback) { const id = setTimeout(() => setSettled(true), 300 + later); return () => clearTimeout(id) }
+    let wait = 0
+    const id = requestIdleCallback(() => { if (later) wait = window.setTimeout(() => setSettled(true), later); else setSettled(true) }, { timeout: 2000 }); return () => { cancelIdleCallback(id); clearTimeout(wait) }
+  }, [later])
   return settled
 }
 

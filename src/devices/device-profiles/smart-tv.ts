@@ -179,7 +179,7 @@ export default {
         ['The reserve shrinks', 'You notice nothing yet, since the TV plays from its buffer.', ['buffer', 'decoder', 'picture', 'panel']],
         ['The app reacts', 'It asks for the next piece in a smaller version.', ['app', 'router', 'net', 'cdn'], 'Adaptive bit rate logic: throughput of the last pieces, weighed against seconds in the buffer.'],
         ['Softer, but not stopped', 'The picture loses some detail for a while. When the network recovers, it climbs back.', ['cdn', 'net', 'router', 'app', 'buffer', 'decoder', 'picture', 'panel']])),
-      flow('parts', ', part by part', [
+      flow('parts', 'A film, part by part', [
       { title: 'A button', body: 'The remote sends a tiny message. The TV wakes the app that is on the screen.', at: ['remote', 'bluetooth', 'soc', 'os', 'apps'] },
       { title: 'A list, not a film', body: 'The app does not receive a film. It gets a list of thousands of short pieces, each in several qualities.', technical: 'A manifest (an HLS playlist or a DASH description) lists segments of a few seconds at different bit rates.', at: ['apps', 'streaming', 'wifi'] },
       { title: 'Fetch ahead', body: 'It fetches the first pieces and keeps some in reserve. If the network slows down, the next piece is requested in a lower quality, and the film does not stop.', technical: 'Adaptive bitrate logic weighs measured throughput against the level of the buffer.', at: ['streaming', 'wifi', 'soc', 'ram'] },

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Check } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { domain, domains, type DomainId } from '@/content'
 import { dayOf, monthOf, nameOf } from '@/learning/days'
@@ -7,9 +8,9 @@ import { useRecords } from '@/learning/records'
 import type { EventKind, LearningEvent } from '@/learning/types'
 import { usePage } from '@/lib/hooks'
 import { Choice, Head, Section } from '@/components/learning/parts'
+import { Ring } from '@/components/learning/Ring'
 import { Button } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
-import l from './learning.module.css'
 import s from './achievements.module.css'
 
 const kinds: Record<EventKind, [one: string, many: string]> = { achievement: ['Mark reached', 'Marks'], lesson: ['Lesson finished', 'Lessons'], experiment: ['Experiment finished', 'Experiments'], project: ['Project finished', 'Projects'], assessment: ['Assessment', 'Assessments'], review: ['Revision', 'Revision'], note: ['Note', 'Notes'], skill: ['Skill', 'Skills'], topic: ['Topic', 'Topics'] }
@@ -25,12 +26,12 @@ function Timeline({ all, started }: { all: LearningEvent[]; started: number }) {
       <div className={s.filters}>
         <Choice<string> label="Show" value={kind ?? ''} onValue={(v) => set('kind', v)} options={[{ value: '', label: 'Everything' }, ...shown.map((k) => ({ value: k, label: kinds[k][1] }))]} />
         <Choice<DomainId | ''> label="Domain" value={of ?? ''} onValue={(v) => set('domain', v)} options={[{ value: '', label: 'All domains' }, ...domains.map((d) => ({ value: d.id, label: d.name }))]} hint={of ? 'Assessments, revision, notes and skills belong to no single domain.' : undefined} />
+        <p className="muted small" role="status">{found.length === 1 ? 'One entry' : `${found.length} entries`}</p>
       </div>
-      <p className="muted small" role="status">{found.length === 1 ? 'One entry' : `${found.length} entries`}</p>
       {months.map(([m, list]) => (
         <section key={m} className={s.month} aria-label={nameOf(`${m}-01`, { month: 'long', year: 'numeric' })}>
-          <h3>{nameOf(`${m}-01`, { month: 'long', year: 'numeric' })}</h3>
-          <ol className={l.rows}>{list.map((e, i) => { const d = dayOf(e.at); return <li key={`${e.kind}:${e.ref}`}><Go to={e.href} className={s.event} data-tone={e.domain && domain(e.domain).stratum}><time dateTime={d}>{i === 0 || dayOf(list[i - 1].at) !== d ? nameOf(d, { weekday: 'short', day: 'numeric' }) : <span className="sr-only">{nameOf(d, { weekday: 'short', day: 'numeric' })}</span>}</time><div><strong>{e.title}</strong><span>{[kinds[e.kind][0], e.domain && domain(e.domain).name, e.detail].filter(Boolean).join(', ')}</span></div></Go></li> })}</ol>
+          <h3>{nameOf(`${m}-01`, { month: 'long' })}<span>{m.slice(0, 4)}</span></h3>
+          <ol>{list.map((e, i) => { const d = dayOf(e.at), first = i === 0 || dayOf(list[i - 1].at) !== d; return <li key={`${e.kind}:${e.ref}`} data-kind={e.kind} data-first={first} data-tone={e.domain && domain(e.domain).stratum}><time dateTime={d}>{first ? nameOf(d, { weekday: 'short', day: 'numeric' }) : <span className="sr-only">{nameOf(d, { weekday: 'short', day: 'numeric' })}</span>}</time><Go to={e.href}><strong>{e.title}</strong><span>{[kinds[e.kind][0], e.domain && domain(e.domain).name, e.detail].filter(Boolean).join(', ')}</span></Go></li> })}</ol>
         </section>
       ))}
       {found.length > most ? <Button onClick={() => setMost(most + PAGE)}>Show {Math.min(PAGE, found.length - most)} more</Button> : !kind && !of && <p className="muted small">You began on {nameOf(dayOf(Math.min(started, all.at(-1)!.at)), long)}.</p>}
@@ -44,9 +45,13 @@ export function Component() {
   return (
     <>
       <Head title="Achievements and timeline">A few marks along the way, for looking back. None of them asks for a daily visit, and none can be lost by taking a break.</Head>
-      {reached.length > 0 && <Section title="Reached"><ul className={l.rows}>{reached.map((a) => <li key={a.id} className={s.mark} data-reached><i aria-hidden /><div><strong>{a.name}</strong><span>{a.about}</span></div><time dateTime={dayOf(a.at)}>{nameOf(dayOf(a.at), long)}</time></li>)}</ul></Section>}
-      {open.length > 0 && <Section title={reached.length ? 'On the way' : 'Marks along the way'}><ul className={l.rows}>{open.map((a) => <li key={a.id} className={s.mark}><i aria-hidden /><div><strong>{a.name}</strong><span>{a.about}</span></div><span className={s.count}>{a.goal === 100 ? `${a.now}%` : `${a.now} of ${a.goal}`}</span></li>)}</ul></Section>}
-      <Section title="Your timeline"><div className={s.timeline}><Timeline all={all} started={r.profile.started} /></div></Section>
+      <div className={s.columns} data-empty={!all.length}>
+        <div className={s.timeline}><h2>Your timeline</h2><Timeline all={all} started={r.profile.started} /></div>
+        <aside tabIndex={0} aria-label="Marks">
+          {reached.length > 0 && <Section title="Reached"><ul className={s.marks}>{reached.map((a) => <li key={a.id}><Ring size={50} share={1} reached><Check size={17} strokeWidth={2.4} aria-hidden /></Ring><div><strong>{a.name}</strong><span>{a.about}</span><time dateTime={dayOf(a.at)}>{nameOf(dayOf(a.at), long)}</time></div></li>)}</ul></Section>}
+          {open.length > 0 && <Section title={reached.length ? 'On the way' : 'Marks along the way'}><ul className={s.marks}>{open.map((a) => <li key={a.id}><Ring size={50} share={a.now / a.goal}><small>{a.goal === 100 ? `${a.now}%` : a.now}</small></Ring><div><strong>{a.name}</strong><span>{a.about}</span><span className="sr-only">{a.goal === 100 ? `${a.now}%` : `${a.now} of ${a.goal}`}</span></div></li>)}</ul></Section>}
+        </aside>
+      </div>
     </>
   )
 }

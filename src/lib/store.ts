@@ -146,7 +146,7 @@ export const useStore = create<State>()(
   persist(
     (set) => ({
       theme: 'dark',
-      sidebarOpen: true,
+      sidebarOpen: false,
       mode: 'simple',
       bookmarks: [],
       notes: [],
@@ -211,11 +211,13 @@ export const useStore = create<State>()(
         }),
       tick: (project, item, on) => set((s) => { const others = (s.projects[project] ?? []).filter((x) => x !== item); return { projects: { ...s.projects, [project]: on ? [...others, item] : others } } }),
     }),
-    { name: 'substrate', version: 5, storage: createJSONStorage(() => mainStorage), migrate: (saved, version) => {
+    { name: 'substrate', version: 6, storage: createJSONStorage(() => mainStorage), migrate: (saved, version) => {
       const topics = version < 2 ? upgrade(saved as SavedV1) : saved
+      // Version 6: the navigation is a narrow rail now, for everybody. Whoever likes the wide one opens it again.
+      if (isObject(saved)) saved.sidebarOpen = false
       return upgradeNotes(upgradeVisuals((version < 3 ? upgradeLessons(topics as SavedV2) : topics) as SavedV2) as { notes?: Partial<Note>[] }) as unknown as State
     },
-    merge: (saved, now) => (isObject(saved) ? { ...now, ...readPlain(saved), sidebarOpen: saved.sidebarOpen !== false } : now),
+    merge: (saved, now) => (isObject(saved) ? { ...now, ...readPlain(saved), sidebarOpen: saved.sidebarOpen === true } : now),
     // Nothing could be read at all. The app begins empty, and what was there is kept under another name before anything is written over it.
     onRehydrateStorage: () => (_, error) => { if (error) keepDamaged() } },
   ),

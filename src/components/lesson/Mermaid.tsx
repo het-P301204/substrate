@@ -15,7 +15,7 @@ export default function Mermaid({ code, label }: { code: string; label: string }
   useEffect(() => {
     let live = true
     mermaid.initialize({
-      startOnLoad: false, securityLevel: 'strict', theme: 'base', fontFamily: '"Instrument Sans Variable", sans-serif',
+      startOnLoad: false, securityLevel: 'strict', theme: 'base', fontFamily: '"Mona Sans Variable", sans-serif',
       flowchart: { curve: 'basis', padding: 14 }, sequence: { mirrorActors: false, messageMargin: 40, actorMargin: 40, useMaxWidth: true },
       themeVariables: {
         darkMode: theme === 'dark', fontSize: '15px', background: c.surface, mainBkg: c.raised, primaryColor: c.raised, primaryTextColor: c.text, primaryBorderColor: c['text-3'],
@@ -27,7 +27,8 @@ export default function Mermaid({ code, label }: { code: string; label: string }
     })
     const draw = async (text: string) => {
       const { svg } = await mermaid.render(id, text)
-      return { svg, width: Number(svg.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+)/)?.[1] ?? 600) }
+      // The box around it carries the name. The drawing inside must not announce itself a second time.
+      return { svg: svg.replace('<svg ', '<svg aria-hidden="true" '), width: Number(svg.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+)/)?.[1] ?? 600) }
     }
     const fit = async () => {
       const first = await draw(code)

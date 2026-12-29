@@ -57,7 +57,8 @@ function Refresh({ on }: { on: unknown }) {
 }
 
 /** Labels are plain HTML above the canvas. They need one element that exists before the scene does. */
-const Overlay = createContext<RefObject<HTMLDivElement | null> | null>(null)
+/** Where labels are put. Without this fixed place drei builds and removes them twice when a page is left. */
+export const Overlay = createContext<RefObject<HTMLDivElement | null> | null>(null)
 
 export function Studio({ active, camera, fit, shift = 0, fov = 32, spin = false, target = [0, 0, 0], refresh, children }: {
   active: boolean

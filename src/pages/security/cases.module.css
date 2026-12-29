@@ -1,0 +1,49 @@
+.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s8); padding-block: var(--s4) var(--s8); }
+.list a { display: grid; grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: var(--s5); align-items: center; }
+.list svg { width: 100%; height: auto; transition: scale var(--d-slow) var(--ease-out); }
+.list a:hover svg { scale: 1.05; }
+.list a > span { display: grid; gap: 4px; }
+.list strong { font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.1rem); font-style: italic; line-height: 1.12; transition: color var(--d-quick); }
+.list a:hover strong { color: var(--tone); }
+.list b { margin-top: var(--s2); font-weight: 580; }
+.list span span { color: var(--text-2); font-size: var(--t-dense); }
+@media (max-width: 1000px) { .list { grid-template-columns: minmax(0, 1fr); gap: var(--s5); } }
+@media (max-width: 560px) { .list a { grid-template-columns: 92px minmax(0, 1fr); gap: var(--s4); } }
+
+/* One case. The plate shows the thing, and the layers are the heart of the page. */
+.about { max-width: 56ch; color: color-mix(in srgb, var(--text) 82%, var(--text-2)); font-size: var(--t-lead); }
+.thing { width: min(100%, 320px); height: auto; justify-self: center; }
+.parts { display: grid; gap: var(--s6); align-content: start; }
+.parts > section { min-width: 0; }
+.parts > section > h2 { margin-bottom: var(--s4); }
+.look { margin-inline: calc(-1 * clamp(0px, 2vw, 28px)); padding: var(--s5) clamp(14px, 2vw, 28px); border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 62%, transparent); box-shadow: var(--edge); }
+.diagram { max-width: 860px; }
+.layers { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s5) var(--s6); align-items: start; }
+.layers ol { display: grid; gap: 4px; }
+/* The stack: each layer is wider than the one above it. */
+.layers ol li { padding-left: calc((var(--n) - var(--i)) * 11px); }
+.layers button { display: grid; gap: 1px; width: 100%; padding: 11px var(--s4); border-radius: var(--r-sm); background: color-mix(in srgb, var(--tone) 9%, var(--surface)); box-shadow: inset 3px 0 0 color-mix(in srgb, var(--tone) 45%, transparent); transition: background var(--d-quick), box-shadow var(--d-quick); }
+.layers button:hover { background: color-mix(in srgb, var(--tone) 17%, var(--surface)); }
+.layers button[aria-pressed='true'] { background: color-mix(in srgb, var(--violet) 25%, var(--surface)); box-shadow: inset 4px 0 0 var(--violet); }
+.layers strong { font-weight: 580; font-size: var(--t-dense); }
+.layers button span { color: var(--text-2); font-size: var(--t-small); line-height: 1.4; }
+.layer { display: grid; gap: var(--s4); min-width: 0; }
+.layer h3 { font-size: 1.45rem; }
+.layer > p { color: var(--text-2); margin-top: -10px; }
+.layer dl { display: grid; gap: var(--s3); margin: 0; }
+.layer dt { font-weight: 580; font-size: var(--t-dense); }
+.layer dd { margin: 1px 0 0; color: var(--text-2); font-size: var(--t-dense); }
+.layer [data-kind='weak'] dt { color: var(--rose); }
+.layer [data-kind='control'] dt { color: var(--mint); }
+.lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s6); }
+.lines li { padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.lines strong { font-weight: 580; }
+.lines p { color: var(--text-2); font-size: var(--t-dense); }
+.hint { max-width: 74ch; margin: -8px 0 var(--s4); color: var(--text-2); font-size: var(--t-dense); }
+.do { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s7); }
+.do h3 { margin-bottom: var(--s3); color: var(--mint); }
+.do ol { display: grid; gap: var(--s2); counter-reset: d; }
+.do li { position: relative; padding-left: 28px; color: var(--text-2); font-size: var(--t-dense); }
+.do li::before { counter-increment: d; content: counter(d); position: absolute; left: 0; color: var(--mint); font-family: var(--font-mono); font-size: var(--t-small); }
+.buttons { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); }
+@media (max-width: 860px) { .layers, .lines, .do { grid-template-columns: minmax(0, 1fr); } .thing { display: none; } }

@@ -5,7 +5,7 @@ For one learner, on one computer. No accounts, no server, no tracking. It rememb
 
 ![The start page: a processor, pulled apart into its layers](docs/images/home.jpeg)
 
-**Version 1.0.0, December 2026.** Working title: no final product name has been chosen.
+**Version 2.0.0, December 2026,** with a [new design](docs/reports/redesign/README.md). Working title: no final product name has been chosen.
 
 ## What it can do
 
@@ -51,7 +51,7 @@ npm run dev
 
 **Configuration.** None is needed. There are no environment variables and no secrets. The tutor answers from the lessons by itself. Whoever wants Claude or a model on their own computer enters it in the app, under My learning, Tutor. A key stays in that browser, and is never part of the code, the build, a copy or an export.
 
-**Built with** React 19, TypeScript, Vite, React Router, Zustand, Motion, Three.js with React Three Fiber, React Flow, Recharts, KaTeX, Mermaid, CodeMirror and lucide icons. Tests: Vitest, Playwright and axe. Licences of everything that is delivered are written to `dist/licences.md` by the build.
+**Built with** React 19, TypeScript, Vite, React Router, Zustand, Motion, [React Bits](https://reactbits.dev), GSAP, Three.js with React Three Fiber, React Flow, Recharts, KaTeX, Mermaid, CodeMirror and lucide icons. Tests: Vitest, Playwright and axe. Licences of everything that is delivered are written to `dist/licences.md` by the build.
 
 ## Documents
 

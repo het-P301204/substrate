@@ -1,19 +1,78 @@
-.choice { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
-.choice h3 { font-size: var(--t-body); font-weight: 550; letter-spacing: 0; }
+.setup { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s6) var(--s7); align-items: start; margin-bottom: var(--s6); }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s6); }
+.choices > :first-child, .choices > details { grid-column: 1 / -1; }
+.choice { display: grid; gap: var(--s3); align-content: start; justify-items: start; min-width: 0; }
+.choice > form, .choice > div { width: 100%; }
+.choice h3 { font-size: 1.1rem; font-weight: 580; }
+.found { display: grid; gap: var(--s2); }
 .small { color: var(--text-2); font-size: var(--t-small); max-width: 62ch; }
 .chip { min-height: 40px; }
 .chip:disabled { opacity: 0.45; }
-.sub { font: 500 var(--t-title) / 1.22 var(--font-ui); letter-spacing: -0.012em; margin-bottom: var(--s3); }
-.kinds { border-block: 1px solid var(--line); }
-.kinds summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; font-weight: 550; }
-.kinds summary::before { content: '+'; width: 1.4em; color: var(--text-2); font-family: var(--font-mono); }
+.kinds summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--text-2); font-size: var(--t-small); font-weight: 550; list-style: none; }
+.kinds summary::before { content: '+'; width: 1.4em; font-family: var(--font-mono); }
 .kinds[open] summary::before { content: '−'; }
-.kinds > div { padding-bottom: var(--s2); }
-.kinds > p { padding-bottom: var(--s4); }
-.start { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); }
-.start > div { flex: 1 1 260px; color: var(--text-2); font-size: var(--t-small); max-width: 62ch; }
-.before { color: var(--text-2); max-width: 62ch; margin-top: var(--s4); }
+.kinds summary:hover { color: var(--text); }
+.kinds > p { padding-top: var(--s2); }
+
+/* What it adds up to. The one surface of the page. */
+.sum { position: sticky; top: calc(var(--header) + var(--s4)); display: grid; gap: var(--s5); justify-items: start; min-height: 320px; align-content: space-between; padding: var(--s6); border-radius: var(--r-xl); background: radial-gradient(110% 110% at 100% 0, color-mix(in srgb, var(--violet) 25%, transparent), transparent 64%), var(--surface); box-shadow: var(--edge); }
+.about { display: grid; }
+.about b { font: 620 clamp(4rem, 3rem + 3.6vw, 6.4rem) / 0.86 var(--font-display); font-stretch: 116%; letter-spacing: -0.06em; }
+.sum[data-ready='false'] .about b { color: var(--text-3); }
+.about span { margin-top: var(--s3); color: var(--text-2); }
+.about strong { font: 600 var(--t-section) / 1.12 var(--font-display); font-stretch: 112%; letter-spacing: -0.028em; overflow-wrap: anywhere; }
+.sum > div { color: var(--text-2); font-size: var(--t-small); min-height: 3em; }
+.sum > div > div { min-height: 0; }
+
+.past { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 var(--s7); }
+.attempts li + li { border-top: 1px solid var(--line); }
+.attempts a { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 6px var(--s4); padding-block: var(--s4); align-items: baseline; }
+.attempts time { color: var(--text-3); font-size: var(--t-small); }
+.attempts strong { font-weight: 560; transition: color var(--d-quick); }
+.attempts a:hover strong, .topics a:hover strong { color: var(--violet); }
+/* Pale is what was right, full what was right and not a guess. */
+.pair { grid-column: 2; display: grid; gap: 6px; color: var(--text-2); font-size: var(--t-small); }
+.pair i, .topics i { position: relative; display: block; height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.pair b, .topics i b { position: absolute; inset: 0; background: var(--violet); transform-origin: left; }
+.pair b:first-child { background: color-mix(in srgb, var(--violet) 40%, var(--bg)); }
+.sofar { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--line); }
+.topics { display: grid; gap: var(--s4); }
+.topics a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px var(--s3); }
+.topics strong { font-weight: 550; transition: color var(--d-quick); }
+.topics span { font-variant-numeric: tabular-nums; color: var(--text-2); font-size: var(--t-small); }
+.topics i, .topics small { grid-column: 1 / -1; }
+.topics small { color: var(--text-2); font-size: var(--t-micro); }
+
+/* While somebody answers: nothing but the question. */
+.exam { max-width: 860px; margin: var(--s3) auto 0; }
+.exam h1 { font: 560 var(--t-body) / 1.4 var(--font-ui); letter-spacing: 0; color: var(--text-2); margin-bottom: var(--s2); }
+.quiet { margin-top: var(--s7); color: var(--text-3); font-size: var(--t-small); }
+
+/* One attempt */
+.result { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s6) var(--s7); align-items: center; margin-bottom: var(--s6); }
+.score { display: grid; }
+.score b { font: 620 clamp(4.6rem, 3rem + 6vw, 8.4rem) / 0.86 var(--font-display); font-stretch: 116%; letter-spacing: -0.065em; }
+.score > span { margin-top: var(--s3); color: var(--text-2); }
+.answers { display: grid; gap: var(--s4); min-width: 0; }
+.marks { display: flex; flex-wrap: wrap; gap: 6px; }
+.marks a { --c: var(--line-strong); position: relative; display: grid; place-items: center; flex: 0 1 46px; min-width: 34px; height: 60px; border-radius: 10px; background: color-mix(in srgb, var(--c) 24%, transparent); font: 500 var(--t-small) var(--font-mono); overflow: hidden; }
+.marks a::after { content: ''; position: absolute; inset: auto 0 0; height: var(--h, 4px); background: var(--c); }
+.marks a[data-state='right'] { --c: var(--mint); --h: 10px; }
+.marks a[data-state='part'] { --c: var(--violet); --h: 7px; }
+.marks a[data-state='wrong'] { --c: var(--amber); }
+/* A guess is only an outline, whatever came of it. */
+.marks a[data-sure='guess'] { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent); }
+.marks a:hover { background: color-mix(in srgb, var(--c) 40%, transparent); }
+.before { color: var(--text-2); max-width: 68ch; }
+.before + .before { margin-top: calc(-1 * var(--s3)); }
+.detail { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 0 var(--s8); align-items: start; }
+.detail[data-one='true'] { grid-template-columns: minmax(0, 1fr); }
+.detail section > div, .detail details { scroll-margin-top: calc(var(--header) + var(--s4)); }
 .item { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .item small { font-size: var(--t-small); font-weight: 400; color: var(--text-2); }
 .item small[data-state='right'] { color: var(--mint); }
-.item small[data-state='part'], .item small[data-state='wrong'] { color: var(--amber); }
+.item small[data-state='wrong'] { color: var(--amber); }
+.away { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding-top: var(--s5); }
+.away > button { margin-left: calc(-1 * var(--s3)); }
+@media (max-width: 1000px) { .setup, .past, .detail { grid-template-columns: minmax(0, 1fr); } .sum { position: static; min-height: 0; } }
+@media (max-width: 700px) { .choices { grid-template-columns: minmax(0, 1fr); gap: var(--s5); } .choice { overflow-x: auto; } .result { grid-template-columns: minmax(0, 1fr); gap: var(--s5); } .sum { padding: var(--s5); } .marks a { height: 48px; flex-basis: 38px; } }

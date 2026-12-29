@@ -1,5 +1,28 @@
 # What changed
 
+## 2.0.0, 29 December 2026
+
+A new design and structure for every page. Texts, addresses and your records are the same. [Report](docs/reports/redesign/README.md)
+
+**New**
+- A narrow rail with seven places. What lies inside opens beside it. On a phone a bar under the thumb.
+- Home says what waits next: the lesson, the path, the revision and the week on one screen.
+- Quick actions beside the search: go on, revise, write a note, open a bench, be surprised.
+- Every page has a form of its own, from the copper trace of hardware engineering to the staircase of skills.
+- Moving grounds, controls and effects from React Bits. "Less" movement in Preferences, or in the system, stills them.
+- A companion beside each lesson with the words, drawings and experiments of the part you are reading.
+
+**Better**
+- Labs and devices have the whole window. Lists keep their filters in sight and say where one is.
+- An address with a mark, such as `/networks/protocols#arp`, opens what it names.
+
+**Repaired**
+- Leaving Home from its end no longer throws an error. Half titles of two device stories. Headings and names for assistive technology.
+
+**Please note:** on a slow phone the start page takes a little longer than before. The phone has the button for a note in the quick actions.
+
+**Data:** the side bar begins narrow again. Everything else is read as it is.
+
 ## 1.0.0, 29 December 2026
 
 The first complete version: everything from phases 1 to 11, brought together, checked and repaired (phase 12).

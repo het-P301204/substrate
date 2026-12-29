@@ -1,12 +1,16 @@
-.groups { display: grid; gap: var(--s4); margin-bottom: var(--s6); }
-.groups > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: var(--s4); align-items: start; }
-.groups h2 { font-family: var(--font-ui); font-weight: 500; font-size: 1rem; letter-spacing: 0; line-height: 46px; color: var(--text-2); }
-.choices { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.choices button { display: flex; align-items: center; gap: var(--s3); height: 46px; padding: 0 var(--s4); border-radius: var(--r-sm); border: 1px solid var(--line); color: var(--text-2); font-weight: 550; transition: color var(--d-quick), border-color var(--d-quick), background var(--d-quick); }
-.choices i { width: 22px; height: 5px; border-radius: 3px; background: var(--tone); }
-.choices small { font-family: var(--font-mono); font-weight: 400; color: var(--text-2); }
-.choices button:hover { color: var(--text); border-color: var(--line-strong); }
-.choices button[aria-pressed='true'] { color: var(--text); border-color: var(--tone); background: color-mix(in srgb, var(--tone) 10%, transparent); }
+.top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s7); align-items: center; }
+.choose { display: grid; gap: var(--s3); min-width: 0; }
+.hint { max-width: 34ch; color: var(--text-2); font-size: var(--t-small); }
+.wheel { height: 440px; width: 100%; font-family: var(--font-display); font-stretch: 110%; font-weight: 580; letter-spacing: -0.03em; mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.choose:has(.wheel:focus-visible) { outline: 2px solid var(--violet); outline-offset: 10px; border-radius: var(--r-md); }
+.pick select { width: 100%; height: 52px; padding: 0 var(--s4); border: 0; border-radius: var(--r-md); background: var(--raised); box-shadow: var(--edge); font-weight: 560; }
+.about { display: grid; gap: var(--s4); align-content: center; min-height: 440px; }
+.about h1 { font-size: var(--t-hero); font-weight: 620; font-stretch: 116%; color: var(--tone); max-width: 12em; }
+.about > .voice, .about h1 + p { font-size: clamp(1.25rem, 1rem + 0.95vw, 1.8rem); font-style: italic; line-height: 1.28; max-width: 30em; }
+.facts { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); margin: 0; }
+.facts dt { font-family: var(--font-mono); font-size: var(--t-micro); color: var(--text-2); }
+.facts dd { margin: 0; font-weight: 560; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); }
 .mapScroll { overflow-x: auto; max-width: 1500px; margin: auto; }
 .map { width: 100%; min-width: 980px; height: auto; }
 .band { fill: color-mix(in srgb, var(--tone) 5%, transparent); stroke: none; }
@@ -28,8 +32,9 @@
 .stationHit { fill: transparent; stroke: none; }
 .station text { font-family: var(--font-ui); font-size: 13px; fill: var(--text-2); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
 .station[data-on='true'] text { fill: var(--text); }
-.detail { display: grid; grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr); gap: var(--s8); padding-block: var(--s7); align-items: start; }
-.summary { display: grid; gap: var(--s2); margin: var(--s5) 0; max-width: 420px; }
+.detail { display: grid; grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr); gap: var(--s7); padding-block: var(--s6); align-items: start; }
+.detail > div > h2 { margin-bottom: var(--s4); }
+.before { margin-top: var(--s5); }
 .modules { position: relative; }
 .modules li { position: relative; }
 .modules li:not(:last-child)::before { content: ''; position: absolute; left: 21px; top: 38px; bottom: -18px; width: 3px; background: var(--tone); opacity: 0.45; }
@@ -40,8 +45,8 @@
 .dot { position: relative; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--tone); background: var(--bg); flex: none; }
 li[data-status='done'] .dot { background: var(--mint); border-color: var(--mint); color: var(--on-accent); }
 li[data-status='started'] .dot { background: radial-gradient(var(--tone) 38%, var(--bg) 42%); }
-.module { position: sticky; top: calc(var(--header) + var(--s5)); display: grid; gap: var(--s4); justify-items: start; padding: var(--s6); border-radius: var(--r-lg); background: var(--surface); }
-.module h3 { font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1.08; }
+.module { position: sticky; top: calc(var(--header) + var(--s5)); display: grid; gap: var(--s4); justify-items: start; padding: var(--s6); border-radius: var(--r-xl); background: linear-gradient(170deg, color-mix(in srgb, var(--tone) 16%, var(--surface)), var(--surface) 55%); box-shadow: var(--edge); }
+.module h3 { font-family: var(--font-display); font-weight: 560; font-size: 2rem; line-height: 1.08; }
 .module > p { color: var(--text-2); }
 .before { margin-bottom: var(--s5); max-width: 62ch; }
 .before h3 { font-size: 1.05rem; margin-bottom: 4px; }
@@ -53,11 +58,11 @@ li[data-status='started'] .dot { background: radial-gradient(var(--tone) 38%, va
 .topics input { width: 20px; height: 20px; flex: none; accent-color: var(--mint); }
 .topics a { flex: 1; transition: color var(--d-quick); }
 .topics a:hover { color: var(--tone); }
-.outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s8); padding-block: var(--s5) var(--s7); }
+.outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s8); padding-block: var(--s5) var(--s8); }
 .outcomes h2 { font-size: 1.6rem; margin-bottom: var(--s4); }
 .outcomes li { position: relative; padding: 0 0 var(--s3) 28px; max-width: 54ch; }
 .outcomes li::before { content: ''; position: absolute; left: 0; top: 9px; width: 16px; height: 8px; background: var(--tone); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 @media (max-width: 1000px) { .detail { grid-template-columns: minmax(0, 1fr); gap: var(--s6); } .module { position: static; padding: var(--s5); justify-self: stretch; } }
 @media (max-width: 1000px) { .outcomes { grid-template-columns: minmax(0, 1fr); gap: var(--s6); } }
-@media (max-width: 760px) { .groups > div { grid-template-columns: minmax(0, 1fr); gap: var(--s1); } .groups h2 { line-height: 1.5; } .choices button { height: auto; min-height: 44px; text-align: left; } }
 .ready { display: grid; gap: var(--s2); font-weight: 550; }
+@media (max-width: 1239px) { .top { grid-template-columns: minmax(0, 1fr); gap: var(--s5); } .about { min-height: 0; } .hint { max-width: none; } }

@@ -1,0 +1,19 @@
+.anatomy { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s7); align-items: center; }
+.anatomy h3 { margin-bottom: var(--s4); }
+.plate { display: grid; justify-items: center; gap: var(--s3); padding: var(--s4); border-radius: var(--r-xl); background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 12%, transparent), transparent), color-mix(in srgb, var(--surface) 60%, transparent); box-shadow: var(--edge); }
+.plate svg { width: 100%; height: auto; max-height: 520px; }
+.plate text { font-family: var(--font-ui); font-size: 12px; font-weight: 600; fill: var(--text); }
+.pin { cursor: pointer; }
+.pin circle { fill: var(--surface); stroke: var(--violet); stroke-width: 1.5; transition: fill var(--d-quick); }
+.pin .hit { fill: transparent; stroke: none; }
+.pin:hover circle:not(.hit) { fill: color-mix(in srgb, var(--violet) 25%, var(--surface)); }
+.pin[aria-pressed='true'] circle:not(.hit) { fill: var(--violet); }
+.pin[aria-pressed='true'] text { fill: var(--on-accent); }
+.pin:focus-visible { outline: none; }
+.pin:focus-visible circle:not(.hit) { stroke-width: 4; }
+.pins > li { border-top: 1px solid var(--line); }
+.pins button { display: grid; grid-template-columns: 30px 1fr; align-items: baseline; width: 100%; padding: 12px 0; font-family: var(--font-display); font-stretch: 108%; font-size: 1.12rem; font-weight: 570; letter-spacing: -0.02em; transition: color var(--d-quick); }
+.pins button span { font-family: var(--font-mono); font-size: var(--t-small); font-weight: 400; color: var(--text-2); }
+.pins button:hover, .pins [data-open='true'] button { color: var(--violet); }
+.pins p { padding: 0 0 var(--s4) 30px; color: var(--text-2); }
+@container lesson (max-width: 760px) { .anatomy { grid-template-columns: minmax(0, 1fr); gap: var(--s5); } }

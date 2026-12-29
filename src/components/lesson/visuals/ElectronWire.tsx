@@ -27,7 +27,7 @@ export default function ElectronWire() {
       const x = ((col + 0.5) / COLUMNS) * (w - 20) + 10, y = top + ((row + 0.5) / ROWS) * tall
       g.strokeStyle = c['text-3']; g.lineWidth = 1.2
       g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke()
-      g.fillStyle = c['text-3']; g.font = '13px "Instrument Sans Variable", sans-serif'; g.fillText('+', x, y + 1)
+      g.fillStyle = c['text-3']; g.font = '13px "Mona Sans Variable", sans-serif'; g.fillText('+', x, y + 1)
       if (!free) { const t = seconds * 2.2 + row + col * 2; g.fillStyle = c.cyan; g.beginPath(); g.arc(x + Math.cos(t) * 13, y + Math.sin(t) * 13, 3.6, 0, 7); g.fill() }
     }
     if (free) for (const e of electrons) {
@@ -36,7 +36,7 @@ export default function ElectronWire() {
       const y = top + 12 + e.y * (tall - 24) + Math.cos(seconds * 8 + e.b) * jitter
       g.fillStyle = c.cyan; g.beginPath(); g.arc(Math.min(w - 12, Math.max(12, x)), Math.min(top + tall - 6, Math.max(top + 6, y)), 4, 0, 7); g.fill()
     }
-    g.fillStyle = c['text-2']; g.font = '13px "Instrument Sans Variable", sans-serif'
+    g.fillStyle = c['text-2']; g.font = '13px "Mona Sans Variable", sans-serif'
     if (push) { g.textAlign = 'left'; g.fillText('− side of the battery', 10, h * 0.1); g.textAlign = 'right'; g.fillText('+ side', w - 10, h * 0.1) }
   }
   const says = !free ? 'Every electron belongs to its own atom. However hard this battery pushes, nothing flows.'

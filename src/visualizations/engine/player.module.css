@@ -1,4 +1,4 @@
-.player { container: player / inline-size; display: grid; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); overflow: clip; min-width: 0; }
+.player { container: player / inline-size; display: grid; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--edge), 0 0 0 1px var(--line); overflow: clip; min-width: 0; }
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
 .view { display: flex; align-items: center; gap: var(--s1); }
 .view label { margin-right: var(--s3); }
@@ -6,12 +6,12 @@
 .body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto 1fr; grid-template-areas: 'drawing side' 'parts side'; }
 .left { grid-area: drawing; display: grid; align-content: start; min-width: 0; }
 .stage { position: relative; min-width: 0; background: var(--surface); }
-.stage[data-model='true']:not(:has(.viewport)) { height: min(560px, 68vh); }
+.stage[data-model='true']:not(:has(.viewport)) { height: var(--tall, min(560px, 68vh)); }
 .viewport { overflow: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 .viewport:focus-visible { outline-offset: -3px; }
 .viewport[data-zoomed='true'] { cursor: grab; }
 .viewport[data-zoomed='true']:active { cursor: grabbing; }
-.svg { height: auto; max-width: none; }
+.svg { height: auto; max-width: none; margin-inline: auto; }
 .viewport[data-paused='true'] * { animation-play-state: paused !important; }
 
 .transport { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--line); }
@@ -28,8 +28,11 @@
 .legend li { display: flex; align-items: center; gap: 7px; }
 
 .side { grid-area: side; display: grid; gap: var(--s4); align-content: start; padding: var(--s4) var(--s4) var(--s5); min-width: 0; border-left: 1px solid var(--line); }
-.tour { display: grid; gap: var(--s3); }
-.tour h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; line-height: 1.15; }
+.tour { position: relative; display: grid; gap: var(--s3); padding-top: var(--s4); }
+/* How far the tour has come. */
+.tour::before, .far { content: ''; position: absolute; inset: 0 0 auto; height: 4px; border-radius: 2px; background: var(--line-strong); }
+.far { background: var(--violet); transform-origin: left; transition: scale var(--d-steady) var(--ease-out); }
+.tour h3 { font-family: var(--font-display); font-weight: 560; font-size: 1.5rem; line-height: 1.15; }
 .tour p { color: color-mix(in srgb, var(--text) 82%, var(--text-2)); min-height: 7.5em; }
 .turn { display: flex; align-items: center; gap: var(--s2); }
 .turn span { margin-right: auto; font-size: var(--t-small); color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -57,13 +60,20 @@
 .parts { grid-area: parts; display: grid; gap: var(--s2); align-content: start; padding: var(--s3) var(--s4) var(--s5); border-top: 1px solid var(--line); }
 .parts h4 { font-size: var(--t-small); font-weight: 520; color: var(--text-2); }
 .parts ul { display: flex; flex-wrap: wrap; gap: 5px; }
-.parts button { padding: 6px 11px; min-height: 34px; border: 1px solid var(--line-strong); border-radius: var(--r-xs); font-size: var(--t-small); line-height: 1.3; transition: background var(--d-quick), border-color var(--d-quick); }
-.parts button[aria-pressed='true'] { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 18%, transparent); }
+.parts button { padding: 6px 11px; min-height: 34px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--text) 7%, transparent); font-size: var(--t-small); line-height: 1.3; transition: background var(--d-quick), color var(--d-quick); }
+.parts button:hover { background: color-mix(in srgb, var(--text) 13%, transparent); }
+.parts button[aria-pressed='true'] { background: var(--violet); color: var(--on-accent); }
 .told:empty { display: none; }
 .told { scroll-margin-block: calc(var(--header) + 12px) 24px; }
-.parts button:hover { background: var(--hover); border-color: var(--text-3); }
 .beside { padding: var(--s4); border-top: 1px solid var(--line); overflow-x: auto; }
 
+/* On a very wide screen the parts stand at the left, like the tools of a workspace. */
+@container player (min-width: 1480px) {
+  .body { grid-template-columns: 220px minmax(0, 1fr) 360px; grid-template-rows: none; grid-template-areas: 'parts drawing side'; }
+  .parts { border-top: 0; border-right: 1px solid var(--line); }
+  .parts ul { flex-direction: column; }
+  .parts button { width: 100%; }
+}
 @container player (max-width: 860px) {
   .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: 'drawing' 'side' 'parts'; }
   .side { border-left: 0; border-top: 1px solid var(--line); }

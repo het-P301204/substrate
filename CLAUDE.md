@@ -4,11 +4,14 @@
 ## Project
 
 **Type:** Development  
-**Status:** Version 1.0.0. All twelve phases are done: 1 interface, 2 curriculum, 3 lesson engine, 4 visualizations (133), 5 device explorer (33 devices), 6 Engineering Lab (14 labs, 123 experiments), 7 hardware engineering, 8 computers and systems, 9 networks and internet, 10 security, 11 personal learning (636 questions, 32 skills), 12 integration, tests, reports. 181 of 1,193 lessons are written, the others are plans. State of everything, known limits and next steps: `docs/reports/phase-12/`. No further phase is planned: new work needs explicit instruction  
+**Status:** Version 2.0.0: all twelve phases, and a redesign of every page (`docs/reports/redesign/`). The phases: 1 interface, 2 curriculum, 3 lesson engine, 4 visualizations (133), 5 device explorer (33 devices), 6 Engineering Lab (14 labs, 123 experiments), 7 hardware engineering, 8 computers and systems, 9 networks and internet, 10 security, 11 personal learning (636 questions, 32 skills), 12 integration, tests, reports. 181 of 1,193 lessons are written, the others are plans. State of everything, known limits and next steps: `docs/reports/phase-12/`. No further phase is planned: new work needs explicit instruction  
 
 ## Project-Specific Rules
 
 - Read `docs/design-system.md` before changing anything visual. Colours carry meaning; use tokens, not hex values.
+- Every page has a layout of its own that comes from its subject. No walls of equal cards, no page that is only a title and rows. Compose with `src/components/stage/kit.tsx`.
+- `src/reactbits/` holds components of React Bits unchanged. Fetch with `node scripts/react-bits.mjs`, adapt outside (props, wrapper, `:global()`), and take one out when nothing uses it (a test looks). Check keyboard and roles before using one as a control. Heavy ones are lazy and near the screen only (`Near`, `Atmosphere`).
+- `src/components/shell/nav.ts` is the only list of places. Type: Mona Sans for everything, Newsreader italics (`voice`) only for questions and statements, Plex Mono (`data`) for what is measured.
 - Curriculum structure is typed data in `src/curriculum/`, lessons in `src/content/`, everything about devices in `src/devices/`. Do not put text in components.
 - Curriculum ids are permanent: progress, bookmarks and links use them. Change titles, not ids.
 - A lesson is "available" only when its text exists. Never show a planned lesson as finished.

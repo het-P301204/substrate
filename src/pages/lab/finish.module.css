@@ -1,0 +1,26 @@
+.related h2 { margin-bottom: var(--s2); font-size: 1rem; font-stretch: 100%; letter-spacing: -0.01em; }
+.related a { display: grid; padding: 10px 0; }
+.related li + li { border-top: 1px solid var(--line); }
+.related strong { font-size: var(--t-dense); font-weight: 550; transition: color var(--d-quick); }
+.related a:hover strong { color: var(--tone); }
+.related span { color: var(--text-2); font-size: var(--t-small); line-height: 1.45; }
+
+/* Two halves of one band: this one is done, and that one comes next. */
+.finish { display: grid; gap: var(--s5); padding-block: var(--s7) var(--s8); }
+.band { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); border-radius: var(--r-xl); background: linear-gradient(100deg, color-mix(in srgb, var(--violet) 16%, var(--surface)), var(--surface) 46%, color-mix(in srgb, var(--tone) 13%, var(--surface))); box-shadow: var(--edge); overflow: hidden; }
+.band[data-done='true'] { background: linear-gradient(100deg, color-mix(in srgb, var(--mint) 16%, var(--surface)), var(--surface) 46%, color-mix(in srgb, var(--tone) 13%, var(--surface))); }
+.mine { display: grid; align-content: center; justify-items: start; gap: var(--s3); padding: var(--s6); }
+.mine > div { display: flex; flex-wrap: wrap; margin-left: calc(-1 * var(--s3)); }
+.next { display: grid; align-content: center; gap: var(--s1); padding: var(--s6); border-left: 1px solid var(--line); }
+.next span { display: flex; align-items: center; gap: var(--s2); color: var(--text-2); font-size: var(--t-small); }
+.next svg { transition: translate var(--d-quick) var(--ease-out); }
+.next:hover svg { translate: 5px 0; }
+.next strong { font-family: var(--font-display); font-stretch: 114%; font-weight: 600; font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.5rem); line-height: 1.06; letter-spacing: -0.032em; transition: color var(--d-quick); }
+.next:hover strong { color: var(--tone); }
+.next em { max-width: 52ch; font-style: normal; color: var(--text-2); }
+.next:focus-visible { outline-offset: -4px; border-radius: var(--r-xl); }
+.forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--s2) var(--s5); }
+.forms div { display: grid; grid-template-columns: 5rem 1fr; gap: var(--s2); }
+.forms dt { font-weight: 600; color: var(--text); }
+.forms dd { margin: 0; }
+@media (max-width: 860px) { .band { grid-template-columns: minmax(0, 1fr); } .mine, .next { padding: var(--s5); } .next { border-left: 0; border-top: 1px solid var(--line); } }

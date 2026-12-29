@@ -191,7 +191,7 @@ export default {
         ['The phone decides', 'It is locked and in your bag, so it passes the message on to your wrist.', ['net', 'phone', 'ble'], 'If the phone screen is on, most systems show it there and leave the watch alone.'],
         ['Main processor awake', 'The watch receives a title and a few lines, not the whole app.', ['ble', 'main']],
         ['A tap', 'A small weight in the motor moves sharply. If you raise your wrist, the text appears.', ['main', 'haptic', 'display', 'you']])),
-      flow('walk', ', part by part', [
+      flow('walk', 'A walk, part by part', [
       { title: 'You start walking', body: 'The motion sensor feels a regular swing. The small controller recognises steps and begins to count. Everything else sleeps.', technical: 'The accelerometer samples at 25 to 100 Hz into its own buffer, and interrupts the controller only when it is full.', at: ['accel', 'mcu', 'firmware'] },
       { title: 'It looks at your pulse', body: 'Every few minutes, green lights flash into your skin and a detector watches the reflection.', technical: 'Ambient light is measured between flashes and subtracted. Motion data helps remove ripples that come from your steps and not from your heart.', at: ['heart', 'accel', 'mcu'] },
       { title: 'You raise your wrist', body: 'The turn of your arm is recognised. Now the main processor wakes and draws the time and your steps.', at: ['gyro', 'accel', 'mcu', 'main', 'display', 'battery'] },

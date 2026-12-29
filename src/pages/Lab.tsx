@@ -3,11 +3,11 @@ import { useParams } from 'react-router'
 import { domain, getLab, labs, type Lab, type LabId } from '@/content'
 import { getRoom } from '@/labs/experiments'
 import { usePage } from '@/lib/hooks'
-import { Loading } from '@/components/ui/blocks'
+import { Waiting } from '@/labs/engine/Waiting'
 import { Go } from '@/components/ui/Go'
+import { RisingText } from '@/components/ui/TextMotion'
 import { NotFound } from './Fallback'
 import { RoomPage } from './LabRoom'
-import c from './common.module.css'
 import s from './lab.module.css'
 
 const benches: Record<LabId, ReturnType<typeof lazy>> = {
@@ -25,25 +25,24 @@ function Page({ lab }: { lab: Lab }) {
   const Bench = benches[lab.id]
   const next = labs[(labs.indexOf(lab) + 1) % labs.length]
   return (
-    <>
-      <header className={`wrap ${s.head}`}>
-        <h1>{lab.question}</h1>
-        <p className="lead">{lab.summary}</p>
-      </header>
-      <div className="wrap" style={{ minHeight: 520 }}><Suspense fallback={<Loading label="Setting up the bench" />}><Bench /></Suspense></div>
-      <section className={`wrap ${s.after}`}>
-        <div><h2>Things to try</h2><ul>{lab.tryThis.map((t) => <li key={t}>{t}</li>)}</ul></div>
-        <div className={s.links}>
-          <p><span className="muted">The ideas behind this</span><Go to={`/explore/${d.id}`}>{d.name}</Go></p>
-          <p><span className="muted">Next instrument</span><Go to={`/lab/${next.id}`}>{next.name}</Go></p>
-        </div>
+    <div data-tone={d.stratum}>
+      <section className={s.area} aria-label="Workspace">
+        <header className={s.head}><RisingText>{lab.question}</RisingText><p>{lab.summary}</p><h2 className="sr-only">The bench</h2></header>
+        <Suspense fallback={<Waiting />}><Bench /></Suspense>
       </section>
-      <div className={c.end} />
-    </>
+      <section className={`wrap ${s.after}`}>
+        <h2>Things to try</h2>
+        <ol>{lab.tryThis.map((t) => <li key={t}>{t}</li>)}</ol>
+        <nav aria-label="Go on">
+          <Go to={`/explore/${d.id}`}><span>The ideas behind this</span><strong>{d.name}</strong></Go>
+          <Go to={`/lab/${next.id}`} data-tone={domain(next.domain).stratum}><span>Next instrument</span><strong>{next.name}</strong></Go>
+        </nav>
+      </section>
+    </div>
   )
 }
 
-/** The ten laboratories and the six quick instruments share this address. */
+/** The fourteen laboratories and the six quick instruments share this address. */
 export function Component() {
   const id = useParams().id!, lab = getLab(id), room = getRoom(id)
   if (room) return <RoomPage key={id} room={room} />

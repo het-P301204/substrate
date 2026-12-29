@@ -1,23 +1,32 @@
-.page { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: calc(100dvh - var(--header)); min-height: 600px; }
-.canvas { min-width: 0; min-height: 0; background: var(--sunken); --xy-background-color: transparent; --xy-edge-stroke-default: var(--line-strong); }
+/* The map has the whole window, up to behind the header. What is said about it lies on glass at its side. */
+.page { position: relative; height: 100dvh; min-height: 640px; margin-top: calc(-1 * var(--header)); background: radial-gradient(70% 60% at 34% 100%, color-mix(in srgb, var(--amber) 8%, transparent), transparent), radial-gradient(70% 60% at 34% 0, color-mix(in srgb, var(--mint) 9%, transparent), transparent), var(--sunken); }
+.canvas { position: absolute; inset: 0 372px 0 0; --xy-background-color: transparent; --xy-edge-stroke-default: var(--line-strong); }
 .canvas :global(.react-flow__handle) { opacity: 0; pointer-events: none; }
-.canvas :global(.react-flow__controls) { box-shadow: none; border: 1px solid var(--line-strong); border-radius: var(--r-sm); overflow: hidden; }
-.canvas :global(.react-flow__controls-button) { background: var(--surface); border-color: var(--line); fill: var(--text-2); width: 36px; height: 36px; }
-.canvas :global(.react-flow__controls-button:hover) { background: var(--raised); fill: var(--text); }
+.canvas :global(.react-flow__controls) { margin: var(--s4); border-radius: var(--r-md); box-shadow: var(--shadow-float); overflow: hidden; }
+.canvas :global(.react-flow__controls-button) { background: var(--raised); border-color: var(--line); fill: var(--text-2); width: 38px; height: 38px; }
+.canvas :global(.react-flow__controls-button:hover) { background: var(--surface); fill: var(--text); }
 .canvas :global(.react-flow__attribution) { background: none; color: var(--text-3); }
 .canvas :global(.react-flow__attribution a) { color: inherit; }
-.node { display: flex; align-items: center; gap: 10px; width: 216px; min-height: 66px; padding: 8px 14px; border-radius: var(--r-sm); background: var(--surface); border: 1.5px solid var(--line-strong); font-weight: 550; font-size: 18.5px; line-height: 1.2; transition: border-color var(--d-quick), opacity var(--d-steady), background var(--d-quick); }
+.node { position: relative; display: flex; align-items: center; gap: 10px; width: 216px; min-height: 66px; padding: 8px 14px; border-radius: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 17%, var(--surface)), var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 34%, transparent), 0 14px 30px -18px #02040d99; font-weight: 580; font-size: 19.5px; line-height: 1.17; letter-spacing: -0.02em; transition: box-shadow var(--d-quick), opacity var(--d-steady), background var(--d-quick), translate var(--d-quick) var(--ease-out); }
 .node i { width: 18px; height: 9px; background: var(--tone); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); flex: none; }
-.node:hover { border-color: var(--tone); }
-.node[data-selected='true'] { border-color: var(--violet); background: color-mix(in srgb, var(--violet) 22%, var(--surface)); }
+.node:hover { translate: 0 -3px; box-shadow: inset 0 0 0 1.5px var(--tone); }
+.node[data-selected='true'] { background: color-mix(in srgb, var(--violet) 32%, var(--surface)); box-shadow: inset 0 0 0 2px var(--violet); }
 .node[data-dim='true'] { opacity: 0.28; }
-.layer { font-family: var(--font-display); font-size: 25px; color: var(--text-3); white-space: nowrap; }
+.layer { display: flex; align-items: center; gap: 12px; height: 100%; padding-left: 26px; border-radius: 28px; background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 13%, transparent), color-mix(in srgb, var(--tone) 3%, transparent)); color: var(--tone); font-family: var(--font-display); font-stretch: 114%; font-weight: 600; font-size: 21px; letter-spacing: -0.03em; white-space: nowrap; }
+.layer i { width: 20px; height: 10px; background: currentColor; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.canvas[data-narrow='true'] .layer { align-items: flex-start; padding: 16px 20px; }
+.canvas[data-narrow='true'] .layer i { margin-top: 7px; }
+/* The page scrolls under the finger, because here everything fits and nothing has to be pushed. */
+.canvas[data-narrow='true'] :global(:is(.react-flow__renderer, .react-flow__pane, .react-flow__viewport)) { touch-action: pan-y; }
+.canvas[data-narrow='true'] :global(.react-flow__controls) { display: none; }
 .edge path, .edgeDim path, .edgeOn path { transition: stroke var(--d-quick), opacity var(--d-steady); }
 .edgeDim path { opacity: 0.25; }
 .edgeOn path { stroke: var(--cyan) !important; stroke-width: 2.2 !important; }
-.panel { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s6) var(--s5); border-left: 1px solid var(--line); overflow-y: auto; align-items: flex-start; }
+
+.panel { position: absolute; top: calc(var(--header) + var(--s2)); right: var(--s4); bottom: var(--s4); width: 356px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s4); padding: var(--s5); border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 84%, transparent); backdrop-filter: blur(20px); box-shadow: var(--edge), 0 24px 60px -24px #02040d99; overflow-y: auto; }
 .panel > * { flex-shrink: 0; }
-.panel h2 { font-size: 1.9rem; }
+.panel > :first-child { align-self: flex-start; }
+.panel h2 { font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2rem); line-height: 1.06; }
 .panelHead { display: flex; justify-content: space-between; align-items: start; gap: var(--s3); width: 100%; }
 .links { width: 100%; }
 .links li { border-top: 1px solid var(--line); }
@@ -27,14 +36,20 @@
 .chain li { position: relative; padding: 0 0 var(--s4) 30px; }
 .chain li::before { content: ''; position: absolute; left: 0; top: 8px; width: 18px; height: 9px; background: var(--tone); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .chain li:not(:last-child)::after { content: ''; position: absolute; left: 8px; top: 24px; bottom: 0; border-left: 2px dotted var(--cyan); }
-.chain button { font-weight: 550; font-size: 1.05rem; }
+.chain button { font-weight: 560; font-size: 1.05rem; }
 .chain button:hover { color: var(--violet); }
 .chain p { color: var(--text-2); font-size: var(--t-small); }
 .chain p strong { font-weight: 500; }
-.finder { margin-top: auto; padding-top: var(--s5); width: 100%; display: grid; gap: var(--s3); border-top: 1px solid var(--line); }
-.finder h3 { font-size: 1.05rem; }
+/* The question one can put to the map. */
+.finder { display: grid; gap: var(--s2); width: 100%; margin-top: auto; padding: var(--s4); border-radius: var(--r-lg); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.finder h3 { font-size: 1.02rem; padding-block: 2px var(--s1); }
 .threads button { padding: 5px 0; color: var(--text-2); }
 .threads button:hover, .threads button[aria-pressed='true'] { color: var(--violet); }
 .finder label { display: grid; grid-template-columns: 3.4rem 1fr; align-items: center; color: var(--text-2); font-size: var(--t-small); }
-.finder select { height: 40px; padding: 0 var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: var(--t-dense); width: 100%; min-width: 0; }
-@media (max-width: 1000px) { .page { grid-template-columns: minmax(0, 1fr); height: auto; } .canvas { height: 62dvh; min-height: 420px; } .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; } }
+.finder select { height: 40px; padding: 0 var(--s3); border: 0; border-radius: var(--r-sm); background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); font-size: var(--t-dense); width: 100%; min-width: 0; }
+@media (max-width: 1240px) {
+  .page { height: auto; margin-top: 0; }
+  .canvas { position: relative; inset: auto; height: 62dvh; min-height: 420px; }
+  .canvas[data-narrow='true'] { height: auto; aspect-ratio: 492 / 1130; }
+  .panel { scroll-margin: 40vh 0 0; position: static; width: auto; margin: var(--s3) 8px; overflow: visible; }
+}

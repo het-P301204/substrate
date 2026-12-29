@@ -1,0 +1,7 @@
+.list li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2px var(--s6); padding: 10px 0; border-top: 1px solid var(--line); }
+.list a { font-weight: 570; line-height: 1.35; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: color var(--d-quick); }
+.list a:hover { color: var(--tone); text-decoration-color: currentColor; }
+.list small { display: block; margin-top: 2px; color: var(--text-3); font-size: var(--t-small); }
+.list p { color: var(--text-2); font-size: var(--t-dense); line-height: 1.5; }
+.list span { display: block; color: var(--text); font-size: var(--t-small); }
+@media (max-width: 720px) { .list li { grid-template-columns: minmax(0, 1fr); } }

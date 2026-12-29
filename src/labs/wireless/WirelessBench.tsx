@@ -15,7 +15,7 @@ interface View { v: Settings; m: Metrics; c: C }
 const num = (x: unknown) => x as number
 const db = (x: unknown, unit = 'dBm') => `${num(x).toFixed(0)} ${unit}`
 const Picture = ({ draw, label, tall, animated }: { draw: Draw; label: string; tall?: boolean; animated?: boolean }) => <Canvas2D draw={draw} animated={animated} className={s.picture} data-tall={tall} role="img" aria-label={label} />
-const font = (g: CanvasRenderingContext2D, colour: string, size = 12) => { g.font = `${size}px "Instrument Sans Variable", sans-serif`; g.fillStyle = colour }
+const font = (g: CanvasRenderingContext2D, colour: string, size = 12) => { g.font = `${size}px "Mona Sans Variable", sans-serif`; g.fillStyle = colour }
 
 /** Bars that start at the transmitter and lose something at every step, down to what arrives. */
 function Budget({ rows, low, marks }: { rows: [name: string, from: number, to: number, colour: string][]; low: number; marks: [name: string, at: number, colour: string][] }) {

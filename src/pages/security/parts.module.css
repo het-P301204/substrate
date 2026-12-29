@@ -1,0 +1,8 @@
+.severity { display: inline-flex; align-items: center; gap: 7px; font-size: var(--t-small); font-weight: 570; white-space: nowrap; --g: var(--amber); }
+.severity b { width: 1em; text-align: center; color: var(--g); }
+.severity[data-severity='high'], .severity[data-severity='critical'] { --g: var(--rose); }
+.severity[data-severity='low'] { --g: var(--text-2); }
+.grade { display: inline-block; color: var(--text); padding: 2px 9px; border-radius: var(--r-sm); font-size: var(--t-small); font-variant-numeric: tabular-nums; white-space: nowrap; background: color-mix(in srgb, var(--g) 17%, var(--surface)); box-shadow: inset 3px 0 0 var(--g); --g: var(--mint); }
+.grade[data-grade='medium'] { --g: var(--amber); }
+.grade[data-grade='high'], .grade[data-grade='critical'] { --g: var(--rose); }
+.grade[data-grade='critical'] { font-weight: 620; background: color-mix(in srgb, var(--g) 30%, var(--surface)); }

@@ -1,20 +1,10 @@
-.head { display: grid; gap: var(--s3); padding-block: clamp(28px, 4.4vw, 64px) var(--s6); }
-.meta { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); color: var(--text-2); font-size: var(--t-small); padding-top: var(--s2); }
-.before { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--s6) var(--s8); padding-bottom: var(--s7); }
-.before h2 { font-size: 1.9rem; margin-bottom: var(--s3); }
-.intro { font-size: 1.1rem; line-height: 1.62; max-width: 64ch; }
-.background { display: grid; gap: var(--s2); margin-top: var(--s4); max-width: 64ch; }
-.background li, .before aside li { position: relative; padding-left: 26px; color: var(--text-2); }
-.background li::before, .before aside li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 14px; height: 7px; background: var(--tone); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.before aside { display: grid; gap: var(--s2); align-content: start; }
-.before aside h3 { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
-.before aside ul { display: grid; gap: 4px; margin-bottom: var(--s3); }
-.area { background: color-mix(in srgb, var(--sunken) 60%, var(--bg)); border-block: 1px solid var(--line); padding-block: var(--s4) var(--s6); }
-.wide { width: 100%; max-width: 1560px; margin-inline: auto; padding-inline: clamp(14px, 2.4vw, 40px); }
-.why { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--s6) var(--s8); align-items: start; padding-block: var(--s8) var(--s6); }
-.explain { display: grid; gap: var(--s4); }
-.explain > p { font-size: 1.08rem; line-height: 1.65; max-width: 64ch; }
-.formula { display: grid; gap: var(--s2); padding: var(--s3) var(--s5); border-left: 2px solid var(--tone); overflow-x: auto; }
+/* The workspace takes the whole width. What explains it stands below. */
+.area { margin-top: calc(-1 * var(--header)); padding: var(--header) max(clamp(8px, 1vw, 18px), calc((100% - 1920px) / 2)) 0; background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 15%, transparent), transparent 300px); }
+.after { display: grid; grid-template-columns: minmax(0, 8fr) minmax(280px, 4fr); gap: var(--s7) var(--s8); padding-top: var(--s8); }
+:is(.explain, .check) > h2 { font-size: clamp(1.7rem, 1.35rem + 1.2vw, 2.4rem); }
+.explain { display: grid; align-content: start; gap: var(--s4); min-width: 0; }
+.explain > p { max-width: 64ch; font-size: 1.08rem; line-height: 1.65; }
+.formula { display: grid; gap: var(--s2); padding: var(--s4) var(--s5); border-radius: var(--r-lg); background: linear-gradient(110deg, color-mix(in srgb, var(--tone) 13%, var(--surface)), var(--surface) 70%); box-shadow: var(--edge); overflow-x: auto; }
 .formula dl { display: grid; gap: 2px; margin: 0; }
 .formula dl > div { display: flex; align-items: baseline; gap: var(--s3); color: var(--text-2); font-size: var(--t-dense); }
 .formula dt { min-width: 3.2rem; }
@@ -22,24 +12,15 @@
 .formula dt :global(.katex-display) { margin: 0; text-align: left; }
 .formula dt :global(.katex-display > .katex) { text-align: left; }
 .formula dd { margin: 0; }
-.simple { margin-top: var(--s3); padding: var(--s4) var(--s5); border-radius: var(--r-md); background: var(--surface); display: grid; gap: var(--s2); max-width: 68ch; }
-.simple h3 { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
-.simple p { color: var(--text-2); }
-.further { display: grid; gap: var(--s2); position: sticky; top: calc(var(--header) + var(--s5)); }
-.finish { display: grid; gap: var(--s6); padding-top: var(--s5); }
-.onward { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s8); }
-.onward h2 { font-size: 1.5rem; margin-bottom: var(--s3); }
-.next { display: grid; gap: var(--s1); padding-top: var(--s4); border-top: 2px solid var(--tone); }
-.next span { display: flex; align-items: center; gap: var(--s2); color: var(--text-2); font-size: var(--t-small); }
-.next strong { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.02em; transition: color var(--d-quick); }
-.next em { font-style: normal; color: var(--text-2); }
-.next:hover strong { color: var(--violet); }
-.links a { display: grid; padding: var(--s3) 0; border-top: 1px solid var(--line); }
-.links strong { font-weight: 550; transition: color var(--d-quick); }
-.links a:hover strong { color: var(--violet); }
-.links span { color: var(--text-2); font-size: var(--t-small); }
-.forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--s2) var(--s5); }
-.forms div { display: grid; grid-template-columns: 5rem 1fr; gap: var(--s2); }
-.forms dt { font-weight: 600; color: var(--text); }
-.forms dd { margin: 0; }
-@media (max-width: 1000px) { .before, .why, .onward { grid-template-columns: minmax(0, 1fr); } .further { position: static; } }
+.simple { max-width: 68ch; margin-top: var(--s2); padding-left: var(--s4); border-left: 2px solid var(--line-strong); }
+.simple h3 { margin-bottom: 2px; font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.simple p { color: var(--text-2); font-size: var(--t-dense); }
+.check { min-width: 0; }
+.check h2 { margin-bottom: var(--s5); }
+/* Beside the explanation and the questions, and in sight while one reads both. */
+.further { grid-area: 1 / 2 / 3 / 3; align-self: start; display: grid; gap: var(--s6); position: sticky; top: calc(var(--header) + var(--s5)); }
+.further > div > p { padding: var(--s2) var(--s5) 0; color: var(--text-2); font-size: var(--t-small); }
+@media (max-width: 1000px) { .after { grid-template-columns: minmax(0, 1fr); gap: var(--s7); padding-top: var(--s7); } .further { grid-area: auto; position: static; } }
+/* The open bench has nothing to explain but its limits. */
+.foot { padding-block: var(--s6) var(--s8); }
+.foot h2 { margin-bottom: 2px; font-size: 1rem; font-stretch: 100%; letter-spacing: 0; }

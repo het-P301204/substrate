@@ -36,7 +36,7 @@ Ids are permanent. They are in progress, bookmarks, cards and links of the learn
 
 | Key in the browser | Version | What is in it |
 |---|---|---|
-| `substrate` | 5 | Theme, mode, lesson progress, topics, answers, ticks on projects, bookmarks, notes, history |
+| `substrate` | 6 | Theme, mode, lesson progress, topics, answers, ticks on projects, bookmarks, notes, history |
 | `substrate-learning` | 1 | Profile, preferences, personal paths, goals, sessions, recorded time by day, revision cards, attempts at assessments, evidence of skills, portfolio, searches |
 | `substrate-lab` | 1 | Experiments in progress and finished, saved benches |
 | `substrate-security` | 1 | The threat model and the decisions in the watch room |
@@ -52,7 +52,7 @@ Progress, mastery, skill levels, achievements, streak, timeline and charts are *
 ## Reading, changing, joining
 
 - **Nothing gets in unchecked.** From storage and from files, every entry passes `learning/read.ts`, `readMain`, `readLab` or `readKept`. Unknown fields are dropped, lengths are limited, and a damaged entry does not take the others with it.
-- **A change to the shape** needs a new `version` in its store and a step in `migrate`. Example: version 5 of `substrate` moved former domains and turned notes without folders into notes with one.
+- **A change to the shape** needs a new `version` in its store and a step in `migrate`. Examples: version 5 of `substrate` moved former domains and turned notes without folders into notes with one, and version 6 closed the wide navigation once, because the narrow one became the usual.
 - **Two windows** are joined entry by entry against the last state both knew (`learning/tabs.ts`).
 
 ## The file of a copy

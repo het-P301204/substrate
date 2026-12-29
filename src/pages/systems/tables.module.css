@@ -1,0 +1,17 @@
+.table { padding-bottom: var(--s7); }
+.table h2 { font-size: var(--t-section); }
+.table > p:nth-of-type(1) { margin-block: 3px var(--s4); color: var(--tone); font-size: 1.24rem; font-style: italic; line-height: 1.3; }
+.table > p:last-child { margin-top: var(--s2); }
+/* The things themselves stay in sight while the rest of a wide table moves. */
+.table :global(table) { font-variant-numeric: tabular-nums; }
+@media (min-width: 721px) {
+  .table :global(tbody th) { position: sticky; left: 0; z-index: 1; background: var(--bg); }
+  .table :global(tbody tr:hover :is(th, td)) { background: color-mix(in srgb, var(--tone) 8%, var(--bg)); }
+  .table :global(:is(th, td):first-child) { padding-left: 8px !important; }
+}
+@media (max-width: 720px) {
+  /* Each row is a block: the thing in the colour of its layer, then value after value with its name. */
+  .table :global(tbody th) { color: var(--tone); font-size: 1.05rem !important; }
+  .table :global(td) { display: flow-root !important; padding-left: 7rem !important; line-height: 1.45; }
+  .table :global(td)::before { float: left; width: 6.4rem; margin-left: -7rem; padding-top: 1px; line-height: 1.35; }
+}

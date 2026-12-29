@@ -8,7 +8,8 @@
 .top time { color: var(--text-2); }
 .top > button { margin-left: auto; }
 .words { max-width: 34em; font-family: var(--font-display); font-stretch: 112%; font-weight: 560; font-size: clamp(1.45rem, 1.05rem + 1.45vw, 2.35rem); line-height: 1.2; letter-spacing: -0.034em; color: var(--text-2); text-wrap: pretty; }
-.hello { color: var(--text); }
+/* A line of its own from the first moment, so that nothing moves when the moving words take the place of the plain ones. */
+.hello { display: block; color: var(--text); }
 .hello :global(.blur-text) { display: inline; font: inherit; letter-spacing: inherit; margin: 0; }
 .today { justify-self: start; }
 .today > button { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; color: var(--violet); font-weight: 560; font-size: var(--t-dense); }

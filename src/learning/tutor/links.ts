@@ -1,11 +1,12 @@
 /** Answers may name pages that do not exist. Every link is checked here, and what the app does not know is taken out. */
 import { getLesson, topicHref, topics, type SectionId } from '@/content'
+import { places } from '@/components/shell/nav'
 import { searchIndex } from '@/lib/search'
 import { parse, type Block, type Inline } from '../markdown'
 
 let pages: Set<string> | undefined
 const pathOf = (href: string) => href.split(/[?#]/)[0].replace(/(.)\/+$/, '$1')
-export const knownPages = () => (pages ??= new Set([...searchIndex.map((e) => pathOf(e.href)), ...topics.map(topicHref), ...['', '/paths', '/map', '/revision', '/assessments', '/notes', '/goals', '/calendar', '/skills', '/portfolio'].map((p) => `/learning${p}`)]))
+export const knownPages = () => (pages ??= new Set([...searchIndex.map((e) => pathOf(e.href)), ...topics.map(topicHref), ...places.flatMap((p) => [p.to, ...p.ways.flatMap((w) => [w.to, ...(w.tabs ?? []).map((t) => t.to)])])]))
 export function isPage(href: string): boolean { return /^\/(?!\/)/.test(href) && knownPages().has(pathOf(href)) }
 /** A link into a lesson keeps its section only when the lesson has it. */
 const tidy = (href: string) => { const [path, hash] = href.split('#'); if (!hash) return href; const l = /^\/learn\/([a-z0-9-]+)$/.exec(path); return l && getLesson(l[1])?.sections.includes(hash as SectionId) ? href : path }

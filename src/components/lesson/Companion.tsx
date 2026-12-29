@@ -35,7 +35,7 @@ export function Companion({ lesson, topic, section }: { lesson: Lesson; topic: s
       <ul className={s.hand}>
         {drawing && <li><Go to={visualizationHref(drawing)}><Waypoints size={16} strokeWidth={1.7} aria-hidden />{drawing.title}</Go></li>}
         {experiment && <li><Go to={experimentHref(experiment)}><FlaskConical size={16} strokeWidth={1.7} aria-hidden />{experiment.title}</Go></li>}
-        <li><Go to={`/learning/tutor?about=/learn/${lesson.id}`}><MessageCircleQuestion size={16} strokeWidth={1.7} aria-hidden />Ask the tutor</Go></li>
+        <li><Go to={`/learn/tutor?about=/learn/${lesson.id}`}><MessageCircleQuestion size={16} strokeWidth={1.7} aria-hidden />Ask the tutor</Go></li>
         <li><button type="button" onClick={note}><NotebookPen size={16} strokeWidth={1.7} aria-hidden />Write a note</button></li>
       </ul>
       {mine.length > 0 && <Go to={`/learning/notes?note=${mine[0].id}`} className={s.mine}>{(mine[0].title || mine[0].body).slice(0, 90)}</Go>}

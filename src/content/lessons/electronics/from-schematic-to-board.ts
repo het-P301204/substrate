@@ -142,7 +142,7 @@ export default {
     { label: 'Layers of a circuit board', to: '/visualizations/circuit-board-model', why: 'Pull a board with four layers apart in 3D.' },
     { label: 'Custom sensor PCB', to: '/engineering/projects/sensor-pcb', why: 'Go through every step with a real, small design.' },
     { label: 'The engineering lifecycle', to: '/engineering/lifecycle', why: 'See what comes before the schematic and after the board.' },
-    { label: 'Placing and routing', to: '/explore/electronics/pcb-design', why: 'The decisions behind a good layout.' },
+    { label: 'Placing and routing', to: '/learn/electronics/pcb-design', why: 'The decisions behind a good layout.' },
   ],
   references: [
     cite('kicad', 'The steps from schematic to board, with checks and copper zones.'),

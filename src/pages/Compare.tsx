@@ -65,7 +65,7 @@ const Confused = ({ pair, onPick }: { pair: string; onPick: (id: string) => void
 )
 
 export function Component() {
-  usePage('Compare', [{ label: 'How things work', to: '/how-things-work' }, { label: 'Compare' }])
+  usePage('Compare devices', [{ label: 'Compare devices' }])
   const [params, setParams] = useSearchParams()
   const known = (id: string | null, other: string) => (id && getDevice(id) ? id : other)
   const a = known(params.get('a'), 'smartwatch'), b = known(params.get('b'), 'smartphone')
@@ -73,7 +73,7 @@ export function Component() {
   const set = (next: Record<string, string>) => setParams((old) => { for (const [k, v] of Object.entries(next)) old.set(k, v); return old }, { replace: true, preventScrollReset: true })
   // A link to one question shows that question first. The order stays while the page is open.
   const [asked] = useState(() => params.has('pair') && !params.has('a'))
-  const title = <div className={s.title}><h1>Side by side</h1><p>Put two things next to each other, and the reasons behind their differences become easier to see.</p></div>
+  const title = <div className={s.title}><h1>Compare devices</h1><p>Put two things next to each other, and the reasons behind their differences become easier to see.</p></div>
   const duel = <Duel a={a} b={b} onPick={(x, y) => set({ a: x, b: y })} title={!asked && title} />, confused = <Confused pair={pair} onPick={(id) => set({ pair: id })} />
   return <div data-tone="machines">{asked ? <><div className={`wrap ${s.low}`}>{title}</div>{confused}{duel}</> : <>{duel}{confused}</>}</div>
 }

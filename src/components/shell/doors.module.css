@@ -1,0 +1,17 @@
+.doors ul { display: flex; flex-wrap: wrap; gap: 1px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 78%, transparent); box-shadow: var(--edge); backdrop-filter: blur(14px); overflow: hidden; }
+.doors li { flex: 1 1 178px; box-shadow: 0 0 0 1px var(--line); }
+/* Six stand in two rows of three. */
+.doors[data-n='6'] li { flex-basis: 30%; }
+.doors a { display: grid; align-content: start; gap: 5px; height: 100%; padding: var(--s4) var(--s4) var(--s5); transition: background var(--d-quick); }
+.doors a:hover { background: var(--hover); }
+.doors a:focus-visible { outline-offset: -3px; }
+.doors strong { display: flex; align-items: center; gap: 7px; font-family: var(--font-display); font-stretch: 112%; font-weight: 620; font-size: 1.06rem; letter-spacing: -0.02em; }
+.doors strong svg { color: var(--text-3); transition: translate var(--d-quick) var(--ease-out), color var(--d-quick); }
+.doors a:hover strong svg { translate: 4px 0; color: var(--violet); }
+.doors span { color: var(--text-2); font-size: var(--t-small); line-height: 1.42; }
+/* From here on they stand below each other: a list to go down with the thumb. */
+@media (max-width: 860px) {
+  .doors li, .doors[data-n='6'] li { flex-basis: 100%; }
+  .doors a { min-height: 62px; padding: var(--s3) var(--s4); gap: 2px; align-content: center; }
+  .doors strong { justify-content: space-between; }
+}

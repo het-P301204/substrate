@@ -40,9 +40,9 @@ export function Index() {
   const found = experiments.filter((e) => (!get('lab') || e.lab === get('lab')) && (!get('level') || e.level === Number(get('level'))) && (!get('state') || state(e.id) === get('state')) && words.every((w) => haystack.get(e.id)!.includes(w)))
   const active = !!(words.length || get('lab') || get('level') || get('state'))
   return (
-    <section id="experiments" className={s.index}>
+    <section className={s.index} aria-label="All experiments">
       <div className="wrap">
-        <div className={s.head}><h2>All experiments</h2><p><span role="status">{active ? `${found.length} of ${experiments.length} experiments` : `${experiments.length} experiments`}</span>{active && <button type="button" className="link" onClick={() => { setText(''); setParams({}, { replace: true, preventScrollReset: true }) }}>Clear filters</button>}</p></div>
+        <div className={s.head}><p><span role="status">{active ? `${found.length} of ${experiments.length} experiments` : `${experiments.length} experiments`}</span>{active && <button type="button" className="link" onClick={() => { setText(''); setParams({}, { replace: true, preventScrollReset: true }) }}>Clear filters</button>}</p></div>
         <div className={s.filters} role="group" aria-label="Filter experiments">
           <label><span>Words</span><input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Such as resistor, packet or sensor" /></label>
           <label><span>Laboratory</span><select value={get('lab')} onChange={(e) => set('lab', e.target.value)}><option value="">All fourteen</option>{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>

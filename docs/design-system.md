@@ -74,15 +74,16 @@ The moving parts come from [React Bits](https://reactbits.dev) (MIT with Commons
 | Grounds | `Atmosphere` in `components/stage`, twenty of them, each lazy, tinted with tokens, with a light version. `groundOf[domain]` |
 | Light under the pointer | `Lit` (SpotlightCard) |
 | Segmented control, switch | `Segmented` (RubberSegment), `Switch` (SquishSwitch) in `components/ui/controls` |
-| Hints at the navigation | WarmTooltip. Menu on the phone: StaggeredMenu |
+| Hints at the navigation | WarmTooltip |
 | On pages | Named in the table “Components” of the redesign report |
 
 Rules: import a heavy one lazily, and decoration with `optional`, so that a page never depends on it. Give colours as token values (`useTokens`), because canvases cannot read variables. Wrap one that draws plain links in `Inside`. Check roles, keyboard and focus before using one as a control, and keep the native control if it is better. One effect per region, and a reason for each. No component that loads something from another server (`GridScan` does, `TextPressure` needs `fontUrl=""`).
 
 ## Navigation
 
-Seven places in a rail of 80 px: Home, Learn, Explore, Devices, Fields, Lab, Library. What lies inside opens in a panel beside it, by pointing, by keyboard (the small button) or by touch. The wide version (256 px) folds the same groups. `nav.ts` is the only list. Below 860 px a bar holds the four places used most, and the staggered menu everything else. The rail's edge has the colour of the layer one is in.
-The header is empty glass: where one is, tools of the page, search (`Ctrl K`), quick actions, note, bookmark.
+Five places in a sidebar with words: Home, Learn, Explore, Labs, My Learning. The place one is in shows its entries, the others open with their arrow, one at a time. Folded, the sidebar keeps signs and words (92 px). Below 860 px a bar holds the same five places, and the front page of each lists what lies inside (`Doors`).
+The header is empty glass: the way from Home, search (`Ctrl K`), note, bookmark, and one button for settings, data and theme.
+Learn is violet, Explore mint, Labs amber, wherever the three stand side by side. Rules, the whole map and the reasons: [Navigation](navigation.md).
 
 ## 3D
 
@@ -135,7 +136,7 @@ In scenarios, a mint square means the stage works without the internet, and a cy
 
 ## My learning
 
-- Pages share one line of five groups. The group one is in stands open with its pages, every other group is one word that leads to its first page. On a phone the line scrolls sideways. The page title is of section size, because these are pages to work on, not to arrive at.
+- Pages that belong together share a line of tabs, and no other page has one. The page title is of section size, because these are pages to work on, not to arrive at.
 - Every page has a form of its own that comes from what it is about: a pile of cards, a month, a staircase of skills, a wall of pictures, a report, a sheet of paper. One thing on it leads and has a surface of its own, the rest is quiet.
 - Numbers stand in a line with their name and a note, without boxes. The note says what the number does not say ("Recorded, not estimated").
 - State has a shape and a word: ring *Not started*, half *In progress*, violet dot *Completed*, amber square *Needs revision*, mint dot *Mastered*.
@@ -185,7 +186,8 @@ Three states that differ in shape and word, not only in colour: a dashed ring fo
 | Computers and systems | ProjectView, Section, TableIndex, in `src/pages/systems/` |
 | Lab | Workbench, BoardEditor, Inspector, Steps, Multimeter, Oscilloscope, TimeChart, CodeEditor, SceneFrame, in `src/labs/` |
 | Text motion | RisingText, ReadingText, CipherText in `components/ui/TextMotion` |
-| Shell | Rail, PhoneBar, PhoneMenu, Header with breadcrumbs, QuickPanel, QuickNote, SearchPanel, all fed by `nav.ts` |
+| Shell | Sidebar, PhoneBar, Header with breadcrumbs, Profile, QuickNote, SearchPanel, Doors, all fed by `nav.ts` |
+| Connections | Connected, with `ties.ts`: what to read, see and try next, at the end of every page |
 | Stage | Stage, Atmosphere, Lit, Rise, SectionHead, Strip, Inside, in `src/components/stage/` |
 | Diagrams | ScrollStory, ScaleZoom, WaveField, FrameJourney, PathLossChart, Canvas2D, Stage3D |
 | Drawings | DeviceArt, DomainArt, Gate, LabArt |

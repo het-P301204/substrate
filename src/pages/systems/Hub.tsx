@@ -25,7 +25,8 @@ export function Component() {
     <div data-tone="logic">
       <Stage ground="cells" a="violet" b="blue" className={s.top}>
         <div className={s.words}>
-          <RisingText>From a switch to a running program</RisingText>
+          <RisingText>Computers and systems</RisingText>
+        <p className={`voice ${s.line}`}>From a switch to a running program</p>
           <p>What happens inside a computer when a program runs: in the gates, in the processor, in memory, in the kernel, and on the way to a device and back.</p>
           <div className={s.buttons}><ButtonLink variant="primary" to="/paths?path=systems-engineer">Follow the learning path</ButtonLink><ButtonLink to="/lab/assembly">Write assembly</ButtonLink><ButtonLink variant="quiet" to="/systems/projects">Build something</ButtonLink></div>
           <div className={s.sum}>

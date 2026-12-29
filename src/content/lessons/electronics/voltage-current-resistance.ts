@@ -131,7 +131,7 @@ export default {
   ] },
   related: [
     { label: 'Simple circuit lab', to: '/lab/circuit', why: 'Change voltage and resistance, and see the current, light and heat respond.' },
-    { label: 'Ohm’s law', to: '/explore/electronics/ohms-law', why: 'The topic that puts this one rule to work.' },
+    { label: 'Ohm’s law', to: '/learn/electronics/ohms-law', why: 'The topic that puts this one rule to work.' },
   ],
   references: [
     cite('resistivity', 'How length, area and material set resistance, and the value for copper.'),

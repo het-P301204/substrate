@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Plus } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Navigate, useParams, useSearchParams } from 'react-router'
-import { devicesUsing, domain, formatHours, formerDomains, getDomain, glossary, labs, lessons, lessonsIn, lessonsOf, paths, stages, stratum, subjectsIn, topicHref, topicsIn, topicsInPath, topicsOf, type Domain, type DomainId, type Relation, type Stage as QuestionNo, type Topic } from '@/content'
+import { useLocation, useSearchParams } from 'react-router'
+import { devicesUsing, domain, formatHours, getDomain, glossary, labs, lessons, lessonsIn, lessonsOf, paths, stages, stratum, subjectsIn, topicHref, topicsIn, topicsInPath, topicsOf, type Domain, type DomainId, type Relation, type Stage as QuestionNo, type Topic } from '@/content'
 import { experimentsIn, rooms } from '@/labs/experiments'
 import { relationsOf } from '@/lib/atlas'
 import { visualizations, visualSubjects } from '@/visualizations'
@@ -74,7 +74,7 @@ function Questions({ d }: { d: Domain }) {
 function Neighbours({ d }: { d: Domain }) {
   const all = relationsOf(d.id)
   const side = (list: Relation[], pick: 'from' | 'to', empty: string) => list.length
-    ? <ul>{list.map((r) => { const other = domain(r[pick]); return <li key={other.id} data-tone={other.stratum}><Go to={`/explore/${other.id}`}><strong>{other.name}</strong><span>{pick === 'from' ? `${r.verb} this` : `This ${r.verb} it`}</span></Go></li> })}</ul>
+    ? <ul>{list.map((r) => { const other = domain(r[pick]); return <li key={other.id} data-tone={other.stratum}><Go to={`/learn/${other.id}`}><strong>{other.name}</strong><span>{pick === 'from' ? `${r.verb} this` : `This ${r.verb} it`}</span></Go></li> })}</ul>
     : <p className="muted">{empty}</p>
   return (
     <div className={s.neighbours}>
@@ -100,7 +100,7 @@ const fields: [DomainId[], Door][] = [
   [['security', 'iot', 'infrastructure'], { to: '/security', kind: 'Field', name: 'Security', about: 'From silicon to a whole company' }],
 ]
 function Page({ d }: { d: Domain }) {
-  usePage(d.name, [{ label: 'Explore', to: '/explore' }, { label: stratum(d.stratum).name, to: `/explore#${d.stratum}` }, { label: d.name }], { href: `/explore/${d.id}`, title: d.name, type: 'domain' }, d.stratum)
+  usePage(d.name, [{ label: d.name }], { href: `/learn/${d.id}`, title: d.name, type: 'domain' }, d.stratum)
   const progress = useStore((state) => state.topics)
   const topics = topicsIn(d.id)
   const lesson = lessons.find((l) => l.domain === d.id)
@@ -113,7 +113,7 @@ function Page({ d }: { d: Domain }) {
     <div data-tone={d.stratum}>
       <Stage ground={groundOf[d.id]} tone={d.stratum} b={d.stratum === 'connection' ? 'violet' : d.stratum === 'matter' ? 'rose' : 'cyan'} size="tall" className={s.top}>
         <div>
-          <Go to={`/explore#${d.stratum}`} className={s.layer}><i aria-hidden />{stratum(d.stratum).name}</Go>
+          <Go to={`/learn#${d.stratum}`} className={s.layer}><i aria-hidden />{stratum(d.stratum).name}</Go>
           <RisingText>{d.name}</RisingText>
           <p className={`voice ${s.question}`}>{d.question}</p>
           <p className={s.about}>{d.intro}</p>
@@ -162,8 +162,7 @@ function Page({ d }: { d: Domain }) {
 }
 
 export function Component() {
-  const id = useParams().id!
+  const id = useLocation().pathname.split('/')[2]
   const d = getDomain(id)
-  if (d) return <Page key={d.id} d={d} />
-  return formerDomains[id] ? <Navigate replace to={`/explore/${formerDomains[id]}`} /> : <NotFound />
+  return d ? <Page key={d.id} d={d} /> : <NotFound />
 }

@@ -7,10 +7,10 @@ import { Entry, Facts, IndexHead, Rail, Shell } from '../engineering/frame'
 import f from '../engineering/frame.module.css'
 
 export function Component() {
-  usePage('Network tools', [{ label: 'Networks and internet', to: '/networks' }, { label: 'Tools' }], { href: '/networks/tools', title: 'Network tools', type: 'engineering' }, 'connection')
+  usePage('Network tools', [{ label: 'Network tools' }], { href: '/networks/tools', title: 'Network tools', type: 'engineering' }, 'connection')
   return (
     <div data-tone="connection">
-      <IndexHead title="Ask the network">
+      <IndexHead title="Network tools" line="Ask the network">
         <p>{networkToolPages.length} tools. Each answers one question, and is often misread in the same way.</p>
         <p>The outputs are invented, with addresses that are kept for examples. Record and scan only on machines that are yours, or where you were asked in writing.</p>
       </IndexHead>

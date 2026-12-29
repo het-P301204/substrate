@@ -31,7 +31,7 @@ function Beginning() {
 }
 
 export function Component() {
-  usePage('Visualizations', [{ label: 'Visualizations' }])
+  usePage('Visualizations', [])
   const [params, setParams] = useSearchParams()
   const [text, setText] = useTyped(params.get('q') ?? '', (q) => setParams((old) => { if (q) old.set('q', q); else old.delete('q'); return old }, { replace: true, preventScrollReset: true }))
   const asked = normalise(params.get('q') ?? '').split(' ').filter(Boolean)
@@ -40,7 +40,7 @@ export function Component() {
     <>
       <header className={s.head}><div className="wrap">
         <div>
-          <RisingText>See how it works</RisingText>
+          <RisingText>Visualizations</RisingText>
           <p>{visualizations.length} drawings and models that move, because a calculation behind them moves. Take the guided tour, then change something and watch what follows.</p>
         </div>
         <div className={s.find}>

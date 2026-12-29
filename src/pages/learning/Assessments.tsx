@@ -41,7 +41,7 @@ function Overview({ r }: { r: Records }) {
 }
 
 export function Component() {
-  usePage('Assessments', [{ label: 'My learning', to: '/learning' }, { label: 'Assessments' }])
+  usePage('Assessments', [])
   const r = useRecords(), [run, setRun] = useState<Run | undefined>(restore), [questions, setQuestions] = useState<BankQuestion[]>()
   // After a reload or a visit to the bench: the questions come back by their ids, and the clock of the question starts again.
   useEffect(() => {

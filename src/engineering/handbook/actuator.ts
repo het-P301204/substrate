@@ -28,7 +28,7 @@ export default [
     choose: 'Torque at the speed you need, since it falls quickly with speed. Then the current for each coil, to match the driver.',
     fails: 'Overloaded, it skips steps and does not know it. Every position after that is wrong. Machines therefore find a switch at the start, or add an encoder.',
     used: '3D printers, scanners, valves, small machine tools.',
-  }, [['Motors and drivers', '/learn/motors-and-drivers'], ['Topic: motors', '/explore/robotics/motors-servos']], [cite('drv8825', 'Current and microstepping of a common driver.')]),
+  }, [['Motors and drivers', '/learn/motors-and-drivers'], ['Topic: motors', '/learn/robotics/motors-servos']], [cite('drv8825', 'Current and microstepping of a common driver.')]),
   entry('brushless-motor', {
     inside: 'Three sets of fixed coils, and a ring of magnets that turns. No brushes, so nothing wears but the bearings.',
     works: 'Electronics switch the three coils in turn, so that the magnetic field always runs a little ahead of the magnets.',
@@ -46,7 +46,7 @@ export default [
     choose: 'Force at the distance you need, voltage, and **duty**: many may be on only for a short time, or they burn.',
     fails: 'Left on for minutes, it burns out if it was made for seconds. Dirt blocks the core. Decide what should happen when the power fails: a door that stays shut can trap people.',
     used: 'Door locks, water valves, pinball machines, car starters.',
-  }, [['Smart lock', '/how-things-work/smart-lock'], ['Topic: actuators', '/explore/embedded/actuators']], []),
+  }, [['Smart lock', '/how-things-work/smart-lock'], ['Topic: actuators', '/learn/embedded/actuators']], []),
   entry('linear-actuator', {
     inside: 'A motor, gears and a long screw with a nut that slides. Often a switch at each end, and sometimes a sensor for the position.',
     works: 'The turning screw pushes the nut along. The screw also holds its place without power, because the nut cannot easily turn it backwards.',
@@ -55,7 +55,7 @@ export default [
     choose: 'Force, length of stroke and speed. A strong one is slow. Check how long it may run before it must rest.',
     fails: 'It crushes whatever is in the way unless the current is watched. A sudden rise of the current means that it has met something.',
     used: 'Height-adjustable desks, hospital beds, windows, sun-tracking panels.',
-  }, [['Motor and H-bridge', v('motor-driver')], ['Topic: actuators', '/explore/embedded/actuators']], []),
+  }, [['Motor and H-bridge', v('motor-driver')], ['Topic: actuators', '/learn/embedded/actuators']], []),
   entry('motor-driver', {
     inside: 'Four transistors in the shape of an H with the motor as the bar, a part that switches them quickly, and protection against too much current and heat.',
     works: 'Closing two opposite corners sends current through the motor one way, the other two corners the other way. Two on the same side brake it.',
@@ -64,6 +64,6 @@ export default [
     choose: 'Continuous current, not the peak on the front page, and at your temperature. Then the voltage range and the logic level. Old bipolar drivers lose around 2 volts. Modern MOSFET drivers lose far less.',
     fails: 'Both transistors on one side at once make a short circuit, called shoot-through. A good driver makes that impossible. When a motor is braked, energy flows back into the supply and raises its voltage.',
     used: 'Robots, printers, car seats, blinds.',
-  }, [['Motor and H-bridge', v('motor-driver')], ['Topic: motor drivers', '/explore/robotics/motor-drivers']], [cite('drv8833', 'Voltage range, current and protections of a small driver.')], {
+  }, [['Motor and H-bridge', v('motor-driver')], ['Topic: motor drivers', '/learn/robotics/motor-drivers']], [cite('drv8833', 'Voltage range, current and protections of a small driver.')], {
     part: 'DRV8833, two H-bridges', source: cite('drv8833', 'All values in this table.'), rows: [['Motor supply', '2.7 to 10.8 V', 'Three AA cells up to a two-cell lithium pack. Two AA cells soon fall below 2.7 V. Not for 12 V.'], ['Resistance of both transistors in the path', '360 mΩ typical', 'At 1 A it loses about 0.36 V, and turns 0.36 W into heat.'], ['Output current', '1.5 A continuous for each bridge, 2 A for short times', 'Only with the chip’s metal pad soldered to a large copper area.']] }),
 ] satisfies HandbookEntry[]

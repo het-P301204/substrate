@@ -3,11 +3,11 @@ import { useStore } from '@/lib/store'
 import { Empty, toast } from '@/components/ui/blocks'
 import { Button, ButtonLink } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
+import { Head } from '@/components/learning/parts'
 import { typeLabel } from './Saved'
-import s from './library.module.css'
+import s from '@/pages/reference/lists.module.css'
 
-export function Component() {
-  usePage('Explored', [{ label: 'Library', to: '/library' }, { label: 'Explored' }])
+function List() {
   const { history, clearHistory } = useStore()
   if (!history.length) return <Empty title="Your trail starts here" action={<ButtonLink variant="primary" to="/how-things-work">Look inside something</ButtonLink>}>Everything you open is listed here, so you can retrace your steps.</Empty>
   return (
@@ -18,4 +18,9 @@ export function Component() {
       <Button variant="quiet" onClick={() => { const before = history; clearHistory(); toast('History cleared', { label: 'Undo', run: () => useStore.setState({ history: before }) }) }}>Clear history</Button>
     </section>
   )
+}
+
+export function Component() {
+  usePage('Recently visited', [])
+  return <><Head title="Recently visited">The last pages you opened, so that you can go back to them.</Head><List /></>
 }

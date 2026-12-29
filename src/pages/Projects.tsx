@@ -45,7 +45,7 @@ const Pick = ({ label, value, options, onValue }: { label: string; value: string
 
 /** All projects of the app in one place. Each opens on the page of its own field. */
 export function Component() {
-  usePage('Projects', [{ label: 'Projects' }], undefined, 'machines')
+  usePage('Projects', [], undefined, 'machines')
   const r = useRecords(), [params, setParams] = useSearchParams(), field = Object.hasOwn(portfolioFields, params.get('field') ?? '') ? params.get('field')! : '', level = Number(params.get('level')) || 0, state = (params.get('state') ?? '') as State, wide = useMedia('(min-width: 1101px)')
   const set = (key: string, value: string) => setParams((p) => { const n = new URLSearchParams(p); if (value) n.set(key, value); else n.delete(key); return n }, { replace: true, preventScrollReset: true })
   const all = useMemo<Item[]>(() => builtIn.map((p) => ({ p, field: fieldOf(p), done: projectDone(p.id, r), begun: projectBegun(p.id, r), ready: p.topics.every((t) => covered(getTopic(t)!, r)) })), [r])
@@ -58,9 +58,9 @@ export function Component() {
   ]
   return (
     <div data-tone="machines">
-      <IndexHead title="Build something, and understand it for good" tools={<Skyline all={all} shown={new Set(list.map((x) => x.p.id))} />}>
+      <IndexHead title="Projects" line="Build something, and understand it for good" tools={<Skyline all={all} shown={new Set(list.map((x) => x.p.id))} />}>
         <p>{builtIn.length} projects from every field, from an LED that lights up to a data centre on paper. Each says what it needs, how long it takes, and how it was checked.</p>
-        <div className={s.buttons}><ButtonLink to="/learning/portfolio">Your own portfolio</ButtonLink><ButtonLink variant="quiet" to="/lab">Practise in the lab first</ButtonLink></div>
+        <div className={s.buttons}><ButtonLink to="/learning/portfolio">My projects</ButtonLink><ButtonLink variant="quiet" to="/lab">Practise in the lab first</ButtonLink></div>
       </IndexHead>
       <div className={`wrap ${s.body}`}>
         <div className={s.filters} role="group" aria-label="Choose projects">

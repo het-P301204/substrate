@@ -1,5 +1,25 @@
 # What changed
 
+## 2.1.0, 29 December 2026
+
+A new order for everything. Nothing you can learn, look at or try was removed. [The whole map, before and after](docs/navigation.md)
+
+**New**
+- Five places: Home, Learn, Explore, Labs, My Learning. A sidebar with words, and the same five on a phone.
+- One page to look things up (Reference), one for all places to work (Workspaces), and pages of their own for experiments, everyday stories and real products.
+- Every lesson, topic, device, drawing and experiment ends with the same three ways on: understand it, see it, try it.
+- The search is grouped by place and says where each result leads.
+
+**Better**
+- Home shows one next step and three doors instead of nine sections.
+- Every page carries the name it has in the menu, and shows the way from Home. On a phone an arrow leads one step back.
+- Settings, your data and the theme stand behind one button at the top.
+
+**Repaired**
+- In Safari, leaving Explore could crash the page.
+
+**Data:** old addresses, bookmarks and notes lead to the right pages. The sidebar opens with words once, and stays folded if you fold it.
+
 ## 2.0.0, 29 December 2026
 
 A new design and structure for every page. Texts, addresses and your records are the same. [Report](docs/reports/redesign/README.md)

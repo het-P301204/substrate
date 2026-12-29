@@ -49,7 +49,7 @@ function OpenInLab({ p, title }: { p: Project; title: string }) {
 const PartName = ({ x }: { x: Project['parts'][number] }) => { const h = x.entry ? getHandbook(x.entry) : undefined; return h ? <Go to={handbookHref(h)}>{x.name}</Go> : <>{x.name}</> }
 
 function Page({ p, summary }: { p: Project; summary: ProjectSummary }) {
-  usePage(summary.title, [{ label: 'Hardware engineering', to: '/engineering' }, { label: 'Projects', to: '/engineering/projects' }, { label: summary.title }], { href: projectHref(summary), title: summary.title, type: 'project' }, 'matter')
+  usePage(summary.title, [{ label: 'Hardware projects', to: '/engineering/projects' }, { label: summary.title }], { href: projectHref(summary), title: summary.title, type: 'project' }, 'matter')
   const experiment = summary.experiment ? getExperiment(summary.experiment) : undefined, next = projects[(projects.indexOf(summary) + 1) % projects.length]
   const forms = useMemo(() => shortFormsIn(JSON.stringify(p, (k, v) => (['code', 'bench', 'url', 'id'].includes(k) ? undefined : v))).filter((f) => abbreviations[f]), [p])
   const sheets = p.parts.flatMap((x) => (x.source ? [x.source] : [])).filter((x, i, all) => all.findIndex((y) => y.url === x.url) === i)

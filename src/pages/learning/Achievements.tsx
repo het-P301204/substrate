@@ -40,11 +40,11 @@ function Timeline({ all, started }: { all: LearningEvent[]; started: number }) {
 }
 
 export function Component() {
-  usePage('Achievements', [{ label: 'My learning', to: '/learning' }, { label: 'Achievements' }])
+  usePage('Achievements', [])
   const r = useRecords(), marks = useMemo(() => achievements(r), [r]), all = useMemo(() => [...events(r), ...marks.flatMap((a): LearningEvent[] => (a.at ? [{ at: a.at, kind: 'achievement', ref: a.id, title: a.name, href: '/learning/achievements', detail: a.about }] : []))].sort((a, b) => b.at - a.at), [r, marks]), reached = marks.filter((a) => a.at).sort((a, b) => b.at! - a.at!), open = marks.filter((a) => !a.at).sort((a, b) => b.now / b.goal - a.now / a.goal)
   return (
     <>
-      <Head title="Achievements and timeline">A few marks along the way, for looking back. None of them asks for a daily visit, and none can be lost by taking a break.</Head>
+      <Head title="Achievements">A few marks along the way, for looking back. None of them asks for a daily visit, and none can be lost by taking a break.</Head>
       <div className={s.columns} data-empty={!all.length}>
         <div className={s.timeline}><h2>Your timeline</h2><Timeline all={all} started={r.profile.started} /></div>
         <aside tabIndex={0} aria-label="Marks">

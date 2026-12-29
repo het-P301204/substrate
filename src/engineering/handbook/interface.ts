@@ -10,7 +10,7 @@ export default [
     weak: 'More than two devices share the wires, or the speed must be high and exact.',
     fails: 'Crossed or uncrossed wires. Different speeds give nonsense letters. Together, both clocks may differ by only a few percent. A 5 volt output harms a 3.3 volt input. No common ground.',
     security: 'A console on test points is an open door to the device. Switch it off in products, or ask for a password that is different for each device.',
-  }, [['UART, SPI and I²C', v('serial-buses')], ['UART, SPI or I2C?', '/learn/uart-i2c-spi'], ['Topic: UART', '/explore/embedded/uart']], [cite('atmega328', 'Frame format and how the speed is derived from the clock.')]),
+  }, [['UART, SPI and I²C', v('serial-buses')], ['UART, SPI or I2C?', '/learn/uart-i2c-spi'], ['Topic: UART', '/learn/embedded/uart']], [cite('atmega328', 'Frame format and how the speed is derived from the clock.')]),
   entry('i2c-interface', {
     wires: 'SDA for data, SCL for the clock, and ground. Both lines need a [[pull-up]], because every chip can only pull them down.',
     works: 'The controller sends a start, then a 7-bit address and a bit for read or write. The chip with that address answers by pulling the line low. Then bytes follow, each confirmed. A stop ends it.',
@@ -19,7 +19,7 @@ export default [
     weak: 'You need speed, long cables or a lot of data.',
     fails: 'No pull-ups, or too many in parallel. Two chips with the same address. A chip that was reset in the middle of a byte holds the line down: nine clock pulses set it free.',
     security: 'Everyone on the bus hears everything, and nobody proves who they are. Do not send keys over it in the clear.',
-  }, [['UART, SPI and I²C', v('serial-buses')], ['Several chips on two wires', '/engineering/projects/oled-dashboard'], ['Topic: I2C', '/explore/embedded/i2c']], [cite('i2cSpec', 'Speeds, addresses, capacitance and the start and stop conditions.'), cite('i2cPullups', 'How to calculate the pull-up resistors.')]),
+  }, [['UART, SPI and I²C', v('serial-buses')], ['Several chips on two wires', '/engineering/projects/oled-dashboard'], ['Topic: I2C', '/learn/embedded/i2c']], [cite('i2cSpec', 'Speeds, addresses, capacitance and the start and stop conditions.'), cite('i2cPullups', 'How to calculate the pull-up resistors.')]),
   entry('spi-interface', {
     wires: 'SCLK for the clock, MOSI and MISO for data in each direction, and one chip select for every chip. Newer documents write SDO and SDI, or COPI and CIPO.',
     works: 'Pull the chip select low, and the chip listens. With every clock pulse one bit goes out and one comes in, at the same time. There is no address and no confirmation.',
@@ -28,7 +28,7 @@ export default [
     weak: 'Many chips and few pins, or cables.',
     fails: 'The wrong one of the four clock modes, so that every byte is shifted by one bit. Two chips selected at once. Too fast for long wires.',
     security: 'Firmware often lies in an SPI flash chip beside the processor, and can be read there by anyone who holds the board. Encrypt it and check its signature.',
-  }, [['UART, SPI and I²C', v('serial-buses')], ['UART, SPI or I2C?', '/learn/uart-i2c-spi'], ['Topic: SPI', '/explore/embedded/spi']], [cite('atmega328', 'Clock modes and how both sides exchange a byte.')]),
+  }, [['UART, SPI and I²C', v('serial-buses')], ['UART, SPI or I2C?', '/learn/uart-i2c-spi'], ['Topic: SPI', '/learn/embedded/spi']], [cite('atmega328', 'Clock modes and how both sides exchange a byte.')]),
   entry('can-interface', {
     wires: 'CANH and CANL, twisted around each other, with a 120 ohm resistor at each end of the line.',
     works: 'A transceiver sends each bit as a difference between the two wires. A 0 pulls them apart and wins over a 1. If two start together, the one with the lower identifier carries on, and the other waits. Nothing is lost.',
@@ -46,7 +46,7 @@ export default [
     weak: 'Two small chips on one board, or anything without a host.',
     fails: 'Wrong pull-up or descriptors, so that nothing is recognised. A charge-only cable. USB-C without its two 5.1 kilohm resistors gets no power from many chargers.',
     security: 'A stick can say that it is a keyboard, and type. Hosts should ask before they trust. Your own device should accept firmware only if it is signed.',
-  }, [['Topic: USB and others', '/explore/embedded/other-interfaces'], ['USB analyser', '/engineering/handbook/usb-analyser']], [cite('usb2', 'The specification of low, full and high speed.'), cite('usbC', 'Connector, cable and configuration wires.'), cite('usbNutshell', 'A readable introduction.')]),
+  }, [['Topic: USB and others', '/learn/embedded/other-interfaces'], ['USB analyser', '/engineering/handbook/usb-analyser']], [cite('usb2', 'The specification of low, full and high speed.'), cite('usbC', 'Connector, cable and configuration wires.'), cite('usbNutshell', 'A readable introduction.')]),
   entry('i2s-interface', {
     wires: 'A bit clock, a word select line that says left or right, and one data line for each direction.',
     works: 'The samples follow each other bit by bit, highest bit first, without a break. Left while word select is low, right while it is high.',
@@ -55,7 +55,7 @@ export default [
     weak: 'Settings and commands: those usually go to the same chip over I²C.',
     fails: 'The format differs by one bit between chips, and everything sounds like noise. Clicks appear when the buffer runs empty, which is a job for [[dma|DMA]].',
     security: 'A microphone line can be listened to on the board. A good mute switch cuts its power, and is not only a request to the software.',
-  }, [['Smart speaker', '/how-things-work/smart-speaker'], ['Topic: USB and others', '/explore/embedded/other-interfaces']], [cite('esp32', 'A microcontroller with two units of this kind.')]),
+  }, [['Smart speaker', '/how-things-work/smart-speaker'], ['Topic: USB and others', '/learn/embedded/other-interfaces']], [cite('esp32', 'A microcontroller with two units of this kind.')]),
   entry('jtag-interface', {
     wires: 'TCK for the clock, TMS to steer, TDI and TDO for data, sometimes a reset. Several chips can sit in one chain.',
     works: 'TMS moves a small state machine in every chip. Through it you reach a chain of cells around all pins, or the debug unit inside.',
@@ -64,7 +64,7 @@ export default [
     weak: 'You are short of pins on a small Arm chip. SWD does the same with two.',
     fails: 'A missing pull-up on TMS. A chain in the wrong order. Pins that the program uses for something else.',
     security: 'It gives full control. Products disable it, or demand a key. A connector that was merely left out is no protection.',
-  }, [['Close the workshop door', lab('hardware-security', 'debug-ports')], ['Topic: JTAG and SWD', '/explore/security/jtag-swd']], [cite('jtagStandard', 'The standard itself.'), cite('jtagIntro', 'The signals and the test of solder joints.')]),
+  }, [['Close the workshop door', lab('hardware-security', 'debug-ports')], ['Topic: JTAG and SWD', '/learn/security/jtag-swd']], [cite('jtagStandard', 'The standard itself.'), cite('jtagIntro', 'The signals and the test of solder joints.')]),
   entry('swd-interface', {
     wires: 'SWDIO for data both ways and SWCLK for the clock, with ground and a reference voltage. Often a third signal, SWO, sends messages out.',
     works: 'The probe sends a request, the chip acknowledges, then data follows. Through it the probe can read and write any address, set breakpoints and load the flash.',
@@ -73,7 +73,7 @@ export default [
     weak: 'You must test the wiring between several chips. That is what JTAG was made for.',
     fails: 'The program turns the two pins into ordinary outputs. Then connect while the chip is held in reset. A sleeping chip may not answer.',
     security: 'Lock it before you ship, with the protection level that suits you. Check what the lock really prevents, and whether it can be undone.',
-  }, [['Debugging hardware', '/learn/debugging-hardware'], ['Topic: JTAG and SWD', '/explore/security/jtag-swd']], [cite('stm32f411', 'A chip with both ports.'), cite('openOcd', 'Software that uses them.')]),
+  }, [['Debugging hardware', '/learn/debugging-hardware'], ['Topic: JTAG and SWD', '/learn/security/jtag-swd']], [cite('stm32f411', 'A chip with both ports.'), cite('openOcd', 'Software that uses them.')]),
   entry('ethernet-interface', {
     wires: 'Two or four twisted pairs in a cable with an RJ45 plug. Small transformers at each end separate the two devices electrically.',
     works: 'A PHY chip turns bits into signals for the cable. A MAC unit in the processor builds frames with addresses and a checksum. A switch passes each frame to the right cable.',
@@ -82,7 +82,7 @@ export default [
     weak: 'It runs on a battery, or moves.',
     fails: 'The clock of the PHY is wrong. The pairs are swapped. The transformers are missing.',
     security: 'Anyone who reaches a socket is in the network. Use VLANs and authentication, and encrypt what matters.',
-  }, [['A switch and three computers', v('local-network')], ['Topic: Ethernet', '/explore/networking/ethernet']], [cite('ieee8023', 'The working group that defines it.'), cite('poe', 'Power over the same cable.')]),
+  }, [['A switch and three computers', v('local-network')], ['Topic: Ethernet', '/learn/networking/ethernet']], [cite('ieee8023', 'The working group that defines it.'), cite('poe', 'Power over the same cable.')]),
   entry('pcie-interface', {
     wires: 'Lanes. Each has one pair to send and one pair to receive. A connection uses 1, 2, 4, 8 or 16 of them.',
     works: 'At the start both ends agree on speed and number of lanes. Then packets travel in both directions at once. Lost ones are sent again.',
@@ -91,5 +91,5 @@ export default [
     weak: 'Your chip is a microcontroller. It needs a processor and a board with controlled [[impedance]].',
     fails: 'Badly routed pairs reduce the speed or the number of lanes without any message. The system works, only slower.',
     security: 'A card can read the main memory by itself. An IOMMU limits it to what it may see.',
-  }, [['Motherboard explorer', v('motherboard-explorer')], ['Signals and noise on boards', '/learn/signals-and-noise-on-boards'], ['Topic: buses', '/explore/computer-architecture/bus-architecture']], [cite('pciSig', 'Generations and speeds.')]),
+  }, [['Motherboard explorer', v('motherboard-explorer')], ['Signals and noise on boards', '/learn/signals-and-noise-on-boards'], ['Topic: buses', '/learn/computer-architecture/bus-architecture']], [cite('pciSig', 'Generations and speeds.')]),
 ] satisfies HandbookEntry[]

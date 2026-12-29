@@ -92,7 +92,7 @@ function Away({ g, note, onEdit }: { g: Goal; note: string; onEdit: () => void }
 }
 
 export function Component() {
-  usePage('Goals', [{ label: 'My learning', to: '/learning' }, { label: 'Goals' }])
+  usePage('Goals', [])
   const r = useRecords(), put = useLearning((x) => x.put), [form, setForm] = useState<{ goal: Goal; isNew: boolean }>()
   const all = r.goals as Goal[], active = all.filter((g) => g.status === 'active'), paused = all.filter((g) => g.status === 'paused'), archived = all.filter((g) => g.status === 'archived')
   const again = active.filter((g) => g.span !== 'long').sort((a, b) => order[a.span] - order[b.span] || a.created - b.created), far = active.filter((g) => g.span === 'long').sort((a, b) => (a.until ?? '9999').localeCompare(b.until ?? '9999') || a.created - b.created)

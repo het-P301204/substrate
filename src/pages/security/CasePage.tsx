@@ -48,7 +48,7 @@ function Page({ k, about }: { k: SecurityCase; about: SecurityCaseSummary }) {
   const threats = [...k.threats].sort((a, b) => b.likely * b.harm - a.likely * a.harm)
   return (
     <article data-tone="connection">
-      <Plate title={about.question} beside={device ? <DeviceArt device={device} xray="on" className={s.thing} /> : <DomainArt id="infrastructure" className={s.thing} />}>
+      <Plate title={about.title} line={about.question} beside={device ? <DeviceArt device={device} xray="on" className={s.thing} /> : <DomainArt id="infrastructure" className={s.thing} />}>
         <p className={s.about}>{about.title}. {about.summary}</p>
         <Segmented label="Explanation level" value={mode} onChange={setMode} options={[{ value: 'simple', label: 'Simple' }, { value: 'technical', label: 'Technical' }]} />
       </Plate>

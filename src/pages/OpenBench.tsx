@@ -10,7 +10,7 @@ import s from './experiment.module.css'
 
 function Page({ room }: { room: LabRoom }) {
   const d = domain(room.domain), [params, setParams] = useSearchParams(), title = `${room.name}, open bench`
-  usePage(title, [{ label: 'Engineering Lab', to: '/lab' }, { label: room.name, to: `/lab/${room.id}` }, { label: 'Open bench' }], { href: `/lab/${room.id}/bench`, title, type: 'lab' }, d.stratum)
+  usePage(title, [{ label: room.name, to: `/lab/${room.id}` }, { label: 'Open bench' }], { href: `/lab/${room.id}/bench`, title, type: 'lab' }, d.stratum)
   return (
     <div data-tone={d.stratum}>
       <section className={s.area} aria-label="Workspace">

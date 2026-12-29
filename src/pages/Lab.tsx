@@ -21,20 +21,20 @@ const benches: Record<LabId, ReturnType<typeof lazy>> = {
 
 function Page({ lab }: { lab: Lab }) {
   const d = domain(lab.domain)
-  usePage(lab.name, [{ label: 'Engineering Lab', to: '/lab' }, { label: lab.name }], { href: `/lab/${lab.id}`, title: lab.name, type: 'lab' }, d.stratum)
+  usePage(lab.name, [{ label: lab.name }], { href: `/lab/${lab.id}`, title: lab.name, type: 'lab' }, d.stratum)
   const Bench = benches[lab.id]
   const next = labs[(labs.indexOf(lab) + 1) % labs.length]
   return (
     <div data-tone={d.stratum}>
       <section className={s.area} aria-label="Workspace">
-        <header className={s.head}><RisingText>{lab.question}</RisingText><p>{lab.summary}</p><h2 className="sr-only">The bench</h2></header>
+        <header className={s.head}><RisingText>{lab.name}</RisingText><p className="voice">{lab.question}</p><p>{lab.summary}</p><h2 className="sr-only">The bench</h2></header>
         <Suspense fallback={<Waiting />}><Bench /></Suspense>
       </section>
       <section className={`wrap ${s.after}`}>
         <h2>Things to try</h2>
         <ol>{lab.tryThis.map((t) => <li key={t}>{t}</li>)}</ol>
         <nav aria-label="Go on">
-          <Go to={`/explore/${d.id}`}><span>The ideas behind this</span><strong>{d.name}</strong></Go>
+          <Go to={`/learn/${d.id}`}><span>The ideas behind this</span><strong>{d.name}</strong></Go>
           <Go to={`/lab/${next.id}`} data-tone={domain(next.domain).stratum}><span>Next instrument</span><strong>{next.name}</strong></Go>
         </nav>
       </section>

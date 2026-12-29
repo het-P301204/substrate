@@ -14,7 +14,7 @@ export function Component() {
   const { notes, history, bookmarks } = useStore(), [params, setParams] = useSearchParams(), [view, setView] = useState<View>(), wide = useMedia('(min-width: 1240px)')
   const id = params.get('note'), wish = params.get('new'), about = params.get('about') ?? '', stored = notes.find((n) => n.id === id), kind: NoteKind = isKind(wish) ? wish : 'quick'
   const page: Item | undefined = useMemo(() => (about ? (pageAt(about) ?? [...notes.flatMap(linksOf), ...history, ...bookmarks].find((x) => x.href === about)) : undefined), [about, notes, history, bookmarks])
-  usePage(stored ? titleOf(stored) : 'Notes', [{ label: 'My learning', to: '/learning' }, stored || wish !== null ? { label: 'Notes', to: '/learning/notes' } : { label: 'Notes' }, ...(stored ? [{ label: titleOf(stored) }] : wish !== null ? [{ label: 'New note' }] : [])])
+  usePage(stored ? titleOf(stored) : 'Notes', stored ? [{ label: titleOf(stored) }] : wish !== null ? [{ label: 'New note' }] : [])
   const change = (set: Record<string, string | undefined>, replace = true) => setParams((p) => { const n = new URLSearchParams(p); for (const [k, v] of Object.entries(set)) if (v) n.set(k, v); else n.delete(k); return n }, { replace, preventScrollReset: replace })
   // A link such as ?new=formula gets its id here. Once the note is kept, the wish is fulfilled and leaves the address.
   useEffect(() => { if (wish !== null && !id) change({ note: crypto.randomUUID() }); else if (wish !== null && stored) change({ new: undefined }) }, [wish, id, !!stored])

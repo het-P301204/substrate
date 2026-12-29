@@ -158,7 +158,7 @@ describe('search and filters', () => {
   })
   it('finds every topic by its own name, and never marks a planned lesson as readable', () => {
     for (const t of topics) expect(search(t.name).slice(0, 5).map((e) => e.id), t.name).toContain(`topic-${t.id}`)
-    for (const e of searchIndex) if (e.id.startsWith('plan-')) { expect(e.kind).toBe('Planned lesson'); expect(e.href).not.toMatch(/^\/learn/) }
+    for (const e of searchIndex) if (e.id.startsWith('plan-')) { expect(e.kind).toBe('Planned lesson'); expect(e.href).toMatch(/^\/learn\/[a-z-]+\/[a-z0-9-]+#/) }
   })
   it('filters by domain, level, time, prerequisites, status and text together', () => {
     expect(filterTopics({}, {})).toHaveLength(topics.length)
@@ -200,7 +200,7 @@ describe('the rest of the app', () => {
       notes: [{ id: 'n', body: 'keep me', updated: 1, about: { href: '/explore/ai-systems', title: 'AI-enabled physical systems', type: 'domain' } }],
     })
     expect(now.topics).toEqual({ 'voltage-current-resistance': 'done', 'wifi-communication': 'started' })
-    expect(now.bookmarks).toEqual([{ href: '/explore/electronics', title: 'Foundations of electronics', type: 'domain' }, { href: '/lab/logic', title: 'Logic gates', type: 'lab' }])
-    expect(now.notes[0]).toMatchObject({ body: 'keep me', about: { href: '/explore/emerging' } })
+    expect(now.bookmarks).toEqual([{ href: '/learn/electronics', title: 'Foundations of electronics', type: 'domain' }, { href: '/lab/logic', title: 'Logic gates', type: 'lab' }])
+    expect(now.notes[0]).toMatchObject({ body: 'keep me', about: { href: '/learn/emerging' } })
   })
 })

@@ -8,12 +8,13 @@ import { useLearning } from '@/learning/store'
 import { toast } from '@/components/ui/blocks'
 import { Segmented } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
-import s from './library.module.css'
+import { IndexHead } from '@/pages/engineering/frame'
+import s from './lists.module.css'
 
 const sorted = [...glossary].sort((a, b) => a.name.localeCompare(b.name))
 
 export function Component() {
-  usePage('Glossary', [{ label: 'Library', to: '/library' }, { label: 'Glossary' }])
+  usePage('Glossary', [{ label: 'Glossary' }])
   const [params] = useSearchParams()
   const target = params.get('term')
   const visit = useStore((state) => state.visit)
@@ -23,7 +24,7 @@ export function Component() {
     const term = glossary.find((t) => t.id === target)
     if (!term) return
     setKind('all'); setQuery('')
-    visit({ href: `/library/glossary?term=${term.id}`, title: term.name, type: 'term' })
+    visit({ href: `/reference/glossary?term=${term.id}`, title: term.name, type: 'term' })
     // Wait for the unfiltered list, and for the router to finish restoring scroll.
     const id = setTimeout(() => document.getElementById(`term-${term.id}`)?.scrollIntoView({ block: 'center' }), 60)
     return () => clearTimeout(id)
@@ -33,7 +34,9 @@ export function Component() {
     return Object.entries(Object.groupBy(shown, (t) => t.name[0].toUpperCase()))
   }, [kind, query])
   return (
-    <>
+    <div data-tone="logic">
+      <IndexHead title="Glossary"><p>{glossary.length} words, each explained once in plain language, with the lesson that uses it.</p></IndexHead>
+      <div className="wrap">
       <div className={s.filters}>
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter words" aria-label="Filter words" />
         <Segmented label="Kind" value={kind} onChange={setKind} options={[{ value: 'all', label: 'All' }, ...(Object.keys(kindLabel) as TermKind[]).map((k) => ({ value: k, label: `${kindLabel[k]}s` }))]} />
@@ -48,6 +51,7 @@ export function Component() {
       ))}</div>
       </div>
       {!groups.length && <p className={s.nothing}>No word matches “{query}”.</p>}
-    </>
+      </div>
+    </div>
   )
 }

@@ -5,15 +5,15 @@ import { readyNext } from '@/lib/topics'
 import { TopicList } from '@/components/curriculum/TopicRow'
 import { Empty } from '@/components/ui/blocks'
 import { ButtonLink } from '@/components/ui/controls'
-import s from './library.module.css'
+import { Head } from '@/components/learning/parts'
+import s from '@/pages/reference/lists.module.css'
 
-export function Component() {
-  usePage('Topics', [{ label: 'Library', to: '/library' }, { label: 'Topics' }])
+function List() {
   const progress = useStore((state) => state.topics)
   const having = (status: TopicStatus) => Object.keys(progress).filter((id) => progress[id] === status).flatMap((id) => getTopic(id) ?? [])
   const group = (title: string, topics: Topic[]) => topics.length > 0 && <section><h2>{title}</h2><TopicList topics={topics} showDomain /></section>
   if (!Object.keys(progress).length)
-    return <Empty title="No topics marked yet" action={<ButtonLink variant="primary" to="/explore?needs=none#topics">See where you can start</ButtonLink>}>Mark a topic as started or understood on its page, and it will be listed here with what it makes possible next.</Empty>
+    return <Empty title="No topics marked yet" action={<ButtonLink variant="primary" to="/learn/lessons?needs=none">See where you can start</ButtonLink>}>Mark a topic as started or understood on its page, and it will be listed here with what it makes possible next.</Empty>
   return (
     <div className={s.topics}>
       {group('Started', having('started'))}
@@ -21,4 +21,9 @@ export function Component() {
       {group('Understood', having('done'))}
     </div>
   )
+}
+
+export function Component() {
+  usePage('Topics', [])
+  return <><Head title="Topics">What you started and what you understood, as you said it yourself, and what that makes possible next.</Head><List /></>
 }

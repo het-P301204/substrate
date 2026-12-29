@@ -58,7 +58,7 @@ export default [
     choose: 'Take the voltage you want to hold or must not pass. Calculate the resistor so that enough current remains at the lowest input. Then calculate the heat at the highest input with no load. For static and surges use a TVS diode, not a Zener.',
     used: 'Voltage limits at inputs, gate protection of MOSFETs, simple references.',
     fails: 'Without a resistor it carries whatever the supply gives, and dies. As a regulator it wastes current all the time, which is why regulators have replaced it for supplies.',
-  }, [['Protecting a circuit', '/learn/protecting-a-circuit'], ['Topic: circuit protection', '/explore/electronics/circuit-protection']], [cite('zener', 'Zener voltages, test currents and limits of the 1N47xx series.')], {
+  }, [['Protecting a circuit', '/learn/protecting-a-circuit'], ['Topic: circuit protection', '/learn/electronics/circuit-protection']], [cite('zener', 'Zener voltages, test currents and limits of the 1N47xx series.')], {
     part: '1N4733A, 5.1 V', source: cite('zener', 'All values in this table.'), rows: [['Zener voltage at 49 mA', '5.1 V', 'The voltage holds only near its test current. At 1 mA it is lower.'], ['Highest steady current', '178 mA', 'Follows from the power limit. The resistor in front has to keep it well below that.'], ['Dynamic resistance', '7 Ω', 'Another 10 mA move the voltage by about 0.07 V.']] }),
   entry('bjt', {
     inside: 'Three layers of doped silicon: emitter, base and collector. In an NPN type the middle one is p-type and extremely thin.',
@@ -127,7 +127,7 @@ export default [
     choose: 'Check that the ESR suits the amplifier of your chip. Take the load capacitance from the crystal’s datasheet and calculate, rather than copying 22 pF from elsewhere. For time of day use 32.768 kHz, which halves exactly to one second.',
     used: 'Clocks, radios, USB, Ethernet. UART often manages without one.',
     fails: 'Wrong capacitors move the frequency or stop it from starting. A finger or a probe on the pin can stop it too. A fall can crack it.',
-  }, [['Clocks in a circuit', v('clocked-circuits')], ['Topic: crystals', '/explore/electronics/oscillators']], [cite('crystal', 'Load capacitance, stray capacitance and starting.'), cite('stOscillator', 'How to check that a crystal suits a chip.')]),
+  }, [['Clocks in a circuit', v('clocked-circuits')], ['Topic: crystals', '/learn/electronics/oscillators']], [cite('crystal', 'Load capacitance, stray capacitance and starting.'), cite('stOscillator', 'How to check that a crystal suits a chip.')]),
   entry('voltage-regulator', {
     inside: 'A reference voltage, an amplifier that compares, and a transistor that obeys. A switching regulator adds an oscillator and works with a coil outside.',
     works: 'It measures its own output and corrects it all the time. A linear one turns the surplus into heat. A switching one passes energy on in small portions and wastes little.',

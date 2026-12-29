@@ -18,7 +18,7 @@ export const loader = ({ params }: LoaderFunctionArgs) => loadHandbookEntry(para
 /** One part on one page: questions with their answers in the middle, its numbers below, and the rest of its drawer beside it. */
 function Page({ x, summary }: { x: HandbookEntry; summary: HandbookSummary }) {
   const kind = kinds[summary.kind], t = topic(summary.topic), same = handbook.filter((h) => h.kind === summary.kind), next = same[(same.indexOf(summary) + 1) % same.length], lesson = lessonsIn(t.id)[0]
-  usePage(summary.name, [{ label: 'Hardware engineering', to: '/engineering' }, { label: 'Handbook', to: '/engineering/handbook' }, { label: summary.name }], { href: handbookHref(summary), title: summary.name, type: 'handbook' }, 'matter')
+  usePage(summary.name, [{ label: 'Handbook', to: '/engineering/handbook' }, { label: summary.name }], { href: handbookHref(summary), title: summary.name, type: 'handbook' }, 'matter')
   const forms = useMemo(() => shortFormsIn(JSON.stringify([x.answers, x.datasheet?.rows])).filter((f) => abbreviations[f]), [x])
   const links = [...x.see, { label: lesson?.title ?? t.name, to: lesson ? `/learn/${lesson.id}` : topicHref(t) }].filter((l, i, all) => all.findIndex((y) => y.to === l.to) === i)
   const build = projects.filter((p) => p.topics.includes(summary.topic)).slice(0, 2).filter((p) => !links.some((l) => l.to === projectHref(p)))

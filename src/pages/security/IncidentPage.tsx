@@ -21,7 +21,7 @@ const notes = (i: Incident) => [`# ${i.title}`, `Alarm: ${i.alert} (${i.severity
 
 /** The evidence on the left, and what one makes of it on the right. */
 function Page({ i }: { i: Incident }) {
-  usePage(i.title, [{ label: 'Security', to: '/security' }, { label: 'Watch room', to: '/security/soc' }, { label: i.title }], { href: incidentHref(i), title: i.title, type: 'engineering' }, 'connection')
+  usePage(i.title, [{ label: 'Watch room', to: '/security/soc' }, { label: i.title }], { href: incidentHref(i), title: i.title, type: 'engineering' }, 'connection')
   const chosen = useSecurity((z) => z.watch[i.id]) ?? [], decide = useSecurity((z) => z.decide)
   const [marks, setMarks] = useState<string[]>([]), [shown, setShown] = useState(chosen.length > 0), [source, setSource] = useState('all')
   const sources = [...new Set(i.events.map((e) => e.source))], next = incidents[(incidents.findIndex((y) => y.id === i.id) + 1) % incidents.length]

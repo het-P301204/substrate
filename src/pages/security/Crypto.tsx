@@ -106,10 +106,10 @@ function Chance() {
 const benches = [['hash', 'A fingerprint'], ['box', 'A locked box'], ['stamp', 'A stamp'], ['sign', 'A signature'], ['agree', 'A shared secret'], ['chance', 'Random numbers']].map(([id, name]) => ({ id, name }))
 
 export function Component() {
-  usePage('Cryptography workshop', [{ label: 'Security', to: '/security' }, { label: 'Cryptography' }], { href: '/security/crypto', title: 'Cryptography workshop', type: 'engineering' }, 'connection')
+  usePage('Cryptography workshop', [{ label: 'Cryptography workshop' }], { href: '/security/crypto', title: 'Cryptography workshop', type: 'engineering' }, 'connection')
   return (
     <div data-tone="connection">
-      <IndexHead title="Real locks, on your own bench" tools={<><ButtonLink to="/visualizations/cipher-modes">See what a mode does</ButtonLink><ButtonLink variant="quiet" to="/lab/defence/encrypt-or-hash">Which tool for which job?</ButtonLink></>}>
+      <IndexHead title="Cryptography workshop" line="Real locks, on your own bench" tools={<><ButtonLink to="/visualizations/cipher-modes">See what a mode does</ButtonLink><ButtonLink variant="quiet" to="/lab/defence/encrypt-or-hash">Which tool for which job?</ButtonLink></>}>
         <p>Everything on this page is calculated by the cryptography that is built into your browser. Nothing is sent, nothing is kept, and all keys are gone when you leave.</p>
         <p>It shows how the pieces behave. For a program of your own, use a library that puts them together for you. Most mistakes happen between the pieces.</p>
       </IndexHead>

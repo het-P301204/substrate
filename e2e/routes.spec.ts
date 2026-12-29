@@ -1,8 +1,8 @@
 import { test as plain } from '@playwright/test'
 import { expect, test, wide, writeNote } from './help'
 
-const pages = ['/', '/explore', '/explore/wireless', '/paths', '/projects', '/about', '/lab', '/lab/memory-scheduling', '/visualizations', '/engineering', '/engineering/handbook', '/systems', '/systems/tables', '/networks', '/networks/calculator', '/security', '/security/soc', '/how-things-work', '/how-things-work/compare', '/atlas', '/search', '/library/saved', '/library/glossary', '/library/history',
-  '/learning', '/learning/paths', '/learning/map', '/learning/tutor', '/learning/revision', '/learning/assessments', '/learning/notes', '/learning/goals', '/learning/calendar', '/learning/skills', '/learning/portfolio', '/learning/analytics', '/learning/achievements', '/learning/preferences', '/learning/data']
+const pages = ['/', '/learn', '/learn/lessons', '/fields', '/reference', '/reference/diagrams', '/explore', '/how-things-work/scenarios', '/how-things-work/case-studies', '/lab/experiments', '/lab/workspaces', '/learning/topics', '/learn/wireless', '/paths', '/projects', '/about', '/lab', '/lab/memory-scheduling', '/visualizations', '/engineering', '/engineering/handbook', '/systems', '/systems/tables', '/networks', '/networks/calculator', '/security', '/security/soc', '/how-things-work', '/how-things-work/compare', '/atlas', '/search', '/learning/saved', '/reference/glossary', '/learning/history',
+  '/learning', '/learning/paths', '/learning/map', '/learn/tutor', '/learning/revision', '/learning/assessments', '/learning/notes', '/learning/goals', '/learning/calendar', '/learning/skills', '/learning/portfolio', '/learning/analytics', '/learning/achievements', '/settings', '/settings/data']
 
 test('every main page opens for a new learner, with a heading, a title of its own, and no sideways scrolling', async ({ page }) => {
   test.setTimeout(90_000)
@@ -15,11 +15,11 @@ test('every main page opens for a new learner, with a heading, a title of its ow
 })
 
 test('older and short addresses still lead somewhere', async ({ page }) => {
-  for (const [from, to] of [['/settings', '/learning/preferences'], ['/library', '/library/saved'], ['/library/notes', '/learning/notes']]) { await page.goto(from); await expect(page).toHaveURL(new RegExp(`${to}$`)) }
+  for (const [from, to] of [['/library', '/learning/saved'], ['/library/notes', '/learning/notes'], ['/library/glossary?term=adc', '/reference/glossary?term=adc'], ['/explore/networking/dns', '/learn/networking/dns'], ['/explore/electronics', '/learn/electronics'], ['/explore#fields', '/fields'], ['/how-things-work#scenarios', '/how-things-work/scenarios'], ['/learning/preferences', '/settings'], ['/learning/data', '/settings/data'], ['/learning/tutor', '/learn/tutor']]) { await page.goto(from); await expect(page, from).toHaveURL(to); await expect(page.locator('main h1'), from).not.toHaveText(/nothing/i) }
 })
 
 test('an address that does not exist says so and helps on', async ({ page }) => {
-  for (const path of ['/nothing', '/learn/nothing', '/lab/nothing', '/lab/networking/nothing', '/how-things-work/nothing', '/visualizations/nothing', '/explore/nothing', '/learning/reports/nothing']) { await page.goto(path); await expect(page.locator('main h1'), path).toBeVisible(); await expect(page.locator('main a, main button').first(), path).toBeVisible() }
+  for (const path of ['/nothing', '/learn/nothing', '/lab/nothing', '/lab/networking/nothing', '/how-things-work/nothing', '/visualizations/nothing', '/learn/networking/nothing', '/learning/reports/nothing']) { await page.goto(path); await expect(page.locator('main h1'), path).toBeVisible(); await expect(page.locator('main a, main button').first(), path).toBeVisible() }
 })
 
 test('the server sends its protective headers, and nothing the pages need is stopped by them', async ({ page, request }) => {
@@ -33,7 +33,7 @@ test('the server sends its protective headers, and nothing the pages need is sto
 
 test('nothing leaves the device while somebody learns', async ({ page, baseURL }) => {
   const others: string[] = []; page.on('request', (r) => { if (/^(https?|wss?):/.test(r.url()) && !r.url().startsWith(baseURL!)) others.push(r.url()) })
-  for (const path of ['/', '/learn/how-dns-works', '/how-things-work/smartphone', '/lab/networking/arp-resolution', '/learning/tutor', '/learning/analytics', '/library/glossary']) { await page.goto(path); await expect(page.locator('main h1').first()).toBeVisible(); await page.mouse.wheel(0, 4000); await page.waitForTimeout(250) }
+  for (const path of ['/', '/learn/how-dns-works', '/how-things-work/smartphone', '/lab/networking/arp-resolution', '/learn/tutor', '/learning/analytics', '/reference/glossary']) { await page.goto(path); await expect(page.locator('main h1').first()).toBeVisible(); await page.mouse.wheel(0, 4000); await page.waitForTimeout(250) }
   expect(others).toEqual([]); expect(await page.context().cookies()).toEqual([])
 })
 
@@ -45,20 +45,20 @@ test('without 3D graphics a drawing takes the place of the model', async ({ page
   await page.waitForTimeout(1500); await expect(page.locator('main section').first().locator('canvas')).toHaveCount(0)
 })
 
-test('leaving the start page from its end takes the 3D labels away without an error', async ({ page }) => {
-  await page.goto('/'); await page.getByRole('heading', { name: 'Nothing here stands alone' }).scrollIntoViewIfNeeded(); await page.waitForTimeout(2500)
+test('leaving Explore from its end takes the 3D labels away without an error', async ({ page }) => {
+  await page.goto('/explore'); await page.getByRole('heading', { name: 'Nothing here stands alone' }).scrollIntoViewIfNeeded(); await page.waitForTimeout(2500)
   await page.locator('main').getByRole('link', { name: 'The atlas' }).click(); await expect(page).toHaveURL(/\/atlas$/); await expect(page.locator('main h1')).toBeVisible(); await page.waitForTimeout(1200)
 })
 
 test('a page does without its decoration when that cannot be loaded', async ({ page }) => {
-  await page.route(/assets\/(RippleGrid|ScrollReveal|SplitText|ScrollVelocity|Topography)-.*\.js/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw 0' }))
-  await page.goto('/'); await expect(page.locator('main h1')).toBeVisible(); await page.getByRole('heading', { name: 'Nothing here stands alone' }).scrollIntoViewIfNeeded(); await expect(page.getByRole('heading', { name: /Every device you own/ })).toBeAttached()
-  await page.goto('/explore'); await expect(page.locator('main h1')).toBeVisible(); await page.waitForTimeout(1500); await expect(page.locator('main h1')).toHaveText(/Everything rests/)
+  await page.route(/assets\/(RippleGrid|ScrollReveal|SplitText|Waves|WebThreads|LineWaves)-.*\.js/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw 0' }))
+  await page.goto('/'); await expect(page.locator('main h1')).toBeVisible()
+  await page.goto('/explore'); await expect(page.locator('main h1')).toHaveText('Explore'); await page.getByRole('heading', { name: 'Nothing here stands alone' }).scrollIntoViewIfNeeded(); await expect(page.getByRole('heading', { name: /Every device you own/ })).toBeAttached()
 })
 
 test('damaged data does not stop the app, and is not thrown away', async ({ page }) => {
   await page.goto('/about'); await page.evaluate(() => localStorage.setItem('substrate', '{"state":{"notes":[{'))
-  await page.goto('/learning/data'); await expect(page.locator('main h1')).toBeVisible(); await expect(page.locator('main')).toContainText('Earlier data could not be read')
+  await page.goto('/settings/data'); await expect(page.locator('main h1')).toBeVisible(); await expect(page.locator('main')).toContainText('Earlier data could not be read')
 })
 
 test('a note that is not saved yet survives closing and reloading', async ({ page }) => {
@@ -72,7 +72,7 @@ plain('a part that cannot be loaded gives a clear message, and is noted without 
   await page.goto('/about'); await page.route(/assets\/Atlas-.*\.js/, (r) => r.abort())
   await page.goto('/atlas'); await expect(page.getByRole('heading', { level: 1, name: 'This page could not be shown' })).toBeVisible(); await expect(page.getByRole('button', { name: 'Reload the page' })).toBeVisible()
   await expect(page.locator('main')).not.toContainText(/\bat .*\.js|TypeError/)
-  await page.goto('/learning/data'); const faults = page.locator('#faults, section:has(h2:text("If something goes wrong"))').first(); await expect(faults).toContainText('/atlas'); await faults.getByRole('button', { name: 'Clear it' }).click(); await expect(faults).toContainText('No fault has been noted')
+  await page.goto('/settings/data'); const faults = page.locator('#faults, section:has(h2:text("If something goes wrong"))').first(); await expect(faults).toContainText('/atlas'); await faults.getByRole('button', { name: 'Clear it' }).click(); await expect(faults).toContainText('No fault has been noted')
 })
 
 plain.describe('without a connection', () => {

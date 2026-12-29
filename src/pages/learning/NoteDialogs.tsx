@@ -17,7 +17,7 @@ export function Export({ notes, filtered, onDone }: { notes: Note[]; filtered: b
   const go = async (one: boolean) => { setBusy(true); const pictures = inside ? await picturesFor(notes) : new Map<string, string>(), name = `notes-${dayOf()}`; if (one) saveFile(`${name}.md`, toOneFile(notes, pictures), 'text/markdown'); else saveFile(`${name}.json`, toFiles(notes, pictures), 'application/json'); setBusy(false); onDone() }
   return (
     <div className={l.form}>
-      <p className="muted">{notes.length === 1 ? 'One note' : `${notes.length} notes`}{filtered ? ', those that fit the filters now.' : ', all of them.'} To move everything to another browser, use the backup under <Go to="/learning/data" className="link">Your data</Go>.</p>
+      <p className="muted">{notes.length === 1 ? 'One note' : `${notes.length} notes`}{filtered ? ', those that fit the filters now.' : ', all of them.'} To move everything to another browser, use the backup under <Go to="/settings/data" className="link">Your data</Go>.</p>
       <Switch label="Put pictures inside the file" checked={inside} onChange={setInside} />
       <div className={l.formEnd}><Button disabled={busy} onClick={() => void go(false)}>Separate files, in one JSON</Button><Button variant="primary" disabled={busy} onClick={() => void go(true)}>One Markdown file</Button></div>
     </div>

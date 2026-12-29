@@ -1,0 +1,9 @@
+.shelves { padding-block: var(--s2) var(--s8); }
+.shelves > section { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: var(--s3) var(--s6); padding-block: var(--s4); border-top: 1px solid var(--line); }
+.shelves h2 { font-size: 1.2rem; padding-top: 11px; }
+.shelves ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 2px var(--s4); }
+.shelves a { display: grid; gap: 1px; height: 100%; padding: 11px 14px; margin-inline: -14px; border-radius: var(--r-md); transition: background var(--d-quick); }
+.shelves a:hover { background: var(--surface); }
+.shelves strong { font-weight: 590; }
+.shelves span { color: var(--text-2); font-size: var(--t-small); }
+@media (max-width: 760px) { .shelves > section { grid-template-columns: minmax(0, 1fr); } .shelves h2 { padding-top: 0; } }

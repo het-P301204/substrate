@@ -27,7 +27,7 @@ export default [
     errors: 'Wind and slamming doors. Light on an open chip. Temperature, unless the chip corrects for it. The pressure falls by about 12 pascals for each metre you climb near sea level, so weather and height are easily confused.',
     calibrate: 'Compare with a nearby weather station, after correcting for your height.',
     used: 'Drones and watches for height, weather, tyres, blood pressure, water levels.',
-  }, [['Environment station', '/engineering/projects/environment-station'], ['Topic: sensor integration', '/explore/embedded/sensor-integration']], [cite('bme280', 'Range and resolution of a small barometer.')]),
+  }, [['Environment station', '/engineering/projects/environment-station'], ['Topic: sensor integration', '/learn/embedded/sensor-integration']], [cite('bme280', 'Range and resolution of a small barometer.')]),
   entry('air-quality-sensor', {
     measures: 'Usually one of three things: fine dust, carbon dioxide, or a mixture of vapours. No small sensor measures “quality”.',
     works: 'Dust sensors blow air through a laser beam and count flashes. True CO₂ sensors see how much infrared light the gas swallows. Cheap ones only estimate CO₂ from other gases.',
@@ -35,7 +35,7 @@ export default [
     errors: 'Fog looks like dust. Fans get dirty. Estimating sensors react to perfume and cooking. All of them need time after switching on.',
     calibrate: 'CO₂ sensors are set outdoors, where the air holds a little over 420 ppm. For dust, compare with an official station near you.',
     used: 'Classrooms, ventilation, air cleaners, city networks.',
-  }, [['Accuracy and calibration', '/learn/sensor-accuracy'], ['Topic: sensors in connected devices', '/explore/iot/iot-sensors-actuators']], []),
+  }, [['Accuracy and calibration', '/learn/sensor-accuracy'], ['Topic: sensors in connected devices', '/learn/iot/iot-sensors-actuators']], []),
   entry('gas-sensor', {
     measures: 'The presence of a gas, and roughly how much.',
     works: 'A tiny heated film of metal oxide changes its resistance when a gas burns on it. An electrochemical cell lets the gas react and gives a current, which is slower and much more selective.',
@@ -43,7 +43,7 @@ export default [
     errors: 'Metal-oxide types react to many gases at once, and to humidity. They need a warm-up of minutes to days. Electrochemical cells wear out in a few years.',
     calibrate: 'With a bottle of test gas of known strength. Without it, trust only changes, not numbers.',
     used: 'Leak warnings, garages, breath testers, factories.',
-  }, [['Accuracy and calibration', '/learn/sensor-accuracy'], ['Topic: sensor integration', '/explore/embedded/sensor-integration']], []),
+  }, [['Accuracy and calibration', '/learn/sensor-accuracy'], ['Topic: sensor integration', '/learn/embedded/sensor-integration']], []),
   entry('light-sensor', {
     measures: 'How much light falls on it. A good one weighs colours as the eye does and answers in lux.',
     works: 'In a photodiode each bit of light frees a charge, so the current follows the light exactly, over a huge range. A light-dependent resistor simply conducts better in the light, slowly and less exactly.',
@@ -68,7 +68,7 @@ export default [
     errors: 'It cannot tell tilting from accelerating. Vibration of a motor swamps it. Small offsets remain after soldering.',
     calibrate: 'Lay it on each of its six sides. Every axis should read +1 g and −1 g. Correct offset and scale.',
     used: 'Screen rotation, step counters, airbags, free-fall detection.',
-  }, [['IMU', '/engineering/handbook/imu'], ['Fitness tracker', '/how-things-work/fitness-tracker'], ['Topic: robot sensors', '/explore/robotics/robot-sensors']], [cite('adxl345', 'Ranges and resolution of a three-axis type.')]),
+  }, [['IMU', '/engineering/handbook/imu'], ['Fitness tracker', '/how-things-work/fitness-tracker'], ['Topic: robot sensors', '/learn/robotics/robot-sensors']], [cite('adxl345', 'Ranges and resolution of a three-axis type.')]),
   entry('gyroscope', {
     measures: 'How fast it turns, in degrees each second. Not where it points.',
     works: 'A tiny mass is kept swinging. When the chip turns, the mass is pushed sideways, and the push is measured.',
@@ -76,7 +76,7 @@ export default [
     errors: 'At rest it does not read exactly zero. Added up, this small error becomes a growing angle: 0.1° a second is six degrees after a minute. It also changes with temperature.',
     calibrate: 'At every start, hold still for a second, average, and subtract the result.',
     used: 'Drones, camera stabilisers, game controllers, cars.',
-  }, [['IMU', '/engineering/handbook/imu'], ['Topic: robot sensors', '/explore/robotics/robot-sensors']], []),
+  }, [['IMU', '/engineering/handbook/imu'], ['Topic: robot sensors', '/learn/robotics/robot-sensors']], []),
   entry('magnetometer', {
     measures: 'The magnetic field, in three directions. The Earth’s is weak: 25 to 65 microtesla.',
     works: 'A thin strip of metal changes its resistance with the field, or moving charges are pushed to one side, which is called the Hall effect.',
@@ -84,7 +84,7 @@ export default [
     errors: 'Every piece of iron, every magnet and every wire with a large current. Motors are the worst. North on the compass is not north on the map.',
     calibrate: 'Turn it slowly through every direction. The readings should form a ball around zero. Move the centre back, and make it round.',
     used: 'Phones, drones, metal detectors, door contacts with a magnet.',
-  }, [['IMU', '/engineering/handbook/imu'], ['Topic: robot sensors', '/explore/robotics/robot-sensors']], []),
+  }, [['IMU', '/engineering/handbook/imu'], ['Topic: robot sensors', '/learn/robotics/robot-sensors']], []),
   entry('imu', {
     measures: 'Movement and orientation, from an accelerometer and a gyroscope, often with a magnetometer.',
     works: 'Each sensor makes up for the weakness of another. The gyroscope is right over seconds, the accelerometer and the compass over minutes. A filter blends them. This is called sensor fusion.',
@@ -100,7 +100,7 @@ export default [
     errors: 'Black surfaces swallow light. Metal nearby disturbs coils. Near the limit the output flickers, so good ones switch off a little later than they switch on.',
     calibrate: 'Test with the darkest and the smallest thing it must notice, at the greatest distance.',
     used: 'Conveyor belts, phone screens at the ear, lids, lifts.',
-  }, [['Avoid obstacles', lab('robotics', 'obstacle-robot')], ['Topic: robot sensors', '/explore/robotics/robot-sensors']], []),
+  }, [['Avoid obstacles', lab('robotics', 'obstacle-robot')], ['Topic: robot sensors', '/learn/robotics/robot-sensors']], []),
   entry('distance-sensor', {
     measures: 'The way to the nearest surface, from centimetres to some metres.',
     works: 'It sends a pulse of sound or light and measures how long the echo takes. Sound needs about 29 microseconds for a centimetre. Light needs 33 picoseconds, so that a chip must measure extremely short times.',
@@ -134,7 +134,7 @@ export default [
     errors: 'Loose mounting. Sampling too slowly, which invents false low frequencies.',
     calibrate: 'Record the healthy machine first. Later, look for what is new.',
     used: 'Pumps, bearings, wind turbines, washing machines, alarms on windows.',
-  }, [['Accelerometer', '/engineering/handbook/accelerometer'], ['Topic: analog and digital signals', '/explore/electronics/analog-digital-signals']], []),
+  }, [['Accelerometer', '/engineering/handbook/accelerometer'], ['Topic: analog and digital signals', '/learn/electronics/analog-digital-signals']], []),
   entry('touch-sensor', {
     measures: 'A change of a capacitance of a few picofarads when a finger comes near.',
     works: 'A copper pad under plastic or glass is charged and discharged again and again. A finger adds a little capacitance, so it takes slightly longer.',
@@ -150,7 +150,7 @@ export default [
     errors: 'Counting encoders know nothing after power-on until they have found a reference. Lost pulses are never noticed. Potentiometers wear. A magnet off its centre bends the result.',
     calibrate: 'Drive to an end switch and set zero there. Compare one full turn with the expected count.',
     used: 'Printers, robot joints, volume knobs, car pedals.',
-  }, [['Encoder', v('encoder')], ['Topic: encoders', '/explore/robotics/encoders']], [cite('quadrature', 'How two signals give count and direction.')]),
+  }, [['Encoder', v('encoder')], ['Topic: encoders', '/learn/robotics/encoders']], [cite('quadrature', 'How two signals give count and direction.')]),
   entry('camera-sensor', {
     measures: 'Light at millions of points at once.',
     works: 'Each pixel is a small photodiode with a colour filter. It collects charge for a set time. Then the rows are read one after another, amplified and converted.',
@@ -158,5 +158,5 @@ export default [
     errors: 'Noise in the dark. Fast things look slanted, because the rows are read in turn. Lamps make stripes. The lens bends straight lines.',
     calibrate: 'Photograph a chessboard pattern from many angles, and software works out the lens.',
     used: 'Phones, robots, cars, quality control, door cameras.',
-  }, [['Smart camera, part by part', v('smart-camera-architecture')], ['Topic: computer vision', '/explore/robotics/computer-vision']], [cite('cameraHal', 'How a picture is requested and processed in a phone.')]),
+  }, [['Smart camera, part by part', v('smart-camera-architecture')], ['Topic: computer vision', '/learn/robotics/computer-vision']], [cite('cameraHal', 'How a picture is requested and processed in a phone.')]),
 ] satisfies HandbookEntry[]

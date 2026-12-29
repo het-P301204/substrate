@@ -9,6 +9,7 @@ import { areaHref, areasWith, designHref, designs, handbook, handbookHref, proje
 import { usePage } from '@/lib/hooks'
 import { useStore, type TopicStatus } from '@/lib/store'
 import { StatusMark, TopicStatusMark } from '@/components/curriculum/TopicRow'
+import { Connected } from '@/components/connected/Connected'
 import { TopicTools } from '@/components/learning/TopicTools'
 import { ButtonLink, Segmented } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
@@ -37,7 +38,7 @@ function Lessons({ t }: { t: Topic }) {
 function Page({ t }: { t: Topic }) {
   const d = domain(t.domain)
   const subject = getSubject(t.subject)!
-  usePage(t.name, [{ label: d.name, to: `/explore/${d.id}` }, { label: subject.name, to: `/explore/${d.id}?subject=${subject.id}` }, { label: t.name }], { href: topicHref(t), title: t.name, type: 'topic' }, d.stratum)
+  usePage(t.name, [{ label: d.name, to: `/learn/${d.id}` }, { label: t.name }], { href: topicHref(t), title: t.name, type: 'topic' }, d.stratum)
   const { topics: progress, setTopic } = useStore()
   const written = lessonsOf(t).find((l) => l.content)
   const lab = labs.find((l) => l.topic === t.id)
@@ -59,7 +60,7 @@ function Page({ t }: { t: Topic }) {
       <header className={s.head}>
         <div className="wrap">
           <div>
-            <Go to={`/explore/${d.id}?subject=${subject.id}`} className={s.subject}><i aria-hidden />{subject.name}</Go>
+            <Go to={`/learn/${d.id}?subject=${subject.id}`} className={s.subject}><i aria-hidden />{subject.name}</Go>
             <RisingText>{t.name}</RisingText>
             <p>{t.summary}</p>
             <div className={s.buttons}>
@@ -109,10 +110,9 @@ function Page({ t }: { t: Topic }) {
           </section>
         </aside>
       </div>
+      <div className="wrap"><Connected topics={[t.id]} self={topicHref(t)} most={6} /></div>
       <section className={`wrap ${s.foot}`} aria-label="Everything else about it">
         {t.related.length > 0 && <div><h2>Related</h2><ul>{t.related.map((id) => <li key={id}><Go className="link" to={topicHref(topic(id))}>{topic(id).name}</Go></li>)}</ul></div>}
-        {seen.length > 0 && <div><h2>Visualizations</h2><ul>{seen.map((v) => <li key={v.id}><Go className="link" to={visualizationHref(v)}>{v.title}</Go></li>)}</ul></div>}
-        {tries.length > 0 && <div><h2>Experiments</h2><ul>{tries.map((e) => <li key={e.id}><Go className="link" to={experimentHref(e)}>{e.title}</Go></li>)}</ul></div>}
         {entries.length > 0 && <div><h2>In the handbook</h2><ul>{entries.map((h) => <li key={h.id}><Go className="link" to={handbookHref(h)}>{h.name}</Go></li>)}</ul></div>}
         {sums.length > 0 && <div><h2>Design exercises</h2><ul>{sums.map((x) => <li key={x.id}><Go className="link" to={designHref(x)}>{x.title}</Go></li>)}</ul></div>}
         {build.length + alsoBuild.length + netBuild.length + secBuild.length > 0 && <div><h2>Projects</h2><ul>{build.map((x) => <li key={x.id}><Go className="link" to={projectHref(x)}>{x.title}</Go></li>)}{alsoBuild.map((x) => <li key={x.id}><Go className="link" to={systemProjectHref(x)}>{x.title}</Go></li>)}{netBuild.map((x) => <li key={x.id}><Go className="link" to={networkProjectHref(x)}>{x.title}</Go></li>)}{secBuild.map((x) => <li key={x.id}><Go className="link" to={securityProjectHref(x)}>{x.title}</Go></li>)}</ul></div>}

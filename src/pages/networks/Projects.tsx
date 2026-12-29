@@ -14,12 +14,12 @@ const steps: Record<SystemProjectLevel, { name: string; about: string }> = {
   advanced: { name: 'Advanced', about: 'Whole designs: two sites, many routers, tunnels, clouds. With checks that find your own mistakes.' },
 }
 export function Component() {
-  usePage('Network projects', [{ label: 'Networks and internet', to: '/networks' }, { label: 'Projects' }], undefined, 'connection')
+  usePage('Network projects', [{ label: 'Network projects' }], undefined, 'connection')
   const [params, setParams] = useSearchParams(), place = (['browser', 'computer'].find((x) => x === params.get('on')) ?? 'all') as 'all' | SystemProjectPlace
   const ticked = useStore((state) => state.projects), groups = (Object.keys(steps) as SystemProjectLevel[]).map((level) => ({ level, list: networkProjects.filter((p) => p.level === level && (place === 'all' || p.place === place)) })).filter((g) => g.list.length)
   return (
     <div data-tone="connection">
-      <IndexHead title="Build it, and prove that it works" tools={<><Segmented label="Where it runs" value={place} onChange={(v) => setParams(v === 'all' ? {} : { on: v }, { replace: true, preventScrollReset: true })} options={[{ value: 'all', label: 'All' }, { value: 'browser', label: 'In this app' }, { value: 'computer', label: 'Any computer' }]} />{place !== 'all' && <p>{systemPlaces[place].about}</p>}</>}>
+      <IndexHead title="Network projects" line="Build it, and prove that it works" tools={<><Segmented label="Where it runs" value={place} onChange={(v) => setParams(v === 'all' ? {} : { on: v }, { replace: true, preventScrollReset: true })} options={[{ value: 'all', label: 'All' }, { value: 'browser', label: 'In this app' }, { value: 'computer', label: 'Any computer' }]} />{place !== 'all' && <p>{systemPlaces[place].about}</p>}</>}>
         <p>Twenty-two projects. They run on the benches of this app, on paper, or between programs on your own computer. None of them touches a network of others.</p>
       </IndexHead>
       <div className={`wrap ${f.body}`}>

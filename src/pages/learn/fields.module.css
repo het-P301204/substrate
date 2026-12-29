@@ -1,0 +1,15 @@
+.flow { height: clamp(340px, 46vh, 460px); }
+.flow :global(.flowing-menu) { font-family: var(--font-display); font-stretch: 116%; }
+.flow :global(.flowing-menu__link) { padding-inline: var(--gutter) !important; font-weight: 620 !important; letter-spacing: -0.04em; text-transform: none !important; font-size: clamp(1.4rem, 0.9rem + 2vw, 2.7rem) !important; }
+.flow :global(.flowing-menu__part) { text-transform: none !important; font-weight: 600 !important; letter-spacing: -0.03em; }
+.flow :global(.flowing-menu__meta) { color: var(--text-2) !important; opacity: 1 !important; font-family: var(--font-mono); font-size: var(--t-small) !important; letter-spacing: 0; font-weight: 400 !important; }
+.names { padding-block: var(--s6) var(--s8); }
+.names h2 { font-size: var(--t-title); margin-bottom: var(--s4); }
+.names ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s4) var(--s6); }
+.names li { display: grid; align-content: start; }
+.names strong { display: block; font-weight: 550; transition: color var(--d-quick); }
+.names li > a:hover strong { color: var(--violet); }
+.names span { color: var(--text-2); font-size: var(--t-small); }
+.names p { display: flex; flex-wrap: wrap; gap: 0 var(--s4); font-size: var(--t-small); }
+.names p a { padding-block: 4px; color: var(--violet); }
+.names p a:hover { text-decoration: underline; text-underline-offset: 3px; }

@@ -56,8 +56,8 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* layout */
-  --sidebar: 256px;
-  --sidebar-rail: 80px;
+  --sidebar: 248px;
+  --sidebar-rail: 92px;
   --header: 56px;
   --page: 1360px;
   --measure: 66ch;

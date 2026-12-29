@@ -42,3 +42,4 @@
 .next:focus-visible { outline-offset: -4px; }
 @media (max-width: 1000px) { .below { grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding-block: var(--s6); } .onward { grid-area: auto; position: static; } }
 @media (max-width: 720px) { .answers { grid-template-columns: minmax(0, 1fr); gap: var(--s5); } .limits { padding-block: 0; } .parts > div:not(.short) { columns: 1; } }
+.connected { padding-block: var(--s6) var(--s7); }

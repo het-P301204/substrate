@@ -23,14 +23,14 @@ const Body = ({ t }: { t: Tool }) => (
 )
 
 export function Component() {
-  usePage('Security toolkit', [{ label: 'Security', to: '/security' }, { label: 'Toolkit' }], { href: '/security/toolkit', title: 'Security toolkit', type: 'engineering' }, 'connection')
+  usePage('Security toolkit', [{ label: 'Security tools' }], { href: '/security/toolkit', title: 'Security toolkit', type: 'engineering' }, 'connection')
   const [params, setParams] = useSearchParams(), find = params.get('find') ?? '', kind = params.get('kind') ?? 'all'
   const put = (key: string, value: string) => setParams((old) => { const next = new URLSearchParams(old); if (value && value !== 'all') next.set(key, value); else next.delete(key); return next }, { replace: true, preventScrollReset: true })
   const [text, setText] = useTyped(find, (v) => put('find', v))
   const list = securityToolPages.filter((t) => (kind === 'all' || t.category === kind) && find.toLowerCase().split(/\s+/).every((w) => words(t).includes(w))), groups = all.map((k) => ({ k, tools: list.filter((t) => t.category === k) })).filter((g) => g.tools.length)
   return (
     <div data-tone="connection">
-      <IndexHead title="What the tools are for">
+      <IndexHead title="Security tools" line="What the tools are for">
         <p>{securityToolPages.length} tools, each with what goes in, what comes out, how to read it, and what it costs. A tool finds hints. You decide what they mean.</p>
         <p>Use them on systems that are yours, or for which you have permission in writing. Licences were read on 26 December 2026 and may change. All outputs are invented.</p>
       </IndexHead>

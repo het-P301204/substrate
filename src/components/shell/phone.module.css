@@ -1,21 +1,6 @@
-.bar { position: fixed; inset: auto 0 0; z-index: var(--z-sidebar); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--glass); backdrop-filter: blur(20px) saturate(1.5); border-top: 1px solid var(--line); view-transition-name: bar; }
-.bar :is(a, button) { position: relative; display: grid; justify-items: center; gap: 2px; padding: 7px 0 5px; border-radius: var(--r-md); color: var(--text-2); font-size: 0.7rem; font-weight: 550; isolation: isolate; }
-.bar :is(a[aria-current], button) { color: var(--text); }
+.bar { position: fixed; inset: auto 0 0; z-index: var(--z-sidebar); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--glass); backdrop-filter: blur(20px) saturate(1.5); border-top: 1px solid var(--line); view-transition-name: bar; }
+.bar a { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 52px; border-radius: var(--r-md); color: var(--text-2); font-size: 0.7rem; font-weight: 560; letter-spacing: -0.01em; white-space: nowrap; isolation: isolate; }
+.bar a[aria-current] { color: var(--text); }
 .bar a[aria-current] svg { color: var(--violet); }
-.here { position: absolute; inset: 0 6px; z-index: -1; border-radius: inherit; background: color-mix(in srgb, var(--violet) 16%, transparent); }
-
-/* The menu keeps its own way of moving. Its place, its type and its colours are those of the app. */
-.menu :global(.staggered-menu-wrapper.fixed-wrapper) { z-index: var(--z-float); height: 100dvh; }
-.menu :global(.staggered-menu-header) { top: auto; bottom: 0; justify-content: flex-end; padding: 0 8px calc(6px + env(safe-area-inset-bottom)); }
-.menu :global(.sm-logo) { display: none; }
-.menu :global(.sm-toggle) { width: calc((100vw - 16px) / 5); height: 50px; flex-direction: column-reverse; justify-content: center; gap: 7px; font-family: var(--font-ui); font-size: 0.7rem; font-weight: 550; }
-.menu :global(.sm-toggle:focus-visible) { outline: 2px solid var(--violet); outline-offset: -2px; border-radius: var(--r-md); }
-.menu :global(.staggered-menu-panel) { width: 100vw; padding: 28px 24px 84px; background: var(--bg); backdrop-filter: none; }
-.menu :global(.sm-panel-item) { font-family: var(--font-display); font-stretch: 112%; font-weight: 620; font-size: clamp(1.9rem, 8.6vw, 2.5rem); line-height: 1.16; letter-spacing: -0.035em; text-transform: none; color: var(--text); padding: 0; }
-.menu :global(.sm-panel-list) { gap: 6px; }
-.menu :global(.sm-panel-itemWrap) { line-height: 1.16; }
-.menu :global(.sm-socials) { padding-top: 26px; gap: 10px; }
-.menu :global(.sm-socials-title) { color: var(--text-2); font-size: var(--t-small); font-weight: 520; }
-.menu :global(.sm-socials-list) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
-.menu :global(.sm-socials-link) { display: block; padding: 6px 0; color: var(--text); font-size: var(--t-dense); font-weight: 520; }
-@media print { .bar, .menu { display: none; } }
+.here { position: absolute; inset: 0 4px; z-index: -1; border-radius: inherit; background: color-mix(in srgb, var(--violet) 18%, transparent); }
+@media print { .bar { display: none; } }

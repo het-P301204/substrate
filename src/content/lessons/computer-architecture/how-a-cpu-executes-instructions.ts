@@ -138,7 +138,7 @@ export default {
   ] },
   related: [
     { label: 'Inside a processor', to: '/lab/cpu', why: 'The same model on a larger bench.' },
-    { label: 'Instruction sets', to: '/explore/computer-architecture/instruction-sets', why: 'The contract that says which instructions exist.' },
+    { label: 'Instruction sets', to: '/learn/computer-architecture/instruction-sets', why: 'The contract that says which instructions exist.' },
   ],
   references: [
     cite('riscvEncoding', 'The fields of the add instruction and its opcode.'),

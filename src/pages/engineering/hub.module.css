@@ -2,10 +2,11 @@
 .top { display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 11fr); gap: var(--s5) var(--s6); align-items: end; }
 .top h1 { font-size: var(--t-hero); font-weight: 620; font-stretch: 118%; max-width: 11em; }
 .top > div:nth-child(2) { display: grid; gap: var(--s4); }
+.name { display: grid; gap: var(--s2); }
 .top p { color: color-mix(in srgb, var(--text) 78%, var(--text-2)); max-width: 58ch; }
 .buttons { display: flex; flex-wrap: wrap; gap: var(--s2); }
 
-.way { grid-column: 1 / -1; padding-top: var(--s4); min-width: 0; }
+.way { grid-column: 1 / -1; padding-top: var(--s4); min-width: 0; container-type: inline-size; }
 .states svg { width: 100%; height: auto; }
 .way ol { position: relative; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); margin-top: var(--s2); }
 .way li { position: relative; }
@@ -20,6 +21,8 @@
 .way b { font-weight: 400; margin-top: 2px; }
 .way span { font-size: 0.8rem; font-weight: 540; line-height: 1.28; }
 .way a:hover span { color: var(--tone); }
+/* Beside the open sidebar fourteen names do not fit in one line. Every second one stands lower. */
+@container (min-width: 861px) and (max-width: 1240px) { .way li:nth-child(even) span { margin-top: 3.5em; } }
 
 .areas { padding-block: var(--s6) var(--s8); }
 .areasHead { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(160px, 300px); gap: var(--s2) var(--s6); align-items: baseline; margin-bottom: var(--s5); }
@@ -89,3 +92,4 @@
   .shelf ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shelf li a { padding-inline: var(--s3); }
 }
+.line.line { font-size: clamp(1.4rem, 1.05rem + 1.2vw, 2.1rem); font-style: italic; line-height: 1.12; color: var(--tone); }

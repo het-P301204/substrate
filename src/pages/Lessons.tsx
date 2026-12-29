@@ -4,10 +4,14 @@ import { useStore } from '@/lib/store'
 import { StatusMark } from '@/components/curriculum/TopicRow'
 import { Go } from '@/components/ui/Go'
 import t from '@/components/curriculum/topics.module.css'
-import s from './library.module.css'
+import { useSearchParams } from 'react-router'
+import { topics } from '@/content'
+import { TopicIndex } from '@/components/curriculum/TopicIndex'
+import { Segmented } from '@/components/ui/controls'
+import { IndexHead } from './engineering/frame'
+import s from './reference/lists.module.css'
 
-export function Component() {
-  usePage('Lessons', [{ label: 'Library', to: '/library' }, { label: 'Lessons' }])
+function Written() {
   const progress = useStore((state) => state.lessons)
   const group = (title: string, list: LessonSummary[]) => list.length > 0 && (
     <section>
@@ -31,7 +35,20 @@ export function Component() {
       {group('Continue', lessons.filter((l) => progress[l.id] && !progress[l.id].done))}
       {group('Ready to read', lessons.filter((l) => !progress[l.id]))}
       {group('Finished', lessons.filter((l) => progress[l.id]?.done))}
-      <p className="muted small">Written lessons only, foundations first. The rest of the curriculum is planned, and you can see those plans in <Go className="link" to="/explore">Explore</Go>.</p>
+    </div>
+  )
+}
+
+/** Everything one can read, in two views: the lessons that are written, and all topics with their filters. Filters live in the address. */
+export function Component() {
+  usePage('All lessons', [])
+  const [params, setParams] = useSearchParams(), filtered = ['q', 'domain', 'level', 'time', 'needs', 'status'].some((k) => params.has(k)), view = params.get('view') === 'topics' || filtered ? 'topics' : 'lessons'
+  return (
+    <div data-tone="logic">
+      <IndexHead title="All lessons" tools={<Segmented label="Show" value={view} onChange={(v) => setParams(v === 'topics' ? { view: 'topics' } : {}, { replace: true, preventScrollReset: true })} options={[{ value: 'lessons', label: `${lessons.length} lessons` }, { value: 'topics', label: `${topics.length} topics` }]} />}>
+        <p>{view === 'lessons' ? 'Everything that is written, foundations first.' : 'Every topic, also those whose lessons are still planned. Narrow them down by level, by the time you have, or by what you know.'}</p>
+      </IndexHead>
+      <div className="wrap" style={{ paddingBottom: 'var(--s8)' }}>{view === 'lessons' ? <Written /> : <TopicIndex />}</div>
     </div>
   )
 }

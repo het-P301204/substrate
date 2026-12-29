@@ -138,7 +138,7 @@ export default {
     { label: 'Layers of a circuit board', to: '/visualizations/circuit-board-model', why: 'See where the ground layer lies, and why it is close to the signals.' },
     { label: 'A radio wave', to: '/visualizations/radio-wave', why: 'The connection between frequency and length.' },
     { label: 'USB', to: '/engineering/handbook/usb-interface', why: 'A fast differential pair that everybody uses.' },
-    { label: 'Interference', to: '/explore/wireless/interference', why: 'What the noise of your board does to others.' },
+    { label: 'Interference', to: '/learn/wireless/interference', why: 'What the noise of your board does to others.' },
   ],
   references: [
     cite('highSpeedLayout', 'Signal speed, reflections, return currents, crosstalk and split planes.'),

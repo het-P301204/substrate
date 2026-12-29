@@ -131,7 +131,7 @@ export default {
   related: [
     { label: 'Diode', to: '/engineering/handbook/diode', why: 'Forward voltage, speed and the reverse voltage that kills it.' },
     { label: 'Drive a relay safely', to: '/lab/circuit-design/design-relay-driver', why: 'See the kick of a coil, with and without its diode.' },
-    { label: 'Working safely with electricity', to: '/explore/electronics/electrical-safety', why: 'The topic behind the most important part of this lesson.' },
+    { label: 'Working safely with electricity', to: '/learn/electronics/electrical-safety', why: 'The topic behind the most important part of this lesson.' },
   ],
   references: [
     cite('esdLayout', 'The current and rise time of an 8 kV discharge, and why the suppressor belongs at the connector.'),

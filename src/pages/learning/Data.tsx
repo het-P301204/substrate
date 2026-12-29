@@ -8,7 +8,7 @@ import { Faults, Offline, Room, ToRead } from './DataParts'
 import d from './data.module.css'
 
 export function Component() {
-  usePage('Your data', [{ label: 'My learning', to: '/learning' }, { label: 'Your data' }])
+  usePage('Your data', [{ label: 'Settings', to: '/settings' }, { label: 'Your data' }])
   const [pictures, setPictures] = useState(0), look = () => void listPictures().then((l) => setPictures(l.length), () => setPictures(0))
   useEffect(look, [])
   return (

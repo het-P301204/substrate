@@ -9,7 +9,7 @@ const known = [/THREE\.Clock/, /GPU stall/]
 // Every address once. What follows the question mark matters only where it chooses another page.
 const plain = (href) => { const u = new URL(href, base); if (u.origin !== base) return; const p = u.pathname.replace(/\/$/, '') || '/'; return ['/paths', '/learning/map'].includes(p) && u.search ? p + u.search : p }
 const [which, of] = part ? part.split('/').map(Number) : [1, 1], mine = (p) => { let h = 0; for (const c of p) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % of === which - 1 }
-const seeds = ['/', '/explore', '/paths', '/projects', '/about', '/lab', '/visualizations', '/engineering', '/engineering/handbook', '/engineering/design', '/engineering/lifecycle', '/engineering/references', '/systems', '/systems/tables', '/systems/tools', '/systems/references', '/networks', '/networks/protocols', '/networks/tables', '/networks/tools', '/networks/calculator', '/networks/troubleshoot', '/networks/references', '/security', '/security/tables', '/security/toolkit', '/security/flaws', '/security/soc', '/security/cases', '/security/threat-model', '/security/risk', '/security/crypto', '/security/references', '/how-things-work', '/how-things-work/compare', '/atlas', '/library/lessons', '/library/topics', '/library/glossary', '/library/diagrams', '/learning', '/learning/paths', '/learning/skills']
+const seeds = ['/', '/learn', '/learn/lessons', '/learn/tutor', '/fields', '/reference', '/reference/glossary', '/reference/diagrams', '/lab/experiments', '/lab/workspaces', '/how-things-work/scenarios', '/how-things-work/case-studies', '/settings', '/settings/data', '/learning/saved', '/learning/history', '/learning/topics', '/explore', '/paths', '/projects', '/about', '/lab', '/visualizations', '/engineering', '/engineering/handbook', '/engineering/design', '/engineering/lifecycle', '/engineering/references', '/systems', '/systems/tables', '/systems/tools', '/systems/references', '/networks', '/networks/protocols', '/networks/tables', '/networks/tools', '/networks/calculator', '/networks/troubleshoot', '/networks/references', '/security', '/security/tables', '/security/toolkit', '/security/flaws', '/security/soc', '/security/cases', '/security/threat-model', '/security/risk', '/security/crypto', '/security/references', '/how-things-work', '/how-things-work/compare', '/atlas', '/learning', '/learning/paths', '/learning/skills']
 const found = new Map(seeds.map((s) => [s, 'start'])), queue = [...seeds], problems = [], looked = new Set()
 const browser = await chromium.launch({ channel: (process.env.PW_CHANNEL ?? 'chrome') || undefined }), context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
 let busy = 0
@@ -20,7 +20,7 @@ const work = async () => {
     const path = queue.shift(); if (!path) { if (!busy || Date.now() > until) break; await new Promise((r) => setTimeout(r, 100)); continue }
     if (Date.now() > until) break
     // Hubs are read by every part, because they hold the links. Other pages are shared out.
-    if (!mine(path) && !seeds.includes(path) && !/^\/explore\/[a-z-]+$|^\/lab\/[a-z-]+$/.test(path)) continue
+    if (!mine(path) && !seeds.includes(path) && !/^\/learn\/(electronics|digital-logic|computer-architecture|embedded|operating-systems|networking|wireless|infrastructure|security|iot|robotics|emerging)$|^\/lab\/[a-z-]+$/.test(path)) continue
     if (only && !path.startsWith(only) && !seeds.includes(path)) continue
     busy++; said = []
     try {

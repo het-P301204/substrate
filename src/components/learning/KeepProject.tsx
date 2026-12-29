@@ -24,7 +24,7 @@ export function KeepProject({ id }: { id: string }) {
       <div>
         {!entry && <Button onClick={add}><BriefcaseBusiness size={16} strokeWidth={1.75} />Add to my portfolio</Button>}
         {entry?.status === 'done' ? <Button variant="quiet" onClick={reopen}>Not finished after all</Button> : <Button variant={entry ? 'secondary' : 'quiet'} onClick={() => setAsking(true)}>Mark as finished</Button>}
-        <ButtonLink variant="quiet" to={`/learning/tutor?about=${b.href}`}>Ask the tutor</ButtonLink>
+        <ButtonLink variant="quiet" to={`/learn/tutor?about=${b.href}`}>Ask the tutor</ButtonLink>
       </div>
       <Dialog title={`Finish “${b.title}”`} open={asking} onClose={close}>
         <Area label="What came of it? One or two sentences." hint="They go into your portfolio. You can leave this empty. A project counts as proof of a skill once it shows something: a few words, a picture or a link." value={result} maxLength={4000} onChange={(e) => setResult(e.target.value)} />

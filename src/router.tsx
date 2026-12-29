@@ -1,7 +1,8 @@
-import { createBrowserRouter, redirect } from 'react-router'
+import { createBrowserRouter } from 'react-router'
+import { domains } from './curriculum/domains'
 import { Shell } from './components/shell/Shell'
 import { Loading } from './components/ui/blocks'
-import { Broken, NotFound } from './pages/Fallback'
+import { Broken, Moved, NotFound } from './pages/Fallback'
 
 /** Every page is its own chunk. Each page module exports `Component`. */
 export const router = createBrowserRouter([
@@ -13,14 +14,25 @@ export const router = createBrowserRouter([
         errorElement: <Broken />,
         children: [
           { path: '/', lazy: () => import('./pages/Home') },
-          { path: '/explore', lazy: () => import('./pages/Explore') },
-          { path: '/explore/:id', lazy: () => import('./pages/Domain') },
-          { path: '/explore/:domain/:id', lazy: () => import('./pages/Topic') },
+          { path: '/learn', lazy: () => import('./pages/Learn') },
+          { path: '/learn/lessons', lazy: () => import('./pages/Lessons') },
+          { path: '/learn/tutor', lazy: () => import('./pages/learning/Layout'), children: [{ index: true, lazy: () => import('./pages/learning/Tutor') }] },
+          // A domain and a lesson both stand right below Learn. The twelve domains are known by name, everything else is a lesson.
+          ...domains.map((d) => ({ path: `/learn/${d.id}`, lazy: () => import('./pages/Domain') })),
+          { path: '/learn/:id', lazy: () => import('./pages/Lesson') },
+          { path: '/learn/:domain/:id', lazy: () => import('./pages/Topic') },
           { path: '/paths', lazy: () => import('./pages/Paths') },
+          { path: '/fields', lazy: () => import('./pages/Fields') },
+          { path: '/reference', lazy: () => import('./pages/Reference') },
+          { path: '/reference/glossary', lazy: () => import('./pages/reference/Glossary') },
+          { path: '/reference/diagrams', lazy: () => import('./pages/reference/Diagrams') },
+          { path: '/explore', lazy: () => import('./pages/Explore') },
           { path: '/projects', lazy: () => import('./pages/Projects') },
           { path: '/about', lazy: () => import('./pages/About') },
-          { path: '/settings', loader: () => redirect('/learning/preferences') },
+          { path: '/settings', lazy: () => import('./pages/learning/Layout'), children: [{ index: true, lazy: () => import('./pages/learning/Preferences') }, { path: 'data', lazy: () => import('./pages/learning/Data') }] },
           { path: '/lab', lazy: () => import('./pages/Labs') },
+          { path: '/lab/experiments', lazy: () => import('./pages/Experiments') },
+          { path: '/lab/workspaces', lazy: () => import('./pages/Workspaces') },
           { path: '/lab/:id', lazy: () => import('./pages/Lab') },
           { path: '/lab/:lab/bench', lazy: () => import('./pages/OpenBench') },
           { path: '/lab/:lab/:experiment', lazy: () => import('./pages/Experiment') },
@@ -71,11 +83,12 @@ export const router = createBrowserRouter([
           { path: '/security/references', lazy: () => import('./pages/security/References') },
           { path: '/how-things-work', lazy: () => import('./pages/Devices') },
           { path: '/how-things-work/compare', lazy: () => import('./pages/Compare') },
+          { path: '/how-things-work/scenarios', lazy: () => import('./pages/Stories') },
+          { path: '/how-things-work/case-studies', lazy: () => import('./pages/Products') },
           { path: '/how-things-work/scenarios/:id', lazy: () => import('./pages/Scenario') },
           { path: '/how-things-work/case-studies/:id', lazy: () => import('./pages/CaseStudy') },
           { path: '/how-things-work/:id', lazy: () => import('./pages/Device') },
           { path: '/atlas', lazy: () => import('./pages/Atlas') },
-          { path: '/learn/:id', lazy: () => import('./pages/Lesson') },
           {
             path: '/learning',
             lazy: () => import('./pages/learning/Layout'),
@@ -85,7 +98,9 @@ export const router = createBrowserRouter([
               { path: 'paths/:id', lazy: () => import('./pages/learning/PathPage') },
               { path: 'tracks/:id', lazy: () => import('./pages/learning/TrackPage') },
               { path: 'map', lazy: () => import('./pages/learning/Graph') },
-              { path: 'tutor', lazy: () => import('./pages/learning/Tutor') },
+              { path: 'saved', lazy: () => import('./pages/learning/Saved') },
+              { path: 'history', lazy: () => import('./pages/learning/History') },
+              { path: 'topics', lazy: () => import('./pages/learning/Topics') },
               { path: 'revision', lazy: () => import('./pages/learning/Revision') },
               { path: 'assessments', lazy: () => import('./pages/learning/Assessments') },
               { path: 'assessments/:id', lazy: () => import('./pages/learning/AttemptPage') },
@@ -98,25 +113,11 @@ export const router = createBrowserRouter([
               { path: 'analytics', lazy: () => import('./pages/learning/Analytics') },
               { path: 'reports/:id', lazy: () => import('./pages/learning/ReportPage') },
               { path: 'achievements', lazy: () => import('./pages/learning/Achievements') },
-              { path: 'preferences', lazy: () => import('./pages/learning/Preferences') },
-              { path: 'data', lazy: () => import('./pages/learning/Data') },
             ],
           },
           { path: '/search', lazy: () => import('./pages/SearchPage') },
-          {
-            path: '/library',
-            lazy: () => import('./pages/library/Library'),
-            children: [
-              { index: true, loader: () => redirect('/library/saved') },
-              { path: 'saved', lazy: () => import('./pages/library/Saved') },
-              { path: 'lessons', lazy: () => import('./pages/library/Lessons') },
-              { path: 'topics', lazy: () => import('./pages/library/Topics') },
-              { path: 'notes', loader: ({ request }) => redirect(`/learning/notes${new URL(request.url).search}`) },
-              { path: 'glossary', lazy: () => import('./pages/library/Glossary') },
-              { path: 'diagrams', lazy: () => import('./pages/library/Diagrams') },
-              { path: 'history', lazy: () => import('./pages/library/History') },
-            ],
-          },
+          // Addresses from before version 2.1. `moved` knows where each of them stands today.
+          ...['/explore/:id', '/explore/:domain/:id', '/library/*', '/learning/tutor', '/learning/preferences', '/learning/data'].map((path) => ({ path, element: <Moved /> })),
           { path: '*', element: <NotFound /> },
         ],
       },

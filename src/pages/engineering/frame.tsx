@@ -6,14 +6,14 @@ import { isStill } from '@/lib/hooks'
 import { RisingText } from '@/components/ui/TextMotion'
 import s from './frame.module.css'
 
-/** The head of a list. It is low, so that the list begins on the first screen. */
-export function IndexHead({ title, children, tools }: { title: string; children?: ReactNode; tools?: ReactNode }) {
-  return <header className={s.index}><div className="wrap"><RisingText>{title}</RisingText><div>{children}</div>{tools && <div className={s.tools}>{tools}</div>}</div></header>
+/** The head of a list. The title is the name by which the page is known everywhere else, and `line` what it is about in one sentence. */
+export function IndexHead({ title, line, children, tools }: { title: string; line?: string; children?: ReactNode; tools?: ReactNode }) {
+  return <header className={s.index}><div className="wrap"><div><RisingText>{title}</RisingText>{line && <p className={`voice ${s.line}`}>{line}</p>}</div><div>{children}</div>{tools && <div className={s.tools}>{tools}</div>}</div></header>
 }
 
 /** The head of something to read or to build. `beside` is what one needs before the first word. */
-export function Plate({ title, over, children, beside }: { title: string; over?: ReactNode; children: ReactNode; beside?: ReactNode }) {
-  return <header className={s.plate} data-beside={!!beside}><div className="wrap"><div>{over}<RisingText>{title}</RisingText>{children}</div>{beside}</div></header>
+export function Plate({ title, line, over, children, beside }: { title: string; line?: string; over?: ReactNode; children: ReactNode; beside?: ReactNode }) {
+  return <header className={s.plate} data-beside={!!beside}><div className="wrap"><div>{over}<RisingText>{title}</RisingText>{line && <p className={`voice ${s.line}`}>{line}</p>}{children}</div>{beside}</div></header>
 }
 
 export interface Way { id: string; name: string; /** In small, behind the name. */ note?: ReactNode; done?: boolean }

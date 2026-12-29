@@ -66,6 +66,6 @@ describe('leaving', () => {
     expect(csv(['a', 'b'], [['x', 1]])).toBe('a,b\r\nx,1\r\n')
     const d = full(), r = { ...d.learning, lessons: d.main.lessons, topics: d.main.topics, ticks: d.main.projects, notes: d.main.notes, runs: d.lab.runs } as Records
     for (const t of tables) { const rows = t.make(r).trimEnd().split('\r\n'); expect(rows.length, t.id).toBeGreaterThan(['assessments', 'goals', 'portfolio'].includes(t.id) ? 0 : 1) }
-    const md = toMarkdown(r, '2026-12-26'); expect(md).toContain('# My learning, 2026-12-26'); expect(md).toContain('Subnetting'); expect(md).toContain('### A\n\n*#ip*\n\nText'); expect(md).not.toContain('undefined')
+    const md = toMarkdown(r, '2026-12-26'); expect(md).toContain('# My Learning, 2026-12-26'); expect(md).toContain('Subnetting'); expect(md).toContain('### A\n\n*#ip*\n\nText'); expect(md).not.toContain('undefined')
   })
 })

@@ -1,8 +1,9 @@
-import { useLocation, useRouteError } from 'react-router'
+import { Navigate, useLocation, useRouteError } from 'react-router'
 import { useEffect, type ReactNode } from 'react'
 import { report } from '@/lib/diagnostics'
 import { runKey, useLab } from '@/labs/persistence/store'
 import { usePage } from '@/lib/hooks'
+import { moved } from '@/lib/moved'
 import { usePalette } from '@/components/shell/Search'
 import { Button, ButtonLink } from '@/components/ui/controls'
 import s from './fallback.module.css'
@@ -17,11 +18,14 @@ function Gap({ title, action, children }: { title: string; action: ReactNode; ch
   )
 }
 
+/** An address from before version 2.1. */
+export function Moved() { const { pathname, search, hash } = useLocation(); return <Navigate replace to={moved(pathname + search + hash)} /> }
+
 export function NotFound() {
   usePage('Nothing here', [{ label: 'Nothing here' }])
   const search = usePalette((p) => p.show)
   return (
-    <Gap title="There is nothing at this address" action={<><Button variant="primary" onClick={search}>Search</Button><ButtonLink to="/explore">Browse domains</ButtonLink></>}>
+    <Gap title="There is nothing at this address" action={<><Button variant="primary" onClick={search}>Search</Button><ButtonLink to="/">Go to Home</ButtonLink></>}>
       The link may be mistyped, or it may point to something that has not been written yet.
     </Gap>
   )
@@ -36,7 +40,7 @@ export function Broken() {
   useEffect(() => { if (!away) report(error) }, [error, away])
   usePage(away ? 'Not saved here' : 'Something broke', [{ label: away ? 'Not saved here' : 'Something broke' }])
   if (away) return (
-    <Gap title="This page is not saved on this device" action={<><Button variant="primary" onClick={() => location.reload()}>Try again</Button><ButtonLink to="/learning/data">What works without a connection</ButtonLink></>}>
+    <Gap title="This page is not saved on this device" action={<><Button variant="primary" onClick={() => location.reload()}>Try again</Button><ButtonLink to="/settings/data">What works without a connection</ButtonLink></>}>
       You are offline, and this page has not been opened since the last update. Your notes and progress are here. With a connection, “Your data” can save all lessons for times like this.
     </Gap>
   )

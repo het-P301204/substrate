@@ -131,7 +131,7 @@ export default {
   ] },
   related: [
     { label: 'Logic gates lab', to: '/lab/logic', why: 'Open the half adder and watch two bits being added.' },
-    { label: 'Number systems and conversions', to: '/explore/digital-logic/number-conversions', why: 'The topic that takes negatives, fractions and overflow further.' },
+    { label: 'Number systems and conversions', to: '/learn/digital-logic/number-conversions', why: 'The topic that takes negatives, fractions and overflow further.' },
   ],
   references: [
     cite('rv32i', 'Two’s complement whole numbers in a real processor’s design.'),

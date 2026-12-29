@@ -14,5 +14,5 @@ function said(q: BankQuestion, g?: Given): string {
 /** The tutor with the question filled in. Nothing is sent before the learner presses the button there. */
 export function askTutor(q: BankQuestion, g?: Given) {
   const mine = said(q, g), text = `Question: ${q.prompt}${q.form === 'blanks' ? ` ${q.text}` : ''}\n${mine ? `My answer: ${mine}\n` : ''}The right answer: ${answerText(q).replace(/\*\*/g, '')}\n\nWhy is that right${mine ? ', and where did I go wrong' : ''}?`
-  return `/learning/tutor?${new URLSearchParams({ ...(q.lesson ? { about: `/learn/${q.lesson}` } : {}), ask: text.slice(0, 1500) })}`
+  return `/learn/tutor?${new URLSearchParams({ ...(q.lesson ? { about: `/learn/${q.lesson}` } : {}), ask: text.slice(0, 1500) })}`
 }

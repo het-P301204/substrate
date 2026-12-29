@@ -146,7 +146,7 @@ export default {
   ] },
   related: [
     { label: 'IoT sensor', to: '/how-things-work/iot-sensor', why: 'A whole device built around one sleeping chip.' },
-    { label: 'GPIO', to: '/explore/embedded/gpio', why: 'What a pin can do, and what it cannot.' },
+    { label: 'GPIO', to: '/learn/embedded/gpio', why: 'What a pin can do, and what it cannot.' },
   ],
   references: [
     cite('atmega328', 'Memory sizes, clock speed and converter of the ATmega328P.'),

@@ -24,7 +24,7 @@ export function Component() {
         <nav aria-label="On this page"><ul>{about.map((x) => <li key={x.id}><Go to={`#${x.id}`}>{x.title}</Go></li>)}</ul></nav>
         <div>
           {about.map((x) => <section key={x.id} id={x.id}><h2>{x.title}</h2>{x.text.map((t) => <p key={t}><Rich text={t} /></p>)}{x.list && <ul>{x.list.map((t) => <li key={t}><Rich text={t} /></li>)}</ul>}</section>)}
-          <div className={s.buttons}><ButtonLink to="/learning/data">Your data</ButtonLink><ButtonLink variant="quiet" to="/learning/preferences">Preferences</ButtonLink></div>
+          <div className={s.buttons}><ButtonLink to="/settings/data">Your data</ButtonLink><ButtonLink variant="quiet" to="/settings">Settings</ButtonLink></div>
           <p className="small muted" style={{ marginTop: 'var(--s5)' }}>Version {__VERSION__}. Built with React, React Router, Zustand, Motion, Three.js, React Flow, Recharts, KaTeX, Mermaid and CodeMirror. Moving parts of the interface come from React Bits and GSAP. All licences are in the file licences.md of the build.</p>
         </div>
       </div>

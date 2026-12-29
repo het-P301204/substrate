@@ -16,7 +16,7 @@ function TopicView() {
   const [params, setParams] = useSearchParams()
   const thread = threads.find((x) => x.id === params.get('thread'))
   const t = getTopic(params.get('topic') ?? '') ?? (thread ? undefined : topic('logic-gates'))
-  usePage('Technology atlas', [{ label: 'Technology atlas' }], undefined, t && domain(t.domain).stratum)
+  usePage('Technology atlas', [], undefined, t && domain(t.domain).stratum)
   const graph = useMemo(() => (t ? around(t) : along(thread!)), [t, thread])
   const show = (id: string) => setParams({ topic: id }, { replace: false })
   const later = t ? topics.filter((x) => allBefore(x.id).has(t.id)).length : 0
@@ -73,7 +73,7 @@ function ViewSwitch() {
 function DomainView() {
   const [selected, setSelected] = useState<DomainId>()
   const [ends, setEnds] = useState<{ from: DomainId; to: DomainId }>()
-  usePage('Technology atlas', [{ label: 'Technology atlas' }], undefined, selected && domain(selected).stratum)
+  usePage('Technology atlas', [], undefined, selected && domain(selected).stratum)
 
   const narrow = useMedia('(max-width: 700px)'), about = useRef<HTMLElement>(null)
   const route = ends && connect(ends.from, ends.to)
@@ -118,7 +118,7 @@ function DomainView() {
             <div className={s.panelHead}><h2>{d.name}</h2><IconButton label="Close" onClick={() => setSelected(undefined)}><X size={18} /></IconButton></div>
             <p className="muted">{d.summary}</p>
             <ul className={s.links}>{links.map((r) => { const other = r.from === d.id ? r.to : r.from; return <li key={other}><button type="button" onClick={() => pick(other)}>{sentence(r)}</button></li> })}</ul>
-            <ButtonLink variant="primary" to={`/explore/${d.id}`}>Open this domain</ButtonLink>
+            <ButtonLink variant="primary" to={`/learn/${d.id}`}>Open this domain</ButtonLink>
           </>
         ) : (
           <>

@@ -45,3 +45,4 @@
   .lessons { max-height: none; }
 }
 @media (max-width: 640px) { .waits { margin-inline: calc(8px - var(--gutter)); padding: var(--s4); } }
+.connected { padding-block: var(--s6) var(--s7); }

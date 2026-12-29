@@ -7,7 +7,7 @@ const mqtt311 = { title: 'MQTT Version 3.1.1', publisher: 'OASIS', url: 'https:/
 export default {
   id: 'mqtt-system',
   objective: 'Build a broker, two sensors and a listener that speak a small but correct part of MQTT, and follow a temperature from one program to another that does not know it exists.',
-  prerequisites: [need('Topic: MQTT', '/explore/iot/mqtt'), need('Send messages with MQTT', '/lab/iot/mqtt-messaging'), need('Networks for small devices', '/learn/iot-networks'), need('TCP in depth', '/learn/tcp-in-depth')],
+  prerequisites: [need('Topic: MQTT', '/learn/iot/mqtt'), need('Send messages with MQTT', '/lab/iot/mqtt-messaging'), need('Networks for small devices', '/learn/iot-networks'), need('TCP in depth', '/learn/tcp-in-depth')],
   setup: ['Python 3, and nothing else.', 'An empty folder with three files: `mqtt_small.py`, `broker.py` and `house.py`.', 'Two terminals. If a real broker already runs on your computer, stop it, or change port 1883 in both programs.'],
   safety: 'The broker accepts everybody and encrypts nothing. That is why it listens on 127.0.0.1, where only this computer reaches it. Do not change that.',
   requirements: ['The packets follow version 3.1.1 of the standard: connect, subscribe, publish at quality level 0, ping, disconnect.', 'Sensors and listener know the broker, and not each other.', 'The last value of each topic is kept for those who come later.', 'Wildcards work: `+` for one level, `#` for all that follow.', 'A client that sends nonsense or disappears does not disturb the others.'],

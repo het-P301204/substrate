@@ -37,7 +37,7 @@ export const parts: Record<Part, { name: string; what: string; count: (d: Data) 
   portfolio: { name: 'Portfolio and skills', what: 'Projects, their completion, and the proofs of your skills.', count: (d) => d.learning.portfolio.length + d.learning.evidence.length },
   goals: { name: 'Goals and calendar', what: 'Goals and everything you planned.', count: (d) => d.learning.goals.length + d.learning.sessions.length },
   paths: { name: 'Paths', what: 'Your paths, and the topics you chose to skip.', count: (d) => d.learning.paths.length + d.learning.skipped.length },
-  saved: { name: 'Bookmarks', what: 'Pages you saved to the library.', count: (d) => d.main.bookmarks.length },
+  saved: { name: 'Bookmarks', what: 'Pages you saved.', count: (d) => d.main.bookmarks.length },
   history: { name: 'History', what: 'Pages you visited, and your searches.', count: (d) => d.main.history.length + d.learning.searches.length },
 }
 /** Returns the data without one part. */

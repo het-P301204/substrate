@@ -196,7 +196,7 @@ describe('storage', () => {
     const p = build(draftOf('post-quantum')!, 'steady'), saved = JSON.parse(JSON.stringify({ paths: [p, { id: 1 }], current: p.id, cards: [card(), { id: 'term:x', topic: 'nowhere' }], portfolio: [entry({ links: [{ label: 'x', url: 'javascript:alert(1)' }] }), entry()], time: { [today]: { a: 5, b: -1 }, nonsense: { a: 1 } }, preferences: { minutes: 9999, text: 1.25 } }))
     const got = readLearning(saved); expect(got.paths).toEqual([p]); expect(got.current).toBe(p.id); expect(got.cards).toHaveLength(1); expect(got.portfolio).toHaveLength(1); expect(got.time).toEqual({ [today]: { a: 5 } }); expect(got.preferences).toMatchObject({ minutes: 30, text: 1.25 }); expect(readLearning('x').paths).toEqual([])
   })
-  it('names the time on every kind of page', () => expect(['/learn/ipv6', '/explore/networking/dns', '/lab/iot/bench', '/lab/iot/mqtt-messaging', '/security/projects/linux-hardening', '/learning/revision', '/', '/networks/tables'].map(keyOf)).toEqual(['lesson:ipv6', 'topic:dns', 'page:lab', 'experiment:mqtt-messaging', 'project:linux-hardening', 'revision:cards', 'page:home', 'page:networks']))
+  it('names the time on every kind of page', () => expect(['/learn/ipv6', '/learn/networking/dns', '/lab/iot/bench', '/lab/iot/mqtt-messaging', '/security/projects/linux-hardening', '/learning/revision', '/', '/networks/tables'].map(keyOf)).toEqual(['lesson:ipv6', 'topic:dns', 'page:lab', 'experiment:mqtt-messaging', 'project:linux-hardening', 'revision:cards', 'page:home', 'page:networks']))
   it('finds chapters by subject', () => expect(chapterTopics('addressing/addresses').map((t) => t.id)).toEqual(['ip-addressing', 'ipv4-ipv6', 'subnetting']))
 })
 

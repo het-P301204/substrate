@@ -17,7 +17,7 @@ export const loader = ({ params }: LoaderFunctionArgs) => loadFault(params.id!)
 
 /** One call for help on one desk: tests on the left, what they say in the middle, causes on the right. Nothing is counted or kept. */
 function Page({ f }: { f: Fault }) {
-  usePage(f.title, [{ label: 'Networks and internet', to: '/networks' }, { label: 'Find the fault', to: '/networks/troubleshoot' }, { label: f.title }], { href: faultHref(f), title: f.title, type: 'engineering' }, 'connection')
+  usePage(f.title, [{ label: 'Find the fault', to: '/networks/troubleshoot' }, { label: f.title }], { href: faultHref(f), title: f.title, type: 'engineering' }, 'connection')
   const [done, setDone] = useState<string[]>([]), [shown, setShown] = useState<string>(), [tried, setTried] = useState<number[]>([])
   const test = f.tests.find((t) => t.id === shown), solved = tried.some((i) => f.causes[i].right), next = faults[(faults.findIndex((x) => x.id === f.id) + 1) % faults.length]
   return (

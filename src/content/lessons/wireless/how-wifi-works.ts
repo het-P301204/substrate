@@ -157,7 +157,7 @@ export default {
   related: [
     { label: 'Packet journey', to: '/lab/packet', why: 'See what happens to the message after it leaves the router.' },
     { label: 'Wi-Fi router', to: '/how-things-work/wifi-router', why: 'Look inside the box that has been answering your phone.' },
-    { label: 'Electromagnetic waves', to: '/explore/wireless/em-waves', why: 'Find out what a radio wave really is.' },
+    { label: 'Electromagnetic waves', to: '/learn/wireless/em-waves', why: 'Find out what a radio wave really is.' },
   ],
   references: [
     cite('ieee80211', 'The group that writes the Wi-Fi standards.'),

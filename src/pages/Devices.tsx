@@ -7,7 +7,6 @@ import { timeAgo, usePage, useTyped } from '@/lib/hooks'
 import { useStore } from '@/lib/store'
 import { normalise } from '@/lib/text'
 import { Go } from '@/components/ui/Go'
-import { Dossiers, Stories } from './machines/Editions'
 import { Opening } from './machines/Opening'
 import { Found, Vitrines } from './machines/Vitrines'
 import s from './devices.module.css'
@@ -52,7 +51,7 @@ function Collection() {
 }
 
 export function Component() {
-  usePage('How things work', [{ label: 'How things work' }])
+  usePage('Devices', [])
   const [params] = useSearchParams(), { history, topics } = useStore()
   const filtered = ['q', 'category', 'level'].some((x) => params.has(x))
   return (
@@ -60,8 +59,6 @@ export function Component() {
       <Opening first={recommend(history, topics)[0].device.id} />
       {!filtered && <OpenNext />}
       <Collection />
-      <Stories />
-      <Dossiers />
     </div>
   )
 }

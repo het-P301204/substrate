@@ -91,7 +91,7 @@ export function Viewer({ device, part, onPart, onExplain, children }: { device: 
                   <p>{p.role}</p>
                   <p className={s.more}>
                     <button type="button" className="link small" onClick={() => onExplain(p.explains ?? p.id)}>Explain it fully<ArrowDown size={14} strokeWidth={1.75} aria-hidden /></button>
-                    <Go to={`/explore/${p.domain}`} className="link small">{domain(p.domain).name}</Go>
+                    <Go to={`/learn/${p.domain}`} className="link small">{domain(p.domain).name}</Go>
                   </p>
                 </div>
               )}

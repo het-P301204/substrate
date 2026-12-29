@@ -161,7 +161,7 @@ export default {
     { label: 'What a container can see', to: '/visualizations/container-isolation', why: 'Switch the walls on, one by one.' },
     { label: 'Virtual machines and hypervisors', to: '/learn/virtual-machines', why: 'The thicker wall.' },
     { label: 'Linux internals', to: '/learn/linux-internals', why: 'Where namespaces and groups come from.' },
-    { label: 'Kubernetes fundamentals', to: '/explore/infrastructure/kubernetes', why: 'What comes after the third container.' },
+    { label: 'Kubernetes fundamentals', to: '/learn/infrastructure/kubernetes', why: 'What comes after the third container.' },
   ],
   references: [
     cite('manNamespaces', 'The eight kinds of namespace, and how they are created.'),

@@ -4,17 +4,7 @@
 .frame[data-page='map'] { max-width: none; }
 /* A still light from above. These are pages to work on, so nothing moves behind them. */
 .frame::before { content: ''; position: absolute; z-index: -1; inset: calc(-1 * var(--header)) 0 auto; height: 420px; background: radial-gradient(64% 100% at 74% 0, color-mix(in srgb, var(--violet) 13%, transparent), transparent 72%); pointer-events: none; }
-.ways { margin-bottom: var(--s5); }
-.ways > ul { display: flex; align-items: center; gap: 2px; }
-.ways a, .ways > ul > li > span { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 13px; border-radius: var(--r-full); color: var(--text-2); font-size: var(--t-small); font-weight: 530; white-space: nowrap; transition: color var(--d-quick), background var(--d-quick); }
-.ways a:hover { color: var(--text); }
-.ways [data-on] { display: flex; padding: 3px; margin-inline: var(--s1); border-radius: var(--r-full); background: color-mix(in srgb, var(--text) 5%, transparent); box-shadow: var(--edge); }
-.ways [data-on]:first-child { margin-left: 0; }
-.ways [data-on] > span { padding-inline: 14px 8px; color: var(--text-3); font-weight: 450; }
-.ways [data-on] ul { display: flex; gap: 2px; }
-.ways [data-on] a:hover { background: var(--hover); }
-.ways a[aria-current] { color: var(--text); background: color-mix(in srgb, var(--violet) 24%, var(--bg)); }
-.count { font: 500 var(--t-micro) / 1 var(--font-mono); color: var(--amber); }
+.tabs { margin-bottom: var(--s5); }
 
 .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s6); align-items: end; margin-bottom: var(--s6); }
 .head h1 { font-size: clamp(1.85rem, 1.5rem + 1.3vw, 2.6rem); font-weight: 600; font-stretch: 114%; overflow-wrap: anywhere; }
@@ -85,13 +75,10 @@ button.chip:hover:not(:disabled) { color: var(--text); background: color-mix(in 
 /* Three buttons need a line of their own sooner. */
 @media (max-width: 1100px) { .head:has(> .actions > :nth-child(3)) { grid-template-columns: minmax(0, 1fr); gap: var(--s3); } .head:has(> .actions > :nth-child(3)) > .actions { grid-column: 1; grid-row: auto; justify-content: flex-start; } }
 @media (max-width: 860px) {
-  .ways { margin-inline: calc(-1 * var(--gutter)); overflow-x: auto; scrollbar-width: none; }
-  .ways > ul { width: max-content; padding: 2px var(--gutter); }
-  .ways a, .ways > ul > li > span { min-height: 40px; }
 }
 @media (max-width: 760px) {
   .two { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
   .head { grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin-bottom: var(--s5); }
   .head > .actions { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: var(--s1); }
 }
-@media print { .ways, .frame::before { display: none; } .frame { padding: 0; } }
+@media print { .tabs, .frame::before { display: none; } .frame { padding: 0; } }

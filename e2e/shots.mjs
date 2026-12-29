@@ -4,7 +4,7 @@ const all = process.argv.slice(2), arg = (n, or) => { const i = all.indexOf(`--$
 const moving = all.includes('--moving'), port = arg('port', 4173), out = arg('out', '.'), width = +arg('width', 1440), height = +arg('height', width < 600 ? 844 : 900), theme = arg('theme', 'dark'), wait = arg("wait", 1500), type = arg('type', 'png')
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=default', '--ignore-gpu-blocklist'] })
 const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', reducedMotion: moving ? 'no-preference' : 'reduce', deviceScaleFactor: 1 })
-await context.addInitScript((theme) => { if (!localStorage.getItem('substrate')) localStorage.setItem('substrate', JSON.stringify({ state: { theme }, version: 6 })) }, theme)
+await context.addInitScript((theme) => { if (!localStorage.getItem('substrate')) localStorage.setItem('substrate', JSON.stringify({ state: { theme }, version: 7 })) }, theme)
 await Promise.all(all.filter((x) => x.includes('=')).map(async (x) => {
   const [name, rest] = [x.slice(0, x.indexOf('=')), x.slice(x.indexOf('=') + 1)], [, down, path] = rest.match(/^(?:~(\d+))?(.*)$/)
   const page = await context.newPage(); page.on('pageerror', (e) => console.log(name, 'ERROR', e.message))

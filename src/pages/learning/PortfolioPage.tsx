@@ -25,7 +25,7 @@ import { PortfolioForm } from './PortfolioForm'
 import l from './learning.module.css'
 import s from './portfolio.module.css'
 
-const crumbs = (label: string) => [{ label: 'My learning', to: '/learning' }, { label: 'Portfolio', to: '/learning/portfolio' }, { label }]
+const crumbs = (label: string) => [{ label }]
 const long = (d: string) => nameOf(d, { day: 'numeric', month: 'long', year: 'numeric' }), noteName = (n: Note) => n.title || n.body.trim().split('\n')[0].slice(0, 80) || 'A note without text'
 
 /** Notes that were written about this entry, and a way to connect others. */

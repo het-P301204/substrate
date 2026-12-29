@@ -29,8 +29,9 @@ import { getProject } from './projects/catalogue'
 export function resolves(href: string): boolean {
   const [path, hash] = href.split('#'), [, kind, a, b] = path.split(/[/?]/)
   switch (kind) {
-    case 'learn': return !!getLesson(a) && (!hash || (hash in sectionTitles && getLesson(a)!.sections.includes(hash as never)))
-    case 'explore': return !!getTopic(b) && getTopic(b)!.domain === a
+    case 'learn':
+      if (b) return !!getTopic(b) && getTopic(b)!.domain === a
+      return !!getLesson(a) && (!hash || (hash in sectionTitles && getLesson(a)!.sections.includes(hash as never)))
     case 'visualizations': return !!getVisualization(a)
     case 'how-things-work': return a === 'case-studies' ? !!getCase(b) : a === 'scenarios' ? !!getScenario(b) : !!getDevice(a)
     case 'networks':

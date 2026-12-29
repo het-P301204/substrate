@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ArrowUpDown } from 'lucide-react'
 import { useLoaderData, useParams, useSearchParams, type LoaderFunctionArgs, type ShouldRevalidateFunctionArgs } from 'react-router'
-import { category, getDevice, levels, loadProfile, type Device, type DeviceProfile } from '@/content'
+import { getDevice, levels, loadProfile, type Device, type DeviceProfile } from '@/content'
 import { stages, type StageId } from '@/devices/device-architecture'
 import { Connections } from '@/devices/device-explorer/Connections'
 import { Flows } from '@/devices/device-explorer/Flows'
@@ -26,8 +26,7 @@ export const loader = async ({ params }: LoaderFunctionArgs) => (await loadProfi
 export const shouldRevalidate = ({ currentParams, nextParams }: ShouldRevalidateFunctionArgs) => currentParams.id !== nextParams.id
 
 function Page({ device, profile }: { device: Device; profile: DeviceProfile }) {
-  const shelf = category(device.category)
-  usePage(device.name, [{ label: 'How things work', to: '/how-things-work' }, { label: shelf.name, to: `/how-things-work?category=${shelf.id}#devices` }, { label: device.name }], { href: `/how-things-work/${device.id}`, title: device.name, type: 'device' }, 'machines')
+  usePage(device.name, [{ label: device.name }], { href: `/how-things-work/${device.id}`, title: device.name, type: 'device' }, 'machines')
   const [params, setParams] = useSearchParams()
   const [open, setOpen] = useState<string>()
   const [contents, setContents] = useState(false)
@@ -54,7 +53,8 @@ function Page({ device, profile }: { device: Device; profile: DeviceProfile }) {
     <article data-tone="machines" className={s.page}>
       <HeaderTools><div className={l.headerSwitch}>{switcher}</div></HeaderTools>
       <Viewer device={device} part={part} onPart={pick} onExplain={explain}>
-        <h1 className={`voice ${s.question}`}>{device.question}</h1>
+        <h1 className={s.name}>{device.name}</h1>
+        <p className={`voice ${s.question}`}>{device.question}</p>
         <p className={s.summary}>{device.summary} <span className="data">{levels[device.level].name}</span></p>
       </Viewer>
       <Specifications specs={profile.specs} />

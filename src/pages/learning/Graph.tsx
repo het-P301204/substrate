@@ -21,7 +21,7 @@ import g from './graph.module.css'
 
 const states_: { value: string; label: string }[] = [{ value: '', label: 'Any state' }, { value: 'next', label: 'Recommended' }, { value: 'gap', label: 'Knowledge gaps' }, { value: 'started', label: 'In progress' }, { value: 'done', label: 'Completed' }, { value: 'revise', label: 'Needs revision' }, { value: 'mastered', label: 'Mastered' }, { value: 'none', label: 'Not started' }]
 export function Component() {
-  usePage('Knowledge graph', [{ label: 'My learning', to: '/learning' }, { label: 'Knowledge graph' }], { href: '/learning/map', title: 'Knowledge graph', type: 'learning' })
+  usePage('Knowledge graph', [], { href: '/learning/map', title: 'Knowledge graph', type: 'learning' })
   const r = useRecords(), [params, setParams] = useSearchParams(), states = useMemo(() => lessonStates(r), [r]), next = useMemo(() => recommend(r, 8), [r])
   const nextTopics = useMemo(() => new Set(next.flatMap((x) => (x.kind === 'lesson' ? itemOf('lesson', x.id)?.topics ?? [] : x.kind === 'topic' ? [x.id] : []))), [next])
   const picked = getTopic(params.get('topic') ?? ''), level = Number(params.get('level')) || 0, only = params.get('state') ?? '', [text, setText] = useState('')

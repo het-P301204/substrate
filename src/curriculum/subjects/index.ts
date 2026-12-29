@@ -30,7 +30,7 @@ export const subjectsIn = (domain: DomainId) => subjects.filter((s) => s.domain 
 export const topicsIn = (domain: DomainId) => topics.filter((t) => t.domain === domain)
 export const topicsOf = (subject: Subject) => subject.chapters.flatMap((c) => c.topics)
 export const lessonsOf = (t: Topic) => t.subtopics.flatMap((s) => s.lessons)
-export const topicHref = (t: Topic) => `/explore/${t.domain}/${t.id}`
+export const topicHref = (t: Topic) => `/learn/${t.domain}/${t.id}`
 export const availableIn = (t: Topic) => lessonsOf(t).filter((l) => l.status === 'available')
 
 // A topic's first lesson follows the last lesson of every topic it builds on.

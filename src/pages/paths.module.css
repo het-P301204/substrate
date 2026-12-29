@@ -5,8 +5,9 @@
 .choose:has(.wheel:focus-visible) { outline: 2px solid var(--violet); outline-offset: 10px; border-radius: var(--r-md); }
 .pick select { width: 100%; height: 52px; padding: 0 var(--s4); border: 0; border-radius: var(--r-md); background: var(--raised); box-shadow: var(--edge); font-weight: 560; }
 .about { display: grid; gap: var(--s4); align-content: center; min-height: 440px; }
-.about h1 { font-size: var(--t-hero); font-weight: 620; font-stretch: 116%; color: var(--tone); max-width: 12em; }
-.about > .voice, .about h1 + p { font-size: clamp(1.25rem, 1rem + 0.95vw, 1.8rem); font-style: italic; line-height: 1.28; max-width: 30em; }
+.h1 { font-size: var(--t-page); font-weight: 620; }
+.about h2 { font-size: var(--t-page); font-weight: 620; font-stretch: 116%; color: var(--tone); max-width: 12em; }
+.about > .voice, .about h2 + p { font-size: clamp(1.25rem, 1rem + 0.95vw, 1.8rem); font-style: italic; line-height: 1.28; max-width: 30em; }
 .facts { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); margin: 0; }
 .facts dt { font-family: var(--font-mono); font-size: var(--t-micro); color: var(--text-2); }
 .facts dd { margin: 0; font-weight: 560; }

@@ -5,7 +5,7 @@ For one learner, on one computer. No accounts, no server, no tracking. It rememb
 
 ![The start page: a processor, pulled apart into its layers](docs/images/home.jpeg)
 
-**Version 2.0.0, December 2026,** with a [new design](docs/reports/redesign/README.md). Working title: no final product name has been chosen.
+**Version 2.1.0, December 2026,** with a [new design](docs/reports/redesign/README.md) and a [new navigation](docs/navigation.md). Working title: no final product name has been chosen.
 
 ## What it can do
 
@@ -57,7 +57,7 @@ npm run dev
 
 | For | Read |
 |---|---|
-| How it is put together | [Architecture](docs/architecture.md), [Data model](docs/data-model.md), [Design system](docs/design-system.md) |
+| How it is put together | [Architecture](docs/architecture.md), [Data model](docs/data-model.md), [Navigation](docs/navigation.md), [Design system](docs/design-system.md) |
 | The contents | [Curriculum and lessons](docs/curriculum.md), [Visualizations](docs/visualizations.md), [The Engineering Lab](docs/laboratory.md), [Fields and devices](docs/fields.md), [My learning](docs/my-learning.md) |
 | Running it | [Deployment, copies and recovery](docs/deployment.md), [Security and privacy](docs/security.md) |
 | Changing it | [Contributing](CONTRIBUTING.md), [What changed](CHANGELOG.md) |

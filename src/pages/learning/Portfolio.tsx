@@ -34,7 +34,7 @@ function Row({ p }: { p: PortfolioProject }) {
 }
 
 export function Component() {
-  usePage('Project portfolio', [{ label: 'My learning', to: '/learning' }, { label: 'Portfolio' }], { href: '/learning/portfolio', title: 'Project portfolio', type: 'learning' })
+  usePage('My projects', [], { href: '/learning/portfolio', title: 'My projects', type: 'learning' })
   const { portfolio, put, profile } = useLearning(), { notes, projects: ticks } = useStore(), navigate = useNavigate(), [params, setParams] = useSearchParams()
   const at = (k: string) => params.get(k) ?? '', to = (k: string, v: string) => setParams((x) => { if (v) x.set(k, v); else x.delete(k); return x }, { replace: true, preventScrollReset: true })
   const view = at('view') === 'time' ? 'time' : 'shelves', filter = { field: at('field'), status: at('status'), technology: at('with') }, shown = useMemo(() => filtered(portfolio, filter), [portfolio, filter.field, filter.status, filter.technology])
@@ -45,7 +45,7 @@ export function Component() {
   const keep = (id: string) => { const e = entryFrom(builtIn.find((p) => p.id === id)!); put('portfolio', e); navigate(entryHref(e.id), { viewTransition: true }) }
   const page = async () => { try { saveFile('portfolio.html', toPage(portfolio, { notes, name: profile.name, pictures: await picturesOf(portfolio) }), 'text/html') } catch { toast('The page could not be made. The text file still works.') } }
   const waiting = begun.length > 0 && <Section title="Begun, but not in your portfolio"><ul className={l.rows}>{begun.map((p) => <li key={p.id} className={l.row}><div><Go to={p.href}><strong>{p.title}</strong></Go><span>{p.summary}</span></div><Button onClick={() => keep(p.id)}>Add it</Button></li>)}</ul></Section>
-  const head = <Head title="Project portfolio" actions={<ButtonLink variant="primary" to="/learning/portfolio/new"><Plus size={17} />Add a project</ButtonLink>}>What you built, how, and what it taught you. A lesson shows that you read something. A project shows that you can do it.</Head>
+  const head = <Head title="My projects" actions={<ButtonLink variant="primary" to="/learning/portfolio/new"><Plus size={17} />Add a project</ButtonLink>}>What you built, how, and what it taught you. A lesson shows that you read something. A project shows that you can do it.</Head>
   if (!portfolio.length) return (
     <>
       {head}

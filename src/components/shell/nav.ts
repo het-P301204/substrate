@@ -1,77 +1,90 @@
-import { BookOpen, Boxes, Compass, FlaskConical, GraduationCap, House, Layers3, type LucideIcon } from 'lucide-react'
+import { BookOpen, Compass, FlaskConical, GraduationCap, House, type LucideIcon } from 'lucide-react'
 
-export interface Way { to: string; label: string; about: string }
-export interface Place { id: string; to: string; label: string; /** Fits under an icon. */ short: string; icon: LucideIcon; ways: Way[] }
+export interface Way { to: string; label: string; about: string; /** Pages that share this place. They stand as tabs at its top. */ tabs?: { to: string; label: string }[] }
+export interface Place { id: PlaceId; to: string; label: string; /** What one does there, in a few words. */ verb: string; icon: LucideIcon; ways: Way[] }
+export type PlaceId = 'home' | 'learn' | 'explore' | 'labs' | 'mine'
 
-/** Seven places. What lies inside each opens beside it, so nothing has to be learned by heart and nothing crowds the page. */
+/** Five places and what lies in each. The sidebar, the bar of a phone, the breadcrumbs, the doors on each front page and the groups of the search all read this list. */
 export const places: Place[] = [
-  { id: 'home', to: '/', label: 'Home', short: 'Home', icon: House, ways: [] },
+  { id: 'home', to: '/', label: 'Home', verb: 'Pick up where you left off', icon: House, ways: [] },
   {
-    id: 'learn', to: '/learning', label: 'My learning', short: 'Learn', icon: GraduationCap, ways: [
-      { to: '/learning/paths', label: 'Your paths', about: 'What you follow, in your order' },
-      { to: '/learning/revision', label: 'Revision', about: 'Cards that come back in time' },
-      { to: '/learning/assessments', label: 'Assessments', about: 'Questions, with or without a clock' },
-      { to: '/learning/notes', label: 'Notes', about: 'What you wrote down' },
-      { to: '/learning/goals', label: 'Goals', about: 'Counted from what you do' },
-      { to: '/learning/calendar', label: 'Calendar', about: 'Sessions and dates' },
-      { to: '/learning/map', label: 'Knowledge graph', about: 'Every topic and what it needs' },
-      { to: '/learning/skills', label: 'Skills', about: 'Each with its proof' },
-      { to: '/learning/portfolio', label: 'Portfolio', about: 'What you built' },
-      { to: '/learning/analytics', label: 'Analytics', about: 'Time, progress and memory' },
-      { to: '/learning/tutor', label: 'Tutor', about: 'Ask about a lesson' },
+    id: 'learn', to: '/learn', label: 'Learn', verb: 'Study step by step', icon: BookOpen, ways: [
+      { to: '/paths', label: 'Learning paths', about: 'Follow one question through several subjects, in an order that works' },
+      { to: '/fields', label: 'Engineering fields', about: 'Hardware, computers, networks and security, as a profession sees them' },
+      { to: '/learn/lessons', label: 'All lessons', about: 'Every lesson and topic, to filter by level, time and what you know' },
+      { to: '/reference', label: 'Reference', about: 'Glossary, handbook, protocols, tools and tables to look things up' },
+      { to: '/learn/tutor', label: 'Tutor', about: 'Ask a question, and get an answer from the lessons' },
     ],
   },
   {
-    id: 'explore', to: '/explore', label: 'Explore', short: 'Explore', icon: Compass, ways: [
-      { to: '/paths', label: 'Learning paths', about: 'Eighteen ways through' },
-      { to: '/visualizations', label: 'Visualizations', about: 'Drawings that calculate' },
-      { to: '/atlas', label: 'Technology atlas', about: 'How everything is connected' },
-      { to: '/explore#topics', label: 'All topics', about: 'Find one by level and time' },
+    id: 'explore', to: '/explore', label: 'Explore', verb: 'See how things work', icon: Compass, ways: [
+      { to: '/how-things-work', label: 'Devices', about: 'Phones, routers, cars and more, taken apart' },
+      { to: '/how-things-work/scenarios', label: 'Everyday stories', about: 'One action, followed through every machine it touches' },
+      { to: '/how-things-work/case-studies', label: 'Real products', about: 'What is known about them, and how' },
+      { to: '/visualizations', label: 'Visualizations', about: 'Moving drawings of ideas, with controls' },
+      { to: '/atlas', label: 'Technology atlas', about: 'A map of what depends on what' },
     ],
   },
   {
-    id: 'devices', to: '/how-things-work', label: 'How things work', short: 'Devices', icon: Boxes, ways: [
-      { to: '/how-things-work#devices', label: 'Devices', about: 'Thirty-three, taken apart' },
-      { to: '/how-things-work#scenarios', label: 'Stories', about: 'One event across many devices' },
-      { to: '/how-things-work#case-studies', label: 'Real products', about: 'What is known, and how' },
-      { to: '/how-things-work/compare', label: 'Compare', about: 'Any two, side by side' },
+    id: 'labs', to: '/lab', label: 'Labs', verb: 'Try it yourself', icon: FlaskConical, ways: [
+      { to: '/lab/experiments', label: 'Experiments', about: 'Every experiment, with steps, by laboratory and difficulty' },
+      { to: '/lab/workspaces', label: 'Workspaces', about: 'Tools and cases to work on: alarms, faults, addresses, risks' },
+      { to: '/projects', label: 'Projects', about: 'Things to build for real, with a guide' },
     ],
   },
   {
-    id: 'fields', to: '/explore#fields', label: 'Engineering fields', short: 'Fields', icon: Layers3, ways: [
-      { to: '/engineering', label: 'Hardware engineering', about: 'From an idea to a working device' },
-      { to: '/systems', label: 'Computers and systems', about: 'From a gate to an application' },
-      { to: '/networks', label: 'Networks and internet', about: 'From a cable to the cloud' },
-      { to: '/security', label: 'Security', about: 'From silicon to a whole company' },
-    ],
-  },
-  {
-    id: 'lab', to: '/lab', label: 'Engineering Lab', short: 'Lab', icon: FlaskConical, ways: [
-      { to: '/lab#experiments', label: 'All experiments', about: 'By laboratory and difficulty' },
-      { to: '/projects', label: 'Projects', about: 'Things to build for real' },
-      { to: '/security/soc', label: 'Watch room', about: 'Nine alarms to investigate' },
-      { to: '/networks/troubleshoot', label: 'Find the fault', about: 'Nine calls for help' },
-    ],
-  },
-  {
-    id: 'library', to: '/library/saved', label: 'Library', short: 'Library', icon: BookOpen, ways: [
-      { to: '/library/saved', label: 'Saved', about: 'What you want to find again' },
-      { to: '/library/lessons', label: 'Lessons', about: 'Everything that is written' },
-      { to: '/library/glossary', label: 'Glossary', about: 'Words, explained once' },
-      { to: '/library/diagrams', label: 'Diagrams', about: 'All drawings of the lessons' },
-      { to: '/library/history', label: 'Explored', about: 'Where you have been' },
+    id: 'mine', to: '/learning', label: 'My Learning', verb: 'See and plan your own work', icon: GraduationCap, ways: [
+      { to: '/learning/paths', label: 'My paths', about: 'What you follow, step by step' },
+      { to: '/learning/revision', label: 'Revision', about: 'Cards that come back in time, and questions to test yourself', tabs: [{ to: '/learning/revision', label: 'Cards' }, { to: '/learning/assessments', label: 'Assessments' }] },
+      { to: '/learning/notes', label: 'Notes and saved', about: 'What you wrote, what you kept, and where you have been', tabs: [{ to: '/learning/notes', label: 'Notes' }, { to: '/learning/saved', label: 'Saved' }, { to: '/learning/history', label: 'Recently visited' }] },
+      { to: '/learning/goals', label: 'Goals and calendar', about: 'What you want to reach, and when', tabs: [{ to: '/learning/goals', label: 'Goals' }, { to: '/learning/calendar', label: 'Calendar' }] },
+      { to: '/learning/analytics', label: 'Progress', about: 'Time, skills, topics, achievements and your knowledge graph', tabs: [{ to: '/learning/analytics', label: 'Statistics' }, { to: '/learning/skills', label: 'Skills' }, { to: '/learning/topics', label: 'Topics' }, { to: '/learning/map', label: 'Knowledge graph' }, { to: '/learning/achievements', label: 'Achievements' }] },
+      { to: '/learning/portfolio', label: 'My projects', about: 'What you built, with pictures and proof' },
     ],
   },
 ]
+export const place = (id: PlaceId) => places.find((p) => p.id === id)!
 
-const fields = ['/engineering', '/systems', '/networks', '/security']
-/** The name for a screen reader begins with the word one can see. */
-export const nameOf = (p: Place) => (p.label.toLowerCase().split(' ').includes(p.short.toLowerCase()) ? p.label : `${p.short}: ${p.label}`)
-/** Which place a page belongs to. The longest match wins, and addresses with a mark in the page count for their own place only. */
-export function placeOf(pathname: string): string {
-  if (pathname === '/') return 'home'
-  if (fields.some((f) => pathname.startsWith(f))) return 'fields'
-  if (/^\/(lab|projects)/.test(pathname)) return 'lab'
-  if (/^\/(explore|paths|visualizations|atlas|learn\/|search)/.test(pathname)) return 'explore'
-  return places.find((p) => p.id !== 'home' && pathname.startsWith(`/${p.to.split('/')[1]}`))?.id ?? ''
+/** Every address has one home. The first line that fits decides, so the narrow ones stand first. */
+const homes: [at: RegExp, place: PlaceId, way?: string][] = [
+  [/^\/$/, 'home'],
+  [/^\/paths/, 'learn', '/paths'],
+  [/^\/learn\/lessons/, 'learn', '/learn/lessons'],
+  [/^\/learn\/tutor/, 'learn', '/learn/tutor'],
+  [/^\/(fields|(engineering|systems|networks|security)(\/areas\/.*)?$|engineering\/lifecycle|security\/cases)/, 'learn', '/fields'],
+  [/^\/(reference|engineering\/(handbook|references)|systems\/(tables|tools|references)|networks\/(protocols|tables|tools|references)|security\/(tables|toolkit|flaws|references))/, 'learn', '/reference'],
+  [/^\/learn(\/|$)/, 'learn'],
+  [/^\/how-things-work\/scenarios/, 'explore', '/how-things-work/scenarios'],
+  [/^\/how-things-work\/case-studies/, 'explore', '/how-things-work/case-studies'],
+  [/^\/how-things-work/, 'explore', '/how-things-work'],
+  [/^\/visualizations/, 'explore', '/visualizations'],
+  [/^\/atlas/, 'explore', '/atlas'],
+  [/^\/explore/, 'explore'],
+  [/^\/(projects|(engineering|systems|networks|security)\/projects)/, 'labs', '/projects'],
+  [/^\/lab\/experiments/, 'labs', '/lab/experiments'],
+  [/^\/(lab\/(workspaces|logic|circuit|signal|cpu|packet|motherboard)$|engineering\/design|networks\/(calculator|troubleshoot)|security\/(soc|threat-model|risk|crypto))/, 'labs', '/lab/workspaces'],
+  [/^\/lab(\/|$)/, 'labs'],
+  [/^\/learning\/(paths|tracks)/, 'mine', '/learning/paths'],
+  [/^\/learning\/(revision|assessments)/, 'mine', '/learning/revision'],
+  [/^\/learning\/(notes|saved|history)/, 'mine', '/learning/notes'],
+  [/^\/learning\/(goals|calendar)/, 'mine', '/learning/goals'],
+  [/^\/learning\/(analytics|reports|skills|topics|map|achievements)/, 'mine', '/learning/analytics'],
+  [/^\/learning\/portfolio/, 'mine', '/learning/portfolio'],
+  [/^\/learning(\/|$)/, 'mine'],
+]
+export interface Crumb { label: string; to?: string }
+
+/** Where a page lives: its place, and the way inside it. Settings, the search and the page about the app belong to none. */
+export function homeOf(pathname: string): { place?: Place; way?: Way; tab?: { to: string; label: string } } {
+  const [, id, to] = homes.find(([at]) => at.test(pathname)) ?? []
+  if (!id) return {}
+  const p = place(id), way = p.ways.find((w) => w.to === to)
+  return { place: p, way, tab: way?.tabs?.find((t) => pathname === t.to || pathname.startsWith(`${t.to}/`)) }
+}
+/** The way from Home down to a page. `own` is what the page adds below its place in the list, and is empty for a page of the list itself. */
+export function trail(pathname: string, own: Crumb[]): Crumb[] {
+  const { place: p, way, tab } = homeOf(pathname), home = { label: 'Home', to: '/' }
+  if (p?.id === 'home') return [home]
+  const all: Crumb[] = [home, ...(p ? [{ label: p.label, to: p.to }] : []), ...(way ? [{ label: way.label, to: way.to }] : []), ...(tab && tab.to !== way?.to ? [{ label: tab.label, to: tab.to }] : []), ...own]
+  return all
 }

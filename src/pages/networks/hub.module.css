@@ -108,3 +108,4 @@
   .address dl { grid-template-columns: minmax(0, 1fr); }
   .calls li:nth-child(n) { padding-left: 0; }
 }
+.line.line { font-size: clamp(1.4rem, 1.05rem + 1.2vw, 2.1rem); font-style: italic; line-height: 1.12; color: var(--tone); }

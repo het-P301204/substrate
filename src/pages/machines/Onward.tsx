@@ -1,5 +1,6 @@
-import { casesOf, comparisons, deviceAfter, getDevice, getTerm, labs, lessons, scenariosWith, topic, topicHref, type Device, type DeviceProfile } from '@/content'
+import { casesOf, comparisons, deviceAfter, getDevice, getTerm, scenariosWith, topic, topicHref, type Device, type DeviceProfile } from '@/content'
 import { deviceComparisons } from '@/devices/device-comparisons'
+import { Connected } from '@/components/connected/Connected'
 import { References } from '@/components/lesson/References'
 import { Expand } from '@/components/ui/blocks'
 import { Go } from '@/components/ui/Go'
@@ -16,22 +17,11 @@ export function Onward({ device, profile }: { device: Device; profile: DevicePro
   const { learn } = profile
   /** Topics of this device, the most important first. Lessons follow the same order. */
   const about = [...new Set([...device.topics, ...learn.first, ...learn.further, ...learn.security, ...profile.hardware.components.flatMap((x) => x.topic ?? [])])]
-  const near = (x: { topic: string }) => (about.includes(x.topic) ? about.indexOf(x.topic) : about.length)
-  const chosen = new Map(learn.see.map((x) => [x.to, x.why]))
-  const byNearness = [...lessons].sort((a, b) => near(a) - near(b))
-  const picked = (x: { id: string }) => chosen.has(`/learn/${x.id}`)
-  const read = [...byNearness.filter(picked), ...byNearness.filter((x) => about.includes(x.topic) && !picked(x))].slice(0, 6)
-  const tools = labs.filter((x) => about.includes(x.topic) && !chosen.has(`/lab/${x.id}`))
   const pairs = [...deviceComparisons.filter((x) => x.devices.includes(device.id)), ...comparisons.filter((x) => profile.hardware.tradeoffs?.some((b) => typeof b !== 'string' && b.type === 'compare' && b.id === x.id))]
   const cases = casesOf(device.id), stories = scenariosWith(device.id)
   return (
     <div className={s.onward}>
-      <div className={s.first}>
-        {read.length > 0 && <div><h3>Lessons that explain it</h3><ul>{read.map((x) => <li key={x.id}><Go to={`/learn/${x.id}`}>{x.title}</Go><span>{chosen.get(`/learn/${x.id}`) ?? x.summary}</span></li>)}</ul></div>}
-        <div className={s.try}>
-          <h3>Things to try</h3><ul>{learn.see.filter((x) => !x.to.startsWith('/learn/')).map((x) => <li key={x.to}><Go to={x.to}>{x.label}</Go><span>{x.why}</span></li>)}{tools.map((x) => <li key={x.id}><Go to={`/lab/${x.id}`}>{x.name}</Go><span>{x.summary}</span></li>)}</ul>
-        </div>
-      </div>
+      <Connected title="Learn it, see it, try it" chosen={learn.see.map((x) => ({ to: x.to, label: x.label, why: x.why }))} topics={about} self={`/how-things-work/${device.id}`} most={5} />
       <div className={s.more}>
         {stories.length > 0 && <div><h3>Its part in a larger story</h3><ul>{stories.map((x) => <li key={x.id}><Go to={`/how-things-work/scenarios/${x.id}`}>{x.title}</Go><span>{x.summary}</span></li>)}</ul></div>}
         {(cases.length > 0 || pairs.length > 0) && <div><h3>Compare, and see a real one</h3><ul>{cases.map((x) => <li key={x.id}><Go to={`/how-things-work/case-studies/${x.id}`}>Case study: {x.name}</Go><span>{x.question}</span></li>)}{pairs.map((x) => <li key={x.id}><Go to={`/how-things-work/compare?pair=${x.id}`}>{x.title}</Go></li>)}<li><Go to={`/how-things-work/compare?a=${device.id}&b=${device.related[0]}`}>Compare it with another device</Go></li></ul></div>}

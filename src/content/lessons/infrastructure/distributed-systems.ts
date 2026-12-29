@@ -84,7 +84,7 @@ export default {
   ],
   world: [
     { type: 'examples', items: [
-      { title: 'The memory of Kubernetes', body: 'The desired state of a cluster is kept in etcd, a store with three or five members that uses Raft.', to: '/explore/infrastructure/kubernetes' },
+      { title: 'The memory of Kubernetes', body: 'The desired state of a cluster is kept in etcd, a store with three or five members that uses Raft.', to: '/learn/infrastructure/kubernetes' },
       { title: 'A basket that never says no', body: 'Amazon described in 2007 how Dynamo keeps the shopping cart writable while machines fail, and settles differences afterwards.' },
       { title: 'A chat on two phones', body: 'Without a connection each phone shows its own state. Later they agree on an order. For chat, eventual consistency is good enough.' },
       { title: 'Two cores and one number', body: 'Caches in a processor have the same problem on a scale of nanoseconds, and solve it with messages as well.', to: '/learn/multicore-and-coherence' },

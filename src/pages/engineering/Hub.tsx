@@ -50,7 +50,7 @@ export function Component() {
   return (
     <div data-tone="matter">
       <Stage ground="pins" tone="matter" b="rose" read="all" className={s.top}>
-        <RisingText>From an idea to a device that works</RisingText>
+        <div className={s.name}><RisingText>Hardware engineering</RisingText><p className={`voice ${s.line}`}>From an idea to a device that works</p></div>
         <div>
           <p>How electronic things are designed, laid out, programmed, tested and protected. This page joins what you find across the domains into one craft, and adds what an engineer needs beside it.</p>
           <div className={s.buttons}><ButtonLink variant="primary" to="/engineering/lifecycle">Follow one product through</ButtonLink><ButtonLink to="/engineering/projects">Build something</ButtonLink><ButtonLink variant="quiet" to="/paths?path=hardware-engineer">The learning path</ButtonLink></div>

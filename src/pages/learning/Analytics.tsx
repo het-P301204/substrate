@@ -36,7 +36,7 @@ function Topics({ title, list, none }: { title: string; list: { topic: string; n
 const Chapter = ({ title, say, id, children }: { title: string; say?: ReactNode; id?: string; children: ReactNode }) => <section className={s.chapter} id={id}><div><h2>{title}</h2>{say && <p>{say}</p>}</div><div>{children}</div></section>
 
 export function Component() {
-  usePage('Learning analytics', [{ label: 'My learning', to: '/learning' }, { label: 'Analytics' }])
+  usePage('Statistics', [])
   const r = useRecords(), [params, setParams] = useSearchParams(), now = periods.find((p) => p.value === params.get('period')) ?? periods[1], today = dayOf()
   const x = useMemo(() => {
     const list = buckets(r, now.value, today), from: Day = list[0].from, since = new Date(`${from}T00:00`).getTime(), whole = bucket(r, from, today), points = list.map((b) => ({ ...b, ...naming[now.value](b) }))
@@ -47,11 +47,11 @@ export function Component() {
 
   return (
     <>
-      <Head title="Learning analytics" actions={<Segmented label="Period" value={now.value} options={periods.map((p) => ({ value: p.value, label: p.label }))} onChange={(period) => setParams({ period }, { replace: true, preventScrollReset: true })} />}>What your records say about how you learn. Nothing here is a mark, and nothing leaves this browser.</Head>
+      <Head title="Statistics" actions={<Segmented label="Period" value={now.value} options={periods.map((p) => ({ value: p.value, label: p.label }))} onChange={(period) => setParams({ period }, { replace: true, preventScrollReset: true })} />}>What your records say about how you learn. Nothing here is a mark, and nothing leaves this browser.</Head>
       <div className={s.top}>
         <div className={s.ribbon}>
           {w.minutes >= 1 ? <ActivityRibbon key={now.value} label={`Each ${by}, ${nameOf(x.points[0].from, { ...short, year: 'numeric' })} to today`} data={x.points.map((p) => ({ label: p.label, value: Math.round(p.minutes) }))} unit="" formatValue={hours} color="var(--series-1)" height={190} showDelta={false} />
-            : <div className={s.still}><h2>Recorded time</h2><p>{r.preferences.time ? `No time was recorded in ${now.words}. It begins as soon as you spend a minute with a lesson or an experiment.` : <>Recording of time is switched off. You can switch it on in your <Go className="link" to="/learning/preferences">preferences</Go>.</>}</p></div>}
+            : <div className={s.still}><h2>Recorded time</h2><p>{r.preferences.time ? `No time was recorded in ${now.words}. It begins as soon as you spend a minute with a lesson or an experiment.` : <>Recording of time is switched off. You can switch it on in your <Go className="link" to="/settings">preferences</Go>.</>}</p></div>}
         </div>
         <Stats items={[{ name: 'Recorded time', value: hours(w.minutes) }, { name: 'Active days', value: w.days }, { name: 'Lessons finished', value: w.lessons }, { name: 'Experiments finished', value: w.experiments }, { name: 'Projects finished', value: w.projects, note: ownDone ? `${ownDone} of your own since you began` : undefined }, { name: 'Questions answered', value: w.questions }, { name: 'Cards revised', value: w.reviews }]} />
       </div>
@@ -71,11 +71,11 @@ export function Component() {
 
       <Chapter title="Domains" say={`Lessons finished since you began, with the mastered ones in mint, and the time recorded in ${now.words}. Lessons that are not written yet are not counted.`}>
         <ul className={s.domains}>{x.domains.map((d) => <li key={d.id}>
-          <Go to={`/explore/${d.id}`} className={s.domain}><Share name={domain(d.id).name} share={d.lessons} tone={domain(d.id).stratum} mastered={d.mastered} unit={d.lessons.total === 1 ? 'lesson' : 'lessons'} /></Go>
+          <Go to={`/learn/${d.id}`} className={s.domain}><Share name={domain(d.id).name} share={d.lessons} tone={domain(d.id).stratum} mastered={d.mastered} unit={d.lessons.total === 1 ? 'lesson' : 'lessons'} /></Go>
           <span>{d.spent >= 1 ? `${hours(d.spent)} recorded` : 'No time recorded'}{d.mastered ? `, ${d.mastered} mastered` : ''}</span>
         </li>)}</ul>
         {x.other >= 1 && <p className="muted small">Another {hours(x.other)} belong to no domain: planning, notes, revision and overview pages.</p>}
-        <Expand title="Subject by subject"><ul className={s.domains}>{x.subjects.map((d) => <li key={d.id}><Go to={`/explore/${d.domain}?subject=${d.id}`} className={s.domain}><Share name={d.name} share={d.lessons} tone={domain(d.domain).stratum} mastered={d.mastered} unit={d.lessons.total === 1 ? 'lesson' : 'lessons'} /></Go><span>{domain(d.domain).name}, {d.experiments.done} of {d.experiments.total} experiments</span></li>)}</ul></Expand>
+        <Expand title="Subject by subject"><ul className={s.domains}>{x.subjects.map((d) => <li key={d.id}><Go to={`/learn/${d.domain}?subject=${d.id}`} className={s.domain}><Share name={d.name} share={d.lessons} tone={domain(d.domain).stratum} mastered={d.mastered} unit={d.lessons.total === 1 ? 'lesson' : 'lessons'} /></Go><span>{domain(d.domain).name}, {d.experiments.done} of {d.experiments.total} experiments</span></li>)}</ul></Expand>
       </Chapter>
 
       <Chapter title="From beginner to advanced" say="How much of each level you have finished, over everything that exists today. Mastered lessons are those that answers or cards showed again later.">

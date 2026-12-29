@@ -52,7 +52,7 @@ Progress, mastery, skill levels, achievements, streak, timeline and charts are *
 ## Reading, changing, joining
 
 - **Nothing gets in unchecked.** From storage and from files, every entry passes `learning/read.ts`, `readMain`, `readLab` or `readKept`. Unknown fields are dropped, lengths are limited, and a damaged entry does not take the others with it.
-- **A change to the shape** needs a new `version` in its store and a step in `migrate`. Examples: version 5 of `substrate` moved former domains and turned notes without folders into notes with one, and version 6 closed the wide navigation once, because the narrow one became the usual.
+- **A change to the shape** needs a new `version` in its store and a step in `migrate`. Examples: version 5 of `substrate` moved former domains and turned notes without folders into notes with one, and version 7 moved the addresses of saved pages, visits and notes to the new navigation.
 - **Two windows** are joined entry by entry against the last state both knew (`learning/tabs.ts`).
 
 ## The file of a copy

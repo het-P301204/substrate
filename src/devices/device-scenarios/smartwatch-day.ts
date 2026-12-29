@@ -40,7 +40,7 @@ export default {
       { name: 'Router at home', job: 'The way out, when the phone uses Wi-Fi.', to: '/how-things-work/wifi-router' }, { name: 'Servers of the service', job: 'Keep the copy, for your other devices.', to: '/how-things-work/rack-server' },
     ],
     protocols: [
-      { name: 'Bluetooth Low Energy', job: 'The last metre, with very little power.', to: '/networks/tables#iot-radios' }, { name: 'GATT', job: 'Values with fixed names, such as “heart rate”.', to: '/explore/wireless/bluetooth-communication' }, { name: 'DNS', job: 'Where is the service?', to: '/networks/protocols#dns' },
+      { name: 'Bluetooth Low Energy', job: 'The last metre, with very little power.', to: '/networks/tables#iot-radios' }, { name: 'GATT', job: 'Values with fixed names, such as “heart rate”.', to: '/learn/wireless/bluetooth-communication' }, { name: 'DNS', job: 'Where is the service?', to: '/networks/protocols#dns' },
       { name: 'TLS and HTTPS', job: 'The way from the phone to the service.', to: '/networks/protocols#tls' },
     ],
     boundaries: [

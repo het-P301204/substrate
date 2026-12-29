@@ -14,7 +14,7 @@ const words = (title: string) => title.split(' ').reduce<string[]>((out, w) => {
 export function Component() {
   const [params, setParams] = useSearchParams()
   const now = getStage(params.get('stage')) ?? stages14[0], at = stages14.indexOf(now), back = getStage(now.back?.to ?? null)
-  usePage('The engineering lifecycle', [{ label: 'Hardware engineering', to: '/engineering' }, { label: 'Lifecycle' }], { href: '/engineering/lifecycle', title: 'The engineering lifecycle', type: 'diagram' }, 'matter')
+  usePage('The engineering lifecycle', [{ label: 'Hardware engineering', to: '/engineering' }, { label: 'From idea to device' }], { href: '/engineering/lifecycle', title: 'The engineering lifecycle', type: 'diagram' }, 'matter')
   const track = useRef<HTMLDivElement>(null), heading = useRef<HTMLHeadingElement>(null), still = useReducedMotion()
   useEffect(() => { const el = track.current!; if (el.scrollWidth > el.clientWidth) el.scrollTo({ left: (X(at) / 1170) * el.scrollWidth - el.clientWidth / 2, behavior: still ? 'auto' : 'smooth' }) }, [at, still])
   const go = (id: string) => setParams({ stage: id }, { replace: true, preventScrollReset: true })
@@ -22,7 +22,7 @@ export function Component() {
   const move = (id: string) => { go(id); heading.current?.focus({ preventScroll: true }) }
   return (
     <div data-tone="matter">
-      <IndexHead title="Fourteen stages, and many ways back"><p>{product.name} goes through all of them here. {product.about} The dashed lines show where you return to when a stage finds a problem. That is not failure. It is how it works.</p></IndexHead>
+      <IndexHead title="From idea to device" line="Fourteen stages, and many ways back"><p>{product.name} goes through all of them here. {product.about} The dashed lines show where you return to when a stage finds a problem. That is not failure. It is how it works.</p></IndexHead>
       <div ref={track} className={`wrap ${s.track}`} role="group" aria-label="The fourteen stages. Choose one.">
         <svg viewBox="0 0 1170 200" className="art">
           <path d={`M${X(0)} ${Y}H${X(13)}`} className={s.way} /><path d={`M${X(0)} ${Y}H${X(at)}`} className={s.gone} />

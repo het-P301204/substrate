@@ -19,7 +19,7 @@ export function aboutOf(href: string | null): About | undefined {
   if (!href || !isPage(href)) return
   const path = href.split(/[?#]/)[0], l = /^\/learn\/([^/]+)$/.exec(path), lesson = l ? getLesson(l[1]) : undefined
   if (lesson) return { href: path, title: lesson.title, lesson, topic: getTopic(lesson.topic), detail: lesson.summary }
-  const t = /^\/explore\/[^/]+\/([^/]+)$/.exec(path), topic = t ? getTopic(t[1]) : undefined
+  const t = /^\/learn\/[^/]+\/([^/]+)$/.exec(path), topic = t ? getTopic(t[1]) : undefined
   if (topic) return { href: path, title: topic.name, topic, detail: topic.summary }
   const e = searchIndex.find((x) => x.href.split(/[?#]/)[0] === path); if (!e) return
   const x = /^\/lab\/([^/]+)\/([^/]+)$/.exec(path), p = /\/projects\/([^/]+)$/.exec(path), lab = x ? itemOf('experiment', x[2]) : undefined, built = p ? itemOf('project', p[1]) : undefined, first = lab ?? built

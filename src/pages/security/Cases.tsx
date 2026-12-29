@@ -12,7 +12,7 @@ export function Component() {
   usePage('Security case studies', [{ label: 'Security', to: '/security' }, { label: 'Case studies' }], { href: '/security/cases', title: 'Security case studies', type: 'engineering' }, 'connection')
   return (
     <div data-tone="connection">
-      <IndexHead title="Six systems, layer by layer" tools={<><ButtonLink to="/learn/threat-modelling">How to look at a system</ButtonLink><ButtonLink variant="quiet" to="/security/threat-model">Make a model of your own</ButtonLink></>}>
+      <IndexHead title="Security case studies" line="Six systems, layer by layer" tools={<><ButtonLink to="/learn/threat-modelling">How to look at a system</ButtonLink><ButtonLink variant="quiet" to="/security/threat-model">Make a model of your own</ButtonLink></>}>
         <p>A phone, a watch, a television, a laptop, a sensor, a company. For each: what rests on what, where trust ends, what could go wrong, and what is worth doing first.</p>
       </IndexHead>
       <ul className={`wrap ${s.list}`}>{securityCases.map((x) => { const d = x.device ? getDevice(x.device) : undefined; return (

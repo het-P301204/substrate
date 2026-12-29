@@ -3,9 +3,8 @@
 .head > div { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); gap: var(--s5) var(--s7); align-items: center; padding-block: clamp(20px, 3vw, 44px) 0; }
 .head > div > div:first-child { display: grid; justify-items: start; gap: var(--s3); }
 .head > div > svg { max-height: 270px; }
-.name { font-family: var(--font-display); font-stretch: 112%; font-weight: 590; font-size: var(--t-title); letter-spacing: -0.02em; }
-.name span { color: var(--text-2); font-weight: 480; }
-.head h1 { font-style: italic; font-size: clamp(2.2rem, 1.3rem + 3vw, 4.1rem); line-height: 1; letter-spacing: -0.04em; max-width: 14em; }
+.head h1 { font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.6rem); font-weight: 620; font-stretch: 114%; line-height: 1; }
+.question { font-size: clamp(1.45rem, 1.1rem + 1.1vw, 2.1rem); font-style: italic; line-height: 1.15; color: var(--tone); }
 .summary { color: var(--text-2); font-size: var(--t-lead); max-width: 56ch; }
 
 .scale { grid-column: 1 / -1; display: grid; gap: var(--s3); padding: var(--s5); border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 78%, transparent); box-shadow: var(--edge); }

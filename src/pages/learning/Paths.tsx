@@ -32,7 +32,7 @@ function Create({ open, onClose }: { open: boolean; onClose: () => void }) {
 const statusName: Record<PersonalPath['status'], string> = { active: 'Active', paused: 'Paused', finished: 'Finished', archived: 'Put away' }
 
 export function Component() {
-  usePage('My learning paths', [{ label: 'My learning', to: '/learning' }, { label: 'Paths' }], { href: '/learning/paths', title: 'My learning paths', type: 'learning' })
+  usePage('My paths', [], { href: '/learning/paths', title: 'My paths', type: 'learning' })
   const r = useRecords(), [making, setMaking] = useState(false), liked = r.preferences.paths
   const mine = [...r.paths].sort((a, b) => Number(b.id === r.current) - Number(a.id === r.current) || b.created - a.created), open = mine.filter((x) => x.status !== 'archived'), away = mine.filter((x) => x.status === 'archived')
   const about = (x: PersonalPath) => { const g = progress(x, r); return `${x.id === r.current ? 'You follow this one. ' : ''}${statusName[x.status]}${g.left > 0 ? `, about ${hours(g.left)} left` : ''}${x.target ? `, until ${nameOf(x.target)}` : ''}` }
@@ -41,7 +41,7 @@ export function Component() {
   const list = [...tracks].sort((a, b) => Number(liked.includes(b.id)) - Number(liked.includes(a.id))), [lead, ...others] = open
   return (
     <>
-      <Head title="Learning paths" actions={<Button variant={open.length ? 'secondary' : 'primary'} onClick={() => setMaking(true)}>Create a path</Button>}>A path puts lessons, experiments and projects in order. Begin with one of the fifteen below, or build your own. Several can be open at the same time, and one of them leads the suggestions.</Head>
+      <Head title="My paths" actions={<Button variant={open.length ? 'secondary' : 'primary'} onClick={() => setMaking(true)}>Create a path</Button>}>A path puts lessons, experiments and projects in order. Begin with one of the fifteen below, or build your own. Several can be open at the same time, and one of them leads the suggestions.</Head>
       {lead && <section className={p.lead} aria-label="The path you follow">
         <div><h2><Go to={`/learning/paths/${lead.id}`}>{lead.name}</Go></h2><p>{about(lead)}</p></div>
         <p className={p.count}><b>{share(lead).done}</b> of {share(lead).total} steps</p>

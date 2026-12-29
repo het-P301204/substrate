@@ -38,7 +38,7 @@ function download(text: string) {
 }
 
 export function Component() {
-  usePage('Calendar', [{ label: 'My learning', to: '/learning' }, { label: 'Calendar' }])
+  usePage('Calendar', [])
   const r = useRecords(), { put, drop } = useLearning(), today = dayOf(), [params, setParams] = useSearchParams()
   const wanted = params.get('view') as View, view: View = views.some((v) => v.value === wanted) ? wanted : 'month', given = params.get('date'), day = isDay(given) ? given : today, past = params.get('done') !== '0'
   const [form, setForm] = useState<{ session: LearningSession; isNew: boolean }>(), [planning, setPlanning] = useState(false), [to, setTo] = useState(today)

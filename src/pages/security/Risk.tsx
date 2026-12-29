@@ -20,13 +20,13 @@ const five: [string, string][] = [1, 2, 3, 4, 5].map((v) => [String(v), String(v
 
 /** Rate on the left, and see on the right at once what it does. */
 export function Component() {
-  usePage('Risk and controls', [{ label: 'Security', to: '/security' }, { label: 'Risk and controls' }], { href: '/security/risk', title: 'Risk and controls', type: 'engineering' }, 'connection')
+  usePage('Risk and controls', [{ label: 'Risk and controls' }], { href: '/security/risk', title: 'Risk and controls', type: 'engineering' }, 'connection')
   const [chosen, setChosen] = useState<string[]>([]), [how, setHow] = useState<Record<string, Handling>>({}), [rated, setRated] = useState<Record<string, [number, number]>>({}), r = treat(chosen, how, rated), over = r.days > DAYS
   const rate = (id: string, i: 0 | 1, v: number) => { const now = rated[id] ?? (({ likely, harm }) => [likely, harm] as [number, number])(companyRisks.find((k) => k.id === id)!); const next: [number, number] = [...now]; next[i] = v; setRated({ ...rated, [id]: next }) }
   const toggle = (id: string) => setChosen(chosen.includes(id) ? chosen.filter((y) => y !== id) : [...chosen, id])
   return (
     <div data-tone="connection">
-      <IndexHead title="Which danger do you live with?" tools={<><ButtonLink to="/learn/risk-and-governance">Read about risk first</ButtonLink><ButtonLink variant="quiet" to="/security/tables#standards">The frameworks compared</ButtonLink></>}>
+      <IndexHead title="Risk and controls" line="Which danger do you live with?" tools={<><ButtonLink to="/learn/risk-and-governance">Read about risk first</ButtonLink><ButtonLink variant="quiet" to="/security/tables#standards">The frameworks compared</ButtonLink></>}>
         <p>Eight risks of an invented bakery, thirteen measures, and {DAYS} days of work. Rate the risks, spend the days, and look at what is left over.</p>
       </IndexHead>
       <div className={`wrap ${s.desk}`}>

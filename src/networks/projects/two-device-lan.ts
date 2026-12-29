@@ -5,7 +5,7 @@ import { need, test } from '@/systems/projects/write'
 export default {
   id: 'two-device-lan',
   objective: 'Join two computers with one cable, give each an address, and account for every frame that crosses the cable between a ping and its answer.',
-  prerequisites: [need('What is a computer network?', '/learn/what-is-a-network'), need('IPv4 addresses', '/learn/ipv4-addresses'), need('Topic: ARP', '/explore/networking/arp'), need('Drawing: envelopes inside envelopes', '/visualizations/encapsulation')],
+  prerequisites: [need('What is a computer network?', '/learn/what-is-a-network'), need('IPv4 addresses', '/learn/ipv4-addresses'), need('Topic: ARP', '/learn/networking/arp'), need('Drawing: envelopes inside envelopes', '/visualizations/encapsulation')],
   setup: ['The open bench of the network lab, at `/lab/networking/bench`. Empty it first.', 'A sheet of paper with three columns: number, from and to, what it says.'],
   requirements: ['Two computers, one cable, nothing else.', 'Both addresses belong to the network 192.168.7.0/24.', 'The first ping is answered.', 'You can explain each of the four frames of the first ping, and why the second ping needs only two.'],
   architecture: {

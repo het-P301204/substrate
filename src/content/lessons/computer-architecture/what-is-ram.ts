@@ -135,7 +135,7 @@ export default {
   ] },
   related: [
     { label: 'Motherboard explorer', to: '/lab/motherboard', why: 'Notice how close the memory sits to the processor, and think about why.' },
-    { label: 'Cache memory', to: '/explore/computer-architecture/cache-memory', why: 'The topic that explains how the fast copies are chosen.' },
+    { label: 'Cache memory', to: '/learn/computer-architecture/cache-memory', why: 'The topic that explains how the fast copies are chosen.' },
   ],
   references: [
     cite('ddr4', 'How often DDR4 rows must be refreshed.'),

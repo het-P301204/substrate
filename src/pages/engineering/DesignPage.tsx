@@ -13,7 +13,7 @@ import s from './designs.module.css'
 export const loader = ({ params }: LoaderFunctionArgs) => loadDesign(params.id!)
 
 function Page({ x }: { x: DesignExercise }) {
-  usePage(x.title, [{ label: 'Hardware engineering', to: '/engineering' }, { label: 'Design exercises', to: '/engineering/design' }, { label: x.title }], { href: designHref(x), title: x.title, type: 'engineering' }, 'matter')
+  usePage(x.title, [{ label: 'Design exercises', to: '/engineering/design' }, { label: x.title }], { href: designHref(x), title: x.title, type: 'engineering' }, 'matter')
   const t = topic(x.topic), lesson = lessonsIn(t.id)[0], next = designs[(designs.findIndex((d) => d.id === x.id) + 1) % designs.length]
   return (
     <article data-tone="matter">

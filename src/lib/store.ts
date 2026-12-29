@@ -5,6 +5,7 @@ import { isObject, readPlain } from '@/learning/read'
 import type { Mode, SectionId } from '@/content'
 import { toast } from '@/components/ui/blocks'
 import { formerDomains, getDomain } from '@/curriculum/domains'
+import { moved } from './moved'
 
 export type ItemType = 'lesson' | 'domain' | 'topic' | 'device' | 'lab' | 'term' | 'diagram' | 'path' | 'visualization' | 'project' | 'handbook' | 'engineering' | 'experiment' | 'note' | 'learning'
 
@@ -98,7 +99,7 @@ interface SavedV1 {
 function moveItem<T extends SavedItem>(item: T): T & Item {
   const [, id] = item.href.match(/^\/explore\/([^/?]+)/) ?? []
   const home = id && getDomain(formerDomains[id] ?? id)
-  return (home ? { ...item, href: `/explore/${home.id}`, title: home.name, type: 'domain' } : item) as T & Item
+  return (home ? { ...item, href: `/learn/${home.id}`, title: home.name, type: 'domain' } : item) as T & Item
 }
 const oncePerPage = <T extends Item>(items: T[]) => items.filter((item, i) => items.findIndex((x) => x.href === item.href) === i)
 
@@ -132,6 +133,13 @@ export const upgradeVisuals = <T extends SavedV2>({ lessons = {}, ...rest }: T) 
 const emptyNote: Omit<Note, 'id' | 'created' | 'updated'> = { title: '', kind: 'quick', body: '', links: [], folder: '', tags: [], images: [] }
 export const upgradeNotes = <T extends { notes?: Partial<Note>[] }>({ notes = [], ...rest }: T) => ({ ...rest, notes: (Array.isArray(notes) ? notes : []).filter((n) => isObject(n) && typeof n.body === 'string').map((n) => ({ ...emptyNote, created: n.updated ?? 0, ...n }) as Note) })
 
+/** Version 2.1 gave every page one home, and some a new address. What was saved, visited or noted under the old one is found under the new one. */
+const follow = <T,>(x: T): T => (isObject(x) && typeof x.href === 'string' ? { ...x, href: moved(x.href) } : x)
+export const upgradePlaces = <T extends object>(all: T): T => {
+  const { bookmarks, history, notes } = all as { bookmarks?: unknown; history?: unknown; notes?: unknown }, each = (list: unknown) => (Array.isArray(list) ? list.map(follow) : list)
+  return { ...all, bookmarks: each(bookmarks), history: each(history), notes: Array.isArray(notes) ? notes.map((n) => (isObject(n) ? { ...n, about: follow(n.about), links: each(n.links) } : n)) : notes }
+}
+
 /** Text that could not be read any more. The page “Your data” gives it out as a file. */
 export const DAMAGED = 'substrate-damaged'
 function keepDamaged() {
@@ -146,7 +154,7 @@ export const useStore = create<State>()(
   persist(
     (set) => ({
       theme: 'dark',
-      sidebarOpen: false,
+      sidebarOpen: true,
       mode: 'simple',
       bookmarks: [],
       notes: [],
@@ -211,13 +219,13 @@ export const useStore = create<State>()(
         }),
       tick: (project, item, on) => set((s) => { const others = (s.projects[project] ?? []).filter((x) => x !== item); return { projects: { ...s.projects, [project]: on ? [...others, item] : others } } }),
     }),
-    { name: 'substrate', version: 6, storage: createJSONStorage(() => mainStorage), migrate: (saved, version) => {
+    { name: 'substrate', version: 7, storage: createJSONStorage(() => mainStorage), migrate: (saved, version) => {
       const topics = version < 2 ? upgrade(saved as SavedV1) : saved
-      // Version 6: the navigation is a narrow rail now, for everybody. Whoever likes the wide one opens it again.
-      if (isObject(saved)) saved.sidebarOpen = false
-      return upgradeNotes(upgradeVisuals((version < 3 ? upgradeLessons(topics as SavedV2) : topics) as SavedV2) as { notes?: Partial<Note>[] }) as unknown as State
+      // Version 7: five places in a sidebar with words, for everybody. Whoever likes the narrow one folds it again.
+      if (isObject(saved)) saved.sidebarOpen = true
+      return upgradePlaces(upgradeNotes(upgradeVisuals((version < 3 ? upgradeLessons(topics as SavedV2) : topics) as SavedV2) as { notes?: Partial<Note>[] })) as unknown as State
     },
-    merge: (saved, now) => (isObject(saved) ? { ...now, ...readPlain(saved), sidebarOpen: saved.sidebarOpen === true } : now),
+    merge: (saved, now) => (isObject(saved) ? { ...now, ...readPlain(saved), sidebarOpen: saved.sidebarOpen !== false } : now),
     // Nothing could be read at all. The app begins empty, and what was there is kept under another name before anything is written over it.
     onRehydrateStorage: () => (_, error) => { if (error) keepDamaged() } },
   ),

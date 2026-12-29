@@ -49,7 +49,7 @@ export default [
     choose: 'The speed class of your device: low and full speed are cheap to observe, high speed is not. Begin with free capture software before you buy anything.',
     mistakes: 'Recording more than you need, including passwords typed on a USB keyboard. Capture only your own devices, and treat the file as private.',
     used: 'Your device is not recognised, or drops out now and then.',
-  }, [['USB, Ethernet and other interfaces', '/explore/embedded/other-interfaces'], ['USB', '/engineering/handbook/usb-interface']], [cite('usbNutshell', 'What the packets mean.')]),
+  }, [['USB, Ethernet and other interfaces', '/learn/embedded/other-interfaces'], ['USB', '/engineering/handbook/usb-interface']], [cite('usbNutshell', 'What the packets mean.')]),
   entry('debug-probe', {
     shows: 'The inside of a running chip: variables, registers, the line it is on, and how it got there.',
     works: 'It connects to the debug port of the chip, by [[jtag]] or [[swd]], and to your computer by USB. Hardware inside the chip can stop the processor at an address you choose, without changing the program.',
@@ -57,5 +57,5 @@ export default [
     choose: 'One that supports your chip family and the free tools. Many development boards carry one already.',
     mistakes: 'Swapping the two signal wires. Forgetting the reference voltage. Stopping the processor while a motor is running: the last output stays on.',
     used: 'The program crashes, or does something that printed messages do not explain.',
-  }, [['Debugging hardware', '/learn/debugging-hardware'], ['Why products close this port', '/explore/security/debug-security'], ['Close the workshop door', lab('hardware-security', 'debug-ports')]], [cite('openOcd', 'Free software that speaks to many probes and chips.'), cite('gdb', 'Setting breakpoints and looking at variables.')]),
+  }, [['Debugging hardware', '/learn/debugging-hardware'], ['Why products close this port', '/learn/security/debug-security'], ['Close the workshop door', lab('hardware-security', 'debug-ports')]], [cite('openOcd', 'Free software that speaks to many probes and chips.'), cite('gdb', 'Setting breakpoints and looking at variables.')]),
 ] satisfies HandbookEntry[]

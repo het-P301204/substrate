@@ -27,7 +27,7 @@ const groups = [['looks', 'How it looks'], ['learn', 'How you learn'], ['revisio
 const Line = ({ title, about, children }: { title: string; about: ReactNode; children: ReactNode }) => <div className={own.line}><div><h3>{title}</h3><p>{about}</p></div><div className={own.control}>{children}</div></div>
 
 export function Component() {
-  usePage('Preferences', [{ label: 'My learning', to: '/learning' }, { label: 'Preferences' }])
+  usePage('Settings', [{ label: 'Settings' }])
   const p = useLearning((x) => x.preferences), prefer = useLearning((x) => x.prefer), profile = useLearning((x) => x.profile), setProfile = useLearning((x) => x.setProfile)
   const { theme, setTheme, mode, setMode } = useStore(), { notify, permission, turn } = useNotifySwitch()
   const flip = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]), revision = (x: Partial<UserPreferences['revision']>) => prefer({ revision: { ...p.revision, ...x } })
@@ -36,9 +36,9 @@ export function Component() {
   const chosen = (list: { id: string; name: string }[]) => <div className={s.chips}>{list.map((t) => <button key={t.id} type="button" className={`${s.chip} ${own.chip}`} aria-pressed={p.paths.includes(t.id)} onClick={() => prefer({ paths: flip(p.paths, t.id) })}>{t.name}</button>)}</div>
   return (
     <>
-      <Head title="Preferences" actions={<Button variant="quiet" onClick={reset}>Back to the defaults</Button>}>Nothing here is required. Every change works at once, and is kept in this browser.</Head>
+      <Head title="Settings" actions={<Button variant="quiet" onClick={reset}>Back to the defaults</Button>}>Nothing here is required. Every change works at once, and is kept in this browser.</Head>
       <div className={own.page}>
-        <nav className={own.rail} aria-label="On this page"><ul>{groups.map(([id, name]) => <li key={id}><Go to={`#${id}`} replace viewTransition={false}>{name}</Go></li>)}</ul><p>Copies, exports, offline use and deletion are on the page <Go to="/learning/data" className="link">Your data</Go>. The tutor has its settings <Go to="/learning/tutor" className="link">on its own page</Go>.</p></nav>
+        <nav className={own.rail} aria-label="On this page"><ul>{groups.map(([id, name]) => <li key={id}><Go to={`#${id}`} replace viewTransition={false}>{name}</Go></li>)}</ul><p>Copies, exports, offline use and deletion are on the page <Go to="/settings/data" className="link">Your data</Go>. The tutor has its settings <Go to="/learn/tutor" className="link">on its own page</Go>.</p></nav>
         <div className={own.groups}>
       <Section title="How it looks" id="looks">
         <Line title="Theme" about="Follow the system, or decide for yourself."><Segmented<ThemeChoice> label="Theme" value={theme} onChange={setTheme} options={[{ value: 'dark', label: icon(Moon, 'Dark') }, { value: 'light', label: icon(Sun, 'Light') }, { value: 'system', label: icon(Monitor, 'System') }]} /></Line>

@@ -15,10 +15,11 @@ import s from '../engineering/guide.module.css'
 /** Network and security projects also say what is required, and draw what is built. Those of security end with a report. */
 export type AnyProject = SystemProject & { requirements?: string[]; architecture?: Diagram; report?: string[] }
 const doorOf = (see: string) => (see.startsWith('/lab') ? 'Open the bench' : see.startsWith('/networks/calculator') ? 'Open the calculator' : /^\/security\/(threat|crypto|soc|risk)/.test(see) ? 'Open the workspace' : 'See the idea first')
+const projectsOf: Record<string, string> = { '/systems': 'Computer projects', '/networks': 'Network projects', '/security': 'Security projects' }
 /** A project page of any hub. `all` is the list it belongs to, `home` the hub. */
 export function ProjectView({ p, summary, all, home, tone = 'code' }: { p: AnyProject; summary: SystemProjectSummary; all: SystemProjectSummary[]; home: { label: string; to: string }; tone?: StratumId }) {
   const href = (x: { id: string }) => `${home.to}/projects/${x.id}`
-  usePage(summary.title, [home, { label: 'Projects', to: `${home.to}/projects` }, { label: summary.title }], { href: href(summary), title: summary.title, type: 'project' }, tone)
+  usePage(summary.title, [{ label: projectsOf[home.to], to: `${home.to}/projects` }, { label: summary.title }], { href: href(summary), title: summary.title, type: 'project' }, tone)
   const next = all[(all.indexOf(summary) + 1) % all.length]
   const forms = useMemo(() => shortFormsIn(JSON.stringify(p, (k, v) => (['code', 'output', 'url', 'id'].includes(k) ? undefined : v))).filter((f) => abbreviations[f]), [p])
   return (

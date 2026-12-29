@@ -129,7 +129,7 @@ export default {
   ] },
   related: [
     { label: 'Logic gates lab', to: '/lab/logic', why: 'Go on to the full adder and the multiplexer.' },
-    { label: 'Boolean algebra', to: '/explore/digital-logic/boolean-algebra', why: 'The rules behind the rules.' },
+    { label: 'Boolean algebra', to: '/learn/digital-logic/boolean-algebra', why: 'The rules behind the rules.' },
   ],
   references: [
     cite('cmosGates', 'How paired p-type and n-type transistors make NAND and other gates.'),

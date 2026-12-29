@@ -12,7 +12,7 @@ import { many, StepsFour } from './StepsFour'
 import s from './calculator.module.css'
 
 export function Component() {
-  usePage('Address calculator', [{ label: 'Networks and internet', to: '/networks' }, { label: 'Address calculator' }], { href: '/networks/calculator', title: 'Address calculator', type: 'engineering' }, 'connection')
+  usePage('Address calculator', [{ label: 'Address calculator' }], { href: '/networks/calculator', title: 'Address calculator', type: 'engineering' }, 'connection')
   const [params, setParams] = useSearchParams(), [text, setText] = useState(params.get('ip') ?? '192.168.10.77/26'), read = parseCidr(text)
   const type = (t: string) => { setText(t); if (parseCidr(t)) setParams({ ip: t.trim() }, { replace: true, preventScrollReset: true }) }
   const net = read && subnet(read.ip, read.bits), kind = read && specialOf(read.ip)

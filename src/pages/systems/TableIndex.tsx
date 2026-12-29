@@ -8,7 +8,7 @@ import s from './tables.module.css'
 
 interface Shown { id: string; name: string; question: string; topic: string; references: Reference[] }
 /** Things that are easily confused, one table below the other, with all their names at the side. */
-export const TableIndex = ({ title = 'Side by side', lead, tables, tone }: { title?: string; lead: ReactNode; tables: Shown[]; tone: string }) => (
+export const TableIndex = ({ title, lead, tables, tone }: { title: string; lead: ReactNode; tables: Shown[]; tone: string }) => (
   <div data-tone={tone}>
     <IndexHead title={title}><p>{lead}</p></IndexHead>
     <div className={`wrap ${f.body}`}>

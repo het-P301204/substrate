@@ -98,3 +98,4 @@
   .systems li svg { width: 76px; height: 76px; }
   .queue { padding: var(--s4); }
 }
+.line.line { font-size: clamp(1.4rem, 1.05rem + 1.2vw, 2.1rem); font-style: italic; line-height: 1.12; color: var(--tone); }

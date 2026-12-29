@@ -23,12 +23,12 @@ const Body = ({ p }: { p: Protocol }) => (
 )
 
 export function Component() {
-  usePage('Protocols', [{ label: 'Networks and internet', to: '/networks' }, { label: 'Protocols' }], { href: '/networks/protocols', title: 'Protocol library', type: 'engineering' }, 'connection')
+  usePage('Protocols', [{ label: 'Protocols' }], { href: '/networks/protocols', title: 'Protocol library', type: 'engineering' }, 'connection')
   const [typed, setTyped] = useState(''), wanted = normalise(typed), list = useMemo(() => protocols.filter((p) => !wanted || normalise(`${p.name} ${p.full} ${p.purpose} ${p.over}`).includes(wanted)), [wanted])
   const groups = (Object.keys(protocolLayers) as ProtocolLayer[]).map((k) => ({ k, list: list.filter((p) => p.layer === k) })).filter((g) => g.list.length)
   return (
     <div data-tone="connection">
-      <IndexHead title="The languages of networks"><p>{protocols.length} protocols, each on the same pattern: what it is for, how it works inside, what a message is made of, when it is used, and what goes wrong.</p></IndexHead>
+      <IndexHead title="Protocols" line="The languages of networks"><p>{protocols.length} protocols, each on the same pattern: what it is for, how it works inside, what a message is made of, when it is used, and what goes wrong.</p></IndexHead>
       <div className={`wrap ${f.body}`}>
         <Rail label="Protocols" groups={groups.map((g) => ({ name: protocolLayers[g.k].name, items: g.list.map((p) => ({ id: p.id, name: p.name })) }))} head={<Find label="Find a protocol" value={typed} onValue={setTyped} hint="Name or port" found={wanted ? `${list.length} of ${protocols.length}` : `${protocols.length} in all`} />} />
         <div>

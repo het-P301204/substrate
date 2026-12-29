@@ -53,7 +53,7 @@ function MilestoneRow({ m, path, onChange }: { m: Milestone; path: PersonalPath;
 }
 
 function Page({ path }: { path: PersonalPath }) {
-  usePage(path.name, [{ label: 'My learning', to: '/learning' }, { label: 'Paths', to: '/learning/paths' }, { label: path.name }], { href: `/learning/paths/${path.id}`, title: path.name, type: 'path' })
+  usePage(path.name, [{ label: path.name }], { href: `/learning/paths/${path.id}`, title: path.name, type: 'path' })
   const r = useRecords(), { put, drop, follow, skip } = useLearning(), setTopic = useStore((x) => x.setTopic), navigate = useNavigate(), [params, setParams] = useSearchParams(), edit = params.get('edit') === '1', [gone, setGone] = useState(false), [every, setEvery] = useState(false)
   const items = useMemo(() => new Map(read(path, r).map((x) => [x.id, x])), [path, r]), g = useMemo(() => progress(path, r), [path, r]), wrong = useMemo(() => misplaced(path), [path]), open = useMemo(() => gaps(path, r), [path, r]), states = useMemo(() => lessonStates(r), [r])
   const save = (next: PersonalPath) => put('paths', next), leads = r.current === path.id, next = [...items.values()].find((x) => x.item && !x.done && !x.optional) ?? [...items.values()].find((x) => x.item && !x.done), pace = path.target && paceFor(g.left, path.target), usual = g.left > 0 ? endAt(g.left, r.preferences.days.length * r.preferences.minutes) : undefined

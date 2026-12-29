@@ -22,7 +22,7 @@ export function LessonRecord({ id, topic }: { id: string; topic: string }) {
       <div className={s.tools}>
         {done && <Button variant="quiet" aria-pressed={marked} onClick={() => { mark(id, !marked); toast(marked ? 'No longer marked' : 'Marked for another look') }}>{marked ? 'I looked at it again' : 'Needs another look'}</Button>}
         <ButtonLink variant="quiet" to={`/learning/assessments?kind=topic&ref=${topic}`}>Questions about this topic</ButtonLink>
-        <ButtonLink variant="quiet" to={`/learning/tutor?about=/learn/${id}`}>Ask the tutor</ButtonLink>
+        <ButtonLink variant="quiet" to={`/learn/tutor?about=/learn/${id}`}>Ask the tutor</ButtonLink>
         {path && !has(path, 'lesson', id) && <Button variant="quiet" onClick={() => { put('paths', add(path, 'lesson', id)); toast(`Added to “${path.name}”`, { label: 'Undo', run: () => put('paths', path) }) }}>Add to my path</Button>}
         {r.lessons[id] && <Button variant="quiet" onClick={() => setAsk(true)}>Start over</Button>}
       </div>

@@ -9,10 +9,10 @@ import f from '../engineering/frame.module.css'
 const systems = [{ id: 'linux', name: 'Linux', about: 'Type them in a terminal. All of them only look.' }, { id: 'windows', name: 'Windows', about: 'Open them with the search in the start menu, or with the command shown.' }] as const
 
 export function Component() {
-  usePage('Tools', [{ label: 'Computers and systems', to: '/systems' }, { label: 'Tools' }], { href: '/systems/tools', title: 'Tools of Linux and Windows', type: 'engineering' }, 'code')
+  usePage('Tools', [{ label: 'Tools of Linux and Windows' }], { href: '/systems/tools', title: 'Tools of Linux and Windows', type: 'engineering' }, 'code')
   return (
     <div data-tone="code">
-      <IndexHead title="Ask a running system">
+      <IndexHead title="Tools of Linux and Windows" line="Ask a running system">
         <p>Each of these tools answers one question. None of them knows the answer itself: it asks the kernel, and it helps to know where.</p>
         <p>The outputs are examples, shortened. Yours will look different. To practise freely, use a virtual machine that you can throw away.</p>
       </IndexHead>

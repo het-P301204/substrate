@@ -11,7 +11,7 @@ import s from './skills.module.css'
 const groups = Object.keys(skillGroups) as SkillGroup[]
 
 export function Component() {
-  usePage('Skills', [{ label: 'My learning', to: '/learning' }, { label: 'Skills' }], { href: '/learning/skills', title: 'Skills', type: 'learning' })
+  usePage('Skills', [], { href: '/learning/skills', title: 'Skills', type: 'learning' })
   const r = useRecords(), { hash, key } = useLocation(), navigate = useNavigate(), wide = useMedia('(min-width: 1001px)')
   const all = useMemo(() => new Map(skills.map((k) => { const p = proofOf(k.id, r); return [k.id, { p, level: levelFrom(p) }] })), [r]), at = (id: string) => levelOrder.indexOf(all.get(id)!.level)
   // Beside the board there is always one skill in view: the one asked for, or the one that has come furthest.

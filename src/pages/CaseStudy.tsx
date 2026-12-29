@@ -4,6 +4,7 @@ import { caseStudies, evidence, getCase, getDevice, loadCase, type CaseStudy, ty
 import { EvidenceBadge } from '@/devices/device-explorer/EvidenceBadge'
 import { usePage } from '@/lib/hooks'
 import { useStore } from '@/lib/store'
+import { Connected } from '@/components/connected/Connected'
 import { Blocks } from '@/components/lesson/Blocks'
 import { DiagramView } from '@/components/lesson/DiagramView'
 import { References } from '@/components/lesson/References'
@@ -32,7 +33,7 @@ function Scale({ study, only, setOnly }: { study: CaseStudy; only?: Evidence; se
 }
 
 function Page({ study, about }: { study: CaseStudy; about: CaseSummary }) {
-  usePage(about.name, [{ label: 'How things work', to: '/how-things-work' }, { label: 'Case studies', to: '/how-things-work#case-studies' }, { label: about.name }], { href: `/how-things-work/case-studies/${about.id}`, title: about.name, type: 'device' }, 'machines')
+  usePage(about.name, [{ label: about.name }], { href: `/how-things-work/case-studies/${about.id}`, title: about.name, type: 'device' }, 'machines')
   const { mode, setMode } = useStore()
   const [only, setOnly] = useState<Evidence>()
   const device = getDevice(about.device)!
@@ -42,8 +43,8 @@ function Page({ study, about }: { study: CaseStudy; about: CaseSummary }) {
       <div className={s.head}>
         <div className="wrap">
           <div>
-            <p className={s.name}><span>Case study: </span>{about.name}</p>
-            <h1 className="voice">{about.question}</h1>
+            <h1>{about.name}</h1>
+            <p className={`voice ${s.question}`}>{about.question}</p>
             <p className={s.summary}>{about.summary}</p>
             <Segmented label="Explanation level" value={mode} onChange={setMode} options={[{ value: 'simple', label: 'Simple' }, { value: 'technical', label: 'Technical' }]} />
           </div>
@@ -64,6 +65,7 @@ function Page({ study, about }: { study: CaseStudy; about: CaseSummary }) {
         <div className={s.intro}><Blocks mode={mode} blocks={study.intro} /><Figure caption={<><EvidenceBadge is={study.diagram.evidence} /> {study.diagram.caption}</>}><DiagramView diagram={study.diagram.drawing} /></Figure></div>
         {study.lessons.map((x) => <section key={x.title} className={s.entry}><h2>{x.title}</h2><div><Blocks mode={mode} blocks={x.blocks} /></div></section>)}
         <section className={s.entry}><h2>What we do not know</h2><ul className={s.unknown}>{study.unknown.map((x) => <li key={x.what}><strong>{x.what}</strong><p><Rich text={x.why} /></p></li>)}</ul></section>
+        <Connected topics={device.topics} devices={[device.id]} self={`/how-things-work/case-studies/${about.id}`} />
         <Expand title="Sources" open><div className={s.sources}><References list={study.references} /></div></Expand>
         <div className={s.buttons}><ButtonLink variant="primary" to={`/how-things-work/${device.id}`}>Look inside: {device.name}</ButtonLink><ButtonLink to={`/how-things-work/case-studies/${next.id}`}>Next: {next.name}</ButtonLink></div>
       </div>

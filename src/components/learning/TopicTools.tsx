@@ -21,7 +21,7 @@ export function TopicTools({ topic: t }: { topic: Topic }) {
       <Go className="link small" to={`/learning/map?topic=${t.id}`}>What it depends on, as a graph</Go>
       {words.length > 0 && <button type="button" className="link small" onClick={() => { const n = learn(words); toast(n === 1 ? 'One word added to your revision' : `${n} words added to your revision`) }}>Keep its {words.length === 1 ? 'word' : `${words.length} words`} for revision</button>}
       {l && <Go className="link small" to={`/learning/assessments?kind=topic&ref=${t.id}`}>Questions about it</Go>}
-      <Go className="link small" to={`/learning/tutor?about=${topicHref(t)}`}>Ask the tutor</Go>
+      <Go className="link small" to={`/learn/tutor?about=${topicHref(t)}`}>Ask the tutor</Go>
     </section>
   )
 }

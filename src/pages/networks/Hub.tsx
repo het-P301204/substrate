@@ -27,7 +27,8 @@ export function Component() {
   return (
     <div data-tone="connection">
       <Stage ground="fibre" a="cyan" b="violet" className={s.top}>
-        <RisingText>From one cable to the whole internet</RisingText>
+        <RisingText>Networks and internet</RisingText>
+        <p className={`voice ${s.line}`}>From one cable to the whole internet</p>
         <p>How a message finds its way: through a switch, a router, a sea cable and a data centre, and how strangers on that way are kept from reading it.</p>
         <div className={s.buttons}><ButtonLink variant="primary" to="/paths?path=network-engineer">Follow the learning path</ButtonLink><ButtonLink to="/lab/networking">Build a network</ButtonLink><ButtonLink variant="quiet" to="/networks/calculator">Calculate a subnet</ButtonLink></div>
         <Route />
@@ -58,7 +59,7 @@ export function Component() {
 
       <section className={s.words} aria-labelledby="protocols">
         <div className="wrap">
-          <SectionHead id="protocols" title={`Protocols, ${protocolList.length} of them`} to="/networks/protocols" more="Open the library">What each is for, how it works inside, and how it goes wrong.</SectionHead>
+          <SectionHead id="protocols" title={`Protocols, ${protocolList.length} of them`} to="/networks/protocols" more="All protocols">What each is for, how it works inside, and how it goes wrong.</SectionHead>
           <dl>{(Object.keys(protocolLayers) as ProtocolLayer[]).map((k) => <div key={k}><dt>{protocolLayers[k].name}</dt><dd>{protocolList.filter((p) => p.layer === k).map((p) => <Go key={p.id} to={`/networks/protocols#${p.id}`} title={p.purpose}>{p.name}</Go>)}</dd></div>)}</dl>
         </div>
       </section>

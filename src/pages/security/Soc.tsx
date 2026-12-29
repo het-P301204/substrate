@@ -29,7 +29,7 @@ const Day = ({ all, at, onAt }: { all: Incident[]; at?: string; onAt: (id?: stri
 
 /** All nine incidents together, as if they were on one screen. */
 export function Component() {
-  usePage('Watch room', [{ label: 'Security', to: '/security' }, { label: 'Watch room' }], { href: '/security/soc', title: 'Watch room', type: 'engineering' }, 'connection')
+  usePage('Watch room', [{ label: 'Watch room' }], { href: '/security/soc', title: 'Watch room', type: 'engineering' }, 'connection')
   const [all, setAll] = useState<Incident[]>(), watch = useSecurity((x) => x.watch), [show, setShow] = useState<'all' | Severity>('all'), [at, setAt] = useState<string>()
   useEffect(() => { let on = true; void Promise.all(incidents.map((i) => loadIncident(i.id))).then((l) => { if (on) setAll(l.filter((i) => !!i)) }); return () => { on = false } }, [])
   const events = all?.flatMap((i) => i.events) ?? [], sources = Object.entries(events.reduce<Record<string, number>>((n, e) => ({ ...n, [e.source]: (n[e.source] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]), top = sources.slice(0, 8), rest = sources.slice(8).reduce((n, [, k]) => n + k, 0)
@@ -39,7 +39,7 @@ export function Component() {
     <div data-tone="connection">
       <Stage ground="radar" a="cyan" b="violet" className={s.top}>
         <div>
-          <RisingText>The watch room</RisingText>
+          <RisingText>Watch room</RisingText>
           <p>Northwind Bakery has forty people, two shops and an oven that is online. It exists only here. Nine alarms are waiting. Choose one, read what happened, and decide.</p>
           <div className={s.buttons}><ButtonLink to="/learn/security-operations">How a watch room works</ButtonLink><ButtonLink variant="quiet" to="/lab/defence/siem-alert">Practise on one alarm first</ButtonLink></div>
         </div>

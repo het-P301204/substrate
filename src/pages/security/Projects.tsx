@@ -14,12 +14,12 @@ const steps: Record<SystemProjectLevel, { name: string; about: string }> = {
   advanced: { name: 'Advanced', about: 'Whole designs and reports. The programs prove that they notice what they should, and stay quiet otherwise.' },
 }
 export function Component() {
-  usePage('Security projects', [{ label: 'Security', to: '/security' }, { label: 'Projects' }], undefined, 'connection')
+  usePage('Security projects', [{ label: 'Security projects' }], undefined, 'connection')
   const [params, setParams] = useSearchParams(), place = (['browser', 'computer', 'linux'].find((x) => x === params.get('on')) ?? 'all') as 'all' | SystemProjectPlace
   const ticked = useStore((state) => state.projects), groups = (Object.keys(steps) as SystemProjectLevel[]).map((level) => ({ level, list: securityProjects.filter((p) => p.level === level && (place === 'all' || p.place === place)) })).filter((g) => g.list.length)
   return (
     <div data-tone="connection">
-      <IndexHead title="Practise on what is yours" tools={<><Segmented label="Where it runs" value={place} onChange={(v) => setParams(v === 'all' ? {} : { on: v }, { replace: true, preventScrollReset: true })} options={[{ value: 'all', label: 'All' }, { value: 'browser', label: 'In this app' }, { value: 'computer', label: 'Any computer' }, { value: 'linux', label: 'Linux' }]} />{place !== 'all' && <p>{systemPlaces[place].about}</p>}</>}>
+      <IndexHead title="Security projects" line="Practise on what is yours" tools={<><Segmented label="Where it runs" value={place} onChange={(v) => setParams(v === 'all' ? {} : { on: v }, { replace: true, preventScrollReset: true })} options={[{ value: 'all', label: 'All' }, { value: 'browser', label: 'In this app' }, { value: 'computer', label: 'Any computer' }, { value: 'linux', label: 'Linux' }]} />{place !== 'all' && <p>{systemPlaces[place].about}</p>}</>}>
         <p>Twenty-eight projects. They run in this app, on paper, or as small programs on your own computer, with invented files, logs and shops. None of them touches a system of others.</p>
       </IndexHead>
       <div className={`wrap ${f.body}`}>

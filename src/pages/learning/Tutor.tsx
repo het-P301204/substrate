@@ -19,7 +19,7 @@ import l from './learning.module.css'
 import s from './tutor.module.css'
 
 export function Component() {
-  usePage('Tutor', [{ label: 'My learning', to: '/learning' }, { label: 'Tutor' }])
+  usePage('Tutor', [])
   const [params, setParams] = useSearchParams(), navigate = useNavigate(), records = useRecords(), saveNote = useStore((x) => x.saveNote)
   const { settings, models, turns, busy, send, stop, clear } = useTutor(), ai = settings.provider !== 'lessons'
   const href = params.get('about'), about = useMemo(() => aboutOf(href), [href]), mode = getMode(params.get('mode'))

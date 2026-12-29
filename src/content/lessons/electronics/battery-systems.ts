@@ -152,7 +152,7 @@ export default {
     { label: 'Battery-powered IoT device', to: '/engineering/projects/battery-sensor', why: 'Build a sensor that sleeps for ten minutes at a time, and measure its budget.' },
     { label: 'Power management IC', to: '/engineering/handbook/power-management-ic', why: 'Charger, regulators and power path on a single chip.' },
     { label: 'Wireless sensor, part by part', to: '/visualizations/wireless-sensor-architecture', why: 'See when a device is awake, and what each phase costs.' },
-    { label: 'Power management in IoT', to: '/explore/iot/iot-power', why: 'Sleep modes and budgets for devices that run for years.' },
+    { label: 'Power management in IoT', to: '/learn/iot/iot-power', why: 'Sleep modes and budgets for devices that run for years.' },
   ],
   references: [
     cite('lithium', 'Voltages of lithium-ion cells, the C-rate, and charging in three stages.'),

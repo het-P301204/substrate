@@ -148,7 +148,7 @@ export const tables: { id: string; name: string; about: string; make: (r: Record
 /* ---- One text to read ---- */
 const line = (x: string) => x.replace(/\s+/g, ' ').trim()
 export function toMarkdown(r: Records, today = dayOf()): string {
-  const out: string[] = [`# My learning, ${today}`, ''], add = (title: string, lines: string[]) => { if (lines.length) out.push(`## ${title}`, '', ...lines, '') }
+  const out: string[] = [`# My Learning, ${today}`, ''], add = (title: string, lines: string[]) => { if (lines.length) out.push(`## ${title}`, '', ...lines, '') }
   const states = lessonStates(r), names = { none: 'not started', started: 'in progress', done: 'completed', revise: 'needs revision', mastered: 'mastered' }
   add('Lessons', Object.entries(r.lessons).sort((a, b) => (a[1].done ?? Infinity) - (b[1].done ?? Infinity)).flatMap(([k, l]) => { const x = getLesson(k); return x ? [`- ${x.title}: ${names[states.get(k)!]}${l.done ? `, finished ${dayOf(l.done)}` : ''}`] : [] }))
   add('Paths', r.paths.flatMap((p) => [`### ${line(p.name)}`, '', ...(p.about ? [p.about, ''] : []), ...readPath(p, r).map((x) => `- [${x.done ? 'x' : ' '}] ${x.item?.title ?? x.ref}${x.optional ? ' (optional)' : ''}`), '']))

@@ -1,14 +1,15 @@
 /** Records the time somebody really spends with a page: it is in front, and something was moved, typed or scrolled in the last two minutes. */
 import { useEffect } from 'react'
 import { useLocation } from 'react-router'
+import { getLesson } from '@/content'
 import { useLearning } from './store'
 
 const projects = /^\/(?:engineering|systems|networks|security)\/projects\/([a-z0-9-]+)/
 /** The key under which the time on a page is kept. */
 export function keyOf(path: string): string {
   const m = (p: RegExp) => p.exec(path)?.[1]
-  const lesson = m(/^\/learn\/([a-z0-9-]+)/); if (lesson) return `lesson:${lesson}`
-  const topic = m(/^\/explore\/[a-z-]+\/([a-z0-9-]+)/); if (topic) return `topic:${topic}`
+  const topic = m(/^\/learn\/[a-z-]+\/([a-z0-9-]+)/); if (topic) return `topic:${topic}`
+  const lesson = m(/^\/learn\/([a-z0-9-]+)/); if (lesson && getLesson(lesson)) return `lesson:${lesson}`
   const experiment = m(/^\/lab\/[a-z-]+\/([a-z0-9-]+)/); if (experiment) return experiment === 'bench' ? 'page:lab' : `experiment:${experiment}`
   const project = m(projects); if (project) return `project:${project}`
   const drawing = m(/^\/visualizations\/([a-z0-9-]+)/); if (drawing) return `visualization:${drawing}`

@@ -44,7 +44,7 @@ function Pile({ now, due, most, weakCards, onStart }: { now: RevisionCard[]; due
 }
 
 export function Component() {
-  usePage('Revision', [{ label: 'My learning', to: '/learning' }, { label: 'Revision' }], { href: '/learning/revision', title: 'Revision', type: 'learning' })
+  usePage('Revision', [], { href: '/learning/revision', title: 'Revision', type: 'learning' })
   const all = useRecords(), r = useMemo(() => ({ ...all, cards: all.cards.filter((c) => getTopic(c.topic)) }), [all]), learn = useLearning((x) => x.learn), seen = useStore((x) => x.lessons), [params, setParams] = useSearchParams(), today = dayOf(), most = r.preferences.revision.most
   const [sitting, setSitting] = useState<string[]>(), [making, setMaking] = useState(false), [editing, setEditing] = useState<RevisionCard>(), [more, setMore] = useState(14), [adding, setAdding] = useState(false), [ask, setAsk] = useState(false)
   const view = (params.get('view') ?? 'due') as View, topic = params.get('topic') ?? '', active = r.cards.filter((c) => !c.paused), due = active.filter((c) => isDue(c, today)), now = queue(r.cards, most, today), late = due.filter((c) => c.history.length && c.schedule.due < today)

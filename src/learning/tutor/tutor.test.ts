@@ -98,7 +98,7 @@ describe('what was done today and this week', () => {
 
 describe('projects and experiments', () => {
   it('can be what the conversation is about', async () => { for (const p of builtIn) { const a = aboutOf(p.href)!; expect(a, p.id).toMatchObject({ title: p.title, work: { kind: 'project', id: p.id } }); const t = await workText(a.work!); expect(t, p.id).toContain('### Goal'); expect(t).toContain('### Tests'); expect(t.length).toBeLessThan(MOST * 1.05) } })
-  it('works for experiments and topics too', async () => { for (const e of experiments) { const a = aboutOf(itemOf('experiment', e.id)!.href)!; expect(a.work, e.id).toMatchObject({ kind: 'experiment' }); expect(await workText(a.work!)).toContain('### Steps') } expect(aboutOf('/explore/networking/dns')!.title).toBe(getTopic('dns')!.name); expect(await contextFor(aboutOf(builtIn[0].href), simple)).toContain('is working on the project') })
+  it('works for experiments and topics too', async () => { for (const e of experiments) { const a = aboutOf(itemOf('experiment', e.id)!.href)!; expect(a.work, e.id).toMatchObject({ kind: 'experiment' }); expect(await workText(a.work!)).toContain('### Steps') } expect(aboutOf('/learn/networking/dns')!.title).toBe(getTopic('dns')!.name); expect(await contextFor(aboutOf(builtIn[0].href), simple)).toContain('is working on the project') })
 })
 
 describe('settings and the key', () => {

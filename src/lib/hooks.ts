@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
+import { useLocation } from 'react-router'
 import { create } from 'zustand'
+import { trail, type Crumb } from '@/components/shell/nav'
 import type { StratumId } from '@/content'
 import { useLearning } from '@/learning/store'
 import { useStore, type Item } from './store'
@@ -78,13 +80,14 @@ export function useFrameLoop(draw: (seconds: number, delta: number) => void, run
   }, [running])
 }
 
-export interface Crumb { label: string; to?: string }
+export type { Crumb }
 interface PageState { crumbs: Crumb[]; item?: Item; stratum?: StratumId }
 export const usePageState = create<PageState>(() => ({ crumbs: [] }))
 
-/** Tells the shell where we are. Pages that pass an `item` can be saved, noted, and are remembered. */
-export function usePage(title: string, crumbs: Crumb[], item?: Item, stratum?: StratumId) {
+/** Tells the shell where we are. `own` holds the steps below the place that the page has in `nav.ts`, and is empty for a page of that list. Pages that pass an `item` can be saved, noted, and are remembered. */
+export function usePage(title: string, own: Crumb[], item?: Item, stratum?: StratumId) {
   const visit = useStore((s) => s.visit)
+  const { pathname } = useLocation(), crumbs = trail(pathname, own)
   const key = JSON.stringify([title, crumbs, item, stratum])
   useEffect(() => {
     document.title = title === 'Substrate' ? title : `${title} · Substrate`

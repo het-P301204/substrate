@@ -1,0 +1,8 @@
+.part { padding-block: var(--s5) var(--s4); }
+.part h2 { font-size: var(--t-title); margin-bottom: var(--s3); }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--s3); }
+.list a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px var(--s4); height: 100%; padding: var(--s4) var(--s5) var(--s4) var(--s4); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--edge); transition: background var(--d-quick), translate var(--d-steady) var(--ease-out); }
+.list a:hover { background: var(--raised); translate: 0 -2px; }
+.list svg { grid-row: 1 / 3; margin-top: 2px; color: var(--tone); }
+.list strong { font-family: var(--font-display); font-stretch: 110%; font-weight: 610; font-size: 1.12rem; letter-spacing: -0.02em; }
+.list span { color: var(--text-2); font-size: var(--t-small); line-height: 1.45; }

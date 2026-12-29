@@ -126,7 +126,7 @@ export default {
   ] },
   related: [
     { label: 'Smartwatch', to: '/how-things-work/smartwatch?part=heart', why: 'See an LED and a light detector working as a pair.' },
-    { label: 'Chip fabrication', to: '/explore/emerging/chip-fabrication', why: 'The outline of how doped regions are drawn on a wafer.' },
+    { label: 'Chip fabrication', to: '/learn/emerging/chip-fabrication', why: 'The outline of how doped regions are drawn on a wafer.' },
   ],
   references: [
     cite('siliconBands', 'Silicon’s band gap and the number of free electrons in pure silicon.'),

@@ -2,7 +2,7 @@ import type { Area, AreaId, SyllabusItem } from '../types'
 
 /** Short ways to say where something is explained. */
 const from: Record<string, (id: string) => string> = {
-  l: (id) => `/learn/${id}`, h: (id) => `/engineering/handbook/${id}`, d: (id) => `/engineering/design/${id}`, p: (id) => `/engineering/projects/${id}`, v: (id) => `/visualizations/${id}`, t: (id) => `/explore/${id}`, x: (id) => `/lab/${id}`, w: (id) => `/how-things-work/${id}`, e: (id) => `/engineering/${id}`,
+  l: (id) => `/learn/${id}`, h: (id) => `/engineering/handbook/${id}`, d: (id) => `/engineering/design/${id}`, p: (id) => `/engineering/projects/${id}`, v: (id) => `/visualizations/${id}`, t: (id) => `/learn/${id}`, x: (id) => `/lab/${id}`, w: (id) => `/how-things-work/${id}`, e: (id) => `/engineering/${id}`,
 }
 export const at = (short: string) => { const [kind, id] = [short.slice(0, 1), short.slice(2)]; return from[kind](id) }
 /** 'Name > l:lesson#section', separated by semicolons. */

@@ -90,7 +90,7 @@ export default {
       { title: 'Your cloud network', body: 'A VPC is an overlay. The provider publishes how it behaves, and little about how it is built.', to: '/learn/cloud-networks' },
       { title: 'Containers', body: 'Each gets its own address. Often a small overlay carries packets from machine to machine.', to: '/learn/containers' },
       { title: 'A company with sixty shops', body: 'A controller sends the till over the reliable line and the guest Wi-Fi over the cheap one, and changes over when one fails. This is sold as SD-WAN.' },
-      { title: 'A phone call over 5G', body: 'Its data travel through a tunnel from the mast to a UPF, inside packets of the provider.', to: '/explore/wireless/cellular-architecture' },
+      { title: 'A phone call over 5G', body: 'Its data travel through a tunnel from the mast to a UPF, inside packets of the provider.', to: '/learn/wireless/cellular-architecture' },
     ] },
     { type: 'note', title: 'A worked fault: small pages work, downloads hang', text: 'Two containers on different machines talk to each other. A health check with a few bytes always succeeds. A download starts and stops after the first packets. On the same machine everything works. So the cause lies between machines, and it has to do with size. The team sends pings with a rising length and the order not to cut them up: 1,422 bytes of data pass, 1,423 do not. Add 28 bytes for IP and ICMP, and the largest packet is 1,450. The real network has an MTU of 1,500, and VXLAN takes 50 of it. The containers, however, were set to 1,500. They had a choice: 1,450 inside, or more outside. Since they owned the switches, they raised the real network to 9,000. The same arithmetic explains the same fault in VPNs.' },
   ],

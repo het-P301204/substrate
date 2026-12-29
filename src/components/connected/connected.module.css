@@ -1,0 +1,19 @@
+.connected { container-type: inline-size; }
+.connected > h2 { font-size: var(--t-section); margin-bottom: var(--s4); }
+.connected > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+.connected > div[data-n='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.connected > div[data-n='1'] { grid-template-columns: minmax(0, 640px); }
+.connected section { --ink: var(--violet); padding: var(--s5) var(--s5) var(--s3); border-radius: var(--r-lg); background: radial-gradient(120% 90% at 0 0, color-mix(in srgb, var(--ink) 13%, transparent), transparent 60%), var(--surface); box-shadow: var(--edge); }
+.connected [data-place='explore'] { --ink: var(--mint); }
+.connected [data-place='labs'] { --ink: var(--amber); }
+.connected h3 { display: flex; align-items: center; gap: 10px; margin-bottom: var(--s2); font-size: 1.16rem; }
+.connected h3 svg { color: var(--ink); }
+.connected h3 small { margin-left: auto; font-family: var(--font-ui); font-stretch: 100%; font-weight: 450; font-size: var(--t-small); letter-spacing: 0; color: var(--text-2); }
+.connected li + li { border-top: 1px solid var(--line); }
+.connected a { display: grid; gap: 1px; padding: 11px 0; }
+.connected strong { font-weight: 570; line-height: 1.35; transition: color var(--d-quick); }
+.connected a:hover strong { color: var(--ink); }
+.connected span { color: var(--text-2); font-size: var(--t-small); line-height: 1.42; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Beside the contents of a lesson, and on a phone, they stand below each other. */
+@container (max-width: 840px) { .connected > div, .connected > div[data-n='2'], .connected > div[data-n='1'] { grid-template-columns: minmax(0, 1fr); } .connected section { padding: var(--s4) var(--s5) var(--s2); } }
+@media print { .connected { display: none; } }

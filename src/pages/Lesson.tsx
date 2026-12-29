@@ -8,6 +8,7 @@ import { LessonRecord } from '@/components/learning/LessonRecord'
 import { NextStep } from '@/components/learning/NextStep'
 import { cardsOf } from '@/learning/cards'
 import { useLearning } from '@/learning/store'
+import { Connected } from '@/components/connected/Connected'
 import { Blocks } from '@/components/lesson/Blocks'
 import { Check } from '@/components/lesson/Check'
 import { Companion, ReadingLine } from '@/components/lesson/Companion'
@@ -61,7 +62,7 @@ function Next({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
       </div>
       {done && <NextStep not={lesson.id} />}
       <LessonRecord id={lesson.id} topic={t.id} />
-      <ul className={s.related}>{lesson.related.map((r) => <li key={r.to}><Go to={r.to}><strong>{r.label}</strong><span>{r.why}</span></Go></li>)}</ul>
+      <Connected chosen={lesson.related} topics={[t.id]} lesson={lesson.id} self={`/learn/${lesson.id}`} />
       <div className={s.topics}>
         {t.prerequisites.length > 0 && <div><h3>This built on</h3><ul>{t.prerequisites.map((p) => <TopicLink key={p.topic} t={topic(p.topic)} why={p.why} />)}</ul></div>}
         {opens.length > 0 && <div><h3>It opens up</h3><ul>{opens.slice(0, 4).map((x) => <TopicLink key={x.id} t={x} />)}</ul></div>}
@@ -97,7 +98,7 @@ function Page({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
   const d = domain(summary.domain)
   const t = topic(summary.topic)
   const sections = useMemo(() => sectionsOf(lesson), [lesson])
-  usePage(summary.title, [{ label: d.name, to: `/explore/${d.id}` }, { label: t.name, to: topicHref(t) }, { label: summary.title }], { href: `/learn/${lesson.id}`, title: summary.title, type: 'lesson' }, d.stratum)
+  usePage(summary.title, [{ label: d.name, to: `/learn/${d.id}` }, { label: t.name, to: topicHref(t) }, { label: summary.title }], { href: `/learn/${lesson.id}`, title: summary.title, type: 'lesson' }, d.stratum)
   const seeSection = useStore((state) => state.seeSection)
   const { mode, change, current } = useReading(sections, useCallback((section) => seeSection(lesson.id, section), [seeSection, lesson.id]))
   const progress = useStore((state) => state.lessons[lesson.id])

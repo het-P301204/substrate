@@ -11,7 +11,7 @@ import { Loading, toast } from '@/components/ui/blocks'
 import { Go } from '@/components/ui/Go'
 import { Rich } from '@/components/ui/Prose'
 import { BenchHead } from './lab/BenchHead'
-import { Finish, Related } from './lab/Finish'
+import { Finish } from './lab/Finish'
 import { Guide, type GuideView } from './lab/Guide'
 import { NotFound } from './Fallback'
 import s from './experiment.module.css'
@@ -32,7 +32,7 @@ function Why({ e }: { e: Experiment }) {
 
 function Page({ e, summary }: { e: Experiment; summary: ExperimentSummary }) {
   const here = room(summary.lab), d = domain(here.domain)
-  usePage(summary.title, [{ label: 'Engineering Lab', to: '/lab' }, { label: here.name, to: `/lab/${here.id}` }, { label: summary.title }], { href: experimentHref(summary), title: summary.title, type: 'lab' }, d.stratum)
+  usePage(summary.title, [{ label: here.name, to: `/lab/${here.id}` }, { label: summary.title }], { href: experimentHref(summary), title: summary.title, type: 'lab' }, d.stratum)
   const [params, setParams] = useSearchParams(), [view, setView] = useState<GuideView>('steps')
   const steps = useLab((x) => x.runs[e.id]?.steps) ?? empty, tried = useLab((x) => x.runs[e.id]?.tried) ?? empty
   const keep = useLab((x) => x.keep)
@@ -65,7 +65,6 @@ function Page({ e, summary }: { e: Experiment; summary: ExperimentSummary }) {
         <Why e={e} />
         <div className={s.further}>
           <div><h2 className="sr-only">More to try and to read</h2><Steps free title="Go further" list={e.challenges as never} done={tried} onTick={tick('tried')} />{steps.length < e.steps.length && <p>The bench recognises these once the steps above are done.</p>}</div>
-          <Related e={e} summary={summary} />
         </div>
         <section className={s.check}><h2>Check yourself</h2><Check lesson={`lab.${e.id}`} questions={e.questions} /></section>
       </div>

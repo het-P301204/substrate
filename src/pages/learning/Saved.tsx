@@ -4,12 +4,12 @@ import { useStore, type ItemType } from '@/lib/store'
 import { Empty, toast } from '@/components/ui/blocks'
 import { ButtonLink, IconButton } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
-import s from './library.module.css'
+import { Head } from '@/components/learning/parts'
+import s from '@/pages/reference/lists.module.css'
 
-export const typeLabel: Record<ItemType, string> = { lesson: 'Lessons', domain: 'Domains', topic: 'Topics', device: 'Devices', lab: 'Labs', term: 'Words', diagram: 'Diagrams', path: 'Paths', visualization: 'Visualizations', project: 'Projects', handbook: 'Handbook', engineering: 'Hardware engineering', experiment: 'Experiments', note: 'Notes', learning: 'My learning' }
+export const typeLabel: Record<ItemType, string> = { lesson: 'Lessons', domain: 'Domains', topic: 'Topics', device: 'Devices', lab: 'Labs', term: 'Words', diagram: 'Diagrams', path: 'Paths', visualization: 'Visualizations', project: 'Projects', handbook: 'Handbook', engineering: 'Engineering', experiment: 'Experiments', note: 'Notes', learning: 'My Learning' }
 
-export function Component() {
-  usePage('Saved', [{ label: 'Library', to: '/library' }, { label: 'Saved' }])
+function List() {
   const { bookmarks, toggleBookmark } = useStore()
   if (!bookmarks.length)
     return <Empty title="Nothing saved yet" action={<ButtonLink variant="primary" to="/explore">Find something to save</ButtonLink>}>Use the bookmark at the top of any lesson, topic, device or lab, and it will be here when you come back.</Empty>
@@ -28,4 +28,9 @@ export function Component() {
       ))}
     </div>
   )
+}
+
+export function Component() {
+  usePage('Saved', [])
+  return <><Head title="Saved">What you marked with the bookmark at the top of a page.</Head><List /></>
 }

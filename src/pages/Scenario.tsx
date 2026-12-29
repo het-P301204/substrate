@@ -1,10 +1,11 @@
 import { ArrowRight } from 'lucide-react'
 import { useLoaderData, useParams, type LoaderFunctionArgs } from 'react-router'
-import { getLesson, getScenario, loadScenario, scenarios, topic, topicHref, type DeviceScenario, type ScenarioSummary } from '@/content'
+import { getLesson, getScenario, loadScenario, scenarios, type DeviceScenario, type ScenarioSummary } from '@/content'
 import { NetworkSection } from '@/devices/device-explorer/NetworkSection'
 import { ScenarioPlayer } from '@/devices/device-explorer/ScenarioPlayer'
 import { usePage } from '@/lib/hooks'
 import { useStore } from '@/lib/store'
+import { Connected } from '@/components/connected/Connected'
 import { Blocks } from '@/components/lesson/Blocks'
 import { References } from '@/components/lesson/References'
 import { Expand } from '@/components/ui/blocks'
@@ -17,14 +18,14 @@ import s from './scenario.module.css'
 export const loader = async ({ params }: LoaderFunctionArgs) => (await loadScenario(params.id!)) ?? null
 
 function Page({ scenario, about }: { scenario: DeviceScenario; about: ScenarioSummary }) {
-  usePage(about.title, [{ label: 'How things work', to: '/how-things-work' }, { label: 'Whole stories', to: '/how-things-work#scenarios' }, { label: about.title }], { href: `/how-things-work/scenarios/${about.id}`, title: about.title, type: 'device' }, 'machines')
+  usePage(about.title, [{ label: about.title }], { href: `/how-things-work/scenarios/${about.id}`, title: about.title, type: 'device' }, 'machines')
   const { mode, setMode } = useStore()
   const next = scenarios[(scenarios.indexOf(about) + 1) % scenarios.length]
   return (
     <article data-tone="machines">
       <div className={`wrap ${s.work}`}>
         <div className={s.title}>
-          <h1 className="voice">{about.question}</h1>
+          <h1>{about.title}</h1>
           <p>{about.summary}</p>
           <Segmented label="Explanation level" value={mode} onChange={setMode} options={[{ value: 'simple', label: 'Simple' }, { value: 'technical', label: 'Technical' }]} />
         </div>
@@ -36,13 +37,12 @@ function Page({ scenario, about }: { scenario: DeviceScenario; about: ScenarioSu
       </div>
       {scenario.network && <NetworkSection view={scenario.network} />}
       <div className={`wrap ${s.onward}`}>
-        <section><h2>Lessons</h2><ul>{about.lessons.map((id) => <li key={id}><Go to={`/learn/${id}`}>{getLesson(id)!.title}</Go><span>{getLesson(id)!.summary}</span></li>)}</ul></section>
-        <section><h2>Topics</h2><ul>{about.topics.map((id) => <li key={id}><Go to={topicHref(topic(id))}>{topic(id).name}</Go><span>{topic(id).summary}</span></li>)}</ul></section>
+        <Connected topics={about.topics} devices={about.devices} self={`/how-things-work/scenarios/${about.id}`} chosen={about.lessons.map((id) => getLesson(id)!).map((l) => ({ to: `/learn/${l.id}`, label: l.title, why: l.summary }))} />
         <Expand title="Sources"><References list={scenario.references} /></Expand>
       </div>
       <nav className={s.next} aria-label="More stories"><div className="wrap">
         <Go to={`/how-things-work/scenarios/${next.id}`}><span>Next story</span><strong className="voice">{next.question}</strong><ArrowRight size={34} strokeWidth={1.4} aria-hidden /></Go>
-        <Go to="/how-things-work#scenarios" className="link">All stories</Go>
+        <Go to="/how-things-work/scenarios" className="link">All everyday stories</Go>
       </div></nav>
     </article>
   )

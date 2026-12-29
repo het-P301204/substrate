@@ -42,7 +42,7 @@ function Start({ t }: { t: Track }) {
 }
 
 function Page({ t }: { t: Track }) {
-  usePage(t.name, [{ label: 'My learning', to: '/learning' }, { label: 'Paths', to: '/learning/paths' }, { label: t.name }], { href: `/learning/tracks/${t.id}`, title: t.name, type: 'path' }, t.tone)
+  usePage(t.name, [{ label: t.name }], { href: `/learning/tracks/${t.id}`, title: t.name, type: 'path' }, t.tone)
   const r = useRecords(), ids = topicsOf(t), e = effort(t), needs = assumed(ids), labs = practiceFor(ids), projects = projectsFor(ids), written = ids.filter((x) => lessonsIn(x).length).length
   return (
     <div data-tone={t.tone}>

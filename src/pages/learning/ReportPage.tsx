@@ -27,7 +27,7 @@ function PartView({ part }: { part: Part }) {
 
 function Page({ id }: { id: ReportId }) {
   const r = useRecords(), [params] = useSearchParams(), of = params.get('of'), x = useMemo(() => report(id, r, of), [id, r, of]), about = reportList.find((y) => y.id === id)!, tables = tablesOf(x)
-  usePage(x.title, [{ label: 'My learning', to: '/learning' }, { label: 'Analytics', to: '/learning/analytics' }, { label: about.name }])
+  usePage(x.title, [{ label: about.name }])
   useEffect(() => {
     // Paper is white, so a report is printed in the light theme, whichever one is on the screen.
     const root = document.documentElement; let was: string | undefined

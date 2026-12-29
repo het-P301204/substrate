@@ -1,9 +1,10 @@
 import { ArrowRight } from 'lucide-react'
-import { domain, lessons } from '@/content'
+import { domain } from '@/content'
 import { experimentsIn, rooms, type LabRoom } from '@/labs/experiments'
 import { useLab } from '@/labs/persistence/store'
 import { timeAgo, usePage } from '@/lib/hooks'
 import { groundOf } from '@/components/stage/Atmosphere'
+import { Connected } from '@/components/connected/Connected'
 import { Stage } from '@/components/stage/kit'
 import { Meter } from '@/components/ui/blocks'
 import { ButtonLink } from '@/components/ui/controls'
@@ -18,11 +19,10 @@ export { RoomArt }
 /** One laboratory: what it is for, the experiment that waits, the course of all of them, and the open bench. */
 export function RoomPage({ room }: { room: LabRoom }) {
   const d = domain(room.domain), list = experimentsIn(room.id)
-  usePage(`${room.name} lab`, [{ label: 'Engineering Lab', to: '/lab' }, { label: room.name }], { href: `/lab/${room.id}`, title: `${room.name} lab`, type: 'lab' }, d.stratum)
+  usePage(`${room.name} lab`, [{ label: room.name }], { href: `/lab/${room.id}`, title: `${room.name} lab`, type: 'lab' }, d.stratum)
   const { runs, saves } = useLab()
   const next = list.find((e) => !runs[e.id]?.done) ?? list[0], started = !!runs[next.id], done = list.filter((e) => runs[e.id]?.done).length
   const mine = saves.filter((x) => x.lab === room.id)
-  const reading = lessons.filter((l) => l.domain === room.domain)
   const after = rooms[(rooms.indexOf(room) + 1) % rooms.length]
   return (
     <div data-tone={d.stratum}>
@@ -50,9 +50,10 @@ export function RoomPage({ room }: { room: LabRoom }) {
         <aside className={s.side}>
           {mine.length > 0 && <section><h2>Your saved copies</h2><ul>{mine.slice(0, 6).map((x) => <li key={x.id}><Go to={`/lab/${x.lab}/${x.experiment}?save=${x.id}`}>{x.name}<span>{timeAgo(x.updated)}</span></Go></li>)}</ul></section>}
           <section><h2>What the simulation does, and what it leaves out</h2><p>{room.model}</p></section>
-          {reading.length > 0 && <section><h2>Lessons for this lab</h2><ul className={s.lessons} tabIndex={reading.length > 9 ? 0 : undefined} aria-label="Lessons for this lab">{reading.map((l) => <li key={l.id}><Go to={`/learn/${l.id}`}>{l.title}</Go></li>)}</ul></section>}
+          <section><h2>To read first</h2><p><Go className="link" to={`/learn/${d.id}`}>{d.name}</Go> holds the lessons for this laboratory.</p></section>
         </aside>
       </div>
+      <div className={`wrap ${s.connected}`}><Connected title="What belongs to this laboratory" topics={[...new Set(list.flatMap((e) => e.topics))]} self={`/lab/${room.id}`} only={['learn', 'explore']} most={5} /></div>
       <Go to={`/lab/${after.id}`} className={s.after} data-tone={domain(after.domain).stratum}><span className="wrap"><small>Next laboratory</small><strong>{after.name}</strong><em className="voice">{after.question}</em><ArrowRight size={30} strokeWidth={1.4} aria-hidden /></span></Go>
     </div>
   )

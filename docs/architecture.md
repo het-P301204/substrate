@@ -42,17 +42,16 @@ Rules that keep it that way: no text in components, no React in engines, no impo
 
 | Address | Page |
 |---|---|
-| `/`, `/explore`, `/explore/:domain`, `/explore/:domain/:topic`, `/paths` | Start, domains, topics, paths |
-| `/learn/:id` | A lesson |
-| `/lab`, `/lab/:room`, `/lab/:room/bench`, `/lab/:room/:experiment` | The laboratory |
-| `/visualizations`, `/visualizations/:id` | Drawings and models |
-| `/how-things-work`, `…/:id`, `…/compare`, `…/scenarios/:id`, `…/case-studies/:id` | Devices |
-| `/engineering/…`, `/systems/…`, `/networks/…`, `/security/…` | The four fields, each with areas, projects, tables, tools and references |
-| `/projects` | All projects of the fields in one list |
-| `/learning/…` | My learning: 20 pages in a frame of their own |
-| `/library/…`, `/search`, `/atlas`, `/about` | Look up, and what this is |
+| `/` | Home |
+| `/learn`, `/learn/:domain`, `/learn/:domain/:topic`, `/learn/:lesson` | Learn: the domains, a domain, a topic, a lesson. The twelve domains are known by name, everything else right below `/learn` is a lesson |
+| `/learn/lessons`, `/learn/tutor`, `/paths`, `/fields`, `/reference/…` | The other entries of Learn |
+| `/engineering/…`, `/systems/…`, `/networks/…`, `/security/…` | The four fields. Their tables, tools and sources belong to Reference, their projects to Projects, their workspaces to Workspaces |
+| `/explore`, `/how-things-work/…`, `/visualizations/…`, `/atlas` | Explore: devices, stories, products, drawings, the map |
+| `/lab`, `/lab/experiments`, `/lab/workspaces`, `/lab/:room/…`, `/projects` | Labs |
+| `/learning/…` | My Learning |
+| `/settings`, `/settings/data`, `/search`, `/about` | Beside the five places |
 
-`/settings`, `/library` and `/library/notes` lead on to where these things are now. The navigation is one list, `components/shell/nav.ts`: seven places and what lies in each. The rail, its panels, the bar of the phone and its menu are drawn from it. Breadcrumbs, the title of the window and the history come from `usePage`.
+The navigation is one list, `components/shell/nav.ts`. `homeOf(address)` says where a page lives, and `trail` makes its breadcrumbs. `lib/moved.ts` leads older addresses to where things stand today. The whole map: [Navigation](navigation.md).
 
 ## Loading only what is needed
 

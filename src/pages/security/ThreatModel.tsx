@@ -16,7 +16,7 @@ const Step = ({ id, n, title, hint, children }: { id: string; n: number; title: 
 
 /** Five steps on one sheet. What is still open stands beside them all the time. */
 export function Component() {
-  usePage('Threat model workspace', [{ label: 'Security', to: '/security' }, { label: 'Threat model' }], { href: '/security/threat-model', title: 'Threat model workspace', type: 'engineering' }, 'connection')
+  usePage('Threat model workspace', [{ label: 'Threat model' }], { href: '/security/threat-model', title: 'Threat model workspace', type: 'engineering' }, 'connection')
   const { model: m, setModel } = useSecurity(), [open, setOpen] = useState<string>(), file = useRef<HTMLInputElement>(null), todo = useMemo(() => gaps(m), [m]), text = useMemo(() => report(m, new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })), [m])
   const put = (change: Partial<ThreatModel>) => setModel({ ...m, ...change }), threat = (id: string, change: Partial<Threat>) => put({ threats: m.threats.map((t) => (t.id === id ? { ...t, ...change } : t)) })
   /** Puts another model on the desk, with a way back. */
@@ -26,7 +26,7 @@ export function Component() {
   const drop = (change: Partial<ThreatModel>) => { const was = m; put(change); toast('Removed', { label: 'Undo', run: () => setModel(was) }) }
   return (
     <div data-tone="connection">
-      <IndexHead title="What could go wrong here?" tools={<><ButtonLink to="/learn/threat-modelling">Read how it is done</ButtonLink>{examples.map((e) => <Button key={e.id} variant="quiet" onClick={() => swap(e.model, `Opened the example: ${e.title}`)}>Example: {e.title}</Button>)}</>}>
+      <IndexHead title="Threat model" line="What could go wrong here?" tools={<><ButtonLink to="/learn/threat-modelling">Read how it is done</ButtonLink>{examples.map((e) => <Button key={e.id} variant="quiet" onClick={() => swap(e.model, `Opened the example: ${e.title}`)}>Example: {e.title}</Button>)}</>}>
         <p>Describe a system of your own in five steps, and get a report that somebody can work with. Everything stays in this browser.</p>
       </IndexHead>
       <div className={`wrap ${f.body}`}>

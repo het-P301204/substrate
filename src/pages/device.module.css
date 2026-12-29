@@ -1,5 +1,6 @@
 .page { overflow-x: clip; }
-.question { font-style: italic; font-size: clamp(2.3rem, 1.4rem + 2.9vw, 4rem); line-height: 0.98; letter-spacing: -0.04em; max-width: 9em; }
+.name { font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.6rem); font-weight: 620; font-stretch: 116%; line-height: 1; }
+.question { font-style: italic; font-size: clamp(1.45rem, 1.1rem + 1.1vw, 2.1rem); line-height: 1.1; color: var(--tone); max-width: 14em; }
 .summary { color: var(--text-2); max-width: 40ch; }
 .summary span { margin-left: 6px; white-space: nowrap; }
 

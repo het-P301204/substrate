@@ -81,3 +81,4 @@
   .path ol { width: 100%; }
   .beside { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 }
+.doors { padding-block: var(--s2) var(--s5); }

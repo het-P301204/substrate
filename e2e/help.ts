@@ -12,11 +12,7 @@ export const test = base.extend<{ calm: void }>({
   }, { auto: true }],
 })
 export { expect }
-/** The button stands beside the title. A phone has no room for it there, so it is in the panel of quick actions. */
-export const writeNote = async (page: Page) => {
-  const direct = page.locator('header').getByRole('button', { name: 'Write a note' }), quick = page.locator('header').getByRole('button', { name: 'Quick actions' }); await quick.waitFor(); if (await direct.isVisible()) return direct.click()
-  await quick.click(); await page.getByRole('button', { name: /^Write a note/ }).click()
-}
+export const writeNote = (page: Page) => page.locator('header').getByRole('button', { name: 'Write a note' }).click()
 /** What is kept, read from the browser. Writing waits for a pause, so this waits too. */
 export const kept = async (page: Page, name: 'substrate' | 'substrate-learning' | 'substrate-lab') => { await page.waitForTimeout(600); return page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{"state":{}}').state, name) }
 export const wide = (page: Page) => page.evaluate(() => {

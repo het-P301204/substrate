@@ -63,7 +63,7 @@ export function Component() {
   const wheel = useWheel(), ink = useTokens(['text', 'text-2'])
   const [params, setParams] = useSearchParams()
   const path = paths.find((p) => p.id === params.get('path')) ?? paths[0]
-  usePage(params.has('path') ? path.name : 'Learning paths', [{ label: 'Learning paths', to: '/paths' }, ...(params.has('path') ? [{ label: path.name }] : [])], params.has('path') ? { href: `/paths?path=${path.id}`, title: path.name, type: 'path' } : undefined, path.tone)
+  usePage(params.has('path') ? path.name : 'Learning paths', params.has('path') ? [{ label: path.name }] : [], params.has('path') ? { href: `/paths?path=${path.id}`, title: path.name, type: 'path' } : undefined, path.tone)
   const { topics: progress, setTopic } = useStore()
   const [picked, setPicked] = useState<string>()
   const wanted = picked ?? params.get('module')
@@ -88,13 +88,13 @@ export function Component() {
     <>
       <Stage ground="strings" read="all" tone={path.tone} className={s.top}>
         <div className={s.choose} ref={(box) => box?.querySelector('[role=listbox]')?.setAttribute('aria-label', 'Learning paths')}>
-          <p id="choose-path" className={s.hint}>{paths.length} paths. Each crosses several domains to answer one question.</p>
+          <h1 className={s.h1}>Learning paths</h1><p id="choose-path" className={s.hint}>{paths.length} paths. Each crosses several domains to answer one question.</p>
           {wheel ? <OptionWheel items={paths.map((p) => p.name)} defaultSelected={paths.indexOf(path)} onChange={(i) => { if (paths[i].id !== path.id) choose(paths[i].id) }} side="left" textColor={ink['text-2']} activeColor={ink.text} fontSize={1.4} spacing={1.8} curve={0.5} tilt={2.2} blur={0} fade={0.13} inset={14} minOpacity={0.3} loop className={s.wheel} />
             : <label className={s.pick}><span className="sr-only">Path</span><select value={path.id} onChange={(e) => choose(e.target.value)}>{(Object.keys(pathGroups) as LearningPath['group'][]).map((g) => <optgroup key={g} label={pathGroups[g]}>{paths.filter((p) => p.group === g).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>)}</select></label>}
         </div>
         <div className={s.about} aria-live="polite">
           <p className="data">{pathGroups[path.group]}</p>
-          <h1>{path.name}</h1>
+          <h2>{path.name}</h2>
           <p className="voice">{path.promise}</p>
           <dl className={s.facts}>
             <div><dt>{left === total ? 'In all' : 'Left'}</dt><dd>{left ? formatHours(left) : 'Complete'}</dd></div>
@@ -132,7 +132,7 @@ export function Component() {
           </ol>
         </div>
         <aside className={s.module} aria-live="polite" data-tone={domain(current.domain).stratum}>
-          <Go to={`/explore/${current.domain}`} className="small link">{domain(current.domain).name}</Go>
+          <Go to={`/learn/${current.domain}`} className="small link">{domain(current.domain).name}</Go>
           <h3>{current.title}</h3>
           <p>{current.objective}.</p>
           <fieldset className={s.topics}>

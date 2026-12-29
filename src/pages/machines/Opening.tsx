@@ -31,14 +31,14 @@ export function Opening({ first }: { first: string }) {
   return (
     <Stage ground="rays" a="mint" b="cyan" size="tall" className={s.opening}>
       <div className={s.words}>
-        <RisingText>See through the case</RisingText>
-        <p className={s.about}>{devices.length} things you probably own, use or depend on. Take one apart and follow what it does, from the button you press to the server far away.</p>
+        <RisingText>Devices</RisingText>
+        <p className={s.about}>{devices.length} things you probably own, use or depend on, taken apart. Open one and follow what it does, from the button you press to the server far away.</p>
         <div className={s.chosen} aria-live="polite">
           <p className="data">{device.name}</p>
           <p className={`voice ${s.question}`}>{device.question}</p>
         </div>
         <div className={s.buttons}><ButtonLink variant="primary" to={`/how-things-work/${device.id}`}>Open the {device.name}<ArrowRight size={17} strokeWidth={2} aria-hidden /></ButtonLink></div>
-        <p className={s.ways}><Go to="#scenarios">Follow a whole story</Go><Go to="#case-studies">See real products</Go><Go to="/how-things-work/compare">Compare two devices</Go></p>
+        <p className={s.ways}><Go to="/how-things-work#devices">See the collection</Go><Go to="/how-things-work/compare">Compare two devices</Go></p>
       </div>
       <Specimen device={device} />
       <div className={s.film} role="radiogroup" aria-label="Device on the table">

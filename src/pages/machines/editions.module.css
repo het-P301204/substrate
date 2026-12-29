@@ -2,7 +2,8 @@
 .stories li { border-top: 1px solid var(--line); }
 .stories li a { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr) 24px; gap: var(--s6); align-items: center; padding: var(--s4) 0; transition: background var(--d-quick); }
 .ask { display: grid; gap: 6px; }
-.ask strong { font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.15rem); font-style: italic; line-height: 1.1; letter-spacing: -0.022em; transition: color var(--d-quick); }
+.ask strong { font-family: var(--font-display); font-stretch: 112%; font-weight: 610; font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.7rem); line-height: 1.14; letter-spacing: -0.028em; transition: color var(--d-quick); }
+.ask em { font-size: 1.2rem; font-style: italic; line-height: 1.2; color: var(--tone, var(--mint)); }
 .ask span { color: var(--text-2); font-size: var(--t-dense); max-width: 58ch; }
 .stories li a:hover strong { color: var(--mint); }
 /* The machines stand on one line, and the line moves while somebody points at it. */

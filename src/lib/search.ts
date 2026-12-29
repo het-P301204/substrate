@@ -7,6 +7,7 @@ import { systemAreaHref, systemAreas, systemLevels, systemProjectHref, systemPro
 import { flawList, incidentHref, incidents, securityAreaHref, securityAreas, securityCaseHref, securityCases, securityProjectHref, securityProjects, securityTableList, securityTools, toolCategories } from '@/security'
 import { faultHref, faults, networkAreaHref, networkAreas, networkProjectHref, networkProjects, networkTableList, networkTools, protocolLayers, protocolList } from '@/networks'
 import { tracks } from '@/learning/tracks'
+import { homeOf, places, trail, type PlaceId } from '@/components/shell/nav'
 import { normalise } from './text'
 
 export type SearchKind = 'Lesson' | 'Domain' | 'Subject' | 'Chapter' | 'Note' | 'Saved' | 'My path' | 'My project' | 'Topic' | 'Planned lesson' | 'Device' | 'Story' | 'Case study' | 'Comparison' | 'Lab' | 'Experiment' | 'Visualization' | 'Project' | 'Handbook' | 'Design exercise' | 'Exercise' | 'Engineering' | 'Path' | 'Term' | 'Component' | 'Protocol' | 'Language' | 'Page'
@@ -24,27 +25,23 @@ export interface SearchEntry {
 
 const termKind = { term: 'Term', component: 'Component', protocol: 'Protocol', language: 'Language' } as const
 
-const learningPages: [id: string, title: string, detail: string, keywords: string][] = [
-  ['', 'My learning', 'What to do next, your path, goals and recent activity.', 'dashboard today progress command centre'],
-  ['paths', 'My learning paths', 'Fifteen paths to start from, and paths of your own.', 'path manager curriculum plan'],
-  ['map', 'Knowledge graph', 'Every topic and what it builds on, with your progress.', 'prerequisites dependencies map'],
-  ['tutor', 'Tutor', 'Ask about a lesson. Works without artificial intelligence, and with it if you set it up.', 'ai assistant claude question chat'],
-  ['revision', 'Revision', 'Cards that come back when they are likely to need another look.', 'spaced repetition flashcards review memory sm-2'],
-  ['assessments', 'Assessments', 'Questions about a topic, a chapter, a domain or a path.', 'quiz test exam questions practice'],
-  ['goals', 'Goals', 'Small and large aims, counted from what you do.', 'target milestones'],
-  ['calendar', 'Learning calendar', 'Sessions, revision and dates by day, week and month.', 'schedule plan sessions agenda'],
-  ['skills', 'Skills', 'Thirty-two practical skills, each with the proof it rests on.', 'abilities competence'],
-  ['portfolio', 'Project portfolio', 'What you built, with notes, pictures and results.', 'projects showcase'],
-  ['analytics', 'Learning analytics', 'Recorded time, progress, assessments and memory in charts, and six reports.', 'statistics charts report'],
-  ['achievements', 'Achievements and timeline', 'Marks along the way, and everything you finished.', 'milestones history badges'],
-  ['preferences', 'Preferences', 'Text size, motion, study days, revision and more.', 'settings accessibility options'],
-  ['data', 'Your data', 'Save, restore, export or delete everything, and use lessons offline.', 'backup export import privacy delete offline'],
-]
+/** Other words for the pages of the navigation. Their names and descriptions come from the list itself. */
+const wordsFor: Record<string, string> = {
+  '/': 'start dashboard', '/learn': 'curriculum domains subjects study courses', '/explore': 'discover curiosity', '/lab': 'laboratory laboratories engineering lab simulation virtual experiments', '/learning': 'dashboard today progress command centre personal',
+  '/paths': 'roadmap curriculum plan', '/fields': 'hardware computers networks security specialisation profession', '/learn/lessons': 'library topics filter catalogue', '/reference': 'look up library documentation', '/learn/tutor': 'ai assistant claude question chat ask',
+  '/how-things-work': 'how things work device explorer hardware taken apart', '/how-things-work/scenarios': 'scenarios whole stories', '/how-things-work/case-studies': 'case studies', '/visualizations': 'drawings animations 3d models diagrams', '/atlas': 'map connections dependencies',
+  '/lab/experiments': 'exercises practice', '/lab/workspaces': 'tools calculators instruments', '/projects': 'build make',
+  '/learning/paths': 'path manager plan', '/learning/revision': 'spaced repetition flashcards review memory sm-2 revise', '/learning/assessments': 'quiz test exam questions practice', '/learning/notes': 'write markdown folder tag', '/learning/saved': 'bookmarks favourites library', '/learning/history': 'history explored recent',
+  '/learning/goals': 'target milestones aims', '/learning/calendar': 'schedule plan sessions agenda dates', '/learning/analytics': 'analytics charts report time', '/learning/skills': 'abilities competence proof', '/learning/topics': 'started understood', '/learning/map': 'prerequisites dependencies map graph', '/learning/achievements': 'milestones badges timeline', '/learning/portfolio': 'portfolio showcase what you built',
+}
+const pages: SearchEntry[] = places.flatMap((p) => [{ to: p.to, label: p.label, about: `${p.verb}.` }, ...p.ways.flatMap((w) => [{ to: w.to, label: w.label, about: `${w.about}.` }, ...(w.tabs ?? []).filter((x) => x.to !== w.to).map((x) => ({ to: x.to, label: x.label, about: `A part of ${w.label}.` }))])])
+  .map((x) => ({ id: `page-${x.to}`, title: x.label, kind: 'Page' as const, detail: x.about, href: x.to, keywords: wordsFor[x.to] }))
 export const searchIndex: SearchEntry[] = [
+  ...pages,
   ...lessons.map((l) => ({ id: `lesson-${l.id}`, title: l.title, kind: 'Lesson' as const, detail: l.summary, href: `/learn/${l.id}`, tone: findDomain(l.domain).stratum, keywords: topic(l.topic).keywords.join(' ') })),
-  ...domains.map((d) => ({ id: `domain-${d.id}`, title: d.name, kind: 'Domain' as const, detail: d.summary, href: `/explore/${d.id}`, tone: d.stratum })),
-  ...subjects.map((x) => ({ id: `subject-${x.id}`, title: x.name, kind: 'Subject' as const, detail: x.summary, href: `/explore/${x.domain}?subject=${x.id}`, tone: findDomain(x.domain).stratum })),
-  ...subjects.flatMap((x) => x.chapters.map((c) => ({ id: `chapter-${x.id}-${c.id}`, title: c.name, kind: 'Chapter' as const, detail: `${x.name}: ${c.topics.map((t) => t.name).join(', ')}.`, href: `/explore/${x.domain}?subject=${x.id}`, tone: findDomain(x.domain).stratum }))),
+  ...domains.map((d) => ({ id: `domain-${d.id}`, title: d.name, kind: 'Domain' as const, detail: d.summary, href: `/learn/${d.id}`, tone: d.stratum })),
+  ...subjects.map((x) => ({ id: `subject-${x.id}`, title: x.name, kind: 'Subject' as const, detail: x.summary, href: `/learn/${x.domain}?subject=${x.id}`, tone: findDomain(x.domain).stratum })),
+  ...subjects.flatMap((x) => x.chapters.map((c) => ({ id: `chapter-${x.id}-${c.id}`, title: c.name, kind: 'Chapter' as const, detail: `${x.name}: ${c.topics.map((t) => t.name).join(', ')}.`, href: `/learn/${x.domain}?subject=${x.id}`, tone: findDomain(x.domain).stratum }))),
   ...topics.map((t) => ({
     id: `topic-${t.id}`, title: t.name, kind: 'Topic' as const, detail: t.summary, href: topicHref(t), tone: findDomain(t.domain).stratum,
     keywords: [...t.keywords, ...shortFormsIn(t.name).map((form) => abbreviations[form] ?? '')].join(' '),
@@ -82,39 +79,47 @@ export const searchIndex: SearchEntry[] = [
   ...securityCases.map((x) => ({ id: `seccase-${x.id}`, title: x.title, kind: 'Case study' as const, detail: `${x.question} ${x.summary}`, href: securityCaseHref(x), tone: 'connection' as const, keywords: 'threat model trust boundary layers' })),
   ...paths.map((p) => ({ id: `path-${p.id}`, title: p.name, kind: 'Path' as const, detail: p.promise, href: `/paths?path=${p.id}`, tone: p.tone })),
   ...tracks.map((t) => ({ id: `track-${t.id}`, title: t.name, kind: 'Path' as const, detail: t.about, href: `/learning/tracks/${t.id}`, tone: t.tone })),
-  ...glossary.map((t) => ({ id: `term-${t.id}`, title: t.name, kind: termKind[t.kind], detail: t.definition, href: `/library/glossary?term=${t.id}`, tone: findDomain(t.domain).stratum })),
-  { id: 'page-atlas', title: 'Technology atlas', kind: 'Page', detail: 'How every domain connects to the others.', href: '/atlas' },
-  { id: 'page-visualizations', title: 'Visualizations', kind: 'Page', detail: 'Drawings and 3D models that explain how things work.', href: '/visualizations' },
+  ...glossary.map((t) => ({ id: `term-${t.id}`, title: t.name, kind: termKind[t.kind], detail: t.definition, href: `/reference/glossary?term=${t.id}`, tone: findDomain(t.domain).stratum })),
   { id: 'page-engineering', title: 'Hardware engineering', kind: 'Page', detail: 'Sixteen areas, twenty projects, a handbook and the engineering lifecycle.', href: '/engineering' },
   { id: 'page-systems', title: 'Computers and systems', kind: 'Page', detail: 'Twenty-two areas from a bit to a running application, with fifteen projects.', href: '/systems', keywords: 'computer architecture operating system kernel' },
   { id: 'page-tools', title: 'Tools of Linux and Windows', kind: 'Page', detail: 'Nineteen tools, what each one answers, and where it gets the answer.', href: '/systems/tools', keywords: 'command terminal' },
-  { id: 'page-tables', title: 'Side by side', kind: 'Page', detail: 'Tables that compare instruction sets, memories, kernels, file systems and more.', href: '/systems/tables' },
+  { id: 'page-tables', title: 'Computers side by side', kind: 'Page', detail: 'Tables that compare instruction sets, memories, kernels, file systems and more.', href: '/systems/tables' },
   { id: 'page-networks', title: 'Networks and internet', kind: 'Page', detail: 'Twenty-six areas from a cable to the cloud, with twenty-two projects.', href: '/networks', keywords: 'network internet infrastructure routing switching' },
   { id: 'page-calculator', title: 'Address calculator', kind: 'Page', detail: 'IPv4 subnets with every step, division into networks, and IPv6.', href: '/networks/calculator', keywords: 'subnet calculator cidr mask vlsm prefix ipv6' },
-  { id: 'page-protocols', title: 'Protocol library', kind: 'Page', detail: 'Fifty-three protocols on the same pattern.', href: '/networks/protocols' },
+  { id: 'page-protocols', title: 'Protocols', kind: 'Page', detail: 'Fifty-three protocols on the same pattern.', href: '/networks/protocols' },
   { id: 'page-troubleshoot', title: 'Find the fault', kind: 'Page', detail: 'Nine calls for help. Choose the tests, and name the cause.', href: '/networks/troubleshoot', keywords: 'troubleshooting network problems no internet' },
   { id: 'page-nettools', title: 'Network tools', kind: 'Page', detail: 'Eighteen tools, from ping to Wireshark.', href: '/networks/tools', keywords: 'command terminal' },
   { id: 'page-security', title: 'Security', kind: 'Page', detail: 'Twenty-four areas from silicon to a whole company, with twenty-eight projects.', href: '/security', keywords: 'cybersecurity hardware security information infosec' },
-  { id: 'page-threat-model', title: 'Threat model workspace', kind: 'Page', detail: 'Assets, borders, threats and measures of a system of your own, with a report.', href: '/security/threat-model', keywords: 'stride threat modelling risk report' },
+  { id: 'page-threat-model', title: 'Threat model', kind: 'Page', detail: 'Assets, borders, threats and measures of a system of your own, with a report.', href: '/security/threat-model', keywords: 'stride threat modelling risk report' },
   { id: 'page-risk', title: 'Risk and controls', kind: 'Page', detail: 'Eight risks, thirteen measures and three frameworks.', href: '/security/risk', keywords: 'risk assessment treatment nist csf cis controls governance' },
   { id: 'page-soc', title: 'Watch room', kind: 'Page', detail: 'Nine incidents at an invented bakery, from the alarm to the report.', href: '/security/soc', keywords: 'soc siem incident response dashboard alerts' },
   { id: 'page-crypto', title: 'Cryptography workshop', kind: 'Page', detail: 'Hashes, encryption and signatures, really calculated in your browser.', href: '/security/crypto', keywords: 'aes gcm sha hmac ecdsa encrypt decrypt sign hash' },
-  { id: 'page-toolkit', title: 'Security toolkit', kind: 'Page', detail: 'Forty-six tools with purpose, licence, workflow and limits.', href: '/security/toolkit', keywords: 'nmap wireshark ghidra burp tools' },
+  { id: 'page-toolkit', title: 'Security tools', kind: 'Page', detail: 'Forty-six tools with purpose, licence, workflow and limits.', href: '/security/toolkit', keywords: 'nmap wireshark ghidra burp tools' },
   { id: 'page-flaws', title: 'Known flaws', kind: 'Page', detail: 'Eleven documented flaws, each on the same points.', href: '/security/flaws', keywords: 'cve spectre meltdown rowhammer vulnerability' },
-  { id: 'page-lifecycle', title: 'Engineering lifecycle', kind: 'Page', detail: 'Fourteen stages from a problem to a product, with what each one delivers.', href: '/engineering/lifecycle', keywords: 'requirements components datasheets circuit pcb firmware assembly test debug optimise secure deployment process workflow' },
-  { id: 'page-references', title: 'Technical references', kind: 'Page', detail: 'Datasheets, manuals and standards, each with a hint where to begin.', href: '/engineering/references' },
-  { id: 'page-projects', title: 'All projects', kind: 'Page', detail: 'Every project of the app in one list, by field, difficulty and state.', href: '/projects', keywords: 'build make projects' },
+  { id: 'page-lifecycle', title: 'From idea to device', kind: 'Page', detail: 'Fourteen stages from a problem to a product, with what each one delivers.', href: '/engineering/lifecycle', keywords: 'engineering lifecycle requirements components datasheets circuit pcb firmware assembly test debug optimise secure deployment process workflow' },
+  { id: 'page-references', title: 'Sources for hardware', kind: 'Page', detail: 'Datasheets, manuals and standards, each with a hint where to begin.', href: '/engineering/references' },
+  { id: 'page-handbook', title: 'Handbook', kind: 'Page', detail: 'Short pages on parts, chips, sensors, motors, interfaces and instruments.', href: '/engineering/handbook', keywords: 'components look up' },
+  { id: 'page-glossary', title: 'Glossary', kind: 'Page', detail: 'Every word, explained once.', href: '/reference/glossary', keywords: 'words terms definitions dictionary' },
+  { id: 'page-diagrams', title: 'Diagrams', kind: 'Page', detail: 'The drawings of devices, domains and ideas on one wall.', href: '/reference/diagrams', keywords: 'pictures drawings' },
+  { id: 'page-compare', title: 'Compare devices', kind: 'Page', detail: 'Any two devices, side by side.', href: '/how-things-work/compare', keywords: 'difference versus' },
+  { id: 'page-design', title: 'Design exercises', kind: 'Page', detail: 'Sums from almost every device, step by step.', href: '/engineering/design', keywords: 'calculate' },
+  { id: 'page-settings', title: 'Settings', kind: 'Page', detail: 'Theme, text size, motion, study days, revision and more.', href: '/settings', keywords: 'preferences accessibility options profile' },
+  { id: 'page-data', title: 'Your data', kind: 'Page', detail: 'Save, restore, export or delete everything, and use lessons offline.', href: '/settings/data', keywords: 'backup export import privacy delete offline' },
   { id: 'page-about', title: 'About, privacy and security', kind: 'Page', detail: 'What this is, how far to trust it, and what happens with your data.', href: '/about', keywords: 'privacy policy security data trust version licence cookies' },
-  { id: 'page-notes', title: 'Your notes', kind: 'Page', detail: 'Everything you have written down.', href: '/learning/notes', keywords: 'write markdown folder tag' },
-  ...learningPages.map(([id, title, detail, keywords]) => ({ id: `page-learning-${id || 'today'}`, title, kind: 'Page' as const, detail, href: `/learning${id && `/${id}`}`, keywords })),
 ]
 
-const prepare = (entry: SearchEntry) => ({ entry, title: normalise(entry.title), squashed: normalise(entry.title).replaceAll(' ', ''), detail: normalise(entry.detail), keywords: normalise(entry.keywords ?? '') })
+/** “How does a CPU work” is a question about the CPU. */
+const filler = new Set('a an the how what why when where which who is are was do does did can could should i my me you we it its of to in on for with work works working mean means happen happens explain'.split(' '))
+const askedAbout = (query: string) => query.split(' ').filter((word) => !filler.has(word)).join(' ')
+
+const prepare = (entry: SearchEntry) => ({ entry, title: normalise(entry.title), squashed: normalise(entry.title).replaceAll(' ', ''), core: askedAbout(normalise(entry.title)), detail: normalise(entry.detail), keywords: normalise(entry.keywords ?? '') })
 const prepared = searchIndex.map(prepare)
 
 function score(query: string, item: (typeof prepared)[number]): number {
   const squashedQuery = query.replaceAll(' ', '')
   if (item.title === query || item.squashed === squashedQuery) return 100
+  // “What is a CPU?” answers “cpu”.
+  if (item.core === query) return 88
   if (item.title.startsWith(query) || item.squashed.startsWith(squashedQuery)) return 80
   // The words as they were typed, side by side, beat the same words scattered over a title.
   if (` ${item.title}`.includes(` ${query}`)) return 65
@@ -127,10 +132,6 @@ function score(query: string, item: (typeof prepared)[number]): number {
 
 /** Things to open rank above things to look up when the match is equally good. */
 const weight: Record<SearchKind, number> = { Lesson: 9, Note: 8.5, 'My path': 8.4, 'My project': 8.3, Saved: 5.6, Chapter: 5.1, Domain: 8, Device: 7, Lab: 6, Experiment: 5.7, Visualization: 4.8, Project: 5.4, Handbook: 4.7, 'Design exercise': 4.6, Exercise: 4.6, Engineering: 3.5, Story: 5.8, 'Case study': 5.2, Comparison: 4.5, Topic: 5.5, Path: 5, Subject: 4, Page: 3, Protocol: 2, Component: 2, Language: 2, Term: 1, 'Planned lesson': 0 }
-
-/** “How does a CPU work” is a question about the CPU. */
-const filler = new Set('a an the how what why when where which who is are was do does did can could should i my me you we it its of to in on for with work works working mean means happen happens explain'.split(' '))
-const askedAbout = (query: string) => query.split(' ').filter((word) => !filler.has(word)).join(' ')
 
 /** Something you can read now beats a near match on a name. An exact word of the glossary stays above things that only begin with it. Plans come last. */
 const reach: Partial<Record<SearchKind, number>> = { Lesson: 1.25, Term: 0.81, Component: 0.81, Protocol: 0.81, Language: 0.81, Visualization: 0.9, Handbook: 0.92, 'Design exercise': 0.9, Engineering: 0.8, 'Planned lesson': 0.4, Chapter: 0.7, Saved: 0.95 }
@@ -173,4 +174,13 @@ export function didYouMean(raw: string): string | undefined {
   vocabulary ??= [...new Set(prepared.filter((x) => x.entry.kind !== 'Planned lesson').flatMap((x) => x.title.split(' ')))].filter((w) => w.length > 3)
   const words = normalise(raw).split(' '), better = words.map((w) => { if (w.length < 4 || vocabulary!.includes(w)) return w; const near = vocabulary!.map((v) => [v, distance(w, v)] as const).sort((a, b) => a[1] - b[1])[0]; return near && near[1] <= (w.length > 6 ? 2 : 1) ? near[0] : w }).join(' ')
   return better !== words.join(' ') && search(better).length ? better : undefined
+}
+
+const pathOf = (href: string) => href.split(/[?#]/)[0]
+/** The place a result belongs to. Settings and the page about the app belong to none. */
+export const placeOf = (entry: SearchEntry): PlaceId | undefined => homeOf(pathOf(entry.href)).place?.id
+/** Where a result leads, in the words of the breadcrumbs. */
+export function whereTo(entry: SearchEntry): string {
+  const path = pathOf(entry.href), [, , a, b] = path.split('/'), lesson = path.startsWith('/learn/') && !b ? getLesson(a) : undefined, at = lesson ? lesson.domain : path.startsWith('/learn/') && b ? a : undefined
+  return [...trail(path, []).slice(1).map((x) => x.label), ...(at ? [findDomain(at as never).name] : [])].join(' / ') || 'Substrate'
 }

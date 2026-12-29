@@ -28,7 +28,7 @@ const words = { right: 'Right', part: 'Partly right', wrong: 'Not right' }, cert
 export function Component() {
   const { id } = useParams(), r = useRecords(), put = useLearning((x) => x.put), drop = useLearning((x) => x.drop), navigate = useNavigate()
   const a = r.attempts.find((x) => x.id === id), [questions, setQuestions] = useState<Map<string, BankQuestion | undefined>>()
-  usePage(a ? `Result: ${a.scope.title}` : 'Assessment', [{ label: 'My learning', to: '/learning' }, { label: 'Assessments', to: '/learning/assessments' }, { label: a?.scope.title ?? 'Not found' }])
+  usePage(a ? `Result: ${a.scope.title}` : 'Assessment', [{ label: a?.scope.title ?? 'Not found' }])
   useEffect(() => {
     if (!a) return
     let here = true

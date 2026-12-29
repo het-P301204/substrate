@@ -9,13 +9,14 @@ import { overview, projectBegun, projectDone } from '@/learning/progress'
 import { recommend } from '@/learning/recommend'
 import { useRecords } from '@/learning/records'
 import { Head, Section, Stats } from '@/components/learning/parts'
+import { Doors } from '@/components/shell/Doors'
 import { Go } from '@/components/ui/Go'
 import { Activity, Ahead, Due, Goals, Next, PathLine, Projects, Week } from './TodayParts'
 import d from './dashboard.module.css'
 
 /** The desk in the morning. One thing is large, and everything around it can be switched off in the preferences. */
 export function Component() {
-  usePage('My learning', [{ label: 'My learning' }], { href: '/learning', title: 'My learning', type: 'learning' })
+  usePage('My Learning', [], { href: '/learning', title: 'My Learning', type: 'learning' })
   const r = useRecords(), today = dayOf(), show = (id: string) => !r.preferences.hidden.includes(id)
   const next = useMemo(() => recommend(r, 4), [r]), o = useMemo(() => overview(r), [r]), /* Revision happens on many days. One line about it is enough here. */ log = useMemo(() => { let seen = false; return events(r).filter((e) => { if (e.kind !== 'review') return true; const first = !seen; seen = true; return first }).slice(0, 6) }, [r])
   const soon = useMemo(() => entries(r, today, 21).filter((e) => e.kind !== 'done' && !e.done && !(e.kind === 'revision' && !e.session)).slice(0, 5), [r, today]), goals = current(r).slice(0, 4)
@@ -23,7 +24,8 @@ export function Component() {
   const known = retention(r), week = weeks(r, 1)[0], fresh = o.lessons.done + o.started === 0 && !r.paths.length
   return (
     <>
-      <Head title={r.profile.name ? `${r.profile.name}, here is today` : 'Today'}>{fresh ? 'This is your own place on Substrate. It remembers what you read, try and build, in this browser only, and suggests what to do next.' : `${nameOf(today, { weekday: 'long', day: 'numeric', month: 'long' })}. This week so far: ${week.minutes >= 1 ? `${hours(week.minutes)} recorded, ` : ''}${week.lessons} ${week.lessons === 1 ? 'lesson' : 'lessons'}, ${week.experiments} ${week.experiments === 1 ? 'experiment' : 'experiments'}, ${week.reviews} ${week.reviews === 1 ? 'card' : 'cards'} revised.`}</Head>
+      <Head title="My Learning">{fresh ? 'This is your own place on Substrate. It remembers what you read, try and build, in this browser only, and suggests what to do next.' : `${nameOf(today, { weekday: 'long', day: 'numeric', month: 'long' })}. This week so far: ${week.minutes >= 1 ? `${hours(week.minutes)} recorded, ` : ''}${week.lessons} ${week.lessons === 1 ? 'lesson' : 'lessons'}, ${week.experiments} ${week.experiments === 1 ? 'experiment' : 'experiments'}, ${week.reviews} ${week.reviews === 1 ? 'card' : 'cards'} revised.`}</Head>
+      <div className={d.doors}><Doors of="mine" /></div>
       {(show('next') || show('revision') || show('charts')) && <div className={d.desk}>
         {show('next') && <Next list={next} r={r} />}
         {(show('revision') || show('charts')) && <div className={d.beside}>{show('revision') && <Due r={r} />}{show('charts') && <Week r={r} today={today} />}</div>}

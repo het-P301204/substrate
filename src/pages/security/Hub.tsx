@@ -36,7 +36,8 @@ export function Component() {
     <div data-tone="connection">
       <Stage ground="cipher" a="cyan" b="rose" className={s.top}>
         <div className={s.words}>
-          <h1><DecryptedText text="From silicon to a whole company" animateOn="view" sequential revealDirection="start" speed={26} encryptedClassName={s.secret} /></h1>
+          <h1><DecryptedText text="Security" animateOn="view" sequential revealDirection="start" speed={26} encryptedClassName={s.secret} /></h1>
+          <p className={`voice ${s.line}`}>From silicon to a whole company</p>
           <p>How trust is built, layer on layer: a key burnt into a chip, a start that checks itself, walls between programs, networks that notice, and people who know what to do.</p>
           <div className={s.buttons}><ButtonLink variant="primary" to="/paths?path=security-engineer">Follow the learning path</ButtonLink><ButtonLink to="/security/soc">Enter the watch room</ButtonLink><ButtonLink variant="quiet" to="/security/threat-model">Model a system of your own</ButtonLink></div>
           <p className={s.side}>Everything here is told from the side of those who protect. Practise on your own systems, on invented ones, or where you were asked in writing.</p>

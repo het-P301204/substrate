@@ -2,12 +2,11 @@ import { experiments } from '@/labs/experiments'
 import { LogicBoard, useLogic } from '@/labs/LogicBoard'
 import { usePage } from '@/lib/hooks'
 import { builtCircuits } from '@/lib/logic'
+import { Doors } from '@/components/shell/Doors'
 import { Stage } from '@/components/stage/kit'
 import { ButtonLink } from '@/components/ui/controls'
 import { RisingText } from '@/components/ui/TextMotion'
 import { Directory } from './lab/Directory'
-import { Index } from './lab/Index'
-import { Instruments } from './lab/Instruments'
 import { YourWork } from './lab/YourWork'
 import s from './labs.module.css'
 
@@ -29,20 +28,19 @@ function Adder() {
 }
 
 export function Component() {
-  usePage('Engineering Lab', [{ label: 'Engineering Lab' }])
+  usePage('Labs', [])
   return (
     <>
       <Stage ground="cells" a="violet" b="mint" className={s.top}>
         <div className={s.words}>
-          <RisingText>Turn it on and see</RisingText>
-          <p>Fourteen laboratories with {experiments.length} experiments. Build it, run it, break it, and find out why it behaves that way. Everything here is simulated, so nothing can be damaged, and each lab says what its simulation leaves out.</p>
+          <RisingText>Labs</RisingText>
+          <p>Try it yourself: {experiments.length} experiments in fourteen laboratories. Build it, run it, break it, and find out why. Everything is simulated, so nothing can be damaged, and each lab says what its simulation leaves out.</p>
         </div>
         <Adder />
+        <div className={s.doors}><Doors of="labs" /></div>
         <div className={s.work}><YourWork /></div>
       </Stage>
       <Directory />
-      <Index />
-      <Instruments />
     </>
   )
 }

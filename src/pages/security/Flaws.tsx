@@ -8,10 +8,10 @@ import f from '../engineering/frame.module.css'
 import s from './flaws.module.css'
 
 export function Component() {
-  usePage('Known flaws', [{ label: 'Security', to: '/security' }, { label: 'Known flaws' }], { href: '/security/flaws', title: 'Known flaws', type: 'engineering' }, 'connection')
+  usePage('Known flaws', [{ label: 'Known flaws' }], { href: '/security/flaws', title: 'Known flaws', type: 'engineering' }, 'connection')
   return (
     <div data-tone="connection">
-      <IndexHead title="What went wrong, and what it taught">
+      <IndexHead title="Known flaws" line="What went wrong, and what it taught">
         <p>{flaws.length} documented flaws, each on the same points: what it uses, where the weakness lies, which border it crosses, what helps, and what remains.</p>
         <p>These pages explain and do not demonstrate. There is no program here that uses any of them. For your own devices, the notes of the maker count.</p>
       </IndexHead>

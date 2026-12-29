@@ -18,9 +18,9 @@ export const about: AboutPart[] = [
     list: [
       '**What is kept:** progress, answers, notes, pictures, bookmarks, goals, cards, assessments, portfolio, laboratory work, recorded time, preferences, and a short list of technical faults if any occurred. They lie in the local storage and the database of this browser.',
       '**Who can see it:** anybody who uses this browser profile on this device. The app does not encrypt it.',
-      '**What can leave:** only what you ask the [tutor](/learning/tutor), and only after you have chosen a provider. The page says before the first message what is sent, and to whom. A provider follows its own privacy rules.',
-      '**Time:** minutes are recorded while a page is in front and you use it. You can switch that off in the [preferences](/learning/preferences).',
-      '**Your rights over it:** copy, export and delete everything at any time on the page [Your data](/learning/data). Clearing the data of the browser deletes it too, so keep a copy.',
+      '**What can leave:** only what you ask the [tutor](/learn/tutor), and only after you have chosen a provider. The page says before the first message what is sent, and to whom. A provider follows its own privacy rules.',
+      '**Time:** minutes are recorded while a page is in front and you use it. You can switch that off in the [preferences](/settings).',
+      '**Your rights over it:** copy, export and delete everything at any time on the page [Your data](/settings/data). Clearing the data of the browser deletes it too, so keep a copy.',
       '**Links to sources** lead to other websites, which have rules of their own.',
     ],
   },

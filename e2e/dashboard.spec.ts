@@ -16,7 +16,9 @@ test('somebody new is shown where to begin, and no empty lists', async ({ page }
 })
 test('it knows the lesson one is in, and leads to each of its parts', async ({ page }) => {
   await learner(page); await page.goto('/learning'); const on = page.getByRole('region', { name: 'Continue learning' }); await expect(page.locator('main')).toContainText('Alex'); await expect(on).toContainText('How a name is looked up'); await expect(on).toContainText('4 of 13 parts read'); await expect(on.locator('[data-seen=true]')).toHaveCount(4)
-  await on.getByRole('link', { name: /^The fundamentals/ }).click(); await expect(page).toHaveURL('/learn/how-dns-works#fundamentals'); await page.goBack(); // Whoever looked at another part goes on from there.
+  await on.getByRole('link', { name: /^The fundamentals/ }).click(); await expect(page).toHaveURL('/learn/how-dns-works#fundamentals')
+  // Whoever looked at another part goes on from there.
+  await expect(page.locator('#fundamentals')).toBeInViewport(); await expect.poll(async () => (await kept(page, 'substrate')).lessons['how-dns-works'].at).toBe('fundamentals'); await page.goBack()
   await expect(on).toContainText('The fundamentals'); await on.getByRole('link', { name: 'Continue' }).click(); await expect(page).toHaveURL('/learn/how-dns-works#fundamentals')
 })
 test('one suggestion with a reason, and another when asked', async ({ page }) => {

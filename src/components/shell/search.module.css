@@ -1,4 +1,4 @@
-.palette { margin: 11dvh auto auto; border: 0; border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(28px) saturate(1.4); color: var(--text); box-shadow: var(--shadow-float); padding: 0; width: min(900px, calc(100vw - 24px)); overflow: hidden; opacity: 0; scale: 0.98; transition: opacity var(--d-instant), scale var(--d-quick) var(--ease-out), display var(--d-quick) allow-discrete, overlay var(--d-quick) allow-discrete; }
+.palette { margin: 11dvh auto auto; border: 0; border-radius: var(--r-xl); color: var(--text); padding: 0; width: min(900px, calc(100vw - 24px)); overflow: hidden; opacity: 0; scale: 0.98; transition: opacity var(--d-instant), scale var(--d-quick) var(--ease-out), display var(--d-quick) allow-discrete, overlay var(--d-quick) allow-discrete; }
 .palette[open] { opacity: 1; scale: 1; }
 @starting-style { .palette[open] { opacity: 0; scale: 0.98; } }
 .palette::backdrop { background: var(--scrim); }

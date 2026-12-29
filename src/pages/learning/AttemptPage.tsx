@@ -47,7 +47,7 @@ export function Component() {
       <Head title={a.scope.title} actions={<ButtonLink variant="primary" to={`/learning/assessments${again}`}>Another one about this</ButtonLink>}>{a.mode === 'timed' ? 'Timed' : 'Practice'}, {nameOf(dayOf(a.at), long)}.</Head>
       <section className={s.result} aria-labelledby="result">
         <h2 id="result" className="sr-only">Result</h2>
-        <p className={s.score}><b><CountUp to={Math.round(now.score * 100)} suffix="%" duration={0.8} /></b><span>right</span></p>
+        <p className={s.score}><b><span className="sr-only">{Math.round(now.score * 100)}% </span><span aria-hidden><CountUp to={Math.round(now.score * 100)} suffix="%" duration={0.8} /></span></b><span>right</span></p>
         <div className={s.answers}>
           <nav className={s.marks} aria-label="Each question, and how it went">{a.responses.map((x, i) => <a key={x.question} href={`#answer-${i + 1}`} data-state={how(x)} data-sure={x.sure} aria-label={`${i + 1}: ${words[how(x)]}, ${certainty[x.sure]}`} title={`${words[how(x)]}, ${certainty[x.sure]}`} onClick={(e) => { e.preventDefault(); open(i) }}>{i + 1}</a>)}</nav>
           <Stats items={[{ name: 'Without guesses', value: percent(now.known), note: now.guesses ? `${now.guesses} ${now.guesses === 1 ? 'guess' : 'guesses'}, not counted` : 'no guesses' }, { name: 'Questions', value: now.questions }, { name: 'Time', value: time(now.seconds), note: a.limit ? `of ${time(a.limit)}` : undefined }]} />

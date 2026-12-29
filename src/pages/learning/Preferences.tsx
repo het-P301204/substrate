@@ -9,20 +9,16 @@ import { useLearning } from '@/learning/store'
 import { tracks } from '@/learning/tracks'
 import type { Pace, UserPreferences } from '@/learning/types'
 import { Expand, toast } from '@/components/ui/blocks'
-import { Button, Segmented, Slider, Switch } from '@/components/ui/controls'
+import { Button, ButtonLink, Segmented, Slider, Switch } from '@/components/ui/controls'
 import { Go } from '@/components/ui/Go'
 import { Field, Head, Section } from '@/components/learning/parts'
 import s from './learning.module.css'
 import own from './preferences.module.css'
 
 const days = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [0, 'Sunday']] as const
-const parts: [id: string, name: string, about: string][] = [
-  ['next', 'What comes next', 'The recommended step, with its reason'], ['path', 'Current path', 'Where you are on the path that you follow'], ['revision', 'Revision', 'Cards that are due'], ['goals', 'Goals', 'What you set yourself'], ['project', 'Project in progress', 'The project that you began last'],
-  ['milestones', 'Milestones', 'The next dates and stages'], ['activity', 'Recent activity', 'What you did last'], ['overview', 'Numbers', 'Totals over the whole time'], ['charts', 'This week', 'Recorded minutes, day by day'],
-]
 const paces: Record<Pace, string> = { gentle: 'Recommendations stay on the level that you know, and questions begin with the basics.', steady: 'Recommendations reach one level higher when everything before is done.', steep: 'Recommendations reach two levels higher, and questions begin harder. Prerequisites still come first.' }
 
-const groups = [['looks', 'How it looks'], ['learn', 'How you learn'], ['revision', 'Revision'], ['time', 'Time and reminders'], ['today', 'Today page']] as const
+const groups = [['looks', 'How it looks'], ['learn', 'How you learn'], ['revision', 'Revision'], ['time', 'Time and reminders'], ['today', 'My Learning']] as const
 
 const Line = ({ title, about, children }: { title: string; about: ReactNode; children: ReactNode }) => <div className={own.line}><div><h3>{title}</h3><p>{about}</p></div><div className={own.control}>{children}</div></div>
 
@@ -71,9 +67,9 @@ export function Component() {
           <Switch label="Planned sessions, ten minutes before" checked={notify.sessions && permission === 'granted'} onChange={(on) => turn('sessions', on)} /></>}
         </Line>
       </Section>
-      <Section title="Today page" id="today">
-        <div className={own.block}><p>Choose what the page “Today” shows. The parts stand here as they stand there.</p><ul className={own.map}>{parts.map(([id, name, about]) => <li key={id} data-part={id} data-on={!p.hidden.includes(id)}><Switch label={<span>{name}<small>{about}</small></span>} checked={!p.hidden.includes(id)} onChange={() => prefer({ hidden: flip(p.hidden, id) })} /></li>)}</ul></div>
-        <div className={own.name}><Field label="Your name" hint="Only for the greeting on “Today”. Leave it empty if you like." value={profile.name} maxLength={80} autoComplete="off" onChange={(e) => setProfile({ name: e.target.value })} /></div>
+      <Section title="My Learning" id="today">
+        <Line title="Its front page" about="What it shows, and in which order, is chosen there with “Arrange”."><ButtonLink to="/learning">Open My Learning</ButtonLink></Line>
+        <div className={own.name}><Field label="Your name" hint="Only for the greeting. Leave it empty if you like." value={profile.name} maxLength={80} autoComplete="off" onChange={(e) => setProfile({ name: e.target.value })} /></div>
       </Section>
         </div>
       </div>

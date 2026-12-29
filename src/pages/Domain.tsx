@@ -125,7 +125,7 @@ function Page({ d }: { d: Domain }) {
           )}
         </div>
         <DomainArt id={d.id} />
-        <ul className={s.doors} aria-label="Ways into this domain">{doors(d).map((x) => <li key={x.to}><Go to={x.to}><small className="data">{x.kind}</small><strong>{x.name}</strong><span>{x.about}</span></Go></li>)}</ul>
+        <ul className={s.doors} data-glass="elevated" aria-label="Ways into this domain">{doors(d).map((x) => <li key={x.to}><Go to={x.to}><small className="data">{x.kind}</small><strong>{x.name}</strong><span>{x.about}</span></Go></li>)}</ul>
       </Stage>
       {d.note && <div className="wrap"><Panel title={d.note.title}><p>{d.note.text}</p></Panel></div>}
       <section className={`wrap ${s.main}`}>

@@ -33,7 +33,7 @@ export function RoomPage({ room }: { room: LabRoom }) {
           <p className={s.intro}>{room.intro}</p>
           <ul aria-label="You will learn to">{room.objectives.map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
-        <section className={s.waits} aria-label={started ? 'Go on' : 'Start here'}>
+        <section className={s.waits} data-glass="contextual" aria-label={started ? 'Go on' : 'Start here'}>
           <div className={s.art}><RoomArt room={room} /></div>
           <p className="data">{started ? 'Go on with' : 'Start with'}</p>
           <h2>{next.title}</h2>

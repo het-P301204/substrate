@@ -9,7 +9,7 @@
 .sheet > div:first-child { position: relative; height: min(92%, 640px); aspect-ratio: 1; max-width: 56%; display: grid; align-items: center; }
 .sheet > div:first-child > svg { grid-area: 1 / 1; }
 
-.console { grid-area: 3 / 2; z-index: 2; display: grid; gap: var(--s2); padding: var(--s3) var(--s5) 10px; border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: var(--edge); backdrop-filter: blur(16px); }
+.console { grid-area: 3 / 2; z-index: 2; display: grid; gap: var(--s2); padding: var(--s3) var(--s5) 10px; border-radius: var(--r-xl); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s5); }
 .controls > :has(> input[type='range']) { flex: 1 1 150px; max-width: 260px; }
 .only { display: flex; align-items: center; gap: var(--s2); margin-left: auto; font-size: var(--t-small); color: var(--text-2); }

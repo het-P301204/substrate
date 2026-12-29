@@ -3,10 +3,10 @@
 @media (max-width: 560px) { .button { white-space: normal; padding-block: 8px; line-height: 1.3; text-align: center; } }
 .button:active { scale: 0.98; }
 .button:disabled { opacity: 0.45; }
-.primary { background: var(--violet); color: var(--on-accent); box-shadow: inset 0 1px 0 #ffffff40, 0 8px 24px -12px var(--violet); }
+.primary { background: var(--violet); color: var(--on-accent); box-shadow: inset 0 1px 0 #ffffff59, inset 0 0 0 1px #ffffff1a, 0 8px 24px -12px var(--violet); }
 .primary:hover { background: color-mix(in srgb, var(--violet) 86%, var(--text)); }
-.secondary { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: var(--edge); }
-.secondary:hover { background: color-mix(in srgb, var(--text) 15%, transparent); }
+.secondary { background: var(--glass-interactive); box-shadow: var(--glass-rim); }
+.secondary:hover { background: var(--glass-interactive-over); }
 .quiet { color: var(--text-2); padding-inline: var(--s3); }
 .quiet:hover { color: var(--text); background: var(--hover); }
 .icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--text-2); transition: background var(--d-quick), color var(--d-quick); flex: none; }
@@ -69,22 +69,22 @@
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-micro); color: var(--text-2); border: 1px dashed var(--line-strong); border-radius: var(--r-xs); padding: 2px 8px; white-space: nowrap; }
 
 /* Dialog */
-.dialog { margin: auto; border: 0; border-radius: var(--r-xl); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); padding: 0; width: min(560px, calc(100vw - 32px)); max-height: min(80dvh, 760px); opacity: 0; translate: 0 18px; scale: 0.98; transition: opacity var(--d-quick), translate var(--d-steady) var(--ease-out), scale var(--d-steady) var(--ease-out), display var(--d-quick) allow-discrete, overlay var(--d-quick) allow-discrete; }
+.dialog { margin: auto; border: 0; border-radius: var(--r-xl); color: var(--text); padding: 0; width: min(560px, calc(100vw - 32px)); max-height: min(80dvh, 760px); opacity: 0; translate: 0 18px; scale: 0.98; transition: opacity var(--d-quick), translate var(--d-steady) var(--ease-out), scale var(--d-steady) var(--ease-out), display var(--d-quick) allow-discrete, overlay var(--d-quick) allow-discrete; }
 .dialog[open] { opacity: 1; translate: 0 0; scale: 1; }
 @starting-style { .dialog[open] { opacity: 0; translate: 0 18px; scale: 0.98; } }
-.dialog::backdrop { background: var(--scrim); backdrop-filter: blur(4px); }
+.dialog::backdrop { background: var(--scrim); }
 .dialogHead { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s4) var(--s4) var(--s4) var(--s5); }
 .dialogBody { padding: 0 var(--s5) var(--s5); display: grid; gap: var(--s4); }
 
 /* Toasts */
 .toasts { position: fixed; z-index: var(--z-toast); bottom: calc(var(--s5) + var(--foot)); left: 50%; translate: -50% 0; display: grid; gap: var(--s2); justify-items: center; width: max-content; max-width: calc(100vw - 32px); pointer-events: none; }
-.toast { display: flex; align-items: center; gap: var(--s4); padding: 11px 20px; border-radius: 22px; background: var(--text); color: var(--bg); font-size: var(--t-small); font-weight: 550; box-shadow: var(--shadow-float); pointer-events: auto; }
+.toast { display: flex; align-items: center; gap: var(--s4); padding: 11px 20px; border-radius: 22px; font-size: var(--t-small); font-weight: 550; pointer-events: auto; }
 .toast button { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Glossary term */
 .term { display: inline; color: inherit; text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--violet); text-underline-offset: 0.22em; text-decoration-thickness: 1.5px; }
 .term:hover { color: var(--violet); }
-.termCard { position: fixed; inset: auto; margin: 0; width: min(340px, calc(100vw - 32px)); padding: var(--s4) var(--s5); border: 0; border-radius: var(--r-lg); background: var(--raised); color: var(--text); box-shadow: var(--shadow-float); font-family: var(--font-ui); font-size: var(--t-small); line-height: 1.5; letter-spacing: 0; opacity: 0; transition: opacity var(--d-instant), display var(--d-instant) allow-discrete, overlay var(--d-instant) allow-discrete; }
+.termCard { position: fixed; inset: auto; margin: 0; width: min(340px, calc(100vw - 32px)); padding: var(--s4) var(--s5); border: 0; border-radius: var(--r-lg); color: var(--text); font-family: var(--font-ui); font-size: var(--t-small); line-height: 1.5; letter-spacing: 0; opacity: 0; transition: opacity var(--d-instant), display var(--d-instant) allow-discrete, overlay var(--d-instant) allow-discrete; }
 .termCard:popover-open { opacity: 1; }
 @starting-style { .termCard:popover-open { opacity: 0; } }
 .termCard strong { display: block; font-size: 1rem; margin-bottom: var(--s1); }

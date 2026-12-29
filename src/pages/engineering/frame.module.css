@@ -1,6 +1,7 @@
 /* Heads. Both reach up behind the header, which is only glass. */
 .index .line, .plate .line { margin-top: 6px; color: var(--tone); font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem); font-style: italic; line-height: 1.2; }
-.index, .plate { margin-top: calc(-1 * var(--header)); padding-top: var(--header); }
+/* They pass below the sidebar as well, so that its glass has something to show. */
+.index, .plate { margin: calc(-1 * var(--header)) 0 0 calc(-1 * var(--side, 0px)); padding: var(--header) 0 0 var(--side, 0px); }
 .index { background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 11%, transparent), transparent); }
 .index > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s3) var(--s7); align-items: end; padding-block: clamp(20px, 3vw, 44px) var(--s5); }
 .index p { color: var(--text-2); max-width: 64ch; text-wrap: pretty; }

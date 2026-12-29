@@ -42,7 +42,7 @@ export function Sidebar() {
   const { pathname } = useLocation(), { place: at, way } = homeOf(pathname), tone = usePageState((p) => p.stratum), [open, setOpen] = useState<string | undefined>(at?.id)
   useEffect(() => setOpen(at?.id), [at?.id])
   return (
-    <aside className={s.sidebar} data-wide={wide} data-tone={tone}>
+    <aside className={s.sidebar} data-glass="navigation" data-wide={wide} data-tone={tone}>
       <Go to="/" className={s.brand} aria-label="Substrate, home"><Mark size={wide ? 27 : 30} />{wide && <span>Substrate</span>}</Go>
       <nav aria-label="Main">
         {wide

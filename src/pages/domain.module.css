@@ -7,7 +7,7 @@
 .question { font-size: clamp(1.35rem, 1.05rem + 1.1vw, 2rem); font-style: italic; color: var(--tone); line-height: 1.2; }
 .about { color: color-mix(in srgb, var(--text) 80%, var(--text-2)); font-size: var(--t-lead); max-width: 56ch; }
 /* Doors stand side by side at the foot of the stage, as many as there are. */
-.doors { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 74%, transparent); box-shadow: var(--edge); backdrop-filter: blur(14px); overflow: hidden; }
+.doors { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-radius: var(--r-lg); overflow: hidden; }
 .doors li + li { border-left: 1px solid var(--line); }
 .doors a { display: grid; align-content: start; gap: 3px; height: 100%; padding: var(--s4) var(--s5); transition: background var(--d-quick); }
 .doors a:hover { background: color-mix(in srgb, var(--tone) 12%, transparent); }

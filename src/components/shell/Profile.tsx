@@ -12,7 +12,7 @@ export function Profile() {
   return (
     <>
       <button type="button" className={s.you} popoverTarget={id} aria-label={name ? `${name}: settings and data` : 'Settings and data'} title="Settings and data">{name ? name[0].toUpperCase() : <i aria-hidden />}</button>
-      <div ref={ref} id={id} popover="auto" className={s.menu}>
+      <div ref={ref} id={id} popover="auto" className={s.menu} data-glass="floating">
         <p>{name || 'You'}<small>Everything is kept in this browser</small></p>
         <ul onClick={(e) => { if ((e.target as HTMLElement).closest('a')) ref.current?.hidePopover?.() }}>
           <li><Go to="/settings"><Settings size={17} strokeWidth={1.7} aria-hidden />Settings</Go></li>

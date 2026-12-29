@@ -1,52 +1,35 @@
-import { useMemo } from 'react'
-import { usePage } from '@/lib/hooks'
-import { entries } from '@/learning/calendar'
-import { builtIn, getBuiltIn } from '@/learning/catalogue'
-import { dayOf, hours, nameOf } from '@/learning/days'
-import { current } from '@/learning/goals'
-import { events, retention, weeks } from '@/learning/history'
-import { overview, projectBegun, projectDone } from '@/learning/progress'
-import { recommend } from '@/learning/recommend'
+import { useMemo, useState, type ReactNode } from 'react'
+import { isNew, suggestions } from '@/learning/command'
+import { dayOf } from '@/learning/days'
 import { useRecords } from '@/learning/records'
-import { Head, Section, Stats } from '@/components/learning/parts'
+import { usePage } from '@/lib/hooks'
+import { useStore } from '@/lib/store'
 import { Doors } from '@/components/shell/Doors'
-import { Go } from '@/components/ui/Go'
-import { Activity, Ahead, Due, Goals, Next, PathLine, Projects, Week } from './TodayParts'
-import d from './dashboard.module.css'
+import { Atmosphere } from '@/components/stage/Atmosphere'
+import { Arrange } from './command/Arrange'
+import { Activity, Discover, Lab, Overview, Path, Plans } from './command/Below'
+import { Brief, Continue, NextStep } from './command/First'
+import { arranged, type PartId } from './command/parts'
+import s from './command/command.module.css'
 
-/** The desk in the morning. One thing is large, and everything around it can be switched off in the preferences. */
+/** The command center. It answers five questions in this order: where was I, what next, how is it going, what else is there, what did I do.
+ *  Everything it says comes from the records (`learning/command.ts`). A part without a record says how to begin, or is not there. */
 export function Component() {
   usePage('My Learning', [], { href: '/learning', title: 'My Learning', type: 'learning' })
-  const r = useRecords(), today = dayOf(), show = (id: string) => !r.preferences.hidden.includes(id)
-  const next = useMemo(() => recommend(r, 4), [r]), o = useMemo(() => overview(r), [r]), /* Revision happens on many days. One line about it is enough here. */ log = useMemo(() => { let seen = false; return events(r).filter((e) => { if (e.kind !== 'review') return true; const first = !seen; seen = true; return first }).slice(0, 6) }, [r])
-  const soon = useMemo(() => entries(r, today, 21).filter((e) => e.kind !== 'done' && !e.done && !(e.kind === 'revision' && !e.session)).slice(0, 5), [r, today]), goals = current(r).slice(0, 4)
-  const own = r.portfolio.filter((p) => p.status === 'building'), begun = builtIn.filter((p) => projectBegun(p.id, r) && !projectDone(p.id, r) && !r.portfolio.some((x) => x.project === p.id)), projects = [...own.map((p) => ({ id: p.id, name: p.name, href: `/learning/portfolio/${p.id}`, note: p.project ? getBuiltIn(p.project)?.summary ?? '' : p.about, image: p.images[0] })), ...begun.map((p) => ({ id: p.id, name: p.title, href: p.href, note: `${r.ticks[p.id]?.length ?? 0} points ticked`, image: undefined }))].slice(0, 3)
-  const known = retention(r), week = weeks(r, 1)[0], fresh = o.lessons.done + o.started === 0 && !r.paths.length
+  const r = useRecords(), visits = useStore((x) => x.history), today = dayOf(), first = useMemo(() => suggestions(r, 1)[0], [r]), [arranging, setArranging] = useState(false)
+  const parts: Record<PartId, () => ReactNode> = { overview: () => <Overview r={r} visits={visits} />, path: () => <Path r={r} />, discover: () => <Discover visits={visits} />, lab: () => <Lab r={r} />, activity: () => <Activity r={r} visits={visits} />, plans: () => <Plans r={r} today={today} /> }
+  // Somebody new sees no empty lists. They come with the first record.
+  const fresh = isNew(r) && !visits.some((x) => x.type !== 'learning'), later: PartId[] = ['overview', 'activity', 'plans']
+  const shown = arranged(r.preferences.order).filter((p) => !r.preferences.hidden.includes(p.id) && !(fresh && later.includes(p.id)) && (p.id !== 'path' || r.paths.some((x) => x.id === r.current)))
   return (
-    <>
-      <Head title="My Learning">{fresh ? 'This is your own place on Substrate. It remembers what you read, try and build, in this browser only, and suggests what to do next.' : `${nameOf(today, { weekday: 'long', day: 'numeric', month: 'long' })}. This week so far: ${week.minutes >= 1 ? `${hours(week.minutes)} recorded, ` : ''}${week.lessons} ${week.lessons === 1 ? 'lesson' : 'lessons'}, ${week.experiments} ${week.experiments === 1 ? 'experiment' : 'experiments'}, ${week.reviews} ${week.reviews === 1 ? 'card' : 'cards'} revised.`}</Head>
-      <div className={d.doors}><Doors of="mine" /></div>
-      {(show('next') || show('revision') || show('charts')) && <div className={d.desk}>
-        {show('next') && <Next list={next} r={r} />}
-        {(show('revision') || show('charts')) && <div className={d.beside}>{show('revision') && <Due r={r} />}{show('charts') && <Week r={r} today={today} />}</div>}
-      </div>}
-      {show('path') && <PathLine r={r} />}
-      {(show('goals') || show('milestones')) && <div className={d.plans}>{show('goals') && <Goals goals={goals} r={r} />}{show('milestones') && <Ahead soon={soon} today={today} />}</div>}
-      {(show('activity') || (show('project') && projects.length > 0)) && <div className={d.behind}>{show('activity') && <Activity log={log} />}{show('project') && projects.length > 0 && <Projects list={projects} />}</div>}
-      {show('overview') && !fresh && <div className={d.sofar}><Section title="Everything so far" actions={<Go className="link small" to="/learning/analytics">Progress by domain</Go>}>
-        <Stats items={[
-          { name: 'Learning time', value: hours(o.minutes), note: r.preferences.time ? 'Recorded, not estimated' : 'Recording is switched off' },
-          { name: 'Lessons completed', value: o.lessons.done, note: `of ${o.lessons.total}, ${o.mastered} mastered` },
-          { name: 'In progress', value: o.started, note: o.revise ? <Go className="link" to="/learning/revision#lessons">{o.revise} need revision</Go> : undefined },
-          { name: 'Topics explored', value: o.topics.explored, note: `of ${o.topics.total}` },
-          { name: 'Domains completed', value: o.domains.done, note: `of ${o.domains.total} with lessons` },
-          { name: 'Experiments', value: o.experiments.done, note: `of ${o.experiments.total}` },
-          { name: 'Projects', value: o.projects.done + o.own, note: o.own ? `${o.own} of your own` : `of ${o.projects.total} described here` },
-          { name: 'Assessments', value: o.attempts, note: o.accuracy === undefined ? 'None yet' : `${Math.round(o.accuracy * 100)}% right` },
-          { name: 'Remembered', value: known ? `${Math.round(known.share * 100)}%` : 'Too early', note: known ? `of ${known.total} answers a day or more later, last 60 days` : 'From ten repeated cards on' },
-          { name: 'All lessons', value: `${Math.floor((o.lessons.done / o.lessons.total) * 100)}%`, note: 'of what is written today' },
-        ]} />
-      </Section></div>}
-    </>
+    <div className={s.center}>
+      <div className={s.sky}><Atmosphere id="aurora" a="violet" b="cyan" read="all" /></div>
+      <Brief r={r} today={today} onArrange={() => setArranging(true)} />
+      <div className={s.lead}><Continue r={r} first={first} /><NextStep r={r} /></div>
+      <Doors of="mine" slim />
+      <div className={s.below}>{shown.map((p) => <div key={p.id} data-wide={p.wide} data-part={p.id}>{parts[p.id]()}</div>)}</div>
+      {fresh && <p className={s.later}>Your progress, your last steps and your goals appear here as soon as there are some.</p>}
+      <Arrange open={arranging} onClose={() => setArranging(false)} />
+    </div>
   )
 }

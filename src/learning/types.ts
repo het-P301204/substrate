@@ -33,8 +33,9 @@ export interface UserPreferences {
   /** Whether time on a page is recorded. */
   time: boolean
   notify: { revision: boolean; sessions: boolean }
-  /** Parts of the dashboard that are hidden. */
+  /** Parts of the front page of My Learning that are hidden, and the order in which the others stand. Parts that are not named follow in the usual order. */
   hidden: string[]
+  order: string[]
   /** Paths the learner likes to see first. */
   paths: string[]
 }

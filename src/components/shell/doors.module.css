@@ -1,4 +1,4 @@
-.doors ul { display: flex; flex-wrap: wrap; gap: 1px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 78%, transparent); box-shadow: var(--edge); backdrop-filter: blur(14px); overflow: hidden; }
+.doors ul { display: flex; flex-wrap: wrap; gap: 1px; border-radius: var(--r-lg); overflow: hidden; }
 .doors li { flex: 1 1 178px; box-shadow: 0 0 0 1px var(--line); }
 /* Six stand in two rows of three. */
 .doors[data-n='6'] li { flex-basis: 30%; }
@@ -15,3 +15,8 @@
   .doors a { min-height: 62px; padding: var(--s3) var(--s4); gap: 2px; align-content: center; }
   .doors strong { justify-content: space-between; }
 }
+/* Names only, in one line, or two beside each other on a phone. */
+.doors[data-slim='true'] li, .doors[data-slim='true'][data-n='6'] li { flex: 1 1 auto; }
+.doors[data-slim='true'] a { align-content: center; min-height: 48px; padding: 0 var(--s4); }
+.doors[data-slim='true'] strong { justify-content: space-between; font-size: 0.98rem; font-stretch: 106%; white-space: nowrap; }
+@media (max-width: 860px) { .doors[data-slim='true'] li, .doors[data-slim='true'][data-n='6'] li { flex-basis: 42%; } .doors[data-slim='true'] strong svg { display: none; } }

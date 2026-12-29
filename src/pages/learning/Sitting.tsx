@@ -62,7 +62,7 @@ export function Sitting({ first, onEnd }: { first: string[]; onEnd: (seen: numbe
   const seen = new Set(ids.slice(0, at)).size
   if (at >= ids.length || !card) return (
     <div className={v.done}>
-      <p className={v.number}><CountUp to={seen} duration={0.8} /></p>
+      <p className={v.number}><span className="sr-only">{seen}</span><span aria-hidden><CountUp to={seen} duration={0.8} /></span></p>
       <h2>That is all for now</h2>
       <Queue total={ids.length} at={at} given={given} />
       <p className="muted">You looked at {seen === 1 ? 'one card' : `${seen} cards`}. Each comes back when it is likely to need another look.</p>

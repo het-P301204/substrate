@@ -17,7 +17,7 @@ function Readout({ active, label }: { active?: boolean; label?: string | number 
   if (!active || label === undefined) return null
   const row = data[Number(label) - 1]
   return (
-    <div className={s.tip}>
+    <div className={s.tip} data-glass="floating">
       <span>{label} m from the antenna</span>
       {series.map((x) => <div key={x.key}><i style={{ background: x.color }} /><strong>{row[x.key].toFixed(1)} dB</strong>{x.name}</div>)}
     </div>

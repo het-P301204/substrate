@@ -30,7 +30,7 @@ function TopicView() {
           </ReactFlow>
         </Pick>
       </div>
-      <aside className={s.panel} data-tone={t ? domain(t.domain).stratum : undefined}>
+      <aside className={s.panel} data-glass="elevated" data-tone={t ? domain(t.domain).stratum : undefined}>
         <ViewSwitch />
         {t ? (
           <>
@@ -106,7 +106,7 @@ function DomainView() {
           </ReactFlow>
         </Pick>
       </div>
-      <aside ref={about} className={s.panel} data-tone={d?.stratum}>
+      <aside ref={about} className={s.panel} data-glass="elevated" data-tone={d?.stratum}>
         <ViewSwitch />
         {route ? (
           <>

@@ -79,6 +79,25 @@ The moving parts come from [React Bits](https://reactbits.dev) (MIT with Commons
 
 Rules: import a heavy one lazily, and decoration with `optional`, so that a page never depends on it. Give colours as token values (`useTokens`), because canvases cannot read variables. Wrap one that draws plain links in `Inside`. Check roles, keyboard and focus before using one as a control, and keep the native control if it is better. One effect per region, and a reason for each. No component that loads something from another server (`GridScan` does, `TextPressure` needs `fontUrl=""`).
 
+## Glass
+
+Seven kinds, defined once in `src/styles/glass.css`. A surface says which one it is with `data-glass`, and no other place sets a blur or its own transparency.
+
+| Kind | For | Blur |
+|---|---|---|
+| `navigation` | Sidebar, header, the bar of a phone. The header fills up as one scrolls (`data-over`) | 24 px |
+| `floating` | Menus, hints, messages, controls above a drawing or a model | 36 px |
+| `elevated` | The one surface that leads on a page, above a moving ground | 24 px |
+| `subtle` | Groups without lifting. There may be many | none |
+| `modal` | Dialogs and the search. The densest, because one reads and writes on it | 36 px |
+| `interactive` | Fields and buttons that lie on something | none |
+| `contextual` | A leading surface in the colour of its place (`--tone`) | 14 px |
+
+- Glass is for what lies above something. Text to read, long lists and tables stand on solid ground.
+- Its light has three parts: what shines through, a bright upper edge (`--glass-rim`), a soft shadow (`--glass-lift`).
+- Grounds and heads of pages reach below the sidebar, so that there is something to see through it.
+- Without `backdrop-filter`, with less transparency in the system, or with more contrast in the settings, the same surfaces are solid. A phone blurs less.
+
 ## Navigation
 
 Five places in a sidebar with words: Home, Learn, Explore, Labs, My Learning. The place one is in shows its entries, the others open with their arrow, one at a time. Folded, the sidebar keeps signs and words (92 px). Below 860 px a bar holds the same five places, and the front page of each lists what lies inside (`Doors`).
@@ -136,6 +155,7 @@ In scenarios, a mint square means the stage works without the internet, and a cy
 
 ## My learning
 
+- The front page is the command center: greeting and brief, “Continue”, one suggestion with its reason. Below, six parts that can be moved and hidden (“Arrange”). `learning/command.ts` works everything out from the records, and a part without a record says how to begin or is not there.
 - Pages that belong together share a line of tabs, and no other page has one. The page title is of section size, because these are pages to work on, not to arrive at.
 - Every page has a form of its own that comes from what it is about: a pile of cards, a month, a staircase of skills, a wall of pictures, a report, a sheet of paper. One thing on it leads and has a surface of its own, the rest is quiet.
 - Numbers stand in a line with their name and a note, without boxes. The note says what the number does not say ("Recorded, not estimated").

@@ -54,13 +54,13 @@ export function Component() {
         <Choice label="Highlight" value={only} onValue={(v) => set({ state: v || undefined })} options={states_} />
         <div className={g.search}>
           <Field label="Find a topic" type="search" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && found[0]) { set(ids.includes(found[0].id) ? { topic: found[0].id } : { topic: found[0].id, around: found[0].id, path: undefined, domain: undefined }); setText('') } }} />
-          {found.length > 0 && <ul>{found.map((t) => <li key={t.id}><button type="button" onClick={() => { set(ids.includes(t.id) ? { topic: t.id } : { topic: t.id, around: t.id, path: undefined, domain: undefined, level: undefined }); setText('') }}>{t.name}<span>{domain(t.domain).name}</span></button></li>)}</ul>}
+          {found.length > 0 && <ul data-glass="floating">{found.map((t) => <li key={t.id}><button type="button" onClick={() => { set(ids.includes(t.id) ? { topic: t.id } : { topic: t.id, around: t.id, path: undefined, domain: undefined, level: undefined }); setText('') }}>{t.name}<span>{domain(t.domain).name}</span></button></li>)}</ul>}
         </div>
       </div>
       <div className={g.stage}>
         <ReactFlowProvider><Canvas key={scope} ids={ids} picked={picked?.id} onPick={pick} states={states} r={r} next={nextTopics} only={(only || undefined) as never} /></ReactFlowProvider>
         {picked && <Detail t={picked} r={r} states={states} onClose={() => pick()} />}
-        <ul className={g.legend}>{(['none', 'started', 'done', 'revise', 'mastered'] as LessonState[]).map((x) => <li key={x}><State state={x} /></li>)}<li className={g.legendNext}><i aria-hidden />Recommended now</li></ul>
+        <ul className={g.legend} data-glass="floating">{(['none', 'started', 'done', 'revise', 'mastered'] as LessonState[]).map((x) => <li key={x}><State state={x} /></li>)}<li className={g.legendNext}><i aria-hidden />Recommended now</li></ul>
       </div>
       <p className={g.status} role="status">{ids.length} topics.{outside > 0 && level === 0 ? ` ${outside} more lines come from topics that are not shown here.` : ''} Drag to move, use the buttons or Ctrl and the wheel to zoom.</p>
       <div className={g.below}>

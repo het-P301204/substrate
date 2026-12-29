@@ -65,7 +65,7 @@ export function Component() {
           {known && <p className={s.hello}>{greeting()}{name && `, ${name}`}</p>}
           <RisingText className={s.title}>Understand the technology around you.</RisingText>
           {!known && <p className={s.lead}>Learn how electronics, computers, networks and machines work, one step at a time. Read it, see it, and try it.</p>}
-          <section className={s.next} aria-label={next.label}>
+          <section className={s.next} data-glass="contextual" aria-label={next.label}>
             <div><p className="data">{next.label}</p><h2><Go to={next.to}>{next.name}</Go></h2><p>{next.about}</p></div>
             <Magnet padding={36} magnetStrength={7} maxOffset={6}><ButtonLink variant="primary" to={next.to}>{next.verb}<ArrowRight size={17} strokeWidth={2} aria-hidden /></ButtonLink></Magnet>
             <i className={s.share} style={{ scale: `${next.share} 1` }} aria-hidden />

@@ -1,0 +1,151 @@
+/* The command center. One surface leads, everything else stands on the page itself. */
+.center { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+.sky { position: absolute; z-index: -1; inset: calc(-1 * var(--header)) 0 auto; height: 460px; opacity: 0.55; }
+
+.brief { display: grid; gap: var(--s3); padding-top: var(--s2); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+.top h1 { font-size: 1.05rem; font-weight: 600; font-stretch: 108%; letter-spacing: -0.015em; }
+.top time { color: var(--text-2); }
+.top > button { margin-left: auto; }
+.words { max-width: 34em; font-family: var(--font-display); font-stretch: 112%; font-weight: 560; font-size: clamp(1.45rem, 1.05rem + 1.45vw, 2.35rem); line-height: 1.2; letter-spacing: -0.034em; color: var(--text-2); text-wrap: pretty; }
+.hello { color: var(--text); }
+.hello :global(.blur-text) { display: inline; font: inherit; letter-spacing: inherit; margin: 0; }
+.today { justify-self: start; }
+.today > button { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; color: var(--violet); font-weight: 560; font-size: var(--t-dense); }
+.today > button svg { transition: rotate var(--d-quick) var(--ease-out); }
+.today > button[aria-expanded='true'] svg { rotate: 180deg; }
+.today li a { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; transition: color var(--d-quick); }
+.today li a:hover { color: var(--violet); }
+.today li svg { color: var(--text-3); }
+
+.lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--s6); align-items: stretch; }
+.continue { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4) var(--s5); align-content: end; min-height: 300px; padding: var(--s6); border-radius: var(--r-xl); overflow: hidden; isolation: isolate; }
+.continue > svg { position: absolute; z-index: -1; right: 3%; top: 7%; width: 34%; max-height: 58%; opacity: 0.55; }
+.about { grid-column: 1 / -1; display: grid; gap: var(--s2); max-width: 66%; }
+.about h2 { font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.9rem); font-weight: 610; font-stretch: 114%; line-height: 1.04; letter-spacing: -0.036em; }
+.about :is(h2, p) a { transition: color var(--d-quick); }
+.about :is(h2, p) a:hover { color: var(--tone); }
+.about > p { color: var(--text-2); }
+.about > p:first-child { color: var(--tone); }
+.parts { min-width: 0; align-self: end; }
+.parts ol { display: flex; gap: 4px; }
+.parts li { flex: 1; max-width: 46px; }
+/* The mark is thin, the place to press is not. */
+.parts li a { display: grid; align-items: center; height: 28px; }
+.parts li a::before { content: ''; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 20%, transparent); transition: scale var(--d-quick) var(--ease-out), background var(--d-quick); }
+.parts li[data-seen='true'] a::before { background: var(--tone); }
+.parts li[data-at='true'] a::before { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 45%, transparent); }
+.parts li a:hover::before { scale: 1 1.9; }
+.parts p { color: var(--text-2); font-size: var(--t-small); min-height: 1.5em; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.continue .go { align-self: end; }
+
+.next { display: grid; align-content: center; gap: var(--s3); padding-left: var(--s6); border-left: 1px solid color-mix(in srgb, var(--tone, var(--violet)) 46%, var(--line)); }
+.next h2 { font-size: clamp(1.3rem, 1.05rem + 0.8vw, 1.75rem); line-height: 1.14; margin-bottom: 6px; }
+.next h2 a { transition: color var(--d-quick); }
+.next h2 a:hover { color: var(--tone, var(--violet)); }
+.next > :global(.data), .next div > p { color: var(--text-2); }
+.basis { display: flex; align-items: baseline; gap: 9px; margin-top: var(--s2); font-size: var(--t-small); color: var(--text-2); }
+.basis i { flex: none; width: 13px; height: 7px; background: var(--tone, var(--violet)); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+/* Below: two columns that somebody may rearrange. A part that stands alone in its row takes all of it. */
+.below { display: flex; flex-wrap: wrap; gap: var(--s7) var(--s7); padding-top: var(--s4); }
+.below > div { flex: 1 1 420px; min-width: 0; }
+.below > [data-wide='true'] { flex-basis: 100%; }
+.below > [data-part='discover'] { flex: 1.5 1 480px; }
+.part { height: 100%; }
+.part h2 { font-size: var(--t-title); }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s4); min-height: 42px; margin-bottom: var(--s3); }
+.head p { color: var(--text-2); font-size: var(--t-dense); }
+.head h2 a:hover { color: var(--violet); }
+.more { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; color: var(--text-2); font-size: var(--t-small); font-weight: 560; transition: color var(--d-quick); }
+.more:hover { color: var(--violet); }
+.later { color: var(--text-2); font-size: var(--t-dense); }
+.nothing { max-width: 58ch; color: var(--text-2); }
+
+.figures { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); padding-bottom: var(--s4); }
+.figures a { display: flex; align-items: baseline; gap: 9px; min-height: 34px; color: var(--text-2); transition: color var(--d-quick); }
+.figures a:hover { color: var(--violet); }
+.figures b { font-family: var(--font-display); font-stretch: 112%; font-weight: 620; font-size: 1.5rem; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
+.grounds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); column-gap: var(--s6); align-items: start; }
+.grounds > li { border-top: 1px solid var(--line); }
+.grounds > li > button { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) auto 16px; align-items: center; gap: var(--s4); width: 100%; min-height: 50px; text-align: left; transition: color var(--d-quick); }
+.grounds > li > button:hover { color: var(--tone); }
+.grounds strong { font-weight: 560; line-height: 1.3; }
+.grounds button > svg { color: var(--text-3); transition: rotate var(--d-quick) var(--ease-out); }
+.grounds button[aria-expanded='true'] > svg { rotate: 180deg; }
+.grounds small { color: var(--text-2); }
+.bar { display: block; height: 5px; border-radius: 3px; background: var(--line-strong); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--tone, var(--mint)); transform-origin: left; transition: scale var(--d-slow) var(--ease-out); }
+.open { display: grid; gap: var(--s1); padding: 0 0 var(--s4) var(--s4); border-left: 2px solid var(--tone); margin-bottom: var(--s3); }
+.open > p { color: var(--text-2); font-size: var(--t-small); }
+.open li a { display: flex; justify-content: space-between; gap: var(--s4); padding: 7px 0; font-weight: 530; transition: color var(--d-quick); }
+.open li a:hover { color: var(--tone); }
+.rest { padding-top: var(--s3); border-top: 1px solid var(--line); color: var(--text-2); font-size: var(--t-small); }
+.rest > button { min-height: 28px; font-weight: 550; color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.rest > button:hover { color: var(--text); }
+.rest span { display: flex; flex-wrap: wrap; gap: 2px var(--s5); padding-top: var(--s2); }
+.rest span a { padding-block: 4px; }
+.rest span a:hover { color: var(--violet); }
+
+.discover { display: grid; align-content: start; }
+.drawing { position: relative; height: clamp(230px, 26vw, 340px); padding: var(--s3); border-radius: var(--r-lg); background: radial-gradient(90% 120% at 50% 0, color-mix(in srgb, var(--tone) 13%, transparent), transparent 72%), var(--sunken); overflow: hidden; transition: box-shadow var(--d-quick); }
+.drawing:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 50%, transparent); }
+.drawing > div, .drawing > div > * { width: 100%; height: 100%; }
+/* The whole drawing is the way to it. */
+.drawing > a { position: absolute; inset: 0; border-radius: inherit; }
+.question { margin-top: var(--s4); font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.2rem); font-style: italic; line-height: 1.1; }
+.question + p { margin-top: 4px; color: var(--text-2); }
+.ways { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin-top: var(--s3); }
+.ways a { min-height: 30px; display: inline-flex; align-items: center; font-weight: 560; font-size: var(--t-dense); color: var(--tone); }
+.ways a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.lab { display: grid; align-content: start; gap: var(--s2); padding: var(--s5); border-radius: var(--r-xl); }
+.lab h2 { display: flex; align-items: center; gap: 9px; font-size: 0.78rem; font-weight: 450; color: var(--tone); }
+.lab h3 { font-size: clamp(1.4rem, 1.1rem + 0.9vw, 1.9rem); line-height: 1.1; }
+.lab > p { color: var(--text-2); }
+.lab .go { margin-top: var(--s3); }
+.art { height: clamp(130px, 14vw, 190px); margin-block: var(--s2) var(--s3); }
+.art svg { display: block; width: 100%; height: 100%; min-height: 0; }
+
+.log li { position: relative; padding-left: 22px; }
+.log li::before { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: var(--line-strong); }
+.log li:first-child::before { top: 20px; }
+.log li:last-child::before { bottom: calc(100% - 20px); }
+/* What was done is a full mark, what was only opened a ring. */
+.log li::after { content: ''; position: absolute; left: 0; top: 16px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--tone, var(--text-3)); background: var(--bg); }
+.log li[data-did='true']::after { background: var(--tone, var(--violet)); border-color: var(--tone, var(--violet)); }
+.log a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s4); padding: 8px 0; }
+.log span { grid-column: 1 / -1; color: var(--text-2); font-size: var(--t-small); }
+.log strong { font-weight: 550; transition: color var(--d-quick); }
+.log a:hover strong { color: var(--violet); }
+.log time { color: var(--text-3); font-size: var(--t-small); white-space: nowrap; }
+.goals a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--s4); padding: 11px 0; border-top: 1px solid var(--line); }
+.goals .bar { grid-column: 1 / -1; grid-row: 2; }
+.goals strong, .soon strong { font-weight: 550; }
+.goals small, .soon small { color: var(--text-2); }
+.soon a { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; gap: var(--s3); align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); }
+.soon time { color: var(--violet); font-weight: 560; font-size: var(--t-dense); }
+
+.arrange li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px; padding: 6px 0; border-top: 1px solid var(--line); }
+.arrange li[data-on='false'] span { color: var(--text-2); }
+.arrange span { display: grid; line-height: 1.35; font-weight: 550; }
+.arrange small { font-weight: 400; color: var(--text-2); font-size: var(--t-small); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
+
+@media (max-width: 1080px) { .lead { grid-template-columns: minmax(0, 1fr); } .next { padding: var(--s1) 0 var(--s1) var(--s5); } }
+@media (max-width: 860px) {
+  .center { gap: var(--s5); }
+  .continue { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: var(--s5) var(--s4) var(--s4); }
+  .continue > svg { width: 46%; max-height: 34%; opacity: 0.28; }
+  .about { max-width: none; }
+  .continue .go > a { flex: 1; }
+  /* The button stands before the marks: it is what one came for. */
+  .continue .go { order: 1; }
+  .parts { order: 2; }
+  .below { gap: var(--s6); }
+  .below > div, .below > [data-part='discover'] { flex-basis: 100%; }
+  .grounds > li > button { grid-template-columns: minmax(0, 1fr) auto 16px; gap: 4px var(--s3); padding-block: 10px; }
+  .grounds .bar { grid-column: 1 / -1; grid-row: 2; }
+  .lab { padding: var(--s4); }
+}

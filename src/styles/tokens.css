@@ -100,7 +100,6 @@
 
   /* Depth comes from light at the upper edge, not from outlines. */
   --edge: inset 0 1px 0 #ffffff0d;
-  --glass: #0b1020e0;
   /* What is chosen in a row of choices. */
   --chosen: #3a3b6b;
   --shadow-float: 0 1px 0 #ffffff0f inset, 0 24px 60px -16px #02040dcc;
@@ -127,13 +126,13 @@
   --amber: #8a5600;
   --rose: #b3322f;
   --on-accent: #ffffff;
+  --scrim: #1c27485c;
 
   --series-1: #6a55d9;
   --series-2: #b06a00;
   --series-3: #0a7fae;
 
   --edge: 0 1px 2px #1c274812, 0 0 0 1px #1c27480d;
-  --glass: #f4f5fae6;
   --chosen: #ffffff;
   --shadow-float: 0 24px 60px -20px #1c274859, 0 2px 8px #1c274814;
 }

@@ -1,4 +1,4 @@
-.console { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3.4fr); border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 80%, transparent); box-shadow: var(--edge); backdrop-filter: blur(16px); overflow: hidden; }
+.console { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3.4fr); border-radius: var(--r-xl); overflow: hidden; }
 .console > * { padding: var(--s4) var(--s5); }
 .console > * + * { border-left: 1px solid var(--line); }
 .console h2 { font-family: var(--font-mono); font-stretch: 100%; font-weight: 400; font-size: var(--t-micro); letter-spacing: 0; line-height: 1.6; color: var(--text-2); }

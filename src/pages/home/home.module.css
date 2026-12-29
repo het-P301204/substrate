@@ -3,7 +3,7 @@
 .hello { color: var(--text-2); }
 .title { font-size: var(--t-hero); font-weight: 600; font-stretch: 116%; line-height: 0.98; letter-spacing: -0.045em; max-width: 11.5em; }
 .lead { max-width: 46ch; color: var(--text-2); font-size: var(--t-lead); }
-.next { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4) var(--s5); align-items: center; max-width: 640px; margin-top: var(--s2); padding: var(--s4) var(--s5) calc(var(--s4) + 2px); border-radius: var(--r-lg); background: linear-gradient(105deg, color-mix(in srgb, var(--violet) 20%, var(--surface)), var(--surface) 90%); box-shadow: var(--edge); overflow: hidden; }
+.next { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4) var(--s5); align-items: center; max-width: 640px; margin-top: var(--s2); padding: var(--s4) var(--s5) calc(var(--s4) + 2px); border-radius: var(--r-lg); overflow: hidden; }
 .next > div:first-child { display: grid; gap: 4px; min-width: 0; }
 .next h2 { font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.75rem); }
 .next h2 a:hover { color: var(--violet); }

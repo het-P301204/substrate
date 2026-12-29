@@ -6,7 +6,7 @@
 .words p { color: color-mix(in srgb, var(--text) 80%, var(--text-2)); max-width: 58ch; }
 .words .side { font-size: var(--t-small); color: var(--text-2); }
 .buttons { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.queue { display: grid; padding: var(--s5) var(--s5) var(--s4); border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 84%, transparent); box-shadow: var(--edge); backdrop-filter: blur(14px); }
+.queue { display: grid; padding: var(--s5) var(--s5) var(--s4); border-radius: var(--r-xl); }
 .queue h2 { font-size: 1.24rem; padding-bottom: var(--s3); }
 .queue li a { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: var(--s3); align-items: baseline; padding: 9px 8px; margin-inline: -8px; border-radius: var(--r-sm); transition: background var(--d-quick); }
 .queue li + li { border-top: 1px solid var(--line); }
@@ -15,7 +15,7 @@
 .queue small { color: var(--text-2); font-size: var(--t-small); }
 .all { display: inline-flex; align-items: center; gap: 7px; padding-top: var(--s3); font-size: var(--t-small); font-weight: 560; color: var(--text-2); }
 .all:hover { color: var(--tone); }
-.spaces { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 76%, transparent); box-shadow: var(--edge); backdrop-filter: blur(14px); overflow: hidden; }
+.spaces { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: var(--r-lg); overflow: hidden; }
 .spaces li + li { border-left: 1px solid var(--line); }
 .spaces a { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 1px var(--s4); align-content: center; height: 100%; padding: var(--s4); transition: background var(--d-quick); }
 .spaces a:hover { background: color-mix(in srgb, var(--tone) 12%, transparent); }

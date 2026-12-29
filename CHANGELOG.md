@@ -1,5 +1,14 @@
 # What changed
 
+## 2.2.0, 29 December 2026
+
+**New**
+- **A command center** as the front page of My Learning. It says where you are, leads back into your lesson and to each of its parts, suggests one next step and why, and shows how it is going, one question a day with a drawing that runs, an experiment that fits, and your last steps. You can move and hide its parts. Everything comes from your records, and nothing is made up.
+- **Glass:** menus, dialogs, the search, the sidebar and what leads on a page share seven kinds of translucent surface. They become solid where the browser, the system or your settings ask for it.
+
+**Better**
+- Numbers that count up tell a screen reader their value at once.
+
 ## 2.1.0, 29 December 2026
 
 A new order for everything. Nothing you can learn, look at or try was removed. [The whole map, before and after](docs/navigation.md)

@@ -42,12 +42,12 @@ export function Component() {
           <div className={s.buttons}><ButtonLink variant="primary" to="/paths?path=security-engineer">Follow the learning path</ButtonLink><ButtonLink to="/security/soc">Enter the watch room</ButtonLink><ButtonLink variant="quiet" to="/security/threat-model">Model a system of your own</ButtonLink></div>
           <p className={s.side}>Everything here is told from the side of those who protect. Practise on your own systems, on invented ones, or where you were asked in writing.</p>
         </div>
-        <section className={s.queue} aria-labelledby="waiting">
+        <section className={s.queue} data-glass="elevated" aria-labelledby="waiting">
           <h2 id="waiting">Nine alarms are waiting</h2>
           <ul>{waiting.map((i) => <li key={i.id}><Go to={incidentHref(i)}><SeverityMark is={i.severity} /><span><strong>{i.alert}</strong><small>{i.title}</small></span></Go></li>)}</ul>
           <Go to="/security/soc" className={s.all}>All of them, in the watch room<ArrowRight size={16} strokeWidth={1.9} aria-hidden /></Go>
         </section>
-        <ul className={s.spaces} aria-label="Four workspaces">{spaces.map((x) => <li key={x.to}><Go to={x.to}><svg viewBox="0 0 120 50" className="art" aria-hidden>{x.art}</svg><strong>{x.name}</strong><span>{x.about}</span></Go></li>)}</ul>
+        <ul className={s.spaces} data-glass="elevated" aria-label="Four workspaces">{spaces.map((x) => <li key={x.to}><Go to={x.to}><svg viewBox="0 0 120 50" className="art" aria-hidden>{x.art}</svg><strong>{x.name}</strong><span>{x.about}</span></Go></li>)}</ul>
       </Stage>
 
       <section className={`wrap ${s.areas}`} aria-labelledby="areas">

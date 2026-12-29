@@ -32,7 +32,7 @@ export function Component() {
     <>
       <Stage ground="terrain" a="cyan" b="violet" size="low" className={s.top}>
         <div className={s.words}><RisingText>Learn</RisingText><p>Study engineering step by step. Choose a domain, or follow a path. Every lesson says what helps to know first, and comes in simple and in technical words.</p></div>
-        <div className={s.go}><p><small className="data">{begun ? 'Continue learning' : 'New here? Begin with'}</small><strong>{lesson.title}</strong>{begun && <span>Last read {timeAgo(begun[1].updated)}</span>}</p><ButtonLink variant="primary" to={`/learn/${lesson.id}${begun ? `#${begun[1].at}` : ''}`}>{begun ? 'Continue' : 'Start'}<ArrowRight size={17} strokeWidth={2} aria-hidden /></ButtonLink></div>
+        <div className={s.go} data-glass="contextual"><p><small className="data">{begun ? 'Continue learning' : 'New here? Begin with'}</small><strong>{lesson.title}</strong>{begun && <span>Last read {timeAgo(begun[1].updated)}</span>}</p><ButtonLink variant="primary" to={`/learn/${lesson.id}${begun ? `#${begun[1].at}` : ''}`}>{begun ? 'Continue' : 'Start'}<ArrowRight size={17} strokeWidth={2} aria-hidden /></ButtonLink></div>
         <div className={s.doors}><Doors of="learn" /></div>
       </Stage>
       <section className={`wrap ${s.domains}`} aria-labelledby="domains">

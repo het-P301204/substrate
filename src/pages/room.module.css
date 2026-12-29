@@ -8,7 +8,7 @@
 .words li::before { content: ''; position: absolute; left: 0; top: 0.58em; width: 15px; height: 8px; background: var(--tone); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 
 /* The bench that waits, seen through glass. */
-.waits { display: grid; gap: 4px; padding: var(--s5); border-radius: var(--r-xl); background: linear-gradient(200deg, color-mix(in srgb, var(--tone) 14%, transparent), transparent 60%), color-mix(in srgb, var(--surface) 82%, transparent); box-shadow: var(--edge); backdrop-filter: blur(16px); }
+.waits { display: grid; gap: 4px; padding: var(--s5); border-radius: var(--r-xl); }
 .art { display: grid; place-items: center; height: 220px; margin-bottom: var(--s3); border-radius: var(--r-md); background: color-mix(in srgb, var(--sunken) 80%, transparent); }
 .art svg { width: 88%; height: 190px; }
 .waits h2 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.95rem); }

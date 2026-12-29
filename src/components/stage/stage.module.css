@@ -1,7 +1,7 @@
 /* The ground: a still wash first, the moving part on top once it is there. It fades into the page below, so there is no edge. */
-.ground { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; background: radial-gradient(90% 120% at 82% 0%, color-mix(in srgb, var(--a) 16%, transparent), transparent 62%), radial-gradient(70% 90% at 8% 100%, color-mix(in srgb, var(--b) 8%, transparent), transparent 60%); mask-image: linear-gradient(#000 55%, transparent); }
+.ground { position: absolute; inset: 0 0 0 calc(-1 * var(--side, 0px)); overflow: hidden; z-index: -1; pointer-events: none; background: radial-gradient(90% 120% at 82% 0%, color-mix(in srgb, var(--a) 16%, transparent), transparent 62%), radial-gradient(70% 90% at 8% 100%, color-mix(in srgb, var(--b) 8%, transparent), transparent 60%); mask-image: linear-gradient(#000 55%, transparent); }
 /* Words stand on the left, so the ground is quiet there. */
-.ground[data-read='left']::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 78%, transparent), color-mix(in srgb, var(--bg) 40%, transparent) 38%, transparent 62%); pointer-events: none; }
+.ground[data-read='left']::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(var(--side, 0px) - 30px), color-mix(in srgb, var(--bg) 78%, transparent) var(--side, 0px), color-mix(in srgb, var(--bg) 40%, transparent) 46%, transparent 68%); pointer-events: none; }
 /* On a phone words take the whole width, so the whole ground is quiet. */
 @media (max-width: 860px) { .ground[data-read='left']::after { background: color-mix(in srgb, var(--bg) 52%, transparent); } }
 .moving { position: absolute; inset: 0; pointer-events: auto; animation: appear 1.6s var(--ease-out) both; }

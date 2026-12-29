@@ -20,7 +20,7 @@ const texts = (x: unknown, most = 60, long = 200): x is string[] => Array.isArra
 /** Keeps the entries that are whole. */
 export const list = <T>(x: unknown, ok: (y: Obj) => boolean, most = 20000): T[] => (Array.isArray(x) ? x.filter((y) => isObject(y) && ok(y)).slice(0, most) : []) as T[]
 
-export const defaults: UserPreferences = { difficulty: 'steady', density: 'comfortable', motion: 'system', contrast: 'normal', text: 1, days: [], minutes: 30, revision: { most: 20, pace: 1, auto: true }, time: true, notify: { revision: false, sessions: false }, hidden: [], paths: [] }
+export const defaults: UserPreferences = { difficulty: 'steady', density: 'comfortable', motion: 'system', contrast: 'normal', text: 1, days: [], minutes: 30, revision: { most: 20, pace: 1, auto: true }, time: true, notify: { revision: false, sessions: false }, hidden: [], order: [], paths: [] }
 export function readPreferences(x: unknown): UserPreferences {
   if (!isObject(x)) return defaults
   const r = isObject(x.revision) ? x.revision : {}, n = isObject(x.notify) ? x.notify : {}, d = defaults, pick = <T>(v: unknown, ok: boolean, or: T) => (ok ? (v as T) : or)
@@ -28,7 +28,7 @@ export function readPreferences(x: unknown): UserPreferences {
     difficulty: pick(x.difficulty, one(x.difficulty, 'gentle', 'steady', 'steep'), d.difficulty), density: pick(x.density, one(x.density, 'comfortable', 'compact'), d.density), motion: pick(x.motion, one(x.motion, 'system', 'less'), d.motion), contrast: pick(x.contrast, one(x.contrast, 'normal', 'more'), d.contrast),
     text: pick(x.text, [1, 1.125, 1.25].includes(x.text as number), d.text), days: pick(x.days, Array.isArray(x.days) && x.days.length <= 7 && x.days.every((v) => num(v, 0, 6) && Number.isInteger(v)), d.days), minutes: pick(x.minutes, num(x.minutes, 5, 600), d.minutes),
     revision: { most: pick(r.most, num(r.most, 1, 500), d.revision.most), pace: pick(r.pace, num(r.pace, 0.5, 2), d.revision.pace), auto: pick(r.auto, typeof r.auto === 'boolean', d.revision.auto) },
-    time: pick(x.time, typeof x.time === 'boolean', d.time), notify: { revision: n.revision === true, sessions: n.sessions === true }, hidden: pick(x.hidden, texts(x.hidden), d.hidden), paths: pick(x.paths, texts(x.paths), d.paths),
+    time: pick(x.time, typeof x.time === 'boolean', d.time), notify: { revision: n.revision === true, sessions: n.sessions === true }, hidden: pick(x.hidden, texts(x.hidden), d.hidden), order: pick(x.order, texts(x.order), d.order), paths: pick(x.paths, texts(x.paths), d.paths),
   }
 }
 export const readProfile = (x: unknown): UserProfile => (isObject(x) && text(x.name, 80) && at(x.started) ? { name: x.name, started: x.started } : { name: '', started: Date.now() })

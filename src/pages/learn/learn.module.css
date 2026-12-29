@@ -2,7 +2,7 @@
 .words { display: grid; gap: var(--s3); }
 .words h1 { font-size: var(--t-hero); font-weight: 620; font-stretch: 116%; line-height: 1; }
 .words p { max-width: 58ch; color: var(--text-2); font-size: var(--t-lead); }
-.go { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s4) var(--s4) var(--s4) var(--s5); border-radius: var(--r-lg); background: linear-gradient(105deg, color-mix(in srgb, var(--violet) 20%, var(--surface)), var(--surface) 90%); box-shadow: var(--edge); }
+.go { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s4) var(--s4) var(--s4) var(--s5); border-radius: var(--r-lg); }
 .go p { display: grid; gap: 2px; min-width: 0; }
 .go strong { font-family: var(--font-display); font-stretch: 110%; font-weight: 620; font-size: 1.15rem; line-height: 1.2; }
 .go span { color: var(--text-2); font-size: var(--t-small); }

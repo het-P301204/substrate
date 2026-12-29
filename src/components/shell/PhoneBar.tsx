@@ -10,7 +10,7 @@ export function PhoneBar() {
   const phone = useMedia('(max-width: 860px)'), at = homeOf(useLocation().pathname).place
   if (!phone) return null
   return (
-    <nav className={s.bar} aria-label="Main">
+    <nav className={s.bar} data-glass="navigation" aria-label="Main">
       {places.map((p) => { const { icon: Icon } = p; return (
         <Go key={p.id} to={p.to} aria-current={p === at ? 'true' : undefined}>{p === at && <motion.span layoutId="bar-here" className={s.here} transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }} />}<Icon size={21} strokeWidth={1.7} aria-hidden />{p.label}</Go>
       ) })}

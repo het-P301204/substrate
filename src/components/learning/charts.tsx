@@ -31,7 +31,7 @@ function Frame({ title, say, series, data, show, first, line, empty, children }:
 function Readout({ active, payload, series, show, total, note }: { active?: boolean; payload?: readonly { payload?: Point }[]; series: Series[]; show: (n: number) => string; total?: boolean; note?: (p: Point) => string | undefined }) {
   const at = payload?.[0]?.payload; if (!active || !at) return null
   const more = note?.(at), sum = series.reduce((n, x) => n + (Number(at[x.key]) || 0), 0)
-  return <div className={s.tip}><span>{at.name}</span>{series.map((x) => <div key={x.key}><i style={{ background: colour(x.color) }} /><strong>{typeof at[x.key] === 'number' ? show(at[x.key] as number) : 'None'}</strong>{x.name}</div>)}{total && series.length > 1 && <div><i /><strong>{show(sum)}</strong>Together</div>}{more && <span>{more}</span>}</div>
+  return <div className={s.tip} data-glass="floating"><span>{at.name}</span>{series.map((x) => <div key={x.key}><i style={{ background: colour(x.color) }} /><strong>{typeof at[x.key] === 'number' ? show(at[x.key] as number) : 'None'}</strong>{x.name}</div>)}{total && series.length > 1 && <div><i /><strong>{show(sum)}</strong>Together</div>}{more && <span>{more}</span>}</div>
 }
 /** A column with a round top. In a stack, only the highest part is round, and 2 px of air separate the parts. */
 function shape(key: string, stack: string[] | undefined) {

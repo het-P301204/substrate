@@ -32,7 +32,7 @@ export function TermLink({ id, children }: { id: string; children?: ReactNode })
         onFocus={(e) => e.currentTarget.matches(':focus-visible') && show()}>
         {children ?? inSentence(term.name)}
       </button>
-      <span ref={card} popover="auto" className={s.termCard} onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={(e) => e.pointerType === 'mouse' && hideSoon()}>
+      <span ref={card} popover="auto" className={s.termCard} data-glass="floating" onPointerEnter={() => clearTimeout(timer.current)} onPointerLeave={(e) => e.pointerType === 'mouse' && hideSoon()}>
         <strong>{term.name}</strong>
         <span>{term.definition}</span>
         {lesson ? <Go to={`/learn/${lesson.id}`} className="link">Lesson: {lesson.title}</Go> : <Go to={topicHref(taught)} className="link">Topic: {taught.name}</Go>}

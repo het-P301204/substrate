@@ -62,7 +62,7 @@ export function Viewer({ device, part, onPart, onExplain, children }: { device: 
           : <Sheet key={plan.id} plan={plan} bare={!shell} part={picked?.id} onPart={onPart} />}
       </div>
       {inner && <div className={s.which}><Segmented label="What to open" value={inside ? 'inner' : 'whole'} onChange={(v) => swap(v === 'inner')} options={[{ value: 'whole', label: 'Whole device' }, { value: 'inner', label: inner.name }]} /></div>}
-      <div className={s.console}>
+      <div className={s.console} data-glass="floating">
         <div className={s.controls}>
           {scene && <Segmented label="View" value={view} onChange={setView} options={[{ value: '3d', label: 'Model' }, { value: 'drawing', label: 'Drawing' }]} />}
           {(scene !== 'robot' || !model) && plan === device && <Switch label="Case" checked={shell} onChange={setShell} />}

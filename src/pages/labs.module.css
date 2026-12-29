@@ -3,7 +3,7 @@
 .words h1 { max-width: 7em; font-size: var(--t-hero); font-weight: 620; font-stretch: 118%; line-height: 0.98; }
 .words p { max-width: 50ch; color: color-mix(in srgb, var(--text) 78%, var(--text-2)); font-size: var(--t-lead); line-height: 1.55; }
 /* The machine itself: glass over the ground, and its answer beside it. */
-.adder { display: grid; grid-template-columns: minmax(0, 1fr) 208px; align-items: center; border-radius: var(--r-xl); background: color-mix(in srgb, var(--surface) 72%, transparent); box-shadow: var(--edge); backdrop-filter: blur(10px); }
+.adder { display: grid; grid-template-columns: minmax(0, 1fr) 208px; align-items: center; border-radius: var(--r-xl); }
 .adder > svg { padding: var(--s3) 0 var(--s3) var(--s3); }
 .about { display: grid; justify-items: start; gap: var(--s3); padding: var(--s5) var(--s5) var(--s5) var(--s2); }
 .about h2 { font-size: 1.05rem; line-height: 1.2; }

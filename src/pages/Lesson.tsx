@@ -131,7 +131,7 @@ function Page({ lesson, summary }: { lesson: Lesson; summary: LessonSummary }) {
         <div ref={text} className={s.sections}>{sections.map((section, i) => <Section key={section.id} n={i + 1} section={section} lesson={lesson} summary={summary} mode={mode} />)}</div>
         <Companion lesson={lesson} topic={t.id} section={sections[index] ?? sections[0]} />
       </div>
-      <div className={s.float}>
+      <div className={s.float} data-glass="floating">
         <button type="button" onClick={() => setContents(true)} aria-label={`Section ${index + 1} of ${sections.length}: ${sections[index].title}. Show all sections.`}><ArrowUpDown size={16} strokeWidth={1.75} /><span>{sections[index].title}</span></button>
         {switcher}
       </div>

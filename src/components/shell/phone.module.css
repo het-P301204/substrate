@@ -1,4 +1,4 @@
-.bar { position: fixed; inset: auto 0 0; z-index: var(--z-sidebar); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--glass); backdrop-filter: blur(20px) saturate(1.5); border-top: 1px solid var(--line); view-transition-name: bar; }
+.bar { position: fixed; inset: auto 0 0; z-index: var(--z-sidebar); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); view-transition-name: bar; }
 .bar a { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 52px; border-radius: var(--r-md); color: var(--text-2); font-size: 0.7rem; font-weight: 560; letter-spacing: -0.01em; white-space: nowrap; isolation: isolate; }
 .bar a[aria-current] { color: var(--text); }
 .bar a[aria-current] svg { color: var(--violet); }

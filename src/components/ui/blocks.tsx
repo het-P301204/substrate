@@ -78,7 +78,7 @@ export function Dialog({ title, open, onClose, children }: { title: string; open
     else ref.current?.close()
   }, [open])
   return (
-    <dialog ref={ref} className={s.dialog} aria-label={title} onClose={(e) => e.target === ref.current && onClose()} onClick={(e) => e.target === ref.current && onClose()}>
+    <dialog ref={ref} className={s.dialog} data-glass="modal" aria-label={title} onClose={(e) => e.target === ref.current && onClose()} onClick={(e) => e.target === ref.current && onClose()}>
       <div className={s.dialogHead}>
         <h3>{title}</h3>
         <IconButton label="Close" onClick={onClose}><X size={19} strokeWidth={1.75} /></IconButton>
@@ -109,7 +109,7 @@ export function Toasts() {
     <div className={s.toasts} role="status" aria-live="polite">
       <AnimatePresence>
         {toasts.map((t) => (
-          <motion.div key={t.id} layout className={s.toast} onPointerEnter={() => stay(t.id)} onPointerLeave={() => leave(t.id, 3000)} onFocus={() => stay(t.id)} onBlur={() => leave(t.id, 3000)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.22 }}>
+          <motion.div key={t.id} layout className={s.toast} data-glass="floating" onPointerEnter={() => stay(t.id)} onPointerLeave={() => leave(t.id, 3000)} onFocus={() => stay(t.id)} onBlur={() => leave(t.id, 3000)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.22 }}>
             {t.text}
             {t.action && <button type="button" onClick={() => { t.action!.run(); dismiss(t.id) }}>{t.action.label}</button>}
             {t.action && <button type="button" aria-label="Close this message" onClick={() => dismiss(t.id)}><X size={15} aria-hidden /></button>}

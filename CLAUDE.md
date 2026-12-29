@@ -4,7 +4,7 @@
 ## Project
 
 **Type:** Development  
-**Status:** Version 2.1.0: all twelve phases, a redesign of every page (`docs/reports/redesign/`), and a new navigation (`docs/navigation.md`). The phases: 1 interface, 2 curriculum, 3 lesson engine, 4 visualizations (133), 5 device explorer (33 devices), 6 Engineering Lab (14 labs, 123 experiments), 7 hardware engineering, 8 computers and systems, 9 networks and internet, 10 security, 11 personal learning (636 questions, 32 skills), 12 integration, tests, reports. 181 of 1,193 lessons are written, the others are plans. State of everything, known limits and next steps: `docs/reports/phase-12/`. No further phase is planned: new work needs explicit instruction  
+**Status:** Version 2.2.0: all twelve phases, a redesign of every page (`docs/reports/redesign/`), and a new navigation (`docs/navigation.md`). The phases: 1 interface, 2 curriculum, 3 lesson engine, 4 visualizations (133), 5 device explorer (33 devices), 6 Engineering Lab (14 labs, 123 experiments), 7 hardware engineering, 8 computers and systems, 9 networks and internet, 10 security, 11 personal learning (636 questions, 32 skills), 12 integration, tests, reports. 181 of 1,193 lessons are written, the others are plans. State of everything, known limits and next steps: `docs/reports/phase-12/`. No further phase is planned: new work needs explicit instruction  
 
 ## Project-Specific Rules
 
@@ -12,6 +12,7 @@
 - Every page has a layout of its own that comes from its subject. No walls of equal cards, no page that is only a title and rows. Compose with `src/components/stage/kit.tsx`.
 - `src/reactbits/` holds components of React Bits unchanged. Fetch with `node scripts/react-bits.mjs`, adapt outside (props, wrapper, `:global()`), and take one out when nothing uses it (a test looks). Check keyboard and roles before using one as a control. Heavy ones are lazy and near the screen only (`Near`, `Atmosphere`).
 - Navigation follows `docs/navigation.md`: five places, one home for every page, and the first heading of a page is its name in the menu. `src/components/shell/nav.ts` is the only list, and tests compare the pages with it. A moved address goes into `src/lib/moved.ts`. Pages end with `Connected`. Type: Mona Sans for everything, Newsreader italics (`voice`) only for questions and statements, Plex Mono (`data`) for what is measured.
+- Glass is defined once in `src/styles/glass.css` and chosen with `data-glass`. No other file sets a blur. The front page of My Learning says nothing that is not in the records (`src/learning/command.ts`, tested).
 - Curriculum structure is typed data in `src/curriculum/`, lessons in `src/content/`, everything about devices in `src/devices/`. Do not put text in components.
 - Curriculum ids are permanent: progress, bookmarks and links use them. Change titles, not ids.
 - A lesson is "available" only when its text exists. Never show a planned lesson as finished.

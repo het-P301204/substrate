@@ -1,7 +1,7 @@
 .header { position: sticky; top: 0; z-index: var(--z-header); view-transition-name: header; height: var(--header); display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s4) 0 var(--gutter); isolation: isolate; }
-/* Nothing at the top of a page. Glass, once something passes below. */
-.header::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--line); opacity: 0; transition: opacity var(--d-quick); }
-.header[data-scrolled='true']::before { opacity: 1; }
+/* Nothing at the top of a page. Glass, once something passes below, and denser the further it is. */
+.pane { position: absolute; inset: 0; z-index: -1; border-bottom: 1px solid var(--line); opacity: 0; transition: opacity var(--d-steady), background var(--d-steady); }
+.header[data-scrolled='true'] .pane { opacity: 1; }
 .mark, .back { display: none; }
 .crumbs { flex: 1; min-width: 0; }
 .crumbs ol { display: flex; gap: var(--s2); font-size: var(--t-small); color: var(--text-2); white-space: nowrap; overflow: hidden; }
@@ -15,8 +15,8 @@
 .tools { display: flex; align-items: center; gap: 2px; flex: none; }
 .slot:empty { display: none; }
 .slot { margin-right: var(--s2); }
-.search { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 var(--s2) 0 13px; margin-right: 4px; min-width: 250px; border-radius: var(--r-full); background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text-2); font-size: var(--t-small); transition: background var(--d-quick), color var(--d-quick); }
-.search:hover { background: color-mix(in srgb, var(--text) 11%, transparent); color: var(--text); }
+.search { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 var(--s2) 0 13px; margin-right: 4px; min-width: 250px; border-radius: var(--r-full); color: var(--text-2); font-size: var(--t-small); transition: background var(--d-quick), color var(--d-quick); }
+.search:hover { color: var(--text); }
 /* Drawn by the style, so that the name of the button is the words on it. */
 .search kbd::after { content: attr(data-keys); }
 .search kbd { margin-left: auto; font-size: 0.7rem; color: var(--text-3); padding: 2px 8px; border-radius: var(--r-full); background: color-mix(in srgb, var(--text) 6%, transparent); }
@@ -24,7 +24,7 @@
 .you { display: grid; place-items: center; width: 32px; height: 32px; margin-left: 6px; border-radius: 50%; background: linear-gradient(140deg, var(--violet), var(--cyan)); color: var(--on-accent); font-weight: 680; font-size: var(--t-small); anchor-name: --you; transition: scale var(--d-quick); }
 .you:hover { scale: 1.06; }
 .you i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; }
-.menu { position: fixed; inset: auto; position-anchor: --you; top: calc(var(--header) + 4px); right: 16px; margin: 0; width: min(290px, calc(100vw - 24px)); padding: 8px; border: 0; border-radius: var(--r-lg); background: var(--raised); color: var(--text); box-shadow: var(--shadow-float); opacity: 0; translate: 0 -8px; transition: opacity var(--d-quick), translate var(--d-quick) var(--ease-out), display var(--d-quick) allow-discrete, overlay var(--d-quick) allow-discrete; }
+.menu { position: fixed; inset: auto; position-anchor: --you; top: calc(var(--header) + 4px); right: 16px; margin: 0; width: min(290px, calc(100vw - 24px)); padding: 8px; border: 0; border-radius: var(--r-lg); color: var(--text); opacity: 0; translate: 0 -8px; transition: opacity var(--d-quick), translate var(--d-quick) var(--ease-out), display var(--d-quick) allow-discrete, overlay var(--d-quick) allow-discrete; }
 .menu:popover-open { opacity: 1; translate: 0 0; }
 @starting-style { .menu:popover-open { opacity: 0; translate: 0 -8px; } }
 .menu p { display: grid; padding: 8px 12px 12px; font-weight: 600; }
@@ -44,7 +44,7 @@
   .back { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 1; min-height: 44px; margin-left: -10px; color: var(--text); font-weight: 560; font-size: var(--t-dense); }
   .back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .back svg { flex: none; color: var(--violet); }
-  .search { min-width: 0; width: 42px; height: 42px; padding: 0; margin: 0; justify-content: center; background: none; }
+  .search { min-width: 0; width: 42px; height: 42px; padding: 0; margin: 0; justify-content: center; background: none !important; box-shadow: none !important; }
   .search span, .search kbd { display: none !important; }
   .crumbs li:not(:last-child) { display: none; }
   .crumbs li:last-child::before { display: none; }

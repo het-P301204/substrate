@@ -31,7 +31,7 @@ export function YourWork() {
   }
   const [first, ...rest] = recent.length ? recent : ['led-circuit', 'logic-gates', 'simple-lan'].map((id) => getExperiment(id)!).map((e) => ({ to: experimentHref(e), name: e.title, note: e.question }))
   return (
-    <div className={s.console}>
+    <div className={s.console} data-glass="elevated">
       <section className={s.first}>
         <h2>{recent.length ? 'Go on where you stopped' : 'A good first experiment'}</h2>
         <p className={s.name}><Go to={first.to}>{first.name}</Go></p>

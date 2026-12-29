@@ -1,0 +1,63 @@
+/* The glass of the app: seven kinds, and no other place that sets a blur.
+   A surface says which kind it is with `data-glass`. Its light comes from three things: what shines through, a bright upper edge, and a soft shadow below.
+   Glass is for things that lie above other things. Text to read and long lists stand on solid ground. */
+:root {
+  --glass-blur-low: 14px;
+  --glass-blur: 24px;
+  --glass-blur-high: 36px;
+  --glass-saturate: 1.65;
+}
+:root, [data-theme='dark'] {
+  --glass-navigation: color-mix(in srgb, #0b1020 56%, transparent);
+  --glass-navigation-over: color-mix(in srgb, #0b1020 82%, transparent);
+  --glass-floating: color-mix(in srgb, #1a2340 74%, transparent);
+  --glass-elevated: color-mix(in srgb, #171f35 62%, transparent);
+  --glass-subtle: color-mix(in srgb, #f1f5f9 4%, transparent);
+  --glass-modal: color-mix(in srgb, #131b30 80%, transparent);
+  --glass-interactive: color-mix(in srgb, #f1f5f9 7%, transparent);
+  --glass-interactive-over: color-mix(in srgb, #f1f5f9 12%, transparent);
+  --glass-solid: #171f35;
+  --glass-shine: linear-gradient(168deg, #ffffff14, #ffffff05 26%, transparent 52%);
+  --glass-rim: inset 0 1px 0 #ffffff24, inset 0 0 0 1px #ffffff12;
+  --glass-lift: 0 18px 44px -20px #02040dc4, 0 2px 8px -2px #02040d5c;
+}
+[data-theme='light'] {
+  --glass-navigation: color-mix(in srgb, #f4f5fa 58%, transparent);
+  --glass-navigation-over: color-mix(in srgb, #f4f5fa 86%, transparent);
+  --glass-floating: color-mix(in srgb, #ffffff 80%, transparent);
+  --glass-elevated: color-mix(in srgb, #ffffff 66%, transparent);
+  --glass-subtle: color-mix(in srgb, #ffffff 46%, transparent);
+  --glass-modal: color-mix(in srgb, #ffffff 86%, transparent);
+  --glass-interactive: color-mix(in srgb, #1c2748 6%, transparent);
+  --glass-interactive-over: color-mix(in srgb, #1c2748 11%, transparent);
+  --glass-solid: #ffffff;
+  --glass-shine: linear-gradient(168deg, #ffffffb8, #ffffff2e 30%, transparent 56%);
+  --glass-rim: inset 0 1px 0 #ffffff, inset 0 0 0 1px #1c274814;
+  --glass-lift: 0 20px 44px -22px #1c274852, 0 2px 8px -2px #1c27481a;
+}
+
+/* 1. Navigation: sidebar, header, the bar of a phone. It fills up when something passes below. */
+[data-glass='navigation'] { background: var(--glass-navigation); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); }
+[data-glass='navigation'][data-over='true'] { background: var(--glass-navigation-over); }
+/* 2. Floating: menus, hints, messages, controls that hover above a drawing. */
+[data-glass='floating'] { background: var(--glass-shine), var(--glass-floating); -webkit-backdrop-filter: blur(var(--glass-blur-high)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur-high)) saturate(var(--glass-saturate)); box-shadow: var(--glass-rim), var(--glass-lift); }
+/* 3. Elevated: the one surface that leads on a page, above a moving ground. */
+[data-glass='elevated'] { background: var(--glass-shine), var(--glass-elevated); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); box-shadow: var(--glass-rim), var(--glass-lift); }
+/* 4. Subtle: groups things without lifting them. It has no blur, so there may be many of it. */
+[data-glass='subtle'] { background: var(--glass-subtle); box-shadow: var(--glass-rim); }
+/* 5. Modal: dialogs and the search. The densest, because one reads and writes on it. */
+[data-glass='modal'] { background: var(--glass-shine), var(--glass-modal); -webkit-backdrop-filter: blur(var(--glass-blur-high)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur-high)) saturate(var(--glass-saturate)); box-shadow: var(--glass-rim), var(--shadow-float); }
+/* 6. Interactive: fields and buttons that lie on something. It answers the pointer. */
+[data-glass='interactive'] { background: var(--glass-interactive); box-shadow: var(--glass-rim); transition: background var(--d-quick), color var(--d-quick), scale var(--d-instant); }
+[data-glass='interactive']:hover { background: var(--glass-interactive-over); }
+/* 7. Contextual: takes the colour of the place. */
+[data-glass='contextual'] { background: var(--glass-shine), linear-gradient(115deg, color-mix(in srgb, var(--tone, var(--violet)) 20%, transparent), transparent 72%), var(--glass-elevated); -webkit-backdrop-filter: blur(var(--glass-blur-low)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur-low)) saturate(var(--glass-saturate)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--tone, var(--violet)) 34%, #ffffff24), inset 0 0 0 1px color-mix(in srgb, var(--tone, var(--violet)) 16%, transparent), var(--glass-lift); }
+
+/* Where nothing can shine through, or somebody asked for less of it, the same surfaces are solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { [data-glass]:not([data-glass='subtle'], [data-glass='interactive']) { background: var(--glass-solid); } [data-glass='navigation'] { background: var(--bg); } }
+@media (prefers-reduced-transparency: reduce) { [data-glass] { background: var(--glass-solid) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } [data-glass='navigation'] { background: var(--bg) !important; } }
+[data-contrast='more'] [data-glass] { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--line-strong); }
+[data-contrast='more'] [data-glass='navigation'] { background: var(--bg); }
+/* A phone blurs less: it costs battery, and the surfaces are small. */
+@media (max-width: 860px) { :root { --glass-blur: 16px; --glass-blur-high: 22px; --glass-blur-low: 10px; } }
+@media print { [data-glass] { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }

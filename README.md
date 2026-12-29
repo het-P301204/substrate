@@ -5,7 +5,7 @@ For one learner, on one computer. No accounts, no server, no tracking. It rememb
 
 ![The start page: a processor, pulled apart into its layers](docs/images/home.jpeg)
 
-**Version 2.1.0, December 2026,** with a [new design](docs/reports/redesign/README.md) and a [new navigation](docs/navigation.md). Working title: no final product name has been chosen.
+**Version 2.2.0, December 2026,** with a [new design](docs/reports/redesign/README.md) and a [new navigation](docs/navigation.md). Working title: no final product name has been chosen.
 
 ## What it can do
 

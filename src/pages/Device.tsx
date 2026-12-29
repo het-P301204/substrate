@@ -58,7 +58,7 @@ function Page({ device, profile }: { device: Device; profile: DeviceProfile }) {
         <p className={s.summary}>{device.summary} <span className="data">{levels[device.level].name}</span></p>
       </Viewer>
       <Specifications specs={profile.specs} />
-      <nav className={s.reel} aria-label="On this page"><div className="wrap"><Contents sections={stages} seen={seen} current={current} /></div></nav>
+      <nav className={s.reel} data-glass="navigation" aria-label="On this page"><div className="wrap"><Contents sections={stages} seen={seen} current={current} /></div></nav>
       {/* On a phone the bar with the parts stays inside of this box, and so off the first shot. */}
       <div>
         {stages.map((x, i) => (
@@ -66,7 +66,7 @@ function Page({ device, profile }: { device: Device; profile: DeviceProfile }) {
             <div className="wrap"><div className={s.body}><div><span className="data" aria-hidden>{i + 1}</span><h2 id={`${x.id}-title`}>{x.title}</h2></div>{bodies[x.id]}</div></div>
           </section>
         ))}
-        <div className={l.float}>
+        <div className={l.float} data-glass="floating">
           <button type="button" onClick={() => setContents(true)} aria-label={`Part ${at + 1} of ${stages.length}: ${stages[at].title}. Show all parts.`}><ArrowUpDown size={16} strokeWidth={1.75} /><span>{stages[at].title}</span></button>
           {switcher}
         </div>

@@ -10,8 +10,8 @@ export default defineConfig({
   webServer: { command: `npm run preview -- --port ${port} --strictPort`, url: `http://localhost:${port}`, reuseExistingServer: true },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel, viewport: { width: 1300, height: 900 } } },
-    { name: 'phone', use: { ...devices['Pixel 7'], channel }, testMatch: /(routes|journeys|access|navigation)\.spec\.ts/ },
+    { name: 'phone', use: { ...devices['Pixel 7'], channel }, testMatch: /(routes|journeys|access|navigation|dashboard)\.spec\.ts/ },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /journeys\.spec\.ts/ },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /(journeys|navigation)\.spec\.ts/ },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /(journeys|navigation|dashboard)\.spec\.ts/ },
   ],
 })

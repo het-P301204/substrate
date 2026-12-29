@@ -5,7 +5,7 @@
 .summary span { margin-left: 6px; white-space: nowrap; }
 
 /* The chapters as one line that stays in sight. It takes the place of a column, so that the chapters can use the whole width. */
-.reel { position: sticky; top: var(--header); z-index: calc(var(--z-header) - 1); background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(14px); border-block: 1px solid var(--line); }
+.reel { position: sticky; top: var(--header); z-index: calc(var(--z-header) - 1); border-block: 1px solid var(--line); }
 .reel ol { display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: space-between; }
 .reel ol li { position: relative; padding: 0; }
 .reel ol li::before { left: 0; right: 0; top: auto; bottom: -1px; width: auto; height: 2px; background: transparent; }

@@ -15,7 +15,7 @@ function Adder() {
   const circuit = builtCircuits[1], { signals, set } = useLogic(circuit)
   const inputs = circuit.inputs.map((i) => Number(signals[i.id])), total = inputs[0] + inputs[1] + inputs[2]
   return (
-    <section className={s.adder}>
+    <section className={s.adder} data-glass="elevated">
       <LogicBoard circuit={circuit} signals={signals} onSet={set} />
       <div className={s.about}>
         <h2>This circuit is adding</h2>

@@ -19,7 +19,7 @@ export function Detail({ t, r, states, onClose }: { t: Topic; r: Records; states
   const setTopic = useStore((x) => x.setTopic), { skip, put } = useLearning(), open = blocking(t, r), after = unlocks(t.id), ls = lessonsIn(t.id), path = r.paths.find((p) => p.id === r.current), skipped = r.skipped.includes(t.id), kind = ls.length ? 'lesson' : 'topic', ref = ls[0]?.id ?? t.id
   const link = (x: Topic, why?: string) => <li key={x.id}><Go to={`?topic=${x.id}`} replace preventScrollReset><strong>{x.name}</strong>{why && <span>because {why}</span>}</Go><State state={topicState(x, r, states)} /></li>
   return (
-    <section className={g.detail} data-tone={domain(t.domain).stratum} aria-label={t.name} tabIndex={0}>
+    <section className={g.detail} data-glass="floating" data-tone={domain(t.domain).stratum} aria-label={t.name} tabIndex={0}>
       <div className={g.from}><p className="data">{domain(t.domain).name}, {levels[t.level].name.toLowerCase()}</p><IconButton label="Close" onClick={onClose}><X size={18} strokeWidth={1.75} /></IconButton></div>
       <h2>{t.name}</h2>
       <State state={topicState(t, r, states)} />

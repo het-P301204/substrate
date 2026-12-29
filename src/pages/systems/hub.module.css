@@ -9,7 +9,7 @@
 .sum p { color: var(--text-2); font-size: var(--t-small); padding-bottom: var(--s2); }
 
 .section { position: relative; display: grid; gap: 5px; }
-.layer { --in: calc((5 - var(--i)) * 1.5rem); display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--s3) var(--s5); margin-left: var(--in); padding: var(--s4) var(--s5) var(--s4) var(--s6); border-radius: var(--r-md); background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 21%, transparent), transparent 62%), color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: var(--edge), inset 4px 0 0 var(--tone); backdrop-filter: blur(8px); }
+.layer { --in: calc((5 - var(--i)) * 1.5rem); display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--s3) var(--s5); margin-left: var(--in); padding: var(--s4) var(--s5) var(--s4) var(--s6); border-radius: var(--r-md); background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 21%, transparent), transparent 62%), color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: var(--glass-rim), inset 4px 0 0 var(--tone); }
 .layer:last-child { border-radius: var(--r-md) var(--r-md) var(--r-xl) var(--r-xl); }
 .layer h3 { color: var(--tone); font-family: var(--font-display); font-stretch: 112%; font-weight: 620; font-size: 1.18rem; line-height: 1.15; letter-spacing: -0.025em; }
 .layer > div p { color: var(--text-2); font-size: var(--t-small); line-height: 1.42; margin-top: 4px; }

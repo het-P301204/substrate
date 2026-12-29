@@ -32,7 +32,7 @@ export function CommandPalette() {
   }, [open])
 
   return (
-    <dialog ref={ref} className={s.palette} aria-label="Search" onClose={hide} onClick={(e) => e.target === ref.current && hide()}>
+    <dialog ref={ref} className={s.palette} data-glass="modal" aria-label="Search" onClose={hide} onClick={(e) => e.target === ref.current && hide()}>
       {open && <Suspense fallback={<Loading />}><SearchPanel query={query} onQuery={setQuery} onOpened={hide} /></Suspense>}
     </dialog>
   )

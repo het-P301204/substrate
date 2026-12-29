@@ -1,5 +1,24 @@
 # What changed
 
+## 2.3.0, 29 December 2026
+
+The first public version.
+
+**Repaired**
+- A timed assessment stopped with an error when the time ran out while a written answer was still open.
+- The glass at the top of a page was only tinted: words stayed sharp behind it. Now it blurs what passes below.
+- On a phone a name beside the processor of Home was cut off.
+- After a reload, the words of a search were sent to the server as part of the address. The app now asks for the same file whatever the address is.
+
+**New**
+- A licence (MIT), a privacy statement, a way to report weaknesses, and checks that run on every change.
+- Settings for Vercel, beside those for Netlify, Cloudflare, nginx and Caddy.
+- The licences of the build include the texts that some packages leave out.
+- Browser tests that take a practice and a timed assessment to the end, and one that looks for glass that cannot see through.
+
+**Changed**
+- Search engines may find the site.
+
 ## 2.2.0, 29 December 2026
 
 **New**

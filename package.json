@@ -1,7 +1,10 @@
 {
   "name": "substrate",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
+  "description": "An interactive place to learn engineering, from electrons to robots",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/het-P301204/substrate.git" },
   "type": "module",
   "sideEffects": [
     "*.css",

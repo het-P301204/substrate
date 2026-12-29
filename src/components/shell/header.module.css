@@ -9,7 +9,9 @@
 .crumbs li[data-short='true'] { flex-shrink: 0; }
 .crumbs li:last-child { flex-shrink: 0.4; color: var(--text); font-weight: 560; }
 .crumbs li + li::before { content: '/'; color: var(--text-3); margin-right: var(--s2); font-weight: 400; }
-.crumbs a { display: inline-block; vertical-align: top; min-width: 24px; line-height: 26px; transition: color var(--d-instant); }
+/* The link itself is shortened. As a block inside a shortened line it would vanish as a whole and leave a hole. */
+.crumbs li:not(:last-child) { display: flex; }
+.crumbs a { display: block; min-width: 24px; line-height: 26px; overflow: hidden; text-overflow: ellipsis; transition: color var(--d-instant); }
 .crumbs a:hover { color: var(--text); }
 .tools { display: flex; align-items: center; gap: 2px; flex: none; }
 .slot:empty { display: none; }

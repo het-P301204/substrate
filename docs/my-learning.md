@@ -6,7 +6,7 @@ At `/learning`: what to do next, and a record of what was done. Everything is op
 
 | Page | What it does |
 |---|---|
-| Today | The next step with its reason, path, revision, goals, projects, dates, recent activity, totals. Its parts can be hidden |
+| My Learning, the front page | Where one is, the way back into the lesson and to each of its parts, one suggestion and why, how it is going, one question a day, an experiment that fits, the last steps, dates and goals. Its parts can be moved and hidden |
 | Paths | Fifteen predefined paths (`tracks.ts`) and eighteen that answer one question, copied into a personal path that can be changed freely. Milestones, dates, pause, difficulty, gaps |
 | Knowledge graph | All 306 topics and what they build on, by path, domain, level or topic, with the learner's state on each |
 | Tutor | Answers from the lessons without artificial intelligence. Optionally Claude, or a model on this computer (Ollama, LM Studio) |

@@ -1,0 +1,16 @@
+name: Something is wrong in a text
+description: A fact, a number, a formula or a drawing is not right
+labels: [content]
+body:
+  - type: input
+    id: address
+    attributes: { label: Where, description: The address of the page and the section, placeholder: /learn/how-a-cpu-executes-instructions }
+    validations: { required: true }
+  - type: textarea
+    id: says
+    attributes: { label: What it says }
+    validations: { required: true }
+  - type: textarea
+    id: should
+    attributes: { label: What is right, and how you know, description: A standard, a datasheet, documentation of the maker, or a calculation. Without a source it cannot be changed. }
+    validations: { required: true }

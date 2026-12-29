@@ -1,10 +1,11 @@
 # CLAUDE.md — Substrate
 
+Rules for everybody who changes this project, people and assistants alike. What concerns one computer only belongs in `CLAUDE.local.md`, which is not part of the repository.
 
 ## Project
 
 **Type:** Development  
-**Status:** Version 2.2.0: all twelve phases, a redesign of every page (`docs/reports/redesign/`), and a new navigation (`docs/navigation.md`). The phases: 1 interface, 2 curriculum, 3 lesson engine, 4 visualizations (133), 5 device explorer (33 devices), 6 Engineering Lab (14 labs, 123 experiments), 7 hardware engineering, 8 computers and systems, 9 networks and internet, 10 security, 11 personal learning (636 questions, 32 skills), 12 integration, tests, reports. 181 of 1,193 lessons are written, the others are plans. State of everything, known limits and next steps: `docs/reports/phase-12/`. No further phase is planned: new work needs explicit instruction  
+**Status:** Version 2.3.0: all twelve phases, a redesign of every page (`docs/reports/redesign/`), and a new navigation (`docs/navigation.md`). The phases: 1 interface, 2 curriculum, 3 lesson engine, 4 visualizations (133), 5 device explorer (33 devices), 6 Engineering Lab (14 labs, 123 experiments), 7 hardware engineering, 8 computers and systems, 9 networks and internet, 10 security, 11 personal learning (636 questions, 32 skills), 12 integration, tests, reports. 181 of 1,193 lessons are written, the others are plans. State of everything, known limits and next steps: `docs/reports/phase-12/`. No further phase is planned: new work needs explicit instruction
 
 ## Project-Specific Rules
 
@@ -36,14 +37,15 @@
 - The tutor stays optional. No key in the code, in a copy, in an error or in a log. Its answers are labelled, and links are checked. For code that calls Claude, read the current documentation first.
 - Nothing goes to another address except to a tutor the learner set up. A test fails on any other request. A new library must work under the content policy in `src/deploy/headers.ts`.
 - Say what was checked and how. Never call a text validated: no human expert has read them. Numbers in reports are measured, with the environment.
-- Before finishing: `npm test`, `npm run typecheck`, `npm run build`. After changes to pages also `npm run test:e2e -- --project=desktop` and `--project=phone`.
+- `vercel.json` is written by its test (`npm test -- src/deploy -u`) from `src/deploy/headers.ts`. Do not edit it by hand.
+- Before finishing: `npm run lint`, `npm test`, `npm run typecheck`, `npm run build`. After changes to pages also `npm run test:e2e -- --project=desktop` and `--project=phone`.
 
 ## Notes
 
 - Mermaid is used for flowcharts, sequences and state diagrams in lessons, and loads only when one is near. The code editor in the lab is CodeMirror, not Monaco: it works on phones and is a fraction of the size. It loads only with a lab that has code.
-- There is no Linux on this computer. Linux programs are compiled with zig (`python -m ziglang cc -target x86_64-linux-musl`) and are marked as not run.
+- Linux programs of the projects were compiled with zig (`python -m ziglang cc -target x86_64-linux-musl`), not run, and are marked so.
 - The ESP32 programs are compiled with version 4.0 of the Arduino core. It replaced the Bluetooth library (`BLE.h`) and removed old mbedTLS calls (use `psa/crypto.h`). A global called `link` clashes with a system function.
-- End-to-end tests run against `dist/`, so build first. With the preview server on 5191 running, set `PW_PORT=5191`. Playwright's Firefox does not start on this computer. `e2e/shots.mjs` takes pictures, `e2e/measure.mjs` measures, `e2e/crawl.mjs` follows all links.
+- End-to-end tests run against `dist/`, so build first. Set `PW_PORT` to use a preview server that already runs. Anything about offline use needs the build as well. `e2e/shots.mjs` takes pictures, `e2e/measure.mjs` measures, `e2e/crawl.mjs` follows all links.
 - Git Bash turns arguments such as `/learn/x` into Windows paths. Set `MSYS_NO_PATHCONV=1` for the scripts in `e2e/`.
 - The THREE.Clock console warning comes from React Three Fiber, not this code.
 - React Flow is version 13: changes are applied with `changes.applyTo(nodes)`, and `fitView` needs measured nodes. The lab boards share `src/labs/engine/BoardEditor.tsx`.

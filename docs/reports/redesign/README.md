@@ -86,7 +86,7 @@ The drawings inside lessons, visualizations and lab engines were kept. They foll
 - Below 860 px the rail gives way to the bar. Wide tables become blocks with names, side rails become strips, filters become lists of the system.
 - Only what needs a mouse is left out where there is none: the wheel of paths, spotlights, magnets.
 - Grounds are dimmed on a phone, because words take the whole width. On Home only the processor moves.
-- CRAWLLINE
+- The crawl of all pages was done again for the next version, 2.1.0: about 1,900 pages at 1300 px and at 390 px, none broken, none wider than its window.
 
 ## 8. Movement
 
@@ -116,7 +116,7 @@ Production build on this computer (Windows 11, Chrome), Lighthouse 13.
 
 ## 10. What was checked, and what is left
 
-TESTLINES
+Unit tests, type check, build and the browser tests ran before each commit. Their figures for this version were not kept in this report. Those of the published version stand in the release report.
 
 **Left:**
 - Slow phones: see above. The 3D processor is the largest single part.

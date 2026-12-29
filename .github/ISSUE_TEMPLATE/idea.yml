@@ -1,0 +1,8 @@
+name: An idea
+description: Something that would help to understand technology better
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: What is hard to understand today, and what would help? }
+    validations: { required: true }

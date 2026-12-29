@@ -5,8 +5,7 @@
 ## Unfinished
 
 - **1,012 of 1,193 lessons are plans:** a title, an objective and a time, marked "Planned". 140 of 306 topics have no lesson at all.
-- **No licence and no final name.** Both are decisions of the owner.
-- **One copy only.** The repository has no remote.
+- **No final name.** Substrate is a working title. (A licence was chosen for the public release: MIT.)
 
 ## Not verified
 
@@ -37,9 +36,8 @@
 
 ## What should come next
 
-1. **A second copy of the repository.** Everything else can be done again.
-2. **Lessons where the curriculum is thin:** robotics, IoT, wireless, infrastructure, digital logic.
-3. **Somebody who knows a field** reads its lessons. Start with electronics and mains safety, where an error could hurt.
-4. An hour with a screen reader, and one with Firefox and a real phone.
-5. One of the hardware projects, built on a real board, from start to end.
-6. Only if it is to go online: a name, a licence, the mail address in the history, a real server, and a smaller first load.
+1. **Lessons where the curriculum is thin:** robotics, IoT, wireless, infrastructure, digital logic.
+2. **Somebody who knows a field** reads its lessons. Start with electronics and mains safety, where an error could hurt.
+3. An hour with a screen reader, and one with Firefox and a real phone.
+4. One of the hardware projects, built on a real board, from start to end.
+5. For slow phones: a smaller first load.

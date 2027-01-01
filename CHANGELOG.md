@@ -1,8 +1,8 @@
 # What changed
 
-## 2.3.0, 29 December 2026
+## 2.3.0, 1 January 2027
 
-The first public version.
+The first public version. [Release report](docs/reports/release/README.md)
 
 **Repaired**
 - A timed assessment stopped with an error when the time ran out while a written answer was still open.

@@ -174,7 +174,7 @@ More: [Privacy](PRIVACY.md) · [Security and its limits](docs/security.md) · [R
 | How it is put together | [Architecture](docs/architecture.md) · [Data model](docs/data-model.md) · [Navigation](docs/navigation.md) · [Design system](docs/design-system.md) |
 | The contents | [Curriculum and lessons](docs/curriculum.md) · [Visualizations](docs/visualizations.md) · [Laboratory](docs/laboratory.md) · [Fields and devices](docs/fields.md) · [My learning](docs/my-learning.md) |
 | Running it | [Deployment, configuration, copies](docs/deployment.md) · [Security](docs/security.md) |
-| Changing it | [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [What changed](CHANGELOG.md) |
+| Changing it | [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [What changed](CHANGELOG.md) · [Release report](docs/reports/release/README.md) |
 
 ## What comes next
 

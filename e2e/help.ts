@@ -8,6 +8,8 @@ export const test = base.extend<{ calm: void }>({
   calm: [async ({ page }, use) => {
     const trouble: string[] = []
     page.on('pageerror', (e) => trouble.push(`threw: ${e.message}`)); page.on('console', (m) => { if (m.type() === 'error' && !known.some((k) => k.test(m.text()))) trouble.push(`said: ${m.text()}`) })
+    // `PW_SLOW=4` makes Chrome four times as slow, to find tests that act before a page is ready.
+    if (process.env.PW_SLOW) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.PW_SLOW) })
     await use(); expect(trouble, 'the page stayed calm').toEqual([])
   }, { auto: true }],
 })

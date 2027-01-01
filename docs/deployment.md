@@ -6,7 +6,7 @@ The app runs entirely in the browser. It works from your own computer or from an
 
 ## Configuration
 
-None is needed. There are no environment variables, no keys and no settings files, and nothing secret may ever be put into the build: everything in `dist/` can be read by everybody. `.env.example` says the same and lists two variables that change only how the browser tests run. The tutor is set up by each learner inside the app.
+None is needed. There are no environment variables, no keys and no settings files, and nothing secret may ever be put into the build: everything in `dist/` can be read by everybody. `.env.example` says the same and lists three variables that change only how the browser tests run. The tutor is set up by each learner inside the app.
 
 `npm ci` fetches the components of React Bits from GitHub, at a fixed commit, and compares each file with a fingerprint. That is the only connection besides the npm registry.
 

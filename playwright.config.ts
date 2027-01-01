@@ -4,8 +4,10 @@ import { defineConfig, devices } from '@playwright/test'
  *  They use Chrome when it is installed. Without it: `npx playwright install chromium`, then set PW_CHANNEL to an empty text.
  *  Firefox and Safari's engine: `npx playwright install firefox webkit`. */
 const channel = (process.env.PW_CHANNEL ?? 'chrome') || undefined, port = Number(process.env.PW_PORT ?? 5192)
+/** The machines of GitHub are several times slower than a desk. They get more time, and the same tests. */
+const slow = !!process.env.CI || !!process.env.PW_SLOW
 export default defineConfig({
-  testDir: 'e2e', outputDir: 'test-results', fullyParallel: true, workers: process.env.CI ? 2 : 6, timeout: 45_000, expect: { timeout: 8_000 }, reporter: [['list']], retries: 0,
+  testDir: 'e2e', outputDir: 'test-results', fullyParallel: true, workers: process.env.CI ? 2 : 6, timeout: slow ? 150_000 : 45_000, expect: { timeout: slow ? 20_000 : 8_000 }, reporter: [['list']], retries: 0,
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure', serviceWorkers: 'block' },
   webServer: { command: `npm run preview -- --port ${port} --strictPort`, url: `http://localhost:${port}`, reuseExistingServer: true },
   projects: [

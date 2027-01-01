@@ -14,9 +14,8 @@ test('five places, and each opens a page with its own name', async ({ page }) =>
   await main(page).getByRole('link', { name: 'Home', exact: true }).click(); await expect(page).toHaveURL('/')
 })
 
-test('every entry below a place opens the page it names, by the sidebar or by the doors of the front page', async ({ page }) => {
-  test.setTimeout(90_000)
-  for (const p of places) for (const w of p.ways) {
+for (const p of places.filter((x) => x.ways.length)) test(`every entry below ${p.label} opens the page it names, by the sidebar or by the doors of its front page`, async ({ page }) => {
+  for (const w of p.ways) {
     await page.goto(p.to); await expect(heading(page)).toBeVisible()
     await (small(page) ? page.getByRole('navigation', { name: `In ${p.label}` }) : main(page)).getByRole('link', { name: small(page) ? new RegExp(`^${w.label}`) : w.label, exact: !small(page) }).click()
     await expect(page, w.label).toHaveURL(w.to); await expect(heading(page), w.label).toHaveText(w.tabs && w.tabs[0].label !== 'Cards' ? w.tabs[0].label : w.label)
@@ -35,7 +34,7 @@ test('tabs join the pages of My Learning that belong together', async ({ page })
 const deep = ['/learn/networking/dns', '/learn/how-dns-works', '/paths?path=computer-from-zero', '/engineering', '/engineering/areas/electronics', '/engineering/handbook/resistor', '/networks/protocols', '/security/cases/smartphone', '/reference/glossary', '/how-things-work/smartwatch', '/how-things-work/scenarios/smart-home', '/how-things-work/case-studies/raspberry-pi-5', '/how-things-work/compare', '/visualizations/ohms-law',
   '/lab/networking', '/lab/networking/arp-resolution', '/lab/networking/bench', '/lab/signal', '/security/soc/phishing', '/networks/troubleshoot/dns-failure', '/networks/calculator', '/engineering/design/led-resistor', '/engineering/projects/led-circuit', '/networks/projects/vlan-segmentation', '/learning/tracks/networking-complete', '/learning/skills', '/settings/data', '/about', '/search']
 test('every page says where it stands, and every step of the way is a real page', async ({ page }) => {
-  test.setTimeout(120_000); const steps = new Map<string, string>()
+  test.slow(); const steps = new Map<string, string>()
   for (const path of deep) {
     await page.goto(path); await expect(heading(page), path).toBeVisible(); await expect(heading(page), path).not.toHaveText(/nothing/i)
     await expect(crumbs(page).first(), path).toHaveText('Home')
@@ -82,6 +81,8 @@ test('the sidebar folds, stays folded, unfolds one place at a time, and works by
   // Safari passes over links with Tab unless its owner allows it in the settings.
   if (browserName === 'webkit') await main(page).getByRole('link', { name: 'Experiments' }).focus(); else await page.keyboard.press('Tab')
   await expect(main(page).getByRole('link', { name: 'Experiments' })).toBeFocused(); await page.keyboard.press('Enter'); await expect(page).toHaveURL('/lab/experiments')
-  await page.getByRole('button', { name: 'Collapse sidebar' }).click(); await expect(main(page).getByRole('link')).toHaveCount(5); await main(page).getByRole('link', { name: 'Explore' }).hover(); await expect(page.getByText('See how things work', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click(); await expect(main(page).getByRole('link')).toHaveCount(5)
+  // The links become narrow while it folds. A pointer that came too early would stand beside them.
+  const explore = main(page).getByRole('link', { name: 'Explore' }); await expect.poll(async () => (await explore.boundingBox())!.width).toBeLessThan(80); await explore.hover(); await expect(page.getByText('See how things work', { exact: true })).toBeVisible()
   await page.reload(); await expect(main(page).getByRole('link')).toHaveCount(5); await page.getByRole('button', { name: 'Expand sidebar' }).click(); await expect(main(page).getByRole('link', { name: 'Workspaces' })).toBeVisible()
 })

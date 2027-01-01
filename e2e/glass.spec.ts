@@ -4,7 +4,7 @@ const pages = ['/', '/learn', '/explore', '/labs', '/learning', '/explore/networ
 
 /** A blurred surface sees only what lies inside the nearest thing around it that is drawn separately. Then sharp words shine through the glass, and no other test notices. */
 test('nothing cuts a glass surface off from what lies behind it', async ({ page }) => {
-  test.setTimeout(120_000); const cut: string[] = []
+  test.slow(); const cut: string[] = []
   for (const path of pages) {
     await page.goto(path); await expect(page.locator('main h1').first()).toBeVisible(); await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' })); await page.waitForTimeout(500)
     cut.push(...await page.evaluate((path) => [...document.querySelectorAll('[data-glass]')].filter((e) => /blur\((?!0)/.test(getComputedStyle(e).backdropFilter)).flatMap((e) => {

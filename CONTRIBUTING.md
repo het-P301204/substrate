@@ -54,6 +54,7 @@ A lesson is finished when both modes are complete, every number was calculated a
 | `npm run typecheck` | seconds | Types |
 | `npm run build` | seconds | Needed before the next two |
 | `npm run test:e2e -- --project=desktop` | two to three minutes | Journeys, routes, failures, offline use, accessibility |
+| The same with `PW_SLOW=4` | several times longer | Chrome made four times slower. Finds tests that act before a page is ready |
 | `npm run crawl -- --port 4173 --width 390` | some minutes | Every link and every page at one width, with `npm run preview` running |
 
 New behaviour comes with a test. A failing test is repaired, not removed.

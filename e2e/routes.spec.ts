@@ -5,7 +5,7 @@ const pages = ['/', '/learn', '/learn/lessons', '/fields', '/reference', '/refer
   '/learning', '/learning/paths', '/learning/map', '/learn/tutor', '/learning/revision', '/learning/assessments', '/learning/notes', '/learning/goals', '/learning/calendar', '/learning/skills', '/learning/portfolio', '/learning/analytics', '/learning/achievements', '/settings', '/settings/data']
 
 test('every main page opens for a new learner, with a heading, a title of its own, and no sideways scrolling', async ({ page }) => {
-  test.setTimeout(90_000)
+  test.slow()
   const titles = new Set<string>()
   for (const path of pages) {
     await page.goto(path); await expect(page.locator('main h1').first(), path).toBeVisible(); await expect(page.locator('main h1'), path).toHaveCount(1)
@@ -76,7 +76,7 @@ plain('a part that cannot be loaded gives a clear message, and is noted without 
 })
 
 test('a page is printed on white, without what floats above it, and the screen is as before', async ({ page }) => {
-  await page.goto('/learn/how-dns-works'); const root = page.locator('html'); await expect(root).toHaveAttribute('data-theme', 'dark'); await page.emulateMedia({ media: 'print' })
+  await page.goto('/learn/how-dns-works'); await expect(page.locator('main h1')).toBeVisible(); const root = page.locator('html'); await expect(root).toHaveAttribute('data-theme', 'dark'); await page.emulateMedia({ media: 'print' })
   await page.evaluate(() => dispatchEvent(new Event('beforeprint'))); await expect(root).toHaveAttribute('data-theme', 'light'); await expect(page.locator('header[data-glass]')).toBeHidden(); expect(await page.locator('[data-glass=floating]:visible').count()).toBe(0)
   await page.evaluate(() => dispatchEvent(new Event('afterprint'))); await page.emulateMedia({ media: null }); await expect(root).toHaveAttribute('data-theme', 'dark')
 })

@@ -13,7 +13,7 @@
 - **Firefox:** Playwright's version does not start on this computer (a missing library, twice with different versions). Chrome and the engine of Safari were tested.
 - **Real phones and tablets:** only emulated ones were used.
 - **Screen readers:** not tried.
-- **A real web server:** the settings for nginx, Caddy, Netlify and Cloudflare come from their documentation and were not run.
+- **A real web server:** the settings for nginx, Caddy, Netlify and Cloudflare come from their documentation and were not run. Vercel was tried later, for the public release.
 - **The tutor with Claude or a local model:** tested with made-up answers only.
 - **Projects:** no hardware project was built. Hardware programs were compiled, and the beginner ones run in the virtual lab. Python and C programs were run on Windows. Programs for Linux were compiled and not run, and the kernel module not even compiled. Network and security programs were never run against real equipment. The outputs of security tools are made up. Each page says how it was checked.
 

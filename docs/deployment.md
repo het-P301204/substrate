@@ -46,11 +46,15 @@ The app must stand at the root of its address, not in a folder.
 
 **A model on another computer.** The content policy lets the tutor reach only `api.anthropic.com` and models on the same computer as the browser. To allow another address in your own copy, add it to `connect-src` in `src/deploy/headers.ts`, run `npm test -- src/deploy -u`, and build again. Use HTTPS for it: browsers do not let a page with HTTPS ask an address without.
 
-**Checked:** the preview server sends the same headers, and all tests run against it. The settings for nginx, Caddy, Netlify and Cloudflare were written from their documentation and **not tried on a real server**. After the first upload, look at the headers, open a lesson address directly, and try it without a connection.
+**Checked:** the preview server sends the same headers, and all tests run against it. **Vercel was tried** on 1 January 2027: https://substrate-six-nu.vercel.app sends the same headers as the preview, answers direct addresses, and works without a connection. One difference: Vercel also marks the answer for a missing file under `/assets/` as one to keep for a year. That matters only to a browser that asked for an old file after an update, if that old version is then put back. The settings for nginx, Caddy, Netlify and Cloudflare were written from their documentation and **not tried on a real server**. After the first upload, look at the headers, open a lesson address directly, and try it without a connection.
 
 **Search engines:** `public/robots.txt` lets them in. A copy that should not be found needs `Disallow: /` there.
 
 **Logs and monitoring:** there is nothing to run, so there is nothing to watch except the web server. The app keeps its technical log in the browser and sends it nowhere. To learn about faults, look at Your data, “If something goes wrong”.
+
+## On Vercel, step by step
+
+`npx vercel deploy --prod` in the project folder sends the sources, and Vercel builds them with `vercel.json`. To deploy on every push instead, connect the repository once in the Vercel project under Settings, Git. Two addresses in `index.html` (`og:url`, `og:image`) name this site: change them in a copy of your own.
 
 ## A new version
 

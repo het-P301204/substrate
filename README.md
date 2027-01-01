@@ -12,7 +12,7 @@
 **An interactive place to learn engineering, from electrons to robots.**<br>
 Read a lesson, watch the idea run, take the device apart, then try it on a simulated bench.
 
-LIVELINE[Quick start](#quick-start) · [How one learns here](#how-one-learns-here) · [Architecture](#architecture) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
+**[Open the live site](https://substrate-six-nu.vercel.app)** · [Quick start](#quick-start) · [How one learns here](#how-one-learns-here) · [Architecture](#architecture) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
